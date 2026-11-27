@@ -1,0 +1,30 @@
+id: P-000004
+title: "Detect a truncated audit log with a saved head"
+epic: E-0003
+ring: 0
+class: builder
+act: 9
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-kernel/src/audit.rs
+  - kernel/crates/keep-kernel/tests/audit_chain.rs
+context:
+  - kernel/crates/keep-kernel/src/audit.rs
+accept:
+  - cargo test -p keep-kernel --test audit_chain
+  - cargo test --workspace
+spec: |
+  A hash chain cannot notice entries cut from the end. The test
+  `cutting_off_the_tail_needs_the_saved_head_to_detect` documents the gap. Close it for
+  callers who did save the head.
+
+  Add `verify_against(entries: &[AuditEntry], head: Digest, len: u64) -> Result<(), AuditError>`
+  and `AuditLog::checkpoint(&self) -> (Digest, u64)`. Verification fails with a new
+  `AuditError::Truncated { expected_len, found_len }` when entries are missing, and with
+  `Broken` when the head does not match for any other reason.
+
+  Add tests beside the existing ones: tail cut by one, tail cut to empty, a longer log
+  checked against an older checkpoint (this must pass: a checkpoint proves a prefix),
+  and a rewritten log of the right length.

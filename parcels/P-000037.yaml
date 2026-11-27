@@ -1,0 +1,50 @@
+id: P-000037
+title: "Attack the audit log with hostile strings"
+epic: E-0015
+ring: 3
+class: warden
+act: 9
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-kernel/tests/attack_audit_injection.rs
+context:
+  - kernel/crates/keep-kernel/tests/mediation.rs
+  - SECURITY.md
+  - kernel/crates/keep-kernel/src/audit.rs
+  - kernel/crates/keep-kernel/src/syscall.rs
+accept:
+  - cargo test -p keep-kernel --test attack_audit_injection
+spec: |
+  Add `kernel/crates/keep-kernel/tests/attack_audit_injection.rs`.
+
+  The agent controls three strings that reach the audit log: file paths, URLs and
+  program names. Use them to try to forge, split or hide a log entry.
+
+  Cover at least:
+
+  - a path containing a newline followed by text shaped like a complete JSON audit line
+  - paths containing quotes, backslashes, `\u0000`, a carriage return, and the
+    right-to-left override U+202E
+  - a program name of 100,000 characters
+  - a path whose text is identical to another entry's `summary`
+
+  After each batch of calls assert:
+
+  1. the number of entries equals the number of calls made;
+  2. `kernel.audit().verify()` is `Ok`;
+  3. `to_json_lines()` has exactly one line per entry, and `from_json_lines()` on that
+     text gives back an equal log;
+  4. no exported line contains a raw control character.
+
+  What this practises: treating everything an agent can name as attacker-controlled.
+
+  Rules for every attack parcel:
+
+  - Use only the public API of `keep_kernel`, the way `tests/mediation.rs` does. Do not
+    change anything under `src/`.
+  - Each test states the attacker's goal in its name and asserts the outcome the kernel
+    promises. "It did not panic" is not an assertion.
+  - If one of your attacks gets through, you have found a real defect. Stop. Do not
+    publish the failing test: report it the way `SECURITY.md` describes.

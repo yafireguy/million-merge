@@ -1,0 +1,6 @@
+id: E-0010
+title: "Network egress drivers"
+ring: 2
+subsystem: drivers
+planned: 500
+summary: "Outbound network access through an allow-list, with every destination a permission."

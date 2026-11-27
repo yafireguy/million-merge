@@ -1,0 +1,6 @@
+id: E-0009
+title: "Filesystem drivers"
+ring: 2
+subsystem: drivers
+planned: 500
+summary: "Scoped file access: in-memory, host directories, overlays and snapshots."

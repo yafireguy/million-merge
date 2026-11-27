@@ -1,0 +1,6 @@
+id: E-0003
+title: "Tamper-evident audit log"
+ring: 0
+subsystem: kernel
+planned: 100
+summary: "A hash-chained record of every decision that an agent cannot edit."

@@ -1,0 +1,32 @@
+id: P-000008
+title: "Cap tool output in the transcript"
+epic: E-0005
+ring: 1
+class: builder
+act: 4
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-kernel/src/agent.rs
+  - kernel/crates/keep-kernel/tests/agent_loop.rs
+context:
+  - kernel/crates/keep-kernel/src/agent.rs
+accept:
+  - cargo test -p keep-kernel --test agent_loop
+  - cargo test --workspace
+spec: |
+  `run_agent` copies a whole file into the transcript when the model reads it. One large
+  file fills the context window, and everything the model knew before it is pushed out.
+  This is the first piece of context management in Keep.
+
+  Add `RunOptions { max_steps: usize, max_tool_output_chars: usize }` and
+  `run_agent_with(kernel, token, model, task, &RunOptions)`. `run_agent` keeps its
+  signature and uses a default of 8,000 characters.
+
+  A longer tool result is cut on a character boundary and followed by one line telling
+  the model what happened and what it can do: how many characters were dropped. The
+  kernel call itself is unchanged: the audit log still records the real read.
+
+  Tests: a short result is untouched; a long one is cut and the notice is present; the
+  cut never splits a multi-byte character; denials are never truncated.

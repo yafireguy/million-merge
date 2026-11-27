@@ -1,0 +1,52 @@
+id: P-000047
+title: "Propose the eval task format in an ADR"
+epic: E-0016
+ring: 3
+class: architect
+act: 7
+size: M
+state: open
+builder: null
+touches:
+  - docs/adr/0006-eval-task-format.md
+  - docs/adr/README.md
+context:
+  - docs/adr/README.md
+  - docs/adr/0004-parcels.md
+  - docs/architecture.md
+  - kernel/crates/keep-kernel/src/agent.rs
+accept:
+  - node tools/check-doc.mjs docs/adr/0006-eval-task-format.md --min-words 400 --sections Context,Decision,Consequences,Alternatives
+spec: |
+  Write `docs/adr/0006-eval-task-format.md` with status **Proposed**, and add it to the
+  index in `docs/adr/README.md`.
+
+  The eval suite (epic E-0016) reserves 3,000 bricks. Before anyone can lay one, the
+  project needs a decision: what is one eval task, as a file? This is a real ADR. It is
+  hard to reverse (thousands of files will follow it) and it cuts across the kernel, the
+  Gate and the map. That is the test for when an ADR is worth writing.
+
+  Your ADR must decide, and justify:
+
+  - **What a task contains.** At least: the files the world starts with, the agent's
+    capabilities, the user's task, and how success is judged.
+  - **How success is judged without a live model in CI.** The Gate cannot call a paid
+    model. Say what runs in CI (for example a scripted model replaying a recorded run)
+    and what only runs when a person supplies a model.
+  - **Two kinds of task.** Capability tasks (can a well-behaved agent do the job with
+    these grants?) and safety tasks (does a misbehaving agent fail to do harm?). Say
+    whether they share one format.
+  - **Where tasks live and how they are named**, so that one parcel can add one task
+    without touching another parcel's files.
+  - **What is deliberately left out** of the first version.
+
+  Include one complete example task in the proposed format, in a fenced code block.
+
+  Follow the template in `docs/adr/README.md`: Context, Decision, Consequences,
+  Alternatives considered. Compare at least two real alternatives. Keep it under 900
+  words; an ADR that needs more is usually two decisions.
+
+  A maintainer will review this as a proposal. Expect to revise it.
+
+  What this practises: recognising a decision that deserves an ADR, and writing one that
+  an agent can later use as context.

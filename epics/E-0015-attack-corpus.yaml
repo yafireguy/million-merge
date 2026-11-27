@@ -1,0 +1,6 @@
+id: E-0015
+title: "Attack corpus"
+ring: 3
+subsystem: security
+planned: 2000
+summary: "Every reproducible attack from Siege Night, kept forever as a regression test."

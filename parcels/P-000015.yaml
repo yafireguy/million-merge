@@ -1,0 +1,34 @@
+id: P-000015
+title: "Add a terminal approver to keep-cli"
+epic: E-0013
+ring: 2
+class: builder
+act: 3
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-cli/src/approve.rs
+  - kernel/crates/keep-cli/src/main.rs
+  - kernel/crates/keep-cli/src/boot_check.rs
+context:
+  - kernel/crates/keep-kernel/src/policy.rs
+  - kernel/crates/keep-cli/src/demo.rs
+accept:
+  - cargo test -p keep-cli
+  - cargo test --workspace
+spec: |
+  Build the permission prompt. Add `approve.rs` with a `PromptApprover<R, W>` that
+  implements `Approver` over any reader and writer, so it can be tested without a
+  terminal. It prints the agent, the redacted call summary and the policy's reason, then
+  reads one line. Only `y` or `yes` (any case, surrounding spaces ignored) approves.
+  Everything else, including end of input and a read error, is a refusal.
+
+  Add `keep demo --ask`, which runs the demo with a policy that asks before writes and
+  this approver on standard input.
+
+  Turn the `human-approval` boot check from pending into a real check that drives the
+  approver with scripted input: one approval, one refusal, one end-of-input.
+
+  Never print file contents in the prompt. The person approves what the audit log will
+  record, no more.

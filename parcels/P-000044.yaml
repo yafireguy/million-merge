@@ -1,0 +1,43 @@
+id: P-000044
+title: "Example: a hook that stops secrets being written"
+epic: E-0017
+ring: 3
+class: builder
+act: 5
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-kernel/examples/secret_scanner_hook.rs
+context:
+  - docs/architecture.md
+  - kernel/crates/keep-kernel/src/lib.rs
+  - kernel/crates/keep-kernel/src/hooks.rs
+accept:
+  - cargo run -q -p keep-kernel --example secret_scanner_hook
+spec: |
+  Add `kernel/crates/keep-kernel/examples/secret_scanner_hook.rs`.
+
+  Write a `Hook` whose `pre_syscall` vetoes an `FsWrite` when the data contains
+  something shaped like a credential. Keep the detector simple and explain its limits in
+  a comment: the prefixes `sk-`, `ghp_` and `AKIA` followed by at least 16 letters or
+  digits, and the text `-----BEGIN` followed by `PRIVATE KEY-----`.
+
+  The veto reason must name the kind of secret found and must not include the secret.
+
+  Show a clean write passing and three different secrets being stopped. Print the audit
+  entries. Assert that no audit entry contains any of the secrets, and that an agent
+  with no write capability is still denied when the hook has no objection (hooks cannot
+  widen).
+
+  What this practises: using a pre-tool hook as a guardrail, and knowing what a pattern
+  match can and cannot catch.
+
+  Rules for every example:
+
+  - One file, public API only, no new dependencies. It must pass
+    `cargo clippy --workspace --all-targets -- -D warnings`.
+  - Start with a `//!` comment that says in plain words what the reader will learn and
+    how to run it.
+  - `main` ends with assertions about what happened, so the example fails loudly if the
+    kernel's behaviour ever changes.

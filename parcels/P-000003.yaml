@@ -1,0 +1,34 @@
+id: P-000003
+title: "Record rejected tokens in the audit log"
+epic: E-0003
+ring: 0
+class: builder
+act: 9
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-kernel/src/kernel.rs
+  - kernel/crates/keep-kernel/src/audit.rs
+  - kernel/crates/keep-kernel/tests/audit_invalid_token.rs
+context:
+  - docs/adr/0003-everything-is-a-syscall.md
+accept:
+  - cargo test -p keep-kernel --test audit_invalid_token
+  - cargo test --workspace
+spec: |
+  Today a call with an invalid token returns `InvalidToken` and leaves no trace, because
+  there is no agent to attribute it to. A burst of them is exactly what an operator
+  wants to see.
+
+  Record each one as an audit entry attributed to the reserved id `AgentId(0)`, with
+  outcome `Denied { reason: "invalid token" }`. Make `AgentId(0)` impossible to spawn
+  (ids already start at 1; add a test that pins this). The summary is built the usual
+  redacted way.
+
+  Hooks are not run for these calls: a hook must never be handed a call from an
+  unauthenticated source as if it came from an agent.
+
+  Update the diagram and the "not audited" note in the `Kernel::syscall` doc comment.
+  Tests: a token from another kernel and a token of a revoked or unknown agent each
+  leave one entry; the chain verifies; hooks saw nothing.

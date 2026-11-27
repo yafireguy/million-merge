@@ -1,0 +1,6 @@
+id: E-0016
+title: "Eval suite"
+ring: 3
+subsystem: evals
+planned: 3000
+summary: "Cases that measure whether agents under Keep still get real work done."

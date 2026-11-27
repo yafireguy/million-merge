@@ -1,0 +1,42 @@
+id: P-000045
+title: "Example: a hook that enforces a call budget"
+epic: E-0017
+ring: 3
+class: builder
+act: 5
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-kernel/examples/call_budget_hook.rs
+context:
+  - docs/architecture.md
+  - kernel/crates/keep-kernel/src/lib.rs
+  - kernel/crates/keep-kernel/src/hooks.rs
+accept:
+  - cargo run -q -p keep-kernel --example call_budget_hook
+spec: |
+  Add `kernel/crates/keep-kernel/examples/call_budget_hook.rs`.
+
+  A runaway agent is a cost problem before it is anything else. Write a `Hook` that
+  gives each agent a fixed number of syscalls and vetoes every call after that. Hooks
+  take `&self`, so keep the counts in a `RefCell<BTreeMap<AgentId, u32>>`.
+
+  Also implement `post_syscall` to keep a tally of allowed, denied and failed calls per
+  agent.
+
+  Spawn two agents with a budget of five calls. Let one make eight calls and the other
+  three. Print the tallies. Assert that the first agent's sixth, seventh and eighth
+  calls were vetoed, that the second agent was unaffected, and that all eleven calls
+  are in the audit log.
+
+  What this practises: observing and limiting an agent from outside the model.
+
+  Rules for every example:
+
+  - One file, public API only, no new dependencies. It must pass
+    `cargo clippy --workspace --all-targets -- -D warnings`.
+  - Start with a `//!` comment that says in plain words what the reader will learn and
+    how to run it.
+  - `main` ends with assertions about what happened, so the example fails loudly if the
+    kernel's behaviour ever changes.

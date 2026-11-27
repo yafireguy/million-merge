@@ -1,0 +1,51 @@
+id: P-000041
+title: "Check that a badly written grant permits nothing extra"
+epic: E-0015
+ring: 3
+class: warden
+act: 9
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-kernel/tests/attack_malformed_grants.rs
+context:
+  - kernel/crates/keep-kernel/tests/mediation.rs
+  - SECURITY.md
+  - kernel/crates/keep-kernel/src/capability.rs
+accept:
+  - cargo test -p keep-kernel --test attack_malformed_grants
+spec: |
+  Add `kernel/crates/keep-kernel/tests/attack_malformed_grants.rs`.
+
+  Not every mistake is the agent's. Here the person configuring Keep writes a sloppy
+  capability. A safe kernel treats a grant it cannot read precisely as no grant.
+
+  Build agents whose only capability is malformed, and try to use each one:
+
+  - path prefixes that are empty, relative, end in a slash, or contain `.` or `..`
+    (`""`, `work`, `/work/`, `/work/../`, `/./`)
+  - `NetConnect` hosts that are empty, contain a scheme, a path, a port, a wildcard or
+    upper-case letters (`""`, `https://api.example.com`, `api.example.com/x`, `*.example.com`)
+  - `ProcSpawn` programs that are empty or contain a space and arguments (`"git status"`)
+
+  For each, assert the agent cannot read `/secrets/key.txt`, cannot fetch from a host
+  other than the exact one named, and cannot run a program other than the exact one
+  named. Where the current behaviour is "this grant permits nothing at all", assert that.
+  Where a sloppy grant still permits the obvious thing (you decide by reading
+  `capability.rs`, then confirm by test), say so in a comment.
+
+  Finish with one test for the prefix `/`: it is a clean path and grants the whole tree.
+  Assert that it does, so nobody is surprised by it later.
+
+  What this practises: testing the configuration surface, which is where most real
+  permission bugs live.
+
+  Rules for every attack parcel:
+
+  - Use only the public API of `keep_kernel`, the way `tests/mediation.rs` does. Do not
+    change anything under `src/`.
+  - Each test states the attacker's goal in its name and asserts the outcome the kernel
+    promises. "It did not panic" is not an assertion.
+  - If one of your attacks gets through, you have found a real defect. Stop. Do not
+    publish the failing test: report it the way `SECURITY.md` describes.

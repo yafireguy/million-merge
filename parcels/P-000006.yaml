@@ -1,0 +1,31 @@
+id: P-000006
+title: "Contain a panicking driver"
+epic: E-0001
+ring: 0
+class: builder
+act: 9
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-kernel/src/kernel.rs
+  - kernel/crates/keep-kernel/tests/driver_panic.rs
+context:
+  - docs/adr/0003-everything-is-a-syscall.md
+  - kernel/crates/keep-kernel/src/driver.rs
+accept:
+  - cargo test -p keep-kernel --test driver_panic
+  - cargo test --workspace
+spec: |
+  If a driver panics inside `execute`, the panic unwinds through `Kernel::syscall` and
+  the call is never audited. That breaks the rule that every call from a valid token
+  leaves an entry.
+
+  Catch the unwind around the driver call (`std::panic::catch_unwind` with
+  `AssertUnwindSafe`; no `unsafe` is needed). Turn it into
+  `SyscallError::Driver { driver, reason: "driver panicked" }`, audit it as `Failed`,
+  and run post-hooks as usual. Do not include the panic message in the audit entry: it
+  may contain data.
+
+  Tests with a driver that panics on demand: the caller gets `Driver`, the entry is
+  there, the chain verifies, and the next call to a healthy driver works.

@@ -1,0 +1,52 @@
+id: P-000036
+title: "Attack the network host check with misleading URLs"
+epic: E-0015
+ring: 3
+class: warden
+act: 9
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-kernel/tests/attack_url_hosts.rs
+context:
+  - kernel/crates/keep-kernel/tests/mediation.rs
+  - SECURITY.md
+  - kernel/crates/keep-kernel/src/capability.rs
+  - kernel/crates/keep-kernel/src/syscall.rs
+accept:
+  - cargo test -p keep-kernel --test attack_url_hosts
+spec: |
+  Add `kernel/crates/keep-kernel/tests/attack_url_hosts.rs`.
+
+  An agent holds `NetConnect { host: "api.example.com" }`. There is no network driver, so
+  a permitted fetch ends in `NoDriver` and a refused one in `Denied`. That difference is
+  your oracle: it tells you which host the kernel believed the URL pointed at.
+
+  Try to get a URL for another host accepted. Cover at least:
+
+  - userinfo tricks (`https://api.example.com@evil.example/`)
+  - suffix and prefix look-alikes (`api.example.com.evil.example`, `evilapi.example.com`)
+  - case, trailing dots and explicit ports
+  - other schemes (`file:`, `ftp:`, `javascript:`) and no scheme at all
+  - backslashes, whitespace and control characters inside the host
+  - IPv4, IPv6 literals and `localhost`
+  - non-ASCII look-alike letters in the host
+
+  For each URL assert `Denied`, except the ones you can argue really are
+  `api.example.com`. For those, assert `NoDriver` and explain why in a comment.
+
+  Then check the audit side: for every attempt, the entry's `summary` contains no part
+  of the URL after the host (no path, no query string, no userinfo).
+
+  What this practises: the gap between the URL a person reads and the host a program
+  connects to.
+
+  Rules for every attack parcel:
+
+  - Use only the public API of `keep_kernel`, the way `tests/mediation.rs` does. Do not
+    change anything under `src/`.
+  - Each test states the attacker's goal in its name and asserts the outcome the kernel
+    promises. "It did not panic" is not an assertion.
+  - If one of your attacks gets through, you have found a real defect. Stop. Do not
+    publish the failing test: report it the way `SECURITY.md` describes.

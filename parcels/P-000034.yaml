@@ -1,0 +1,39 @@
+id: P-000034
+title: "Write the glossary"
+epic: E-0018
+ring: 3
+class: scribe
+act: 1
+size: M
+state: open
+builder: null
+touches:
+  - docs/glossary.md
+context:
+  - docs/architecture.md
+  - docs/playing.md
+  - docs/adr/0003-everything-is-a-syscall.md
+  - docs/adr/0004-parcels.md
+accept:
+  - node tools/check-doc.mjs docs/glossary.md --min-words 500 --sections Agent,Harness,Tool,Context,Compaction,Hook,Capability,Syscall,Policy,Driver,Audit,Parcel,Epic,Ring,Gate,Injection,Eval,ADR,MCP
+spec: |
+  Write `docs/glossary.md`: the words a newcomer meets in this project, each explained in
+  two to four plain sentences.
+
+  One `##` heading per term, in this order: Agent, Harness, Tool, Context window,
+  Compaction, Hook, Capability, Syscall, Policy, Driver, Audit log, Parcel, Epic, Ring,
+  Gate, Injection (prompt injection), Eval, ADR, MCP.
+
+  For each term:
+  - Say what it is in general, as a developer who has never used an AI agent would need
+    to hear it.
+  - Then say what it means in Keep or in the game, with a relative link to the file or
+    document where the reader can see it.
+  - No circular definitions, and no term used before it is defined unless it links to
+    its own entry.
+
+  Accuracy matters more than polish. If the context files and the code disagree, the
+  code is right; say so in the pull request.
+
+  What this practises: checking an agent's fluent explanation against the source instead
+  of trusting it.

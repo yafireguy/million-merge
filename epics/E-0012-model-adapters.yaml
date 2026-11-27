@@ -1,0 +1,6 @@
+id: E-0012
+title: "Model adapters"
+ring: 2
+subsystem: drivers
+planned: 300
+summary: "One interface to many model providers, local and hosted."

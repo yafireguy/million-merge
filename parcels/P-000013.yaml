@@ -1,0 +1,26 @@
+id: P-000013
+title: "Give MemFs a size quota"
+epic: E-0009
+ring: 2
+class: builder
+act: 2
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-kernel/src/driver.rs
+  - kernel/crates/keep-kernel/tests/memfs_quota.rs
+context:
+  - kernel/crates/keep-kernel/src/driver.rs
+accept:
+  - cargo test -p keep-kernel --test memfs_quota
+  - cargo test --workspace
+spec: |
+  An agent with write access can fill memory until the process dies. Add
+  `MemFs::with_quota(max_total_bytes: usize)`. A write that would take the total above
+  the quota fails with a `Driver` error and changes nothing. Replacing a file counts the
+  difference, not the whole new size. `MemFs::new()` stays unlimited.
+
+  Tests: writing up to the quota exactly succeeds; one byte more fails and the old
+  contents survive; replacing a large file with a small one frees space; the failed
+  write is audited as `Failed`.

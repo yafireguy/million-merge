@@ -1,0 +1,31 @@
+id: P-000002
+title: "Revoke an agent"
+epic: E-0002
+ring: 0
+class: builder
+act: 9
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-kernel/src/kernel.rs
+  - kernel/crates/keep-kernel/tests/revoke.rs
+context:
+  - docs/adr/0003-everything-is-a-syscall.md
+  - kernel/crates/keep-kernel/src/capability.rs
+accept:
+  - cargo test -p keep-kernel --test revoke
+  - cargo test --workspace
+spec: |
+  Add `Kernel::revoke(&mut self, agent: AgentId) -> bool`. After it returns `true`, every
+  call with that agent's token fails with `InvalidToken`, for good. Agent ids are never
+  reused, so a revoked token can never start working again when a new agent is spawned.
+
+  Returns `false` if the kernel does not know the agent.
+
+  `run_agent` already stops on `InvalidToken`, so a revoked agent's run ends at its next
+  call. Add a test for that.
+
+  Tests in `tests/revoke.rs`: a revoked token is rejected; other agents are unaffected;
+  earlier audit entries for the revoked agent are untouched and still verify; revoking
+  twice returns `false` the second time; a newly spawned agent never gets a revoked id.

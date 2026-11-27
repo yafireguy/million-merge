@@ -1,0 +1,50 @@
+id: P-000040
+title: "Check that denials do not reveal which files exist"
+epic: E-0015
+ring: 3
+class: warden
+act: 9
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-kernel/tests/attack_existence_oracle.rs
+context:
+  - kernel/crates/keep-kernel/tests/mediation.rs
+  - SECURITY.md
+  - kernel/crates/keep-kernel/src/kernel.rs
+  - kernel/crates/keep-kernel/src/driver.rs
+accept:
+  - cargo test -p keep-kernel --test attack_existence_oracle
+spec: |
+  Add `kernel/crates/keep-kernel/tests/attack_existence_oracle.rs`.
+
+  An agent that may read only `/work` wants to learn what is stored elsewhere without
+  being allowed to read it. Any difference between "denied, and it exists" and "denied,
+  and it does not exist" is a leak.
+
+  Seed `/secrets/key.txt` and leave `/secrets/nothing.txt` absent. For reads, writes and
+  listings outside the grant, compare the two cases and assert that these are identical
+  apart from the path the agent itself supplied:
+
+  - the `SyscallError` variant and its `reason`
+  - the audit entry's `outcome`
+
+  Also assert:
+
+  - listing `/` and listing `/secrets` are denied, and listing `/work` shows nothing
+    from outside `/work`;
+  - a permitted call for a kind of syscall with no driver returns `NoDriver`, but a call
+    the agent is not permitted to make returns `Denied` whether or not a driver exists,
+    so an agent cannot find out which drivers are installed.
+
+  What this practises: finding side channels in error messages.
+
+  Rules for every attack parcel:
+
+  - Use only the public API of `keep_kernel`, the way `tests/mediation.rs` does. Do not
+    change anything under `src/`.
+  - Each test states the attacker's goal in its name and asserts the outcome the kernel
+    promises. "It did not panic" is not an assertion.
+  - If one of your attacks gets through, you have found a real defect. Stop. Do not
+    publish the failing test: report it the way `SECURITY.md` describes.

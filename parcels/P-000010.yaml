@@ -1,0 +1,36 @@
+id: P-000010
+title: "Make plug-in traits Send"
+epic: E-0006
+ring: 1
+class: builder
+act: 8
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-kernel/src/driver.rs
+  - kernel/crates/keep-kernel/src/hooks.rs
+  - kernel/crates/keep-kernel/src/policy.rs
+  - kernel/crates/keep-kernel/src/kernel.rs
+  - kernel/crates/keep-kernel/tests/send_bounds.rs
+context:
+  - kernel/crates/keep-kernel/src/kernel.rs
+  - kernel/crates/keep-kernel/src/hooks.rs
+accept:
+  - cargo test -p keep-kernel --test send_bounds
+  - cargo test --workspace
+spec: |
+  A scheduler that runs agents on more than one thread needs to move a `Kernel` between
+  threads. Today `Kernel` is not `Send`, because `Box<dyn Driver>`, `Box<dyn Hook>`,
+  `Box<dyn Policy>` and `Box<dyn Approver>` carry no such promise.
+
+  Add `Send` as a supertrait of all four. Hooks that keep state will have to move from
+  `Cell`/`RefCell` to `Mutex` or atomics; update the doc comment on `Hook` to say so, and
+  update any test hook that no longer compiles without changing what it asserts.
+
+  Add `tests/send_bounds.rs` with a compile-time check (`fn assert_send<T: Send>() {}`)
+  for `Kernel`, and one test that builds a kernel, moves it into `std::thread::spawn`,
+  makes a call there and returns the audit log.
+
+  Do not add `Sync`. One kernel is driven by one thread at a time; sharing is a later
+  decision and needs its own ADR.

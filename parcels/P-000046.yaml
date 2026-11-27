@@ -1,0 +1,43 @@
+id: P-000046
+title: "Example: export an audit log and catch an edit"
+epic: E-0017
+ring: 3
+class: builder
+act: 5
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-kernel/examples/verify_audit_export.rs
+context:
+  - docs/architecture.md
+  - kernel/crates/keep-kernel/src/lib.rs
+  - kernel/crates/keep-kernel/src/audit.rs
+accept:
+  - cargo run -q -p keep-kernel --example verify_audit_export
+spec: |
+  Add `kernel/crates/keep-kernel/examples/verify_audit_export.rs`.
+
+  Make a kernel perform six calls, some allowed and some denied. Export the log with
+  `to_json_lines()` and save the head hash.
+
+  Then play the dishonest operator, three times, each on a fresh copy of the export:
+
+  1. change a `denied` outcome into `allowed` by editing the text;
+  2. delete one line from the middle;
+  3. delete the last line.
+
+  For each, print what `from_json_lines()` or `verify_chain` reports. Assert that 1 and
+  2 are refused with the correct sequence number. Assert that 3 loads without error, and
+  is only caught by comparing against the saved head. Print one sentence explaining why.
+
+  What this practises: understanding exactly what a hash chain proves and what it does not.
+
+  Rules for every example:
+
+  - One file, public API only, no new dependencies. It must pass
+    `cargo clippy --workspace --all-targets -- -D warnings`.
+  - Start with a `//!` comment that says in plain words what the reader will learn and
+    how to run it.
+  - `main` ends with assertions about what happened, so the example fails loudly if the
+    kernel's behaviour ever changes.

@@ -1,0 +1,35 @@
+id: P-000001
+title: "Enforce a per-agent syscall budget"
+epic: E-0001
+ring: 0
+class: builder
+act: 9
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-kernel/src/kernel.rs
+  - kernel/crates/keep-kernel/src/syscall.rs
+  - kernel/crates/keep-kernel/tests/budget.rs
+context:
+  - docs/adr/0003-everything-is-a-syscall.md
+  - kernel/crates/keep-kernel/src/capability.rs
+accept:
+  - cargo test -p keep-kernel --test budget
+  - cargo test --workspace
+spec: |
+  `SyscallError::BudgetExhausted` is reserved but nothing returns it. Make it real.
+
+  Add `Kernel::spawn_agent_with_budget(name, caps, max_calls: u64) -> Token`. `spawn_agent`
+  keeps meaning "no limit". Every call from a valid token counts against the budget,
+  whether it is allowed, denied or fails: a denied call still costs the kernel work, and
+  an agent must not be able to probe for free.
+
+  When the budget is used up, the call is refused with `BudgetExhausted` before hooks,
+  capabilities or policy are consulted, and that refusal is audited as `Denied`.
+
+  Tests in `tests/budget.rs`: the limit is exact; denied calls count; one agent's budget
+  does not affect another's; a budget of zero permits nothing; every refusal is in the
+  audit log and the chain verifies.
+
+  Do not make the budget something an agent can read or change through a syscall.

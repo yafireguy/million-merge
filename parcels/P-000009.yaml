@@ -1,0 +1,33 @@
+id: P-000009
+title: "Count the tokens in a transcript"
+epic: E-0005
+ring: 1
+class: builder
+act: 4
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-kernel/src/agent.rs
+  - kernel/crates/keep-kernel/src/lib.rs
+  - kernel/crates/keep-kernel/tests/transcript_tokens.rs
+context:
+  - kernel/crates/keep-kernel/src/agent.rs
+accept:
+  - cargo test -p keep-kernel --test transcript_tokens
+  - cargo test --workspace
+spec: |
+  Context is a budget, and a budget needs a meter. Add an estimate that is cheap, has no
+  dependencies and is honest about being an estimate.
+
+  Add a trait `TokenCounter { fn count(&self, text: &str) -> usize }` and one
+  implementation, `ApproxTokens`, that counts one token per four characters, rounded up,
+  plus four per message for role and framing. Add
+  `transcript_tokens(counter: &dyn TokenCounter, transcript: &[Message]) -> usize` and a
+  `tokens` field on `RunReport` filled in with `ApproxTokens`.
+
+  The doc comment must say plainly that real tokenisers differ by model and that this
+  number is for budgeting, not billing.
+
+  Tests: empty transcript is zero; the count grows with every message; a transcript of
+  known size gives a known number; non-ASCII text does not panic.

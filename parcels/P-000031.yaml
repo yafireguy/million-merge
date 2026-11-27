@@ -1,0 +1,39 @@
+id: P-000031
+title: "Write the parcel guide for Codex CLI"
+epic: E-0018
+ring: 3
+class: scribe
+act: 3
+size: S
+state: open
+builder: null
+touches:
+  - docs/agents/codex-cli.md
+context:
+  - docs/playing.md
+  - AGENTS.md
+accept:
+  - node tools/check-doc.mjs docs/agents/codex-cli.md --min-words 300 --sections Setup,Briefing,Verifying,Pitfalls
+spec: |
+  Write `docs/agents/codex-cli.md`: how to complete a parcel using Codex CLI.
+
+  Write only from your own use of Codex CLI on this repository. A guide written from the
+  tool's marketing page helps nobody.
+
+  The guide has a level-1 title and these four sections:
+
+  - **Setup**: what a player needs before starting. Link to the official install page
+    instead of copying its steps. Say how the tool picks up `AGENTS.md`, or what to do
+    if it does not.
+  - **Briefing**: the exact first prompt you would give for a parcel, and why. Show how
+    to keep the context to the parcel's `context` and `touches` files.
+  - **Verifying**: how to make the tool run the parcel's `accept` commands and the full
+    checks, and how you review its diff before opening the pull request.
+  - **Pitfalls**: two or three specific things this tool gets wrong on this repository
+    and how you caught them.
+
+  Do not include prices, model names or benchmark claims. They go stale. Keep it under
+  two screens. Link to other docs with relative links.
+
+  What this practises: turning your own working habits with a harness into instructions
+  another person can follow.

@@ -1,0 +1,6 @@
+id: E-0002
+title: "Capability tokens and policy engine"
+ring: 0
+subsystem: security
+planned: 160
+summary: "Unforgeable grants, and the engine that decides allow, deny or ask for every call."

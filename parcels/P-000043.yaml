@@ -1,0 +1,40 @@
+id: P-000043
+title: "Example: ask a human before every write"
+epic: E-0017
+ring: 3
+class: builder
+act: 3
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-kernel/examples/ask_before_write.rs
+context:
+  - docs/architecture.md
+  - kernel/crates/keep-kernel/src/lib.rs
+  - kernel/crates/keep-kernel/src/policy.rs
+accept:
+  - cargo run -q -p keep-kernel --example ask_before_write
+spec: |
+  Add `kernel/crates/keep-kernel/examples/ask_before_write.rs`.
+
+  Coding agents ask before they edit. Build that. Write a `Policy` that wraps
+  `CapabilityPolicy`: anything the capabilities deny stays denied, reads are allowed,
+  and a write the capabilities would allow becomes `Decision::Ask`. Write an `Approver`
+  that stands in for a person: it approves writes under `/work/drafts` and refuses the
+  rest.
+
+  Show four calls and print the outcome of each: a read, an approved write, a refused
+  write, and a write outside the agent's capabilities. Assert that the last one is
+  denied without the approver being asked (count the approver's calls with a `Cell`).
+
+  What this practises: the three-way decision behind every permission prompt.
+
+  Rules for every example:
+
+  - One file, public API only, no new dependencies. It must pass
+    `cargo clippy --workspace --all-targets -- -D warnings`.
+  - Start with a `//!` comment that says in plain words what the reader will learn and
+    how to run it.
+  - `main` ends with assertions about what happened, so the example fails loudly if the
+    kernel's behaviour ever changes.

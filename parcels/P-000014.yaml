@@ -1,0 +1,35 @@
+id: P-000014
+title: "Define the tool-call wire format for syscalls"
+epic: E-0012
+ring: 2
+class: builder
+act: 2
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-kernel/src/syscall.rs
+  - kernel/crates/keep-kernel/tests/tool_call_format.rs
+context:
+  - kernel/crates/keep-kernel/src/syscall.rs
+  - kernel/crates/keep-kernel/src/agent.rs
+accept:
+  - cargo test -p keep-kernel --test tool_call_format
+  - cargo test --workspace
+spec: |
+  A real model answers with JSON, not with a Rust enum. Define the one JSON shape Keep
+  accepts for a tool call, so every model adapter parses the same thing.
+
+  Add `Syscall::from_tool_call(json: &str) -> Result<Syscall, ToolCallError>` and
+  `Syscall::tool_schema() -> serde_json::Value`. The shape is
+  `{"tool": "fs.read", "args": {"path": "/work/a.txt"}}`, using the names from
+  `Syscall::name`. File data for `fs.write` is a UTF-8 string under `args.text`.
+
+  Parsing is strict, because this is where model output first meets the kernel: an
+  unknown tool, a missing or extra argument, a wrong type or trailing text after the
+  object are all errors that say what was wrong. Do not derive `Deserialize` on
+  `Syscall` itself; keep the wire format separate from the internal type.
+
+  `tool_schema` returns a JSON Schema list a model API can be given as its tool
+  definitions. Tests: a round trip for every variant, each strictness rule, and that
+  every `Syscall::name` appears in the schema.

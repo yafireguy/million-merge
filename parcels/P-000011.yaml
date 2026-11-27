@@ -1,0 +1,36 @@
+id: P-000011
+title: "Add an fs.delete syscall"
+epic: E-0009
+ring: 2
+class: builder
+act: 2
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-kernel/src/syscall.rs
+  - kernel/crates/keep-kernel/src/capability.rs
+  - kernel/crates/keep-kernel/src/driver.rs
+  - kernel/crates/keep-kernel/src/agent.rs
+  - kernel/crates/keep-kernel/tests/fs_delete.rs
+context:
+  - docs/adr/0003-everything-is-a-syscall.md
+  - kernel/crates/keep-kernel/src/syscall.rs
+  - kernel/crates/keep-kernel/src/capability.rs
+accept:
+  - cargo test -p keep-kernel --test fs_delete
+  - cargo test --workspace
+spec: |
+  Add the first new syscall since the skeleton, end to end. Every match on `Syscall` is
+  exhaustive, so the compiler will show you each place that needs a decision.
+
+  - `Syscall::FsDelete { path }`, name `fs.delete`, summary with the path only.
+  - `SyscallOutput::FsDelete { existed: bool }`.
+  - A separate `Capability::FsDelete { prefix }`. Being allowed to write does not imply
+    being allowed to delete: destructive actions get their own grant.
+  - `MemFs` deletes exactly one file. Deleting a path that has files beneath it but is
+    not itself a file is an error, not a recursive delete.
+
+  Tests in `tests/fs_delete.rs`: granted and denied cases; write access alone is not
+  enough; unclean paths are denied; a sibling with a longer name is untouched; the
+  audit entry is present for every case.

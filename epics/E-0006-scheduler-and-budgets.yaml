@@ -1,0 +1,6 @@
+id: E-0006
+title: "Scheduler and budgets"
+ring: 1
+subsystem: scheduler
+planned: 300
+summary: "Runs many agents fairly under limits on steps, tokens, time and money."

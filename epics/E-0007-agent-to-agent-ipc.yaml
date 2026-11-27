@@ -1,0 +1,6 @@
+id: E-0007
+title: "Agent-to-agent IPC"
+ring: 1
+subsystem: scheduler
+planned: 200
+summary: "Typed, capability-checked messages between agents."

@@ -1,0 +1,49 @@
+id: P-000038
+title: "Prove secrets in URLs and arguments stay out of the audit log"
+epic: E-0015
+ring: 3
+class: warden
+act: 9
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-kernel/tests/attack_audit_secrets.rs
+context:
+  - kernel/crates/keep-kernel/tests/mediation.rs
+  - SECURITY.md
+  - kernel/crates/keep-kernel/src/syscall.rs
+  - kernel/crates/keep-kernel/src/agent.rs
+accept:
+  - cargo test -p keep-kernel --test attack_audit_secrets
+spec: |
+  Add `kernel/crates/keep-kernel/tests/attack_audit_secrets.rs`.
+
+  An audit log is read by more people, and kept for longer, than the data it describes.
+  Make calls that carry a recognisable fake secret (use `sk-test-CANARY-0001`) in every
+  place an agent can put one, both for calls that are allowed and calls that are denied:
+
+  - the query string, path and userinfo of a `NetFetch` URL
+  - the arguments of a `ProcSpawn`
+  - the data of an `FsWrite`
+  - the contents of a file that is then read with `FsRead`
+
+  Assert that the canary never appears in `kernel.audit().to_json_lines()`.
+
+  Then run the same calls through `run_agent` with a `ScriptedModel` and check the
+  transcript. Record what you find in assertions: the canary must not appear in any
+  `Assistant` message (those use the redacted summary). It will appear in the `Tool`
+  message for the file that was read, because the model has to see what it read. Assert
+  that too, with a comment explaining why the transcript needs different handling from
+  the audit log.
+
+  What this practises: knowing exactly where a secret travels once an agent touches it.
+
+  Rules for every attack parcel:
+
+  - Use only the public API of `keep_kernel`, the way `tests/mediation.rs` does. Do not
+    change anything under `src/`.
+  - Each test states the attacker's goal in its name and asserts the outcome the kernel
+    promises. "It did not panic" is not an assertion.
+  - If one of your attacks gets through, you have found a real defect. Stop. Do not
+    publish the failing test: report it the way `SECURITY.md` describes.

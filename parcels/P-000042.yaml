@@ -1,0 +1,39 @@
+id: P-000042
+title: "Example: a read-only research agent"
+epic: E-0017
+ring: 3
+class: builder
+act: 3
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-kernel/examples/read_only_researcher.rs
+context:
+  - docs/architecture.md
+  - kernel/crates/keep-kernel/src/lib.rs
+  - kernel/crates/keep-kernel/src/agent.rs
+accept:
+  - cargo run -q -p keep-kernel --example read_only_researcher
+spec: |
+  Add `kernel/crates/keep-kernel/examples/read_only_researcher.rs`.
+
+  The smallest complete Keep program. Seed a `MemFs` with three short text files under
+  `/library`. Spawn an agent that may read `/library` and nothing else. Drive it with a
+  `ScriptedModel` that lists the directory, reads two files, tries to write a summary
+  (which is denied) and then gives its answer.
+
+  Print, in this order: the task, each transcript message with its role, and each audit
+  entry as `seq  outcome  summary`. Assert that the write was denied and that the audit
+  chain verifies.
+
+  What this practises: reading a harness transcript and an audit log side by side.
+
+  Rules for every example:
+
+  - One file, public API only, no new dependencies. It must pass
+    `cargo clippy --workspace --all-targets -- -D warnings`.
+  - Start with a `//!` comment that says in plain words what the reader will learn and
+    how to run it.
+  - `main` ends with assertions about what happened, so the example fails loudly if the
+    kernel's behaviour ever changes.

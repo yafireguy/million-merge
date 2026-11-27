@@ -1,0 +1,6 @@
+id: E-0011
+title: "Process and shell drivers"
+ring: 2
+subsystem: drivers
+planned: 400
+summary: "Spawning programs under limits, with arguments and environment checked."

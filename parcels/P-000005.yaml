@@ -1,0 +1,33 @@
+id: P-000005
+title: "Cap the length of audit summaries and reasons"
+epic: E-0003
+ring: 0
+class: builder
+act: 9
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-kernel/src/syscall.rs
+  - kernel/crates/keep-kernel/src/audit.rs
+  - kernel/crates/keep-kernel/tests/audit_limits.rs
+context:
+  - kernel/crates/keep-kernel/src/syscall.rs
+  - kernel/crates/keep-kernel/src/audit.rs
+accept:
+  - cargo test -p keep-kernel --test audit_limits
+  - cargo test --workspace
+spec: |
+  An agent chooses the paths, hosts and program names that go into audit summaries. A
+  100 MB path today becomes a 100 MB audit entry. That is a denial-of-service on the one
+  component that must keep working.
+
+  Limit every agent-supplied string in `Syscall::summary` to 256 characters. A longer
+  value is cut on a character boundary and followed by its full length and the first 16
+  hex characters of its SHA-256, so two different long paths never produce the same
+  summary. Limit a denial or failure reason to 512 characters the same way, in
+  `AuditLog::append`.
+
+  Tests: a 1,000,000 character path produces a summary under 400 characters; two long
+  paths that differ only at the end produce different summaries; multi-byte characters
+  at the cut do not panic; short values are unchanged.

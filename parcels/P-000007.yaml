@@ -1,0 +1,29 @@
+id: P-000007
+title: "Record which hook vetoed a call"
+epic: E-0004
+ring: 1
+class: builder
+act: 5
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-kernel/src/hooks.rs
+  - kernel/crates/keep-kernel/src/kernel.rs
+  - kernel/crates/keep-kernel/tests/mediation.rs
+context:
+  - kernel/crates/keep-kernel/src/hooks.rs
+  - kernel/crates/keep-kernel/src/kernel.rs
+accept:
+  - cargo test -p keep-kernel --test mediation
+  - cargo test --workspace
+spec: |
+  A veto is audited as `vetoed by hook: <reason>`. With five hooks installed, nobody can
+  tell which one objected.
+
+  Add `fn name(&self) -> &str` to the `Hook` trait with a default of `"unnamed"`. Include
+  it in the denial: `vetoed by hook <name>: <reason>`. Write the name with `{:?}` so a
+  hook name cannot forge log structure.
+
+  Extend the existing hook tests in `tests/mediation.rs`: with two named hooks, the
+  audit entry names the one that vetoed. Do not weaken or remove any existing assertion.

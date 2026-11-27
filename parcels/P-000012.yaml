@@ -1,0 +1,31 @@
+id: P-000012
+title: "Limit schemes and ports on network grants"
+epic: E-0010
+ring: 2
+class: builder
+act: 9
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-kernel/src/capability.rs
+  - kernel/crates/keep-kernel/tests/net_grants.rs
+context:
+  - kernel/crates/keep-kernel/src/capability.rs
+  - kernel/crates/keep-kernel/src/syscall.rs
+accept:
+  - cargo test -p keep-kernel --test net_grants
+  - cargo test --workspace
+spec: |
+  `NetConnect { host }` grants every scheme and port on that host. An agent allowed to
+  call an HTTPS API can also reach the plain-HTTP admin port next to it.
+
+  Change the grant to `NetConnect { host, port: u16, tls: bool }`. A URL is covered only
+  if its host matches exactly, its scheme matches `tls` (`https` for true, `http` for
+  false) and its port, explicit or the scheme's default, equals `port`. Anything
+  `url_host` cannot parse stays denied. Add `url_port` next to `url_host`.
+
+  Update the existing unit tests and boot checks that build a `NetConnect` so they keep
+  asserting what they assert today. Add `tests/net_grants.rs`: default ports, explicit
+  ports, wrong scheme, port 0, a port above 65535, a non-numeric port, and a URL with
+  two colons in the authority.

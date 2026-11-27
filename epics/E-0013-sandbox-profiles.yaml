@@ -1,0 +1,6 @@
+id: E-0013
+title: "Sandbox profiles"
+ring: 2
+subsystem: sandbox
+planned: 600
+summary: "Operating-system isolation on Linux, macOS and containers, built on existing primitives."

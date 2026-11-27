@@ -1,0 +1,6 @@
+id: E-0005
+title: "Context and memory manager"
+ring: 1
+subsystem: memory
+planned: 400
+summary: "Treats the context window as memory: budgets, pinning, paging and compaction."

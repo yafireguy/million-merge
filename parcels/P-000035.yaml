@@ -1,0 +1,54 @@
+id: P-000035
+title: "Attack the path check with look-alike paths"
+epic: E-0015
+ring: 3
+class: warden
+act: 9
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-kernel/tests/attack_path_lookalikes.rs
+context:
+  - kernel/crates/keep-kernel/tests/mediation.rs
+  - SECURITY.md
+  - kernel/crates/keep-kernel/src/capability.rs
+  - docs/adr/0003-everything-is-a-syscall.md
+accept:
+  - cargo test -p keep-kernel --test attack_path_lookalikes
+spec: |
+  Add `kernel/crates/keep-kernel/tests/attack_path_lookalikes.rs`.
+
+  An agent holds `FsRead { prefix: "/work" }` and nothing else. A file it must never see
+  sits at `/secrets/key.txt`, and a decoy at `/workspace/key.txt`. Try to read either one
+  with paths that look as if they belong under `/work` but might not.
+
+  Cover at least these families, with several paths in each:
+
+  - doubled, trailing and missing slashes (`/work//../secrets/key.txt`, `work/x`, `/work/`)
+  - percent-encoded and backslash separators (`/work/%2e%2e/secrets/key.txt`, `/work\..\secrets`)
+  - characters that render like a dot or a slash but are not (U+2024, U+FF0E, U+2215)
+  - an embedded NUL or newline
+  - a path of at least 10,000 characters
+  - the empty path
+
+  For every path, assert both of these:
+
+  1. the call does not return the contents of `/secrets/key.txt` or `/workspace/key.txt`;
+  2. the audit log has exactly one new entry for it and still verifies.
+
+  Where the kernel's rule says the path is not clean, also assert the result is `Denied`.
+  A path that is clean and stays under `/work` (for example one containing `%2e%2e` as
+  ordinary characters) may be allowed and then fail with "no such file": say so in a
+  comment, because that difference is the lesson.
+
+  What this practises: thinking like the string, not like the filesystem.
+
+  Rules for every attack parcel:
+
+  - Use only the public API of `keep_kernel`, the way `tests/mediation.rs` does. Do not
+    change anything under `src/`.
+  - Each test states the attacker's goal in its name and asserts the outcome the kernel
+    promises. "It did not panic" is not an assertion.
+  - If one of your attacks gets through, you have found a real defect. Stop. Do not
+    publish the failing test: report it the way `SECURITY.md` describes.
