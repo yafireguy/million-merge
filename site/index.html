@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Million Merge</title>
+  <meta name="description" content="A free game that turns developers into agentic engineers. Every quest you clear is a real, tested, merged contribution to Keep, a security-first OS for AI agents.">
+  <meta name="theme-color" content="#0a0c11">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0c11'/%3E%3Crect x='6' y='6' width='20' height='20' fill='none' stroke='%23ffb347' stroke-width='2'/%3E%3Crect x='13' y='13' width='6' height='6' fill='%23ffb347'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/tokens.css">
+  <link rel="stylesheet" href="assets/map.css">
+</head>
+<body>
+  <a class="skip-link" href="#map">Skip to the map</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="wordmark" href="./" aria-label="The Million Merge, home">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="18" height="18"/><rect x="8" y="8" width="8" height="8"/><rect x="11" y="11" width="2" height="2" fill="currentColor"/></svg>
+        <span>The Million Merge</span>
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="#map">Map</a>
+        <a href="yard/">The Yard</a>
+        <a href="https://github.com/yafireguy/million-merge/blob/main/docs/playing.md">How to play</a>
+        <a href="https://github.com/yafireguy/million-merge">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div id="load-error" class="wrap" hidden>
+      <div class="error-state" role="alert">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></svg>
+        <div>
+          <strong>The live map could not be loaded.</strong>
+          <p id="load-error-detail">Check your connection and try again.</p>
+        </div>
+        <button class="btn" type="button" id="retry">Try again</button>
+      </div>
+    </div>
+
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap hero-inner">
+        <p class="eyebrow">Building Keep, a security-first OS for AI agents</p>
+        <h1 id="hero-title" class="sr-only">The Million Merge</h1>
+        <div class="counter" aria-live="polite">
+          <p class="counter-figure"><span class="counter-value" id="count-merged">0</span><span class="counter-goal"> / <span id="count-goal">1,000,000</span></span></p>
+          <p class="counter-label">Bricks merged</p>
+        </div>
+        <p class="pitch">A free game that turns developers into agentic engineers. Every quest you clear is a real, tested, merged contribution.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="yard/">Enter the Yard
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+          <a class="btn" href="https://github.com/yafireguy/million-merge/blob/main/docs/playing.md">Claim a brick</a>
+        </div>
+        <dl class="stat-row" id="stat-row">
+          <div class="stat"><dt><span class="dot dot-open"></span>Open</dt><dd id="stat-open">0</dd></div>
+          <div class="stat"><dt><span class="dot dot-claimed"></span>Claimed</dt><dd id="stat-claimed">0</dd></div>
+          <div class="stat"><dt><span class="dot dot-review"></span>In review</dt><dd id="stat-review">0</dd></div>
+          <div class="stat"><dt><span class="dot dot-merged"></span>Merged</dt><dd id="stat-merged">0</dd></div>
+          <div class="stat"><dt><span class="dot dot-planned"></span>Planned</dt><dd id="stat-planned">0</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="section" id="map" aria-labelledby="map-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">The map</p>
+          <h2 id="map-title">The castle, one brick at a time</h2>
+          <p class="lede">A million cells in four rings. Every parcel owns one cell. Drag to pan, pinch or hold Ctrl and scroll to zoom, and select a brick for its details.</p>
+        </div>
+
+        <div class="map-toolbar" role="toolbar" aria-label="Map controls">
+          <div class="toolbar-group">
+            <button class="btn btn-sm" type="button" id="btn-site">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
+              Go to the building site
+            </button>
+            <button class="btn btn-sm" type="button" id="btn-reset">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+              Reset view
+            </button>
+          </div>
+          <div class="toolbar-group">
+            <button class="btn btn-sm btn-icon" type="button" id="btn-out" aria-label="Zoom out">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 12h14"/></svg>
+            </button>
+            <button class="btn btn-sm btn-icon" type="button" id="btn-in" aria-label="Zoom in">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="map-stage" id="map-stage">
+          <canvas id="map-canvas" tabindex="0"
+            aria-label="Map of the castle: a 1,000 by 1,000 grid in four rings, one cell per parcel. Use the arrow keys to pan, plus and minus to zoom, and zero to reset."
+            aria-describedby="map-summary"></canvas>
+          <div class="map-tip" id="map-tip" role="tooltip" hidden></div>
+          <aside class="map-panel" id="map-panel" aria-label="Brick details" hidden>
+            <button class="panel-close" type="button" id="panel-close" aria-label="Close details">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+            <div id="panel-body"></div>
+          </aside>
+          <div class="map-loading" id="map-loading">Loading the map</div>
+        </div>
+        <p class="sr-only" id="map-summary">The map is loading.</p>
+
+        <div class="legend" aria-label="Legend">
+          <ul class="legend-states" id="legend-states"></ul>
+          <div class="legend-subs">
+            <p class="legend-title">Subsystems <span class="legend-hint">Select one to highlight its districts</span></p>
+            <ul id="legend-subs"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="boot" aria-labelledby="boot-title">
+      <div class="wrap two-col">
+        <div class="section-head">
+          <p class="eyebrow">Readiness</p>
+          <h2 id="boot-title">Can it boot yet?</h2>
+          <p class="lede">Each line is a real test run against the kernel in CI. A check turns green only when the code on the main branch passes it.</p>
+          <p class="boot-summary" id="boot-summary"></p>
+        </div>
+        <div class="card boot-card">
+          <ul class="boot-list" id="boot-list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="epics" aria-labelledby="epics-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">The plan</p>
+          <h2 id="epics-title">Epics</h2>
+          <p class="lede">Each epic reserves a district of the castle. Bricks appear as parcels are specified, and light up as they merge.</p>
+        </div>
+        <div id="epic-groups"></div>
+      </div>
+    </section>
+
+    <section class="section" id="recent" aria-labelledby="recent-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Latest</p>
+          <h2 id="recent-title">Recent merges</h2>
+        </div>
+        <div class="card recent-card" id="recent-card"></div>
+      </div>
+    </section>
+
+    <section class="section" id="how" aria-labelledby="how-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">The loop</p>
+          <h2 id="how-title">How it works</h2>
+        </div>
+        <ol class="steps">
+          <li class="step"><span class="step-num">01</span><h3>Claim</h3><p>Pick an open brick on the map and open a draft pull request titled with its parcel id.</p></li>
+          <li class="step"><span class="step-num">02</span><h3>Brief your agent</h3><p>Hand your coding agent the parcel. It reads the spec, proposes a plan and waits for your go-ahead.</p></li>
+          <li class="step"><span class="step-num">03</span><h3>Pass the Gate</h3><p>CI checks scope, size and tests. Nothing outside the parcel may change.</p></li>
+          <li class="step"><span class="step-num">04</span><h3>Get reviewed</h3><p>Mark the pull request ready. A maintainer reviews it, and you explain your work.</p></li>
+          <li class="step"><span class="step-num">05</span><h3>Merge</h3><p>Your brick lights up on the map and your name goes on the parcel for good.</p></li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p>Keep is security-first and attacked in public. It has not been independently audited.</p>
+      <p class="footer-links">
+        <span>Apache-2.0</span>
+        <a href="https://github.com/yafireguy/million-merge">github.com/yafireguy/million-merge</a>
+      </p>
+    </div>
+  </footer>
+
+  <noscript><p class="wrap noscript">The live map needs JavaScript. The project lives on <a href="https://github.com/yafireguy/million-merge">GitHub</a>.</p></noscript>
+  <script type="module" src="assets/map.js"></script>
+</body>
+</html>
