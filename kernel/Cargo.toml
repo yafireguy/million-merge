@@ -1,0 +1,17 @@
+[workspace]
+resolver = "2"
+members = ["crates/keep-kernel", "crates/keep-cli"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+
+# One place to pin versions. The kernel is the trusted core, so the list is
+# short on purpose: every dependency here is code that every agent action
+# passes through.
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+thiserror = "2"
