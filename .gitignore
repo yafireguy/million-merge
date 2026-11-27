@@ -1,0 +1,8 @@
+# Private planning notes. Never published.
+internal/
+
+# Build output
+kernel/target/
+node_modules/
+site/data/map.json
+.DS_Store

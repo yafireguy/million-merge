@@ -1,0 +1,69 @@
+# The Million Merge
+
+**A free game that turns developers into agentic engineers. Every quest you clear is a real, tested, merged contribution to Keep, a security-first operating layer for AI agents. The goal is one million merges.**
+
+Software development has changed. The job is less about typing code and more about directing agents that type it: giving them context, limits, tests and review. You can watch thirty hours of video about that, or you can do it for real, in public, on a project that needs the work.
+
+## How it works
+
+1. **Play the Yard.** Ten short levels in your browser. Build an agent loop, give it a tool, watch it wreck a folder, then build the permissions, hooks and context management that stop it. No account, no API key, no cost.
+2. **Claim a parcel.** A parcel is a small, fully specified piece of Keep with tests that define done. Open a draft pull request and it is yours.
+3. **Brief your agent.** Use whatever AI coding tool you already have. The parcel tells you exactly what context to give it.
+4. **Pass the Gate.** CI checks that you changed only what the parcel allows and that its tests pass.
+5. **Get reviewed and merge.** Two other players review your work. When it merges, your brick lights up on the public map with your name on it.
+
+Start here: [docs/playing.md](docs/playing.md).
+
+## What you are building
+
+**Keep** is an operating layer that stands between AI agents and everything they can damage. Every action an agent takes is a checked call: it carries an unforgeable capability token, is decided by policy, is executed by a sandboxed driver, and is written to a tamper-evident log.
+
+The castle has four rings. Your record decides how far in you may work.
+
+| Ring | Name | What lives there |
+|---|---|---|
+| 3 | The Yard | Example agents, docs, translations, eval cases, the attack corpus, tutorial levels |
+| 2 | Outer Ward | Drivers for tools and MCP servers, model adapters, sandbox profiles |
+| 1 | Inner Ward | Context and memory manager, scheduler and budgets, agent messaging, the hook bus |
+| 0 | The Keep | Supervisor loop, capability checker, policy engine, audit log |
+
+The decisions behind the design are in [docs/adr](docs/adr/README.md). Read ADR-0003 first.
+
+## Where the project is
+
+This is the very beginning. Being honest about that matters more than sounding impressive.
+
+**Works today**
+
+- A kernel skeleton in Rust: capability tokens, default-deny policy, a hash-chained audit log, hooks that can veto, an in-memory filesystem driver, and a supervisor loop driven by a scripted mock model. Run `cargo run -p keep-cli -- demo` in `kernel/`.
+- The Yard: ten tutorial levels.
+- The parcel format, the Gate, and the map builder.
+
+**Does not exist yet**
+
+- Any driver that touches the real host: files, network, processes.
+- The WASM driver host, operating-system sandboxing, multi-agent scheduling, context paging.
+- A connection to a real model. Everything runs against mocks.
+
+**Keep is not secure.** It is security-first and will be attacked in public every week, with the results kept in this repository. It has not been independently audited. Do not use it to protect anything real.
+
+## Repository map
+
+```
+docs/adr/     Architecture decision records
+docs/         How to play, how the pieces fit
+epics/        Areas of work, each reserving bricks on the map
+parcels/      The units of work. One file, one brick
+map/          The permanent ledger of who owns which cell
+kernel/       Keep itself (Rust)
+site/         The public map and the Yard (static site)
+tools/        The Gate: validation, scope checks, map builder
+```
+
+## Using an AI agent here
+
+Expected and encouraged. [AGENTS.md](AGENTS.md) is written for your agent; most tools read it automatically. You are the author of what you submit and you must be able to explain it in review.
+
+## Licence
+
+[Apache-2.0](LICENSE). Contributions are accepted under the Developer Certificate of Origin: sign your commits with `git commit -s`. See [CONTRIBUTING.md](CONTRIBUTING.md).
