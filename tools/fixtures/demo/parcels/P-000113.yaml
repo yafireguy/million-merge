@@ -1,0 +1,14 @@
+id: P-000113
+title: "Fixture parcel 113 for E-0015"
+epic: E-0015
+ring: 3
+class: scribe
+act: 4
+size: S
+state: open
+builder: null
+touches: []
+context: []
+accept: []
+spec: |
+  Fixture.

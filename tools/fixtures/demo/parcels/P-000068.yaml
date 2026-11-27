@@ -1,0 +1,15 @@
+id: P-000068
+title: "Fixture parcel 68 for E-0004"
+epic: E-0004
+ring: 1
+class: scribe
+act: 9
+size: M
+state: merged
+builder: grace-h
+mergedAt: "2026-10-31T15:00:00.000Z"
+touches: []
+context: []
+accept: []
+spec: |
+  Fixture.

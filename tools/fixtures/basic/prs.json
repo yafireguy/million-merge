@@ -1,0 +1,23 @@
+[
+  {
+    "number": 1,
+    "title": "P-000001: Do the thing",
+    "draft": true,
+    "user": "octocat",
+    "url": "https://github.com/yafireguy/million-merge/pull/1"
+  },
+  {
+    "number": 2,
+    "title": "P-000002: Do another",
+    "draft": false,
+    "user": "ada-l",
+    "url": "https://github.com/yafireguy/million-merge/pull/2"
+  },
+  {
+    "number": 3,
+    "title": "Unrelated change",
+    "draft": false,
+    "user": "x",
+    "url": "u"
+  }
+]

@@ -1,0 +1,15 @@
+id: P-000036
+title: "Fixture parcel 36 for E-0002"
+epic: E-0002
+ring: 0
+class: warden
+act: 7
+size: M
+state: merged
+builder: octocat
+mergedAt: "2026-11-09T23:00:00.000Z"
+touches: []
+context: []
+accept: []
+spec: |
+  Fixture.

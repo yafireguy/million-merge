@@ -1,0 +1,15 @@
+id: P-000040
+title: "Fixture parcel 40 for E-0002"
+epic: E-0002
+ring: 0
+class: builder
+act: 1
+size: M
+state: merged
+builder: margaret-h
+mergedAt: "2026-11-08T19:00:00.000Z"
+touches: []
+context: []
+accept: []
+spec: |
+  Fixture.

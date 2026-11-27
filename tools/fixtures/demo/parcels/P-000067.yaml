@@ -1,0 +1,15 @@
+id: P-000067
+title: "Fixture parcel 67 for E-0004"
+epic: E-0004
+ring: 1
+class: judge
+act: 8
+size: S
+state: merged
+builder: ada-l
+mergedAt: "2026-10-31T22:00:00.000Z"
+touches: []
+context: []
+accept: []
+spec: |
+  Fixture.

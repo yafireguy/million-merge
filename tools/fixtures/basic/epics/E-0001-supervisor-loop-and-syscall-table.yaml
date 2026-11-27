@@ -1,0 +1,6 @@
+id: E-0001
+title: "Supervisor loop and syscall table"
+ring: 0
+subsystem: kernel
+planned: 120
+summary: "The loop that runs an agent and the table of calls it may make. Nothing reaches the outside world except through here."

@@ -1,0 +1,15 @@
+id: P-000021
+title: "Fixture parcel 21 for E-0001"
+epic: E-0001
+ring: 0
+class: warden
+act: 2
+size: S
+state: merged
+builder: linus-t
+mergedAt: "2026-11-14T08:00:00.000Z"
+touches: []
+context: []
+accept: []
+spec: |
+  Fixture.

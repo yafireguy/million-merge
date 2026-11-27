@@ -1,0 +1,23 @@
+name: Parcel defect
+description: A parcel is unclear, lists the wrong files, or its accept command is broken
+title: "P-000000: "
+labels: ["parcel-defect"]
+body:
+  - type: input
+    id: parcel
+    attributes:
+      label: Parcel
+      placeholder: P-000042
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong
+      description: Quote the part of the spec that is unclear, or paste the failing command and its output.
+    validations:
+      required: true
+  - type: textarea
+    id: fix
+    attributes:
+      label: What would fix it

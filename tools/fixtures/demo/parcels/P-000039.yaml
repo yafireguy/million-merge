@@ -1,0 +1,15 @@
+id: P-000039
+title: "Fixture parcel 39 for E-0002"
+epic: E-0002
+ring: 0
+class: architect
+act: 10
+size: S
+state: merged
+builder: linus-t
+mergedAt: "2026-11-09T02:00:00.000Z"
+touches: []
+context: []
+accept: []
+spec: |
+  Fixture.

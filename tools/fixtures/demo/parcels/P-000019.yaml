@@ -1,0 +1,15 @@
+id: P-000019
+title: "Fixture parcel 19 for E-0001"
+epic: E-0001
+ring: 0
+class: architect
+act: 10
+size: S
+state: merged
+builder: ada-l
+mergedAt: "2026-11-14T22:00:00.000Z"
+touches: []
+context: []
+accept: []
+spec: |
+  Fixture.

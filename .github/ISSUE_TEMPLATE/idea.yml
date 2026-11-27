@@ -1,0 +1,21 @@
+name: Idea for new work
+description: Something Keep or the game should have that no epic covers
+title: "Idea: "
+labels: ["idea"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What and why
+    validations:
+      required: true
+  - type: dropdown
+    id: ring
+    attributes:
+      label: Where would it live
+      options:
+        - Ring 3, the Yard (docs, evals, attacks, examples)
+        - Ring 2, Outer Ward (drivers, sandboxes)
+        - Ring 1, Inner Ward (hooks, memory, scheduler)
+        - Ring 0, the Keep (kernel)
+        - The game itself (map, Yard, the Gate)

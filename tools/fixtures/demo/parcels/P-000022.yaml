@@ -1,0 +1,15 @@
+id: P-000022
+title: "Fixture parcel 22 for E-0001"
+epic: E-0001
+ring: 0
+class: judge
+act: 3
+size: S
+state: merged
+builder: margaret-h
+mergedAt: "2026-11-14T01:00:00.000Z"
+touches: []
+context: []
+accept: []
+spec: |
+  Fixture.

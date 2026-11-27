@@ -1,0 +1,22 @@
+[
+  {
+    "id": "a",
+    "label": "The supervisor loop starts and stops cleanly",
+    "status": "pass"
+  },
+  {
+    "id": "b",
+    "label": "The syscall table rejects an unknown call",
+    "status": "pass"
+  },
+  {
+    "id": "c",
+    "label": "A capability token is minted and verified",
+    "status": "fail"
+  },
+  {
+    "id": "d",
+    "label": "The audit log detects a tampered entry",
+    "status": "pending"
+  }
+]

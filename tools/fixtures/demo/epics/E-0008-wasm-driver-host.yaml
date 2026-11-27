@@ -1,0 +1,6 @@
+id: E-0008
+title: "WASM driver host"
+ring: 2
+subsystem: drivers
+planned: 400
+summary: "Loads drivers as WebAssembly components and holds them to their declared manifest."

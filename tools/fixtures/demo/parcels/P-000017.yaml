@@ -1,0 +1,15 @@
+id: P-000017
+title: "Fixture parcel 17 for E-0001"
+epic: E-0001
+ring: 0
+class: judge
+act: 8
+size: S
+state: merged
+builder: dennis-r
+mergedAt: "2026-11-15T12:00:00.000Z"
+touches: []
+context: []
+accept: []
+spec: |
+  Fixture.

@@ -1,0 +1,15 @@
+id: P-000012
+title: "Fixture parcel 12 for E-0001"
+epic: E-0001
+ring: 0
+class: judge
+act: 3
+size: M
+state: merged
+builder: octocat
+mergedAt: "2026-11-16T23:00:00.000Z"
+touches: []
+context: []
+accept: []
+spec: |
+  Fixture.

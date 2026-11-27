@@ -1,0 +1,14 @@
+id: P-000026
+title: "Fixture parcel 26 for E-0001"
+epic: E-0001
+ring: 0
+class: warden
+act: 7
+size: S
+state: open
+builder: null
+touches: []
+context: []
+accept: []
+spec: |
+  Fixture.

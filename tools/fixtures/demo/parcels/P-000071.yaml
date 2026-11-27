@@ -1,0 +1,14 @@
+id: P-000071
+title: "Fixture parcel 71 for E-0004"
+epic: E-0004
+ring: 1
+class: warden
+act: 2
+size: S
+state: open
+builder: null
+touches: []
+context: []
+accept: []
+spec: |
+  Fixture.

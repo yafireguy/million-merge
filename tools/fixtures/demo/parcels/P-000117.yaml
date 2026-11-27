@@ -1,0 +1,14 @@
+id: P-000117
+title: "Fixture parcel 117 for E-0015"
+epic: E-0015
+ring: 3
+class: judge
+act: 8
+size: S
+state: open
+builder: null
+touches: []
+context: []
+accept: []
+spec: |
+  Fixture.

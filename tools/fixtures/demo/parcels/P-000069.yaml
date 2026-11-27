@@ -1,0 +1,15 @@
+id: P-000069
+title: "Fixture parcel 69 for E-0004"
+epic: E-0004
+ring: 1
+class: architect
+act: 10
+size: S
+state: merged
+builder: linus-t
+mergedAt: "2026-10-31T08:00:00.000Z"
+touches: []
+context: []
+accept: []
+spec: |
+  Fixture.

@@ -1,0 +1,14 @@
+id: P-000052
+title: "Fixture parcel 52 for E-0002"
+epic: E-0002
+ring: 0
+class: judge
+act: 3
+size: M
+state: open
+builder: null
+touches: []
+context: []
+accept: []
+spec: |
+  Fixture.

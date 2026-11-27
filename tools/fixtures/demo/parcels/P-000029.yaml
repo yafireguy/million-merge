@@ -1,0 +1,14 @@
+id: P-000029
+title: "Fixture parcel 29 for E-0001"
+epic: E-0001
+ring: 0
+class: architect
+act: 10
+size: S
+state: open
+builder: null
+touches: []
+context: []
+accept: []
+spec: |
+  Fixture.

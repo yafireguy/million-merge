@@ -1,0 +1,15 @@
+id: P-000092
+title: "Fixture parcel 92 for E-0008"
+epic: E-0008
+ring: 2
+class: judge
+act: 3
+size: M
+state: merged
+builder: grace-h
+mergedAt: "2026-10-24T15:00:00.000Z"
+touches: []
+context: []
+accept: []
+spec: |
+  Fixture.

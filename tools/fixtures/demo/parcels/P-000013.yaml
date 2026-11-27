@@ -1,0 +1,15 @@
+id: P-000013
+title: "Fixture parcel 13 for E-0001"
+epic: E-0001
+ring: 0
+class: scribe
+act: 4
+size: S
+state: merged
+builder: ada-l
+mergedAt: "2026-11-16T16:00:00.000Z"
+touches: []
+context: []
+accept: []
+spec: |
+  Fixture.

@@ -1,0 +1,15 @@
+id: P-000003
+title: "Fixture parcel 3 for E-0001"
+epic: E-0001
+ring: 0
+class: scribe
+act: 4
+size: S
+state: merged
+builder: linus-t
+mergedAt: "2026-11-19T14:00:00.000Z"
+touches: []
+context: []
+accept: []
+spec: |
+  Fixture.

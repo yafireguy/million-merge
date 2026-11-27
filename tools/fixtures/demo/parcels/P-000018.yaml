@@ -1,0 +1,15 @@
+id: P-000018
+title: "Fixture parcel 18 for E-0001"
+epic: E-0001
+ring: 0
+class: scribe
+act: 9
+size: S
+state: merged
+builder: octocat
+mergedAt: "2026-11-15T05:00:00.000Z"
+touches: []
+context: []
+accept: []
+spec: |
+  Fixture.

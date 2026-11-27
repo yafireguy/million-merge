@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: How to play
+    url: https://github.com/yafireguy/million-merge/blob/main/docs/playing.md
+    about: Claiming a parcel, passing the Gate and getting merged.

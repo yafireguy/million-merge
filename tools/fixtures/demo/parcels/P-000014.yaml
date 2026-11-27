@@ -1,0 +1,15 @@
+id: P-000014
+title: "Fixture parcel 14 for E-0001"
+epic: E-0001
+ring: 0
+class: architect
+act: 5
+size: S
+state: merged
+builder: grace-h
+mergedAt: "2026-11-16T09:00:00.000Z"
+touches: []
+context: []
+accept: []
+spec: |
+  Fixture.

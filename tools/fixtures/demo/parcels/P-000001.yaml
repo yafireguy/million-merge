@@ -1,0 +1,15 @@
+id: P-000001
+title: "Fixture parcel 1 for E-0001"
+epic: E-0001
+ring: 0
+class: warden
+act: 2
+size: S
+state: merged
+builder: ada-l
+mergedAt: "2026-11-20T04:00:00.000Z"
+touches: []
+context: []
+accept: []
+spec: |
+  Fixture.

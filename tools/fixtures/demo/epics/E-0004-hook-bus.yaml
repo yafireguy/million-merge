@@ -1,0 +1,6 @@
+id: E-0004
+title: "Hook bus"
+ring: 1
+subsystem: hooks
+planned: 200
+summary: "Lifecycle events before and after every call, so policy and tooling can observe, change or veto."

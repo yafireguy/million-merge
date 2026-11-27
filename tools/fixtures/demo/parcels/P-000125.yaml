@@ -1,0 +1,14 @@
+id: P-000125
+title: "Fixture parcel 125 for E-0015"
+epic: E-0015
+ring: 3
+class: builder
+act: 6
+size: S
+state: open
+builder: null
+touches: []
+context: []
+accept: []
+spec: |
+  Fixture.

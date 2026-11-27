@@ -1,0 +1,15 @@
+id: P-000005
+title: "Fixture parcel 5 for E-0001"
+epic: E-0001
+ring: 0
+class: builder
+act: 6
+size: S
+state: merged
+builder: dennis-r
+mergedAt: "2026-11-19T00:00:00.000Z"
+touches: []
+context: []
+accept: []
+spec: |
+  Fixture.

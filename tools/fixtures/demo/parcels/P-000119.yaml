@@ -1,0 +1,14 @@
+id: P-000119
+title: "Fixture parcel 119 for E-0015"
+epic: E-0015
+ring: 3
+class: architect
+act: 10
+size: S
+state: open
+builder: null
+touches: []
+context: []
+accept: []
+spec: |
+  Fixture.

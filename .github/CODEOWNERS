@@ -1,0 +1,8 @@
+# Ring 0 and the project's own machinery need a maintainer's review.
+/kernel/crates/keep-kernel/src/  @yafireguy
+/docs/adr/                       @yafireguy
+/.github/                        @yafireguy
+/tools/                          @yafireguy
+/map/                            @yafireguy
+/epics/                          @yafireguy
+/MAINTAINERS                     @yafireguy

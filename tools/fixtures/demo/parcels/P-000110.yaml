@@ -1,0 +1,15 @@
+id: P-000110
+title: "Fixture parcel 110 for E-0015"
+epic: E-0015
+ring: 3
+class: builder
+act: 1
+size: S
+state: merged
+builder: grace-h
+mergedAt: "2026-10-19T09:00:00.000Z"
+touches: []
+context: []
+accept: []
+spec: |
+  Fixture.

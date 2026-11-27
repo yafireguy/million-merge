@@ -1,0 +1,15 @@
+id: P-000093
+title: "Fixture parcel 93 for E-0008"
+epic: E-0008
+ring: 2
+class: scribe
+act: 4
+size: S
+state: merged
+builder: linus-t
+mergedAt: "2026-10-24T08:00:00.000Z"
+touches: []
+context: []
+accept: []
+spec: |
+  Fixture.

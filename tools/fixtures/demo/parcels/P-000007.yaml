@@ -1,0 +1,15 @@
+id: P-000007
+title: "Fixture parcel 7 for E-0001"
+epic: E-0001
+ring: 0
+class: judge
+act: 8
+size: S
+state: merged
+builder: ada-l
+mergedAt: "2026-11-18T10:00:00.000Z"
+touches: []
+context: []
+accept: []
+spec: |
+  Fixture.

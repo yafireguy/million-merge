@@ -1,0 +1,14 @@
+id: P-000048
+title: "Fixture parcel 48 for E-0002"
+epic: E-0002
+ring: 0
+class: scribe
+act: 9
+size: M
+state: open
+builder: null
+touches: []
+context: []
+accept: []
+spec: |
+  Fixture.

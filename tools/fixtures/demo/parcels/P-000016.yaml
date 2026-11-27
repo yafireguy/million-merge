@@ -1,0 +1,15 @@
+id: P-000016
+title: "Fixture parcel 16 for E-0001"
+epic: E-0001
+ring: 0
+class: warden
+act: 7
+size: M
+state: merged
+builder: margaret-h
+mergedAt: "2026-11-15T19:00:00.000Z"
+touches: []
+context: []
+accept: []
+spec: |
+  Fixture.
