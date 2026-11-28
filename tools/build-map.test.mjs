@@ -1,13 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cpSync, mkdtempSync, readFileSync, writeFileSync, rmSync, mkdirSync } from "node:fs";
+import { cpSync, mkdtempSync, readFileSync, writeFileSync, rmSync, mkdirSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import {
   ringOfCell, ringCellCount, sweepOrder, blockIndexOfCell, ringOfBlock, run, main, MapError, stateFromPrs,
-  buildPlayers, ringProgress, LADDER,
+  buildPlayers, ringProgress, LADDER, buildSponsors,
 } from "./build-map.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -141,6 +141,19 @@ test("demo fixture: merged, claimed, review and recent", () => {
   const times = map.recent.map((b) => b.mergedAt);
   assert.deepEqual([...times].sort().reverse(), times);
   assert.equal(map.boot.length, 4);
+  rmSync(dir, { recursive: true });
+});
+
+test("a merged brick with a work log says so, and no other brick does", () => {
+  const dir = scratch("demo");
+  const first = run({ root: dir, allocate: true, git: noGit }).map.bricks;
+  assert.ok(first.every((b) => !("log" in b)));
+  const merged = first.find((b) => b.state === "merged");
+  const open = first.find((b) => b.state === "open");
+  mkdirSync(join(dir, "worklog"), { recursive: true });
+  for (const b of [merged, open]) writeFileSync(join(dir, "worklog", `${b.id}.md`), "# log\n");
+  const again = run({ root: dir, allocate: true, git: noGit }).map.bricks;
+  assert.deepEqual(again.filter((b) => b.log).map((b) => b.id), [merged.id]);
   rmSync(dir, { recursive: true });
 });
 
@@ -423,5 +436,260 @@ test("page helpers: the review queue and whose review counts", async () => {
   assert.equal(say(12), "@ada-l has 12 merged parcels. Your review counts in the Yard, the Outer Ward and the Inner Ward.");
   assert.match(say(0, true), /maintainer\. Your review counts in every ring/);
   assert.equal(lib.reviewerSummary(map, null), "");
+  rmSync(dir, { recursive: true });
+});
+
+// ---- sponsored blocks (ADR 0024). Every sponsor here is made up for the tests.
+
+const PRICES = "open: false\ncurrency: USD\nper_brick:\n  3: 1\n  2: 5\n  1: 25\n  0: 100\nor_more: [0]\n";
+const sponsorYaml = (id, name, url, blocks, extra = "") =>
+  `id: ${id}\nname: ${JSON.stringify(name)}\nurl: ${url}\nsince: "2026-12-01"\nblocks: [${blocks.join(", ")}]\n${extra}`;
+
+/**
+ * The basic fixture plus a two-brick epic in the Yard (E-0030: one merged brick, one open), with
+ * the ledger allocated and a price list. Returns the scratch dir and the block of the small epic.
+ */
+function sponsorScratch() {
+  const dir = scratch();
+  writeFileSync(join(dir, "epics", "E-0030-small.yaml"), "id: E-0030\ntitle: Small\nring: 3\nsubsystem: docs\nplanned: 2\nsummary: x\n");
+  writeFileSync(join(dir, "parcels", "P-000101.yaml"), "id: P-000101\ntitle: One\nepic: E-0030\nring: 3\nstate: merged\nbuilder: ada-l\n");
+  writeFileSync(join(dir, "parcels", "P-000102.yaml"), "id: P-000102\ntitle: Two\nepic: E-0030\nring: 3\nstate: open\n");
+  assert.equal(cli(dir, "--allocate", "--out", join(dir, "m.json")).status, 0);
+  mkdirSync(join(dir, "sponsors"));
+  writeFileSync(join(dir, "sponsors", "prices.yaml"), PRICES);
+  return { dir, small: ledgerOf(dir).epics["E-0030"][0], keep: ledgerOf(dir).epics["E-0001"] };
+}
+
+test("sponsors: without a ledger the map says closed, with no prices and no sponsors", () => {
+  const dir = scratch();
+  const { sponsors } = run({ root: dir, allocate: true, git: noGit }).map;
+  assert.equal(sponsors.open, false);
+  assert.equal(sponsors.currency, null);
+  assert.deepEqual(sponsors.list, []);
+  assert.deepEqual(sponsors.blocks, { total: 10000, reserved: 4, sponsored: 0, lit: 0 });
+  assert.deepEqual(sponsors.rings.map((r) => [r.ring, r.perBrick, r.blocks, r.reserved]), [[0, null, 100, 2], [1, null, 800, 2], [2, null, 2700, 0], [3, null, 6400, 0]]);
+  rmSync(dir, { recursive: true });
+});
+
+test("sponsors: prices come from the price list, and open is true only when it says so", () => {
+  const { dir } = sponsorScratch();
+  let { sponsors } = run({ root: dir, git: noGit }).map;
+  assert.equal(sponsors.open, false);
+  assert.equal(sponsors.currency, "USD");
+  assert.equal(sponsors.bricksPerBlock, 100);
+  assert.deepEqual(sponsors.rings.map((r) => [r.ring, r.name, r.perBrick, r.orMore]), [
+    [0, "The Keep", 100, true], [1, "Inner Ward", 25, false], [2, "Outer Ward", 5, false], [3, "The Yard", 1, false],
+  ]);
+  // Closed, with no terms and no payment links: the map says so.
+  assert.equal(sponsors.terms, null);
+  assert.deepEqual(sponsors.rings.map((r) => r.pay), [null, null, null, null]);
+
+  // Open needs written terms; a payment link is carried for the ring it belongs to.
+  writeFileSync(join(dir, "sponsors", "prices.yaml"), PRICES.replace("open: false", "open: true").replace("3: 1", "3: 2"));
+  assert.throws(() => run({ root: dir, git: noGit }), /open is true but there are no terms/);
+  mkdirSync(join(dir, "docs"), { recursive: true });
+  writeFileSync(join(dir, "docs", "sponsor-terms.md"), "# Sponsor terms\n\nMade up for a test.\n");
+  writeFileSync(join(dir, "sponsors", "prices.yaml"), PRICES.replace("open: false", "open: true").replace("3: 1", "3: 2") +
+    "terms: docs/sponsor-terms.md\npay:\n  3: https://buy.stripe.com/aEU5lN7Rz2XY3Vu000\n");
+  sponsors = run({ root: dir, git: noGit }).map.sponsors;
+  assert.equal(sponsors.open, true);
+  assert.equal(sponsors.rings[3].perBrick, 2);
+  assert.equal(sponsors.terms, "docs/sponsor-terms.md");
+  assert.deepEqual(sponsors.rings.map((r) => r.pay), [null, null, null, "https://buy.stripe.com/aEU5lN7Rz2XY3Vu000"]);
+  rmSync(dir, { recursive: true });
+});
+
+test("sponsors: a sponsored block is dim until every planned brick is merged, then lit", () => {
+  const { dir, small, keep } = sponsorScratch();
+  // E-0001 plans 120 bricks in two blocks: 100 in the first, 20 in the second.
+  writeFileSync(join(dir, "sponsors", "S-0001.yaml"), sponsorYaml("S-0001", "Example Works", "https://example.org", [small, keep[1]], "note: Kept in the ledger, not on the map.\n"));
+  writeFileSync(join(dir, "sponsors", "S-0002.yaml"), sponsorYaml("S-0002", "Second & Co", "https://second.example.com/keep", [keep[0]]));
+  let { sponsors } = run({ root: dir, git: noGit }).map;
+  assert.deepEqual(sponsors.list.map((s) => [s.id, s.name, s.url, s.since]), [
+    ["S-0001", "Example Works", "https://example.org", "2026-12-01"],
+    ["S-0002", "Second & Co", "https://second.example.com/keep", "2026-12-01"],
+  ]);
+  assert.ok(sponsors.list.every((s) => !("note" in s)));
+  assert.deepEqual(sponsors.list[0].blocks, [
+    { block: small, epic: "E-0030", ring: 3, bricks: 2, specified: 2, merged: 1, lit: false },
+    { block: keep[1], epic: "E-0001", ring: 0, bricks: 20, specified: 0, merged: 0, lit: false },
+  ]);
+  // The first block of E-0001 holds the fixture's two open parcels of that epic, out of 100 planned.
+  assert.deepEqual(sponsors.list[1].blocks, [{ block: keep[0], epic: "E-0001", ring: 0, bricks: 100, specified: 2, merged: 0, lit: false }]);
+  assert.deepEqual(sponsors.blocks, { total: 10000, reserved: 5, sponsored: 3, lit: 0 });
+  assert.deepEqual(sponsors.rings.map((r) => r.sponsored), [2, 0, 0, 1]);
+
+  // Merge the last brick of the small block: its sponsor's name is now lit. Nothing else changes.
+  const p = join(dir, "parcels", "P-000102.yaml");
+  writeFileSync(p, readFileSync(p, "utf8").replace("state: open", "state: merged\nbuilder: ada-l"));
+  sponsors = run({ root: dir, git: noGit }).map.sponsors;
+  assert.deepEqual(sponsors.list[0].blocks.map((b) => [b.merged, b.lit]), [[2, true], [0, false]]);
+  assert.equal(sponsors.blocks.lit, 1);
+  rmSync(dir, { recursive: true });
+});
+
+test("sponsors: a block with nothing planned is never lit, and extra bricks count", () => {
+  const epics = [{ id: "E-0001", planned: 3 }];
+  const ledger = { epics: { "E-0001": [4950, 4850], "E-0099": [4750] } };
+  const brick = (x, y, state) => ({ x, y, state });
+  const s = (blocks) => buildSponsors({
+    epics, ledger, sponsors: [{ id: "S-0001", name: "Example", url: "https://example.org", since: "2026-12-01", blocks }],
+    bricks: [brick(500, 490, "merged"), brick(501, 490, "merged"), brick(502, 490, "merged"), brick(503, 490, "merged"), brick(500, 480, "merged")],
+  }).list[0].blocks;
+  // Four bricks were written where three were planned: all four must be merged, and they are.
+  assert.deepEqual(s([4950]), [{ block: 4950, epic: "E-0001", ring: 0, bricks: 4, specified: 4, merged: 4, lit: true }]);
+  // The epic's second block has no planned bricks left, but one was written there.
+  assert.deepEqual(s([4850])[0], { block: 4850, epic: "E-0001", ring: 0, bricks: 1, specified: 1, merged: 1, lit: true });
+  // A block whose epic is no longer on disk has nothing planned and stays dim.
+  assert.deepEqual(s([4750])[0], { block: 4750, epic: null, ring: 0, bricks: 0, specified: 0, merged: 0, lit: false });
+});
+
+test("sponsors: the position ledger and --check do not depend on the sponsor ledger", () => {
+  const { dir, small } = sponsorScratch();
+  const before = ledgerText(dir);
+  writeFileSync(join(dir, "sponsors", "S-0001.yaml"), sponsorYaml("S-0001", "Example Works", "https://example.org", [small]));
+  assert.equal(cli(dir, "--check").status, 0);
+  assert.equal(cli(dir, "--allocate", "--out", join(dir, "m.json")).status, 0);
+  assert.equal(ledgerText(dir), before);
+  assert.equal(JSON.parse(readFileSync(join(dir, "m.json"), "utf8")).sponsors.list.length, 1);
+  rmSync(dir, { recursive: true });
+});
+
+test("sponsors: a file that breaks the rules stops the build and never reaches the map", () => {
+  const { dir, small } = sponsorScratch();
+  const out = join(dir, "fresh.json");
+  const bad = [
+    sponsorYaml("S-0001", "<img src=x onerror=alert(1)>", "https://example.org", [small]),
+    sponsorYaml("S-0001", "Example Works", "javascript:alert(1)", [small]),
+    sponsorYaml("S-0001", "Example Works", "https://example.org", [0]), // a block no epic has reserved
+  ];
+  for (const text of bad) {
+    writeFileSync(join(dir, "sponsors", "S-0001.yaml"), text);
+    const r = cli(dir, "--out", out);
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /the sponsor ledger has 1 problem\(s\); run `node tools\/validate-sponsors\.mjs`/);
+    assert.match(r.stderr, /sponsors\/S-0001\.yaml: /);
+    assert.equal(existsSync(out), false);
+    assert.equal(cli(dir, "--check").status, 1);
+  }
+  rmSync(dir, { recursive: true });
+});
+
+test("page helpers: sponsored blocks, name plates, links and prices", async () => {
+  const src = readFileSync(join(HERE, "..", "site", "assets", "map", "lib.js"), "utf8");
+  const lib = await import("data:text/javascript;base64," + Buffer.from(src).toString("base64"));
+  const { dir, small, keep } = sponsorScratch();
+  writeFileSync(join(dir, "sponsors", "S-0001.yaml"), sponsorYaml("S-0001", "Example Works", "https://example.org", [small]));
+  writeFileSync(join(dir, "sponsors", "S-0002.yaml"), sponsorYaml("S-0002", "Second & Co", "https://second.example.com/keep", keep));
+  const p = join(dir, "parcels", "P-000102.yaml");
+  writeFileSync(p, readFileSync(p, "utf8").replace("state: open", "state: merged\nbuilder: ada-l"));
+  const { map } = run({ root: dir, git: noGit });
+  const index = lib.buildIndex(map);
+
+  // What is under a cell: a brick or a planned cell in a sponsored block names the sponsor.
+  const brick = map.bricks.find((b) => b.id === "P-000101");
+  const onBrick = lib.describeCell(map, index, brick.x, brick.y);
+  assert.equal(onBrick.kind, "brick");
+  assert.equal(onBrick.sponsored.sponsor.name, "Example Works");
+  assert.equal(onBrick.sponsored.block.lit, true);
+  const o = lib.blockOrigin(keep[1]);
+  const planned = lib.describeCell(map, index, o.x + 9, o.y + 9);
+  assert.equal(planned.kind, "planned");
+  assert.equal(planned.sponsored.sponsor.id, "S-0002");
+  assert.equal(planned.sponsored.block.block, keep[1]);
+  const hooks = lib.blockOrigin(map.epics.find((e) => e.id === "E-0004").blocks[0]);
+  assert.equal(lib.describeCell(map, index, hooks.x + 9, hooks.y + 9).sponsored, null); // planned, not sponsored
+  assert.equal("sponsored" in lib.describeCell(map, index, 0, 0), false); // open ground
+  // A map file from before sponsors existed still works.
+  const old = { ...map, sponsors: undefined };
+  assert.equal(lib.describeCell(old, lib.buildIndex(old), brick.x, brick.y).sponsored, null);
+  assert.deepEqual(lib.sponsorPlates(old), []);
+
+  // Name plates: neighbouring blocks of one sponsor in one state join into one rectangle.
+  const plates = lib.sponsorPlates(map);
+  const sm = lib.blockOrigin(small);
+  assert.deepEqual(plates.find((pl) => pl.id === "S-0001"), { id: "S-0001", name: "Example Works", lit: true, x0: sm.x, y0: sm.y, x1: sm.x + 10, y1: sm.y + 10, blocks: 1 });
+  const second = plates.filter((pl) => pl.id === "S-0002");
+  assert.equal(second.length, 1); // 4950 and 4850 are stacked, so they share a plate
+  assert.deepEqual([second[0].x1 - second[0].x0, second[0].y1 - second[0].y0, second[0].blocks, second[0].lit], [10, 20, 2, false]);
+  const mixed = { sponsors: { list: [{ id: "S-0009", name: "Mixed", blocks: [{ block: 100, lit: true }, { block: 101, lit: false }, { block: 102, lit: false }, { block: 201, lit: false }, { block: 202, lit: false }, { block: 305, lit: false }] }] } };
+  assert.deepEqual(lib.sponsorPlates(mixed).map((pl) => [pl.lit, pl.x0, pl.y0, pl.x1, pl.y1, pl.blocks]), [
+    [true, 0, 10, 10, 20, 1],    // the lit block stands alone
+    [false, 10, 10, 30, 30, 4],  // a two by two square of dim blocks
+    [false, 50, 30, 60, 40, 1],  // a block that touches nothing
+  ]);
+
+  // Names on the wall are shortened, and never overlap; lit names win.
+  assert.equal(lib.plateLabel("Example Works"), "Example Works");
+  assert.equal(lib.plateLabel("A very long sponsor name that goes on and on"), "A very long sponsor nam…");
+  assert.equal([...lib.plateLabel("x".repeat(200))].length, 24);
+  assert.equal(lib.sponsorName("Exam‮ple\u0000 Works\n"), "Example Works");
+  assert.equal(lib.sponsorName(null), "");
+  assert.equal([...lib.sponsorName("y".repeat(500))].length, 60);
+  const dim = { x: 100, y: 100, w: 80, h: 20, lit: false, area: 900 };
+  const lit = { x: 150, y: 105, w: 80, h: 20, lit: true, area: 100 };
+  const far = { x: 400, y: 100, w: 80, h: 20, lit: false, area: 100 };
+  assert.deepEqual(lib.placeLabels([dim, lit, far]), [lit, far]);
+  assert.deepEqual(lib.placeLabels([dim, far]), [dim, far]);
+  assert.deepEqual(lib.placeLabels([]), []);
+
+  // Links: only a plain https link is ever turned into a link.
+  for (const ok of ["https://example.org", "https://second.example.com/keep?x=1#a"]) assert.equal(lib.isSponsorUrl(ok), true, ok);
+  for (const bad of ["http://example.org", "javascript:alert(1)", "//example.org", "https://", 'https://example.org/"x', "https://example.org/<b>", "https://a b.example", "https://u:p@example.org", `https://example.org/${"a".repeat(200)}`, " https://example.org", null, 7]) {
+    assert.equal(lib.isSponsorUrl(bad), false, String(bad));
+  }
+
+  // Progress in words.
+  assert.equal(lib.blockProgressText({ bricks: 100, merged: 12 }), "12 of 100 bricks merged");
+  assert.equal(lib.blockProgressText({ bricks: 1, merged: 0 }), "0 of 1 brick merged");
+  assert.equal(lib.blockProgressText({ bricks: 0, merged: 0 }), "No bricks planned yet");
+  assert.equal(lib.blockLitText({ lit: true }), "Lit: every brick is merged");
+  assert.equal(lib.blockLitText({ lit: false }), "Dim until every brick is merged");
+
+  // A sponsor's date is a calendar day and reads the same in every time zone.
+  assert.equal(lib.formatDay("2026-12-01"), "1 Dec 2026");
+  assert.equal(lib.formatDay("2026-12-01T10:00:00Z"), "");
+  assert.equal(lib.formatDay("2026-13-01"), "");
+  assert.equal(lib.formatDay(null), "");
+
+  // The sponsor page: prices come from the map data, outermost ring first.
+  assert.equal(lib.formatMoney(2500, "USD"), "$2,500");
+  assert.equal(lib.formatMoney(1, "EUR"), "€1");
+  assert.equal(lib.formatMoney(NaN, "USD"), "");
+  assert.equal(lib.formatMoney(5, "dollars"), "");
+  const rows = lib.sponsorPriceRows(map);
+  assert.deepEqual(rows.map((r) => [r.ring, r.name, r.perBrick, r.perBlock]), [
+    [3, "The Yard", "$1", "$100"], [2, "Outer Ward", "$5", "$500"], [1, "Inner Ward", "$25", "$2,500"], [0, "The Keep", "From $100", "From $10,000"],
+  ]);
+  assert.deepEqual(rows.map((r) => [r.blocks, r.reserved, r.sponsored, r.free]), [[6400, 1, 1, 0], [2700, 0, 0, 0], [800, 2, 0, 2], [100, 2, 2, 0]]);
+  // Where to pay: only when open, with published terms, a live Stripe link and a free block.
+  assert.deepEqual(rows.map((r) => r.pay), [null, null, null, null]);
+  const link = "https://buy.stripe.com/aEU5lN7Rz2XY3Vu000";
+  const selling = (over = {}, ringOver = {}) => ({
+    repo: map.repo,
+    sponsors: { ...map.sponsors, open: true, terms: "docs/sponsor-terms.md", rings: map.sponsors.rings.map((r) => ({ ...r, pay: link, ...ringOver })), ...over },
+  });
+  // The Yard and the Keep have no free reserved block in this fixture; the Inner Ward has two.
+  assert.deepEqual(lib.sponsorPriceRows(selling()).map((r) => r.pay), [null, null, link, null]);
+  assert.deepEqual(lib.sponsorPriceRows(selling({ open: false })).map((r) => r.pay), [null, null, null, null]);
+  assert.deepEqual(lib.sponsorPriceRows(selling({ terms: null })).map((r) => r.pay), [null, null, null, null]);
+  assert.deepEqual(lib.sponsorPriceRows(selling({ terms: "https://example.org/terms" })).map((r) => r.pay), [null, null, null, null]);
+  for (const bad of ["https://example.org/pay", "https://buy.stripe.com/test_aEU5lN7Rz2XY3Vu000", "javascript:alert(1)", `${link}?x=1`, null]) {
+    assert.deepEqual(lib.sponsorPriceRows(selling({}, { pay: bad })).map((r) => r.pay), [null, null, null, null], String(bad));
+  }
+  assert.equal(lib.sponsorTermsUrl(selling()), "https://github.com/yafireguy/million-merge/blob/main/docs/sponsor-terms.md");
+  assert.equal(lib.sponsorTermsUrl(map), null);
+  assert.equal(lib.sponsorTermsUrl({ ...selling(), repo: "https://example.org/x" }), null);
+  assert.deepEqual(lib.sponsorPriceRows(old), []);
+  assert.deepEqual(lib.sponsorPriceRows({ sponsors: { ...map.sponsors, currency: null } }), []);
+  assert.deepEqual(lib.sponsorTotals(map), { open: false, bricksPerBlock: 100, total: 10000, reserved: 5, sponsored: 3, lit: 1, sponsors: 2 });
+  assert.deepEqual(lib.sponsorTotals(old), { open: false, bricksPerBlock: 100, total: 10000, reserved: 0, sponsored: 0, lit: 0, sponsors: 0 });
+  assert.equal(lib.sponsorTotals({ sponsors: { open: "true" } }).open, false); // only the value true opens it
+  assert.deepEqual(lib.sponsorRows(map), [
+    { id: "S-0001", name: "Example Works", url: "https://example.org", since: "2026-12-01", blocks: 1, lit: 1, bricks: 2, merged: 2 },
+    { id: "S-0002", name: "Second & Co", url: "https://second.example.com/keep", since: "2026-12-01", blocks: 2, lit: 0, bricks: 120, merged: 0 },
+  ]);
+  assert.equal(lib.sponsorRows({ sponsors: { list: [{ id: "S-0003", name: "No link", url: "http://example.org", blocks: [] }] } })[0].url, null);
+  assert.equal(lib.sponsorInterestUrl(map.repo), "https://github.com/yafireguy/million-merge/issues/new?template=sponsor.yml");
   rmSync(dir, { recursive: true });
 });

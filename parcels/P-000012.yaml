@@ -10,9 +10,12 @@ builder: null
 touches:
   - kernel/crates/keep-kernel/src/capability.rs
   - kernel/crates/keep-kernel/tests/net_grants.rs
+  - kernel/crates/keep-kernel/tests/mediation.rs
 context:
   - kernel/crates/keep-kernel/src/capability.rs
   - kernel/crates/keep-kernel/src/syscall.rs
+after:
+  - docs/adr/0023-network-requests.md
 accept:
   - cargo test -p keep-kernel --test net_grants
   - cargo test --workspace
@@ -25,7 +28,10 @@ spec: |
   false) and its port, explicit or the scheme's default, equals `port`. Anything
   `url_host` cannot parse stays denied. Add `url_port` next to `url_host`.
 
-  Update the existing unit tests and boot checks that build a `NetConnect` so they keep
-  asserting what they assert today. Add `tests/net_grants.rs`: default ports, explicit
+  Update the existing tests that build a `NetConnect` so they keep asserting what they
+  assert today: the unit tests in `capability.rs` and one test in `tests/mediation.rs`.
+  Parcels P-000036, P-000041, P-000161 and P-000162 each add a test file that builds this
+  grant with one field. If one of them has merged before you start, its file is outside
+  your `touches`: stop and report a parcel defect, and the list will be widened. Add `tests/net_grants.rs`: default ports, explicit
   ports, wrong scheme, port 0, a port above 65535, a non-numeric port, and a URL with
   two colons in the authority.

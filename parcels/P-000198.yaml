@@ -1,0 +1,64 @@
+id: P-000198
+title: "Decide whether a model call goes through the kernel"
+epic: E-0021
+ring: 2
+class: architect
+act: 7
+size: M
+state: open
+builder: null
+touches:
+  - docs/adr/0016-model-calls.md
+context:
+  - docs/decisions.md
+  - docs/adr/README.md
+  - kernel/crates/keep-kernel/src/agent.rs
+  - docs/adr/0003-everything-is-a-syscall.md
+  - docs/adr/0002-drivers-are-wasm-components.md
+  - epics/E-0012-model-adapters.yaml
+  - parcels/P-000014.yaml
+accept:
+  - node tools/check-doc.mjs docs/adr/0016-model-calls.md --adr --status Proposed --min-words 350 --max-words 900
+spec: |
+  Write `docs/adr/0016-model-calls.md` with status **Proposed**. This is a decision parcel: what
+  you deliver is a decision, written down so that the parcels after it start from it. You change
+  no code.
+
+  **The question.** Is a model adapter trusted code outside the syscall path, or a driver whose
+  network use, key and cost go through `Kernel::syscall`?
+
+  **Why it is open.**
+
+  - `Model` is a trait that `run_agent` calls directly. Nothing about that call is checked or
+    written to the audit log.
+  - A hosted model receives the whole transcript and needs an API key. It is the largest flow of
+    data out of the machine.
+  - Epic E-0012 files model adapters under drivers, which ADR 0002 would make WebAssembly
+    components with a manifest.
+  - The caller is the supervisor loop, not an agent with a token, so the existing check has no
+    agent to check.
+
+  **What waits on it.** Epic E-0012 (300 bricks), money budgets in E-0006, compaction in E-0005
+  (it needs a model call), and P-000014.
+
+  **Your record must decide:**
+
+  - Whether a model call is a syscall, and on whose authority it is made.
+  - Where the key lives and what the audit log records for each turn.
+  - What changes for a model that runs on the same machine.
+
+  **Places to start, not a menu.** A trusted trait, as today; a model syscall carried out by a
+  driver; a native adapter whose requests go through the kernel's network driver under a
+  reserved identity. You may find a better one.
+
+  How to work: read `docs/decisions.md` first. Have your agent lay out the options and what each
+  costs, with the file that shows each claim. Open every file it names. Then choose yourself,
+  and write the Decision section in your own words.
+
+  Follow the template in `docs/adr/README.md`. Compare at least two real alternatives, say what
+  your choice commits the project to and what it makes harder, and keep it to 900 words. The
+  number in the file name is reserved for this parcel. A maintainer reviews the record as a
+  proposal: expect to revise it.
+
+  What this practises: turning a question an agent would settle silently in code into a decision
+  a person made, with reasons the next two hundred parcels can read.

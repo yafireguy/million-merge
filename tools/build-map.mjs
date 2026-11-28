@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The map builder: reads epics/ and parcels/, keeps the append-only position ledger
+// The map builder: reads epics/, parcels/ and sponsors/, keeps the append-only position ledger
 // (map/allocations.json) up to date, and writes site/data/map.json for the public page.
 //
 //   node tools/build-map.mjs [--root <dir>] [--allocate] [--check]
@@ -11,6 +11,7 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { loadEpics, loadParcels, RINGS, RING_THRESHOLDS, CLASSES, REPO_ROOT } from "./lib/repo.mjs";
 import { mergedCounts, reviewVerdict, reviewerNeed } from "./lib/reviews.mjs";
+import { readSponsorLedger } from "./lib/sponsors.mjs";
 
 export const GRID = 1000;
 export const BLOCK = 10; // cells per block edge
@@ -387,9 +388,72 @@ export function readMaintainers(root) {
   return readFileSync(file, "utf8").split("\n").map((l) => l.trim()).filter((l) => l && !l.startsWith("#"));
 }
 
+// ---------------------------------------------------------------- sponsors
+
+/**
+ * What the map says about sponsored blocks (ADR 0024): the planned prices, how many blocks there
+ * are, where to pay and under which terms once that exists, and each sponsorship with the
+ * progress of its blocks. A block is `lit` once every brick
+ * planned for it is merged; until then its sponsor's name is shown dim.
+ *
+ * An epic fills its blocks in ledger order, so the n-th block of an epic holds the n-th hundred
+ * of its planned bricks. The last block of an epic may plan fewer than a hundred.
+ *
+ * @param {{epics: object[], bricks: object[], ledger: object, prices?: object | null, sponsors?: object[]}} input
+ *   `prices` and `sponsors` come from readSponsorLedger and are already validated.
+ */
+export function buildSponsors({ epics, bricks, ledger, prices = null, sponsors = [] }) {
+  const epicById = new Map(epics.map((e) => [e.id, e]));
+  const owner = new Map(); // block -> { epic id, position among that epic's blocks }
+  for (const [id, blocks] of Object.entries(ledger.epics)) blocks.forEach((b, i) => owner.set(b, { id, position: i }));
+  const laid = new Map(); // block -> { specified, merged }
+  for (const b of bricks) {
+    const key = blockIndexOfCell(b.x, b.y);
+    const n = laid.get(key) ?? { specified: 0, merged: 0 };
+    n.specified++;
+    if (b.state === "merged") n.merged++;
+    laid.set(key, n);
+  }
+
+  const list = [...sponsors].sort((a, b) => (a.id < b.id ? -1 : 1)).map((s) => ({
+    id: s.id, name: s.name, url: s.url, since: s.since,
+    blocks: s.blocks.map((block) => {
+      const own = owner.get(block);
+      const epic = own ? epicById.get(own.id) : null;
+      const planned = epic ? Math.max(0, Math.min(CELLS_PER_BLOCK, epic.planned - own.position * CELLS_PER_BLOCK)) : 0;
+      const n = laid.get(block) ?? { specified: 0, merged: 0 };
+      const total = Math.max(planned, n.specified);
+      return {
+        block, epic: epic?.id ?? null, ring: ringOfBlock(block),
+        bricks: total, specified: n.specified, merged: n.merged, lit: total > 0 && n.merged >= total,
+      };
+    }),
+  }));
+
+  const sponsored = list.flatMap((s) => s.blocks);
+  const rings = RINGS.map((r) => ({
+    ring: r.ring, name: r.name,
+    perBrick: prices ? prices.perBrick[r.ring] : null,
+    orMore: prices ? prices.orMore.includes(r.ring) : false,
+    pay: prices?.pay?.[r.ring] ?? null,
+    blocks: ringCellCount(r.ring) / CELLS_PER_BLOCK,
+    reserved: [...owner.keys()].filter((b) => ringOfBlock(b) === r.ring).length,
+    sponsored: sponsored.filter((b) => b.ring === r.ring).length,
+  }));
+  return {
+    open: prices?.open === true,
+    currency: prices?.currency ?? null,
+    terms: prices?.terms ?? null,
+    bricksPerBlock: CELLS_PER_BLOCK,
+    rings,
+    blocks: { total: BLOCKS * BLOCKS, reserved: owner.size, sponsored: sponsored.length, lit: sponsored.filter((b) => b.lit).length },
+    list,
+  };
+}
+
 // ---------------------------------------------------------------- map.json
 
-export function buildMapData({ epics, parcels, ledger, prs = [], boot = [], maintainers = [], repo = REPO_URL, root = REPO_ROOT, git = gitMerge }) {
+export function buildMapData({ epics, parcels, ledger, prs = [], boot = [], maintainers = [], sponsors = null, repo = REPO_URL, root = REPO_ROOT, git = gitMerge }) {
   const prState = stateFromPrs(prs);
   const mergedBy = mergedCounts(parcels);
   const epicById = new Map(epics.map((e) => [e.id, e]));
@@ -408,6 +472,8 @@ export function buildMapData({ epics, parcels, ledger, prs = [], boot = [], main
       b.mergedAt = g.mergedAt ?? p.mergedAtField;
       b.pr = g.pr;
       b.prUrl = g.pr ? `${repo}/pull/${g.pr}` : null;
+      // A brick laid with a work log (ADR 0007) links to it, so anyone can read how it was made.
+      if (existsSync(join(root, "worklog", `${p.id}.md`))) b.log = true;
     } else {
       const hit = prState.get(p.id);
       if (hit) {
@@ -447,6 +513,7 @@ export function buildMapData({ epics, parcels, ledger, prs = [], boot = [], main
     generated: new Date().toISOString(), repo, goal: GOAL, size: GRID, rings, counts,
     epics: epicOut, bricks, boot, recent,
     ladder: LADDER, players: buildPlayers(bricks, maintainers), maintainers: [...maintainers],
+    sponsors: buildSponsors({ epics, bricks, ledger, prices: sponsors?.prices ?? null, sponsors: sponsors?.sponsors ?? [] }),
   };
 }
 
@@ -480,7 +547,13 @@ export function run({ root = REPO_ROOT, allocate: doAllocate = false, prs = null
   const prList = prs ? readJson(prs, "pull requests") : [];
   const bootFile = boot ?? (existsSync(join(root, "site", "data", "boot.json")) ? join(root, "site", "data", "boot.json") : null);
   const bootList = bootFile ? normaliseBoot(readJson(bootFile, "boot checklist"), bootFile) : [];
-  const map = buildMapData({ epics, parcels, ledger, prs: prList, boot: bootList, maintainers: readMaintainers(root), root, ...(git ? { git } : {}) });
+  // The sponsor ledger is checked here as well as in validate-sponsors.mjs: a name or a link
+  // that breaks the rules must never be written into the public map.
+  const sponsors = readSponsorLedger(root, ledger);
+  if (sponsors.errors.length) {
+    throw new MapError(`the sponsor ledger has ${sponsors.errors.length} problem(s); run \`node tools/validate-sponsors.mjs\`:\n  ` + sponsors.errors.slice(0, 10).join("\n  "));
+  }
+  const map = buildMapData({ epics, parcels, ledger, prs: prList, boot: bootList, maintainers: readMaintainers(root), sponsors, root, ...(git ? { git } : {}) });
   return { map, ledgerText: text, changed: text !== oldText };
 }
 

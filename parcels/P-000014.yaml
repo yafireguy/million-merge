@@ -24,6 +24,8 @@ spec: |
   `Syscall::tool_schema() -> serde_json::Value`. The shape is
   `{"tool": "fs.read", "args": {"path": "/work/a.txt"}}`, using the names from
   `Syscall::name`. File data for `fs.write` is a UTF-8 string under `args.text`.
+  `Syscall::FsWrite` holds bytes, so a model can write only text through this format: say
+  so in the doc comment. Binary data is not part of this parcel.
 
   Parsing is strict, because this is where model output first meets the kernel: an
   unknown tool, a missing or extra argument, a wrong type or trailing text after the

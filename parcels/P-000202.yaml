@@ -1,0 +1,62 @@
+id: P-000202
+title: "Decide where the audit log is kept, and what happens when it cannot be written"
+epic: E-0021
+ring: 2
+class: architect
+act: 7
+size: M
+state: open
+builder: null
+touches:
+  - docs/adr/0020-audit-log-storage.md
+context:
+  - docs/decisions.md
+  - docs/adr/README.md
+  - kernel/crates/keep-kernel/src/audit.rs
+  - parcels/P-000004.yaml
+  - kernel/README.md
+  - docs/adr/0003-everything-is-a-syscall.md
+  - epics/E-0003-tamper-evident-audit-log.yaml
+accept:
+  - node tools/check-doc.mjs docs/adr/0020-audit-log-storage.md --adr --status Proposed --min-words 350 --max-words 900
+spec: |
+  Write `docs/adr/0020-audit-log-storage.md` with status **Proposed**. This is a decision
+  parcel: what you deliver is a decision, written down so that the parcels after it start from
+  it. You change no code.
+
+  **The question.** How is the audit log made durable, where is its newest hash kept out of an
+  attacker's reach, and does a call go ahead if its entry cannot be stored?
+
+  **Why it is open.**
+
+  - `audit.rs` says a hash chain cannot notice entries missing from the end unless the newest
+    hash is kept somewhere safe, and: "That anchoring is not built yet."
+  - The log lives in memory. `kernel/README.md` says it is not anchored.
+  - P-000004 adds a checkpoint value. It does not say where a checkpoint is kept.
+  - ADR 0003 sends every effect on the outside world through a driver, so the way from the log
+    to a disk is not defined. Adding an entry to a list in memory does not fail, so nobody has
+    had to choose what a failed write means.
+
+  **What waits on it.** Epic E-0003, filesystem drivers in E-0009, and P-000004.
+
+  **Your record must decide:**
+
+  - Who writes the log to storage, and through what.
+  - Whether a call is refused when its entry cannot be stored.
+  - Where the head is anchored and who can read it.
+
+  **Places to start, not a menu.** A sink supplied by the embedding program; the kernel writes
+  through a reserved driver; signed checkpoints at intervals; an outside witness that receives
+  heads. You may find a better one.
+
+  How to work: read `docs/decisions.md` first. Have your agent lay out the options and what each
+  costs, with the file that shows each claim. Open every file it names. Then choose yourself,
+  and write the Decision section in your own words.
+
+  Follow the template in `docs/adr/README.md`. Compare at least two real alternatives, say what
+  your choice commits the project to and what it makes harder, and keep it to 900 words. The
+  number in the file name is reserved for this parcel. A maintainer reviews the record as a
+  proposal: expect to revise it.
+
+  What this practises: turning a question an agent would settle silently in code into a decision
+  a person made, with reasons the next two hundred parcels can read.

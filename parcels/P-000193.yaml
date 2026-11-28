@@ -1,0 +1,67 @@
+id: P-000193
+title: "Decide what authority a driver holds while it carries out one call"
+epic: E-0021
+ring: 2
+class: architect
+act: 7
+size: M
+state: open
+builder: null
+touches:
+  - docs/adr/0011-driver-authority.md
+context:
+  - docs/decisions.md
+  - docs/adr/README.md
+  - docs/adr/0002-drivers-are-wasm-components.md
+  - docs/adr/0003-everything-is-a-syscall.md
+  - kernel/crates/keep-kernel/src/driver.rs
+  - kernel/crates/keep-kernel/src/capability.rs
+  - parcels/P-000170.yaml
+accept:
+  - node tools/check-doc.mjs docs/adr/0011-driver-authority.md --adr --status Proposed --min-words 350 --max-words 900
+spec: |
+  Write `docs/adr/0011-driver-authority.md` with status **Proposed**. This is a decision parcel:
+  what you deliver is a decision, written down so that the parcels after it start from it. You
+  change no code.
+
+  **The question.** When a driver carries out a call, does it act with everything its manifest
+  allows, or only with what the calling agent was granted?
+
+  **Why it is open.**
+
+  - `Driver::execute` receives the call and nothing else: not the agent, not the grant.
+  - The top of `driver.rs` says a driver "makes no permission decisions". Further down, the same
+    file says a driver for a real filesystem "must re-check paths itself". Both cannot be the
+    rule.
+  - ADR 0002 lists what a manifest declares, but not how a manifest combines with an agent's
+    capabilities.
+  - The kernel checks a path as a string. P-000170 ends with a note for whoever writes a driver
+    for a real disk: symbolic links, letter case and Unicode forms can make two strings one
+    file.
+
+  **What waits on it.** Epics E-0008 to E-0011 and E-0014, and the `Driver` trait itself, which
+  is Ring 0.
+
+  **Your record must decide:**
+
+  - What a driver is told about the caller, if anything.
+  - Who is responsible when the string the kernel checked and the thing the driver opened are
+    not the same.
+  - Whether what a driver asks of its host is itself checked and written to the audit log.
+
+  **Places to start, not a menu.** The manifest is a fixed ceiling and the kernel's check is the
+  only check per call; the kernel hands the driver a handle already narrowed to the grant; a
+  driver's own requests are syscalls checked against the calling agent. You may find a better
+  one.
+
+  How to work: read `docs/decisions.md` first. Have your agent lay out the options and what each
+  costs, with the file that shows each claim. Open every file it names. Then choose yourself,
+  and write the Decision section in your own words.
+
+  Follow the template in `docs/adr/README.md`. Compare at least two real alternatives, say what
+  your choice commits the project to and what it makes harder, and keep it to 900 words. The
+  number in the file name is reserved for this parcel. A maintainer reviews the record as a
+  proposal: expect to revise it.
+
+  What this practises: turning a question an agent would settle silently in code into a decision
+  a person made, with reasons the next two hundred parcels can read.

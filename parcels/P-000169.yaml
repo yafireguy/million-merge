@@ -25,7 +25,8 @@ spec: |
 
   Write a recording `Policy`: it keeps the agent id, a clone of the capability set and a
   clone of the call for each question, and answers from a rule you set per test. Share the
-  record with the test through an `Rc`.
+  record with the test through an `Arc<Mutex<_>>`, not an `Rc`: plug-ins will have to be
+  `Send` (P-000010).
 
   Assert:
 

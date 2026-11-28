@@ -94,6 +94,12 @@ html { scroll-behavior: smooth; scroll-padding-top: 72px; }
 .panel-facts dt { color: var(--text-muted); }
 .panel-facts dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
 .panel-facts dd.mono { font-family: var(--font-mono); }
+.panel-sponsor { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-4) 0 0; font-size: var(--text-sm); color: var(--text-muted); overflow-wrap: anywhere; }
+.panel-sponsor a, .panel-sponsor span > span { color: var(--text); font-weight: 500; }
+.panel-sponsor a { color: var(--ember); }
+/* A sponsor's name plate in miniature: dashed and grey while the block is being built, solid ember once it is lit. */
+.plate-key { flex: none; display: inline-block; width: 12px; height: 12px; border: 1px dashed var(--text-muted); border-radius: 2px; }
+.plate-key.lit { border: 1.5px solid var(--ember); box-shadow: 0 0 6px var(--ember-glow); }
 .panel-links { display: flex; flex-direction: column; gap: var(--space-2); }
 .panel-links .btn { justify-content: center; }
 

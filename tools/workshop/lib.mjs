@@ -1,0 +1,320 @@
+// Shared plumbing for the Workshop: where drills live, how a work folder is made, and the
+// small helpers every drill's checker uses (git history, running Node with a time limit,
+// reading the sections of a Markdown file).
+//
+// Nothing here needs `npm install`. The Workshop runs on Node and git alone.
+
+import { spawnSync } from "node:child_process";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { basename, dirname, join, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+export class WorkshopError extends Error {}
+
+/** Absolute path of the repository root (the directory that contains tools/). */
+export const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
+export const WORKSHOP_ROOT = join(REPO_ROOT, "workshop");
+export const PROJECT_DIR = join(WORKSHOP_ROOT, "project");
+export const DRILLS_DIR = join(WORKSHOP_ROOT, "drills");
+
+/** The tag `start` puts on the first commit of a work folder. Checkers measure from it. */
+export const START_TAG = "workshop-start";
+
+/** Commits the Workshop makes itself must not depend on the player's git identity or signing setup. */
+const GIT_AS_WORKSHOP = ["-c", "user.name=Workshop", "-c", "user.email=workshop@example.invalid", "-c", "commit.gpgsign=false", "-c", "tag.gpgsign=false"];
+
+const SKIP = new Set([".git", "node_modules"]);
+
+/**
+ * Where work folders go. Outside the repository on purpose: coding tools load instruction
+ * files from parent folders, and a drill must not inherit this repository's AGENTS.md.
+ */
+export function workshopHome(env = process.env) {
+  return resolve(env.WORKSHOP_HOME || join(REPO_ROOT, "..", "million-merge-workshop"));
+}
+
+/* ------------------------------------------------------------------ processes */
+
+/** Run a program with no shell and a time limit. Never throws for a failing program. */
+export function run(cmd, args, { cwd, timeout = 60_000, env = {} } = {}) {
+  const childEnv = { ...process.env, ...env };
+  // A test runner started from inside a test would otherwise report to its parent instead of to us.
+  delete childEnv.NODE_TEST_CONTEXT;
+  const r = spawnSync(cmd, args, { cwd, encoding: "utf8", timeout, env: childEnv, maxBuffer: 32 * 1024 * 1024 });
+  const timedOut = r.error?.code === "ETIMEDOUT";
+  if (r.error && !timedOut) throw new WorkshopError(`cannot run ${cmd}: ${r.error.message}`);
+  return { ok: r.status === 0, code: r.status, out: r.stdout ?? "", err: r.stderr ?? "", timedOut, signal: r.signal ?? null };
+}
+
+export const node = (cwd, args, opts = {}) => run(process.execPath, args, { cwd, ...opts });
+
+/** Run the tests of a folder with Node's own runner. `tests` is how many tests ran. */
+export function nodeTest(cwd, files = [], opts = {}) {
+  const r = node(cwd, ["--test", "--test-reporter=tap", ...files], opts);
+  const num = (label) => Number(new RegExp(`^# ${label} (\\d+)`, "m").exec(r.out)?.[1] ?? 0);
+  return { ...r, tests: num("tests"), failed: num("fail") };
+}
+
+export function git(cwd, ...args) {
+  return run("git", args, { cwd });
+}
+
+function gitOrThrow(cwd, ...args) {
+  const r = git(cwd, ...args);
+  if (!r.ok) throw new WorkshopError(`git ${args.filter((a) => !a.startsWith("user.") && a !== "-c").join(" ")} failed: ${(r.err || r.out).trim()}`);
+  return r.out;
+}
+
+/* ------------------------------------------------------------------ drills */
+
+/** Every drill, in order. A drill is a folder under workshop/drills/ with a drill.mjs. */
+export async function loadDrills() {
+  const drills = [];
+  for (const name of readdirSync(DRILLS_DIR).sort()) {
+    const file = join(DRILLS_DIR, name, "drill.mjs");
+    if (!existsSync(file)) continue;
+    const drill = (await import(pathToFileURL(file).href)).default;
+    drills.push({ ...drill, dir: join(DRILLS_DIR, name) });
+  }
+  return drills;
+}
+
+export async function findDrill(id) {
+  const wanted = String(id ?? "").replace(/^0+(?=\d)/, "");
+  const drill = (await loadDrills()).find((d) => d.id.replace(/^0+(?=\d)/, "") === wanted || d.slug === id);
+  if (!drill) throw new WorkshopError(`there is no drill "${id}". Run "node tools/workshop.mjs" to list them.`);
+  return drill;
+}
+
+export const briefing = (drill) => readFileSync(join(drill.dir, "briefing.md"), "utf8");
+export const defaultWork = (drill, env = process.env) => join(workshopHome(env), drill.id);
+
+/* ------------------------------------------------------------------ work folders */
+
+const copyInto = (from, to) => cpSync(from, to, { recursive: true, filter: (src) => !SKIP.has(basename(src)) });
+
+/** True when the folder is one `start` made: a git repository that carries the start tag. */
+export function isWorkFolder(dir) {
+  return existsSync(join(dir, ".git")) && git(dir, "rev-parse", "-q", "--verify", `refs/tags/${START_TAG}`).ok;
+}
+
+/**
+ * Make a fresh work folder for a drill: the practice project, the drill's own files on top,
+ * committed once and tagged. Refuses to replace a folder it did not make.
+ */
+export function startDrill(drill, work, { force = false } = {}) {
+  if (existsSync(work) && readdirSync(work).length > 0) {
+    if (!force) throw new WorkshopError(`${work} already exists. Add --force to throw it away and start again.`);
+    if (!isWorkFolder(work)) throw new WorkshopError(`${work} was not made by the Workshop, so it will not be deleted. Remove it yourself or pick another folder with --dir.`);
+    rmSync(work, { recursive: true, force: true });
+  }
+  mkdirSync(work, { recursive: true });
+  copyInto(PROJECT_DIR, work);
+  const overlay = join(drill.dir, "start");
+  if (existsSync(overlay)) copyInto(overlay, work);
+  gitOrThrow(work, "init", "-q", "-b", "main");
+  gitOrThrow(work, "add", "-A");
+  gitOrThrow(work, ...GIT_AS_WORKSHOP, "commit", "-q", "--no-verify", "-m", `Start of drill ${drill.id}: ${drill.title}`);
+  gitOrThrow(work, ...GIT_AS_WORKSHOP, "tag", START_TAG);
+  return work;
+}
+
+/** Commit everything in a work folder as the Workshop. Used by the tests to replay a solution. */
+export function commitAll(work, message) {
+  gitOrThrow(work, "add", "-A");
+  gitOrThrow(work, ...GIT_AS_WORKSHOP, "commit", "-q", "--no-verify", "--allow-empty", "-m", message);
+}
+
+/** Replay a drill's reference solution: each folder under solution/ is one commit, in name order. */
+export function applySolution(drill, work, { upTo = Infinity } = {}) {
+  const steps = readdirSync(join(drill.dir, "solution")).filter((n) => statSync(join(drill.dir, "solution", n)).isDirectory()).sort();
+  steps.slice(0, upTo).forEach((step) => {
+    copyInto(join(drill.dir, "solution", step), work);
+    commitAll(work, step.replace(/^\d+-/, "").replaceAll("-", " "));
+  });
+}
+
+/** A throwaway copy of a folder, without its git history. The caller removes it. */
+export function tempCopy(dir) {
+  const tmp = mkdtempSync(join(tmpdir(), "workshop-"));
+  copyInto(dir, tmp);
+  return tmp;
+}
+
+/** A throwaway copy of the work folder as it was at a commit. The caller removes it. */
+export function copyAt(work, rev) {
+  const tmp = mkdtempSync(join(tmpdir(), "workshop-"));
+  for (const file of gitOrThrow(work, "ls-tree", "-r", "--name-only", rev).split("\n").filter(Boolean)) {
+    mkdirSync(dirname(join(tmp, file)), { recursive: true });
+    writeFileSync(join(tmp, file), fileAt(work, rev, file));
+  }
+  return tmp;
+}
+
+/** A throwaway copy of the work folder as it was when the drill started. */
+export const startCopy = (work) => copyAt(work, START_TAG);
+
+export const remove = (dir) => rmSync(dir, { recursive: true, force: true });
+
+/** Every file in a folder, as paths relative to it, without .git and node_modules. */
+export function listFiles(dir, rel = "") {
+  const found = [];
+  for (const entry of readdirSync(join(dir, rel), { withFileTypes: true })) {
+    if (SKIP.has(entry.name)) continue;
+    const path = rel ? `${rel}/${entry.name}` : entry.name;
+    if (entry.isDirectory()) found.push(...listFiles(dir, path));
+    else if (entry.isFile()) found.push(path);
+  }
+  return found.sort();
+}
+
+/** A test file: anything under test/, or named something.test.js / .mjs / .cjs. */
+export const isTestFile = (path) => path.startsWith("test/") || /\.test\.[cm]?js$/.test(path);
+
+/** Copy the named files from one folder to the same places in another. */
+export function copyFiles(from, to, files) {
+  for (const file of files) {
+    mkdirSync(dirname(join(to, file)), { recursive: true });
+    cpSync(join(from, file), join(to, file));
+  }
+}
+
+/* ------------------------------------------------------------------ history */
+
+/** The text of a file at a commit, or null if it did not exist there. */
+export function fileAt(work, rev, path) {
+  const r = git(work, "show", `${rev}:${path}`);
+  return r.ok ? r.out : null;
+}
+
+/** The text of a file as it was at the start of the drill, or null if it did not exist. */
+export const fileAtStart = (work, path) => fileAt(work, START_TAG, path);
+
+export const readWork = (work, path) => (existsSync(join(work, path)) ? readFileSync(join(work, path), "utf8") : null);
+
+const lines = (text) => text.split("\n").map((l) => l.trim()).filter(Boolean);
+
+/** Commits made since the start, oldest first, each with the files it changed. */
+export function commitsSinceStart(work) {
+  return lines(gitOrThrow(work, "rev-list", "--reverse", `${START_TAG}..HEAD`)).map((sha) => ({
+    sha,
+    subject: gitOrThrow(work, "log", "-1", "--format=%s", sha).trim(),
+    files: lines(gitOrThrow(work, "diff-tree", "--no-commit-id", "--name-only", "-r", "-m", sha)),
+  }));
+}
+
+/** Files that differ between the start and the last commit. */
+export const changedFiles = (work) => lines(gitOrThrow(work, "diff", "--name-only", START_TAG, "HEAD"));
+
+/** Files changed or added but not committed. */
+export const uncommitted = (work) => gitOrThrow(work, "status", "--porcelain").split("\n").filter(Boolean).map((l) => l.slice(3));
+
+/* ------------------------------------------------------------------ Markdown */
+
+/**
+ * The `## ` sections of a Markdown file: lower-case heading -> body text.
+ * A heading may be indented. Strictly that makes it a code block, but a player who copies a
+ * template out of a terminal brings its indentation along, and what they meant is plain.
+ */
+export function sections(markdown) {
+  const out = new Map();
+  let current = null;
+  for (const line of String(markdown ?? "").split("\n")) {
+    const heading = /^\s*##\s+(.+?)\s*:?\s*$/.exec(line);
+    if (heading) {
+      current = heading[1].toLowerCase();
+      out.set(current, "");
+    } else if (current !== null) out.set(current, `${out.get(current)}${line}\n`);
+  }
+  for (const [k, v] of out) out.set(k, v.trim());
+  return out;
+}
+
+/** Text a person wrote in a section, ignoring comments and template placeholders. */
+export const written = (body) => String(body ?? "").replace(/<!--[\s\S]*?-->/g, "").replace(/^\s*[-*]\s*$/gm, "").trim();
+
+/** Code in a Markdown body: inline spans and the lines of fenced blocks. */
+export function codeIn(body) {
+  const found = [];
+  let fenced = false;
+  for (const line of String(body ?? "").split("\n")) {
+    if (/^\s*```/.test(line)) { fenced = !fenced; continue; }
+    if (fenced) { if (line.trim()) found.push(line.trim()); continue; }
+    for (const m of line.matchAll(/`([^`]+)`/g)) found.push(m[1].trim());
+  }
+  return found;
+}
+
+/** The files a plan names: paths written as code, or at the start of a list item. Comments are ignored. */
+export function planFiles(body) {
+  const text = String(body ?? "").replace(/<!--[\s\S]*?-->/g, "");
+  const found = new Set();
+  const add = (path) => found.add(path.replace(/^\.\//, ""));
+  for (const code of codeIn(text)) if (/^[\w./-]+$/.test(code) && /[./]/.test(code)) add(code);
+  for (const line of text.split("\n")) {
+    const item = /^\s*[-*]\s+([\w./-]+\.\w+|[\w./-]+\/)(?=[\s:,(]|$)/.exec(line);
+    if (item) add(item[1]);
+  }
+  return [...found];
+}
+
+/** A section by name, forgiving about case, hyphens and a trailing colon ("Done-when:" is "done when"). */
+export function section(parts, name) {
+  const norm = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  for (const [heading, body] of parts) if (norm(heading) === norm(name)) return body;
+  return null;
+}
+
+/**
+ * The first test command written as code in a Markdown body: `node --test [files]` or `npm test`.
+ * Returns { text, files } or null. The files are checked so that nothing but Node's test
+ * runner is ever started from what a player wrote: no flags, no absolute paths, no "..".
+ * A command at the start of a plain line counts too, for players who leave out the backticks.
+ */
+export function testCommand(body) {
+  for (const code of codeIn(body)) {
+    const words = code.replace(/^\$\s*/, "").split(/\s+/);
+    if (words[0] === "npm" && (words[1] === "test" || (words[1] === "run" && words[2] === "test"))) return { text: code, files: [] };
+    if (words[0] !== "node" || words[1] !== "--test") continue;
+    const files = words.slice(2);
+    const safe = (f) => /^[\w.\/*-]+$/.test(f) && !f.startsWith("/") && !f.startsWith("-") && !f.includes("..");
+    if (files.every(safe)) return { text: code, files };
+  }
+  for (const line of String(body ?? "").split("\n")) {
+    const plain = /^\s*(?:[-*]\s+|\d+\.\s+)?(node --test(?:\s+(?!\/)[\w./*-]+\.[cm]?js)*|npm (?:run )?test)(?![\w./-])/.exec(line);
+    if (!plain || plain[1].includes("..")) continue;
+    // What follows must be ordinary words ("passes", "is green"), not a flag or a path that was left out above.
+    const next = line.slice(plain.index + plain[0].length).trim().split(/\s+/)[0];
+    if (next && !/^[A-Za-z]+[.,;:]?$/.test(next)) continue;
+    return { text: plain[1], files: plain[1].startsWith("npm") ? [] : plain[1].split(/\s+/).slice(2) };
+  }
+  return null;
+}
+
+/* ------------------------------------------------------------------ results */
+
+/** One line of a checker's report. `detail` says what happened in the player's run. */
+export const pass = (title, detail = "") => ({ ok: true, title, detail });
+export const fail = (title, detail) => ({ ok: false, title, detail });
+
+/** The last lines of a program's output, for showing a player why something failed. */
+export function tail(r, n = 12) {
+  const text = `${r.out}\n${r.err}`.split("\n").map((l) => l.trimEnd()).filter(Boolean);
+  return text.slice(-n).join("\n");
+}
+
+/* ------------------------------------------------------------------ progress */
+
+const progressFile = (env) => join(workshopHome(env), "progress.json");
+
+export function readProgress(env = process.env) {
+  try { return JSON.parse(readFileSync(progressFile(env), "utf8")); } catch { return {}; }
+}
+
+export function recordPass(drill, env = process.env) {
+  const progress = readProgress(env);
+  progress[drill.id] ??= { passed: new Date().toISOString() };
+  mkdirSync(workshopHome(env), { recursive: true });
+  writeFileSync(progressFile(env), `${JSON.stringify(progress, null, 2)}\n`);
+}

@@ -23,7 +23,8 @@ spec: |
   of call that the hooks never hear about, or hear about twice, both are worthless. The
   agent's goal here is to make a call that a hook misses.
 
-  Install three hooks that share one event list (`Rc<RefCell<Vec<_>>>`). Each records its
+  Install three hooks that share one event list (`Arc<Mutex<Vec<_>>>`, not an `Rc`:
+  plug-ins will have to be `Send`, see P-000010). Each records its
   own number, `pre` or `post`, the agent id and the call name; a `post` event also keeps a
   clone of the result. The second hook vetoes any write to `/work/blocked.txt`. Install a
   small `Policy` that denies one path and asks about another. Register a `MemFs` and no
@@ -49,7 +50,9 @@ spec: |
 
   Then assert three things about the whole run:
 
-  - one hook's `post` events are as many as the audit entries;
+  - one hook's `post` events are as many as the audit entries. Count both before the call
+    with another kernel's token below: P-000003 plans to record a rejected token as an
+    audit entry that no hook is shown;
   - the first hook has a `pre` event for the call the capabilities refused: hooks are
     shown calls the agent was never allowed to make. Say in a comment what that means for
     someone writing a hook;

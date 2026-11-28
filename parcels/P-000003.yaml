@@ -30,5 +30,7 @@ spec: |
   unauthenticated source as if it came from an agent.
 
   Update the diagram and the "not audited" note in the `Kernel::syscall` doc comment.
-  Tests: a token from another kernel and a token of a revoked or unknown agent each
-  leave one entry; the chain verifies; hooks saw nothing.
+  Tests: a token from another kernel leaves one entry, both when its agent id is also in
+  use here and when it is not; the chain verifies; hooks saw nothing. Revoking an agent
+  is P-000002. If it has merged when you start, add the same test for a revoked agent's
+  token; if not, leave it out.

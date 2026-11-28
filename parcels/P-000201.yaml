@@ -1,0 +1,65 @@
+id: P-000201
+title: "Decide what a sandbox profile confines"
+epic: E-0021
+ring: 2
+class: architect
+act: 7
+size: M
+state: open
+builder: null
+touches:
+  - docs/adr/0019-what-a-sandbox-confines.md
+context:
+  - docs/decisions.md
+  - docs/adr/README.md
+  - epics/E-0013-sandbox-profiles.yaml
+  - docs/adr/0002-drivers-are-wasm-components.md
+  - kernel/crates/keep-kernel/src/driver.rs
+  - kernel/crates/keep-kernel/src/agent.rs
+  - kernel/README.md
+accept:
+  - node tools/check-doc.mjs docs/adr/0019-what-a-sandbox-confines.md --adr --status Proposed --min-words 350 --max-words 900
+spec: |
+  Write `docs/adr/0019-what-a-sandbox-confines.md` with status **Proposed**. This is a decision
+  parcel: what you deliver is a decision, written down so that the parcels after it start from
+  it. You change no code.
+
+  **The question.** What does an operating-system sandbox profile wrap: each program an agent
+  spawns, the whole Keep process, an agent moved into its own process, or helper processes such
+  as MCP servers?
+
+  **Why it is open.**
+
+  - Epic E-0013 reserves 600 bricks for "operating-system isolation on Linux, macOS and
+    containers" and says nothing about what is isolated.
+  - An agent in Keep is not a process. `run_agent` is a function call inside the kernel's own
+    process.
+  - `kernel/README.md` says there are no real filesystem, network or process drivers yet, so
+    nothing has had to answer this.
+  - ADR 0002 chose WebAssembly for drivers. A sandbox profile is a second, coarser layer, and
+    the record must say what it adds.
+
+  **What waits on it.** Epic E-0013 (600 bricks), process drivers in E-0011, host-directory
+  drivers in E-0009, and the MCP bridge.
+
+  **Your record must decide:**
+
+  - The thing a profile is applied to.
+  - What it is meant to stop that the kernel's own checks do not.
+  - What is left unconfined, said plainly.
+
+  **Places to start, not a menu.** A profile per spawned program; the whole supervisor process
+  as a second layer; each agent loop in its own confined process; profiles for native helper
+  processes only. You may find a better one.
+
+  How to work: read `docs/decisions.md` first. Have your agent lay out the options and what each
+  costs, with the file that shows each claim. Open every file it names. Then choose yourself,
+  and write the Decision section in your own words.
+
+  Follow the template in `docs/adr/README.md`. Compare at least two real alternatives, say what
+  your choice commits the project to and what it makes harder, and keep it to 900 words. The
+  number in the file name is reserved for this parcel. A maintainer reviews the record as a
+  proposal: expect to revise it.
+
+  What this practises: turning a question an agent would settle silently in code into a decision
+  a person made, with reasons the next two hundred parcels can read.

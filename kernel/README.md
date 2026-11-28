@@ -29,7 +29,7 @@ Modules in `keep-kernel`:
 |-----------------|---------------|
 | `syscall.rs`    | The closed list of things an agent can ask for, their results and errors. |
 | `capability.rs` | Grants (`FsRead`, `FsWrite`, ...), the strict path rules, and the unforgeable `Token`. |
-| `policy.rs`     | Allow, deny or ask: the decision for one call. Default is deny. |
+| `policy.rs`     | Allow, deny or ask: the decision for one call that the capabilities already cover. |
 | `hooks.rs`      | Extra checks around each call. A hook can veto, never permit. |
 | `driver.rs`     | The code that carries out a permitted call: an in-memory filesystem and clocks. |
 | `audit.rs`      | The append-only, hash-chained log and its verifier. |
@@ -93,8 +93,8 @@ This skeleton proves the shape. It does not yet protect a real machine.
 - **Calls with an invalid token are rejected but not logged**, because there
   is no agent to attribute them to.
 - **No revocation.** An agent and its capabilities live as long as the kernel.
-- **A custom `Policy` is fully trusted.** The capability check lives in the
-  default policy, so a replacement policy that ignores capabilities turns
-  them off.
+- **A custom `Policy` is trusted code.** The kernel checks capabilities
+  itself before it asks the policy, so a policy cannot widen a grant. It can
+  still allow everything a grant covers without asking anyone.
 - **Single-threaded.** The kernel takes `&mut self` and its plug-in traits
   do not require `Send`.

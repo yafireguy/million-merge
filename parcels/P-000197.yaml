@@ -1,0 +1,65 @@
+id: P-000197
+title: "Decide whether an agent may create or pass on authority"
+epic: E-0021
+ring: 2
+class: architect
+act: 7
+size: M
+state: open
+builder: null
+touches:
+  - docs/adr/0015-passing-on-authority.md
+context:
+  - docs/decisions.md
+  - docs/adr/README.md
+  - kernel/crates/keep-kernel/src/capability.rs
+  - kernel/crates/keep-kernel/src/kernel.rs
+  - epics/E-0007-agent-to-agent-ipc.yaml
+  - parcels/P-000178.yaml
+  - docs/adr/0003-everything-is-a-syscall.md
+accept:
+  - node tools/check-doc.mjs docs/adr/0015-passing-on-authority.md --adr --status Proposed --min-words 350 --max-words 900
+spec: |
+  Write `docs/adr/0015-passing-on-authority.md` with status **Proposed**. This is a decision
+  parcel: what you deliver is a decision, written down so that the parcels after it start from
+  it. You change no code.
+
+  **The question.** May an agent start another agent or send it a message through a syscall, and
+  what limits the authority handed over?
+
+  **Why it is open.**
+
+  - `Kernel::spawn_agent` is called by the embedding program only. Its comment says the
+    capabilities are fixed there and no call lets an agent gain more.
+  - Epic E-0007 promises typed, capability-checked messages between agents. No syscall,
+    capability or driver exists for them, and ADR 0003 says each new kind of action needs all
+    three.
+  - P-000178 shows delegation done outside the kernel: two `run_agent` calls and a decision
+    about what crosses between them.
+  - `AGENTS.md` forbids `Clone` and serialisation for tokens, which rules some designs out
+    unless a record supersedes it.
+
+  **What waits on it.** Epic E-0007 (200 bricks), the scheduler, P-000002 and P-000178, and
+  whether a child agent draws on its parent's budget.
+
+  **Your record must decide:**
+
+  - Whether spawning and messaging are syscalls or stay with the embedding program.
+  - The rule that keeps a child from holding more than its parent, for every kind of capability.
+  - What ends with the parent: the child, its grants, its budget.
+
+  **Places to start, not a menu.** Embedder only, as today; a spawn syscall whose grants must be
+  a subset of the caller's; tokens that can be narrowed and handed on. You may find a better
+  one.
+
+  How to work: read `docs/decisions.md` first. Have your agent lay out the options and what each
+  costs, with the file that shows each claim. Open every file it names. Then choose yourself,
+  and write the Decision section in your own words.
+
+  Follow the template in `docs/adr/README.md`. Compare at least two real alternatives, say what
+  your choice commits the project to and what it makes harder, and keep it to 900 words. The
+  number in the file name is reserved for this parcel. A maintainer reviews the record as a
+  proposal: expect to revise it.
+
+  What this practises: turning a question an agent would settle silently in code into a decision
+  a person made, with reasons the next two hundred parcels can read.

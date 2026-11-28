@@ -11,12 +11,13 @@ Anyone may review and comment. Your approval **counts** toward the merge when yo
 Give it fifteen minutes. If it needs more, the parcel was too big; say so.
 
 1. **Read the parcel file first**, not the diff. `parcels/P-NNNNNN.yaml` says what was asked. You are checking the diff against the spec, not against your taste.
-2. **Check the scope.** The Gate already refuses files outside `touches`. Look for scope creep inside the allowed files: extra features, refactors nobody asked for, a dependency the spec did not name.
-3. **Read every changed line.** If you skim, do not approve.
-4. **Ask whether the tests could fail.** For each test, name a wrong implementation that would make it fail. A test that passes whatever the code does is the most common defect in agent-written work. Look for assertions on nothing, tests that only check "it did not crash", and expected values copied from the code's own output.
-5. **Check the security rules** in [AGENTS.md](../AGENTS.md) for anything under `kernel/`: no path around `Kernel::syscall`, no missing rule that means "allow", nothing that puts file contents or secrets in the audit log, no `unsafe`, no `unwrap` outside tests.
-6. **Check that nothing was weakened.** A deleted test, a loosened assertion, a lint switched off or a skipped check is a refusal, whatever the reason given.
-7. **Ask the author one question** about a choice in the diff. They must be able to explain their own work. "My agent wrote it that way" is not an answer.
+2. **Read the work log**, `worklog/P-NNNNNN.md`, before the diff. It says what the author planned, what they gave their agent to read and what they kept out, which choices came up and what they caught. The Gate checks its shape: the plan committed first, a reading list inside the budget, a handoff on larger parcels, options and a reason for each decision. Ask about a decision that should not have been made inside one parcel: it belongs in a Decision issue. Only you can tell whether it is true: a log that reads like a summary of the diff, written afterwards, is a reason to ask questions.
+3. **Check the scope.** The Gate already refuses files outside `touches`. Look for scope creep inside the allowed files: extra features, refactors nobody asked for, a dependency the spec did not name.
+4. **Read every changed line.** If you skim, do not approve.
+5. **Ask whether the tests could fail.** For each test, name a wrong implementation that would make it fail. A test that passes whatever the code does is the most common defect in agent-written work. Look for assertions on nothing, tests that only check "it did not crash", and expected values copied from the code's own output.
+6. **Check the security rules** in [AGENTS.md](../AGENTS.md) for anything under `kernel/`: no path around `Kernel::syscall`, no missing rule that means "allow", nothing that puts file contents or secrets in the audit log, no `unsafe`, no `unwrap` outside tests.
+7. **Check that nothing was weakened.** A deleted test, a loosened assertion, a lint switched off or a skipped check is a refusal, whatever the reason given.
+8. **Ask the author one question** about a choice in the diff or in the work log's Decisions. They must be able to explain their own work. "My agent wrote it that way" is not an answer.
 
 ### By kind of parcel
 

@@ -18,9 +18,15 @@ const PARCEL_KEYS = [
   "id", "title", "epic", "ring", "class", "act", "size", "state", "builder",
   "touches", "context", "accept", "spec",
 ];
+/** Keys a parcel may have and usually does not. */
+const OPTIONAL_PARCEL_KEYS = ["after"];
+/** What a parcel may wait for: another parcel, or a decision record being accepted. */
+export const AFTER_PARCEL = /^P-\d{6}$/;
+export const AFTER_RECORD = /^docs\/adr\/\d{4}-[a-z0-9]+(?:-[a-z0-9]+)*\.md$/;
 
-/** Paths a parcel may never list under `touches`. Changing these needs a maintainer. */
-export const PROTECTED_PREFIXES = [".github/", "tools/", "MAINTAINERS", "LICENSE", "CODE_OF_CONDUCT.md", "SECURITY.md"];
+/** Paths a parcel may never list under `touches`. Changing these needs a maintainer.
+ *  `sponsors/` is the sponsor ledger (ADR 0024): a name on the wall is never a player's to add. */
+export const PROTECTED_PREFIXES = [".github/", "tools/", "sponsors/", "MAINTAINERS", "LICENSE", "CODE_OF_CONDUCT.md", "SECURITY.md"];
 
 /** The exceptions inside a protected directory. Reference solutions for Yard levels are
  *  data read by the tests, never code the Gate runs with privileges. */
@@ -81,7 +87,17 @@ export function validateEpic(data, name) {
 export function validateParcel(data, name, ctx) {
   const errors = [];
   if (data === null || typeof data !== "object" || Array.isArray(data)) return ["is not a YAML mapping"];
-  for (const key of unknownKeys(data, PARCEL_KEYS)) errors.push(`unknown key "${key}"`);
+  for (const key of unknownKeys(data, [...PARCEL_KEYS, ...OPTIONAL_PARCEL_KEYS])) errors.push(`unknown key "${key}"`);
+  if ("after" in data) {
+    if (!Array.isArray(data.after) || data.after.length === 0) errors.push("after must list at least one parcel or decision record; leave the key out if the parcel waits for nothing");
+    else {
+      for (const item of data.after) {
+        if (typeof item !== "string" || !(AFTER_PARCEL.test(item) || AFTER_RECORD.test(item))) {
+          errors.push(`after: ${JSON.stringify(item)} must be a parcel id (P-000001) or a decision record (docs/adr/0001-title.md)`);
+        } else if (item === data.id) errors.push("after: a parcel cannot wait for itself");
+      }
+    }
+  }
   for (const key of PARCEL_KEYS) if (!(key in data)) errors.push(`missing key "${key}"`);
 
   if (!/^P-\d{6}$/.test(data.id ?? "")) errors.push("id must look like P-000001");
@@ -165,6 +181,25 @@ export function validateRepo(root = REPO_ROOT) {
       if (seen.has(data.id)) errors.push(`parcels/${name}: duplicate id ${data.id}`);
       seen.add(data.id);
     }
+  }
+  // What each parcel waits for must exist, and waiting must not go round in a circle.
+  const waits = new Map(parcelFiles.filter(({ data }) => Array.isArray(data?.after))
+    .map(({ data }) => [data.id, data.after.filter((a) => AFTER_PARCEL.test(a) && a !== data.id)]));
+  for (const [id, after] of waits) {
+    for (const other of after) if (!seen.has(other)) errors.push(`parcels/${id}.yaml: after: ${other} does not exist`);
+    const visited = new Set();
+    const wayBack = (at, trail) => {
+      for (const next of waits.get(at) ?? []) {
+        if (next === id) return trail;
+        if (visited.has(next)) continue;
+        visited.add(next);
+        const found = wayBack(next, [...trail, next]);
+        if (found) return found;
+      }
+      return null;
+    };
+    const circle = wayBack(id, []);
+    if (circle) errors.push(`parcels/${id}.yaml: after: it waits for itself, through ${circle.join(" and ")}`);
   }
   return { errors, epics: epicFiles.length, parcels: parcelFiles.length };
 }

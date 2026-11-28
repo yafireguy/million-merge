@@ -1,6 +1,6 @@
 name: "The Gate: scope"
 
-# Static checks on a pull request: scope, parcel edit, size and ring.
+# Static checks on a pull request: scope, parcel edit, size, ring and work log.
 #
 # This runs on pull_request_target so that the workflow and the checking code come from the
 # base branch and cannot be edited by the pull request they are checking. To keep that safe,

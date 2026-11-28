@@ -1,0 +1,49 @@
+name: Register interest in sponsoring a block
+description: Sponsored blocks are not open yet. Tell us you are interested, and we will write when they are
+title: "Sponsor interest: "
+labels: ["sponsor"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Sponsorship is **not open yet**. Nothing can be bought today, and filling this in commits
+        you to nothing. A maintainer will reply here when sponsored blocks open.
+
+        This issue is public. Do not put payment details, private contact details or anything
+        confidential in it. The rules for sponsors are in docs/sponsoring.md.
+  - type: input
+    id: organisation
+    attributes:
+      label: Organisation
+      description: The name you would want on the wall. A person's name is fine too.
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Link
+      description: Where the name on the wall would point. It must start with https://
+      placeholder: https://example.org
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Which ring or epic
+      description: A ring (3 the Yard, 2 Outer Ward, 1 Inner Ward, 0 the Keep) or an epic id from the map, such as E-0015
+      placeholder: Ring 3, or E-0015
+    validations:
+      required: true
+  - type: input
+    id: blocks
+    attributes:
+      label: How many blocks
+      description: A block is 100 bricks. A rough number is enough.
+      placeholder: "1"
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: Questions, timing, or what you would need to know before deciding

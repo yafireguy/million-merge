@@ -1,0 +1,65 @@
+id: P-000191
+title: "Decide how tools the kernel was not built with become calls"
+epic: E-0021
+ring: 2
+class: architect
+act: 7
+size: M
+state: open
+builder: null
+touches:
+  - docs/adr/0009-tools-and-the-syscall-table.md
+context:
+  - docs/decisions.md
+  - docs/adr/README.md
+  - docs/adr/0003-everything-is-a-syscall.md
+  - docs/adr/0002-drivers-are-wasm-components.md
+  - kernel/crates/keep-kernel/src/syscall.rs
+  - kernel/crates/keep-kernel/src/kernel.rs
+  - epics/E-0014-mcp-bridge.yaml
+accept:
+  - node tools/check-doc.mjs docs/adr/0009-tools-and-the-syscall-table.md --adr --status Proposed --min-words 350 --max-words 900
+spec: |
+  Write `docs/adr/0009-tools-and-the-syscall-table.md` with status **Proposed**. This is a
+  decision parcel: what you deliver is a decision, written down so that the parcels after it
+  start from it. You change no code.
+
+  **The question.** How does a tool supplied by a driver or an MCP server become something an
+  agent can call, when the list of syscalls is closed?
+
+  **Why it is open.**
+
+  - `syscall.rs` makes the list a closed `enum` on purpose, so that "what can an agent possibly
+    do?" has a short answer.
+  - ADR 0003 says a new kind of action means a new variant, a capability and a driver, and that
+    changing a variant needs a record.
+  - ADR 0002 expects thousands of drivers, one per tool. Epic E-0014 runs MCP servers as
+    drivers, and an MCP server lists its tools at run time.
+  - `Kernel::register_driver` says that when two drivers handle the same kind of call, the one
+    registered first wins. Nothing routes a call to a tool by name.
+
+  **What waits on it.** Epics E-0008, E-0012 and E-0014, and P-000014, which builds the model's
+  tool list from `Syscall::name`.
+
+  **Your record must decide:**
+
+  - Whether the enum stays closed, and if so how a new tool is reached through it.
+  - What a capability for such a tool looks like, and what the audit log records as its name and
+    summary.
+  - How a call finds its driver when more than one could serve it.
+
+  **Places to start, not a menu.** One variant per action; one generic variant carrying a driver
+  name and arguments; a small fixed set of resource calls with tools built on top of them; typed
+  operations declared in a driver's manifest. You may find a better one.
+
+  How to work: read `docs/decisions.md` first. Have your agent lay out the options and what each
+  costs, with the file that shows each claim. Open every file it names. Then choose yourself,
+  and write the Decision section in your own words.
+
+  Follow the template in `docs/adr/README.md`. Compare at least two real alternatives, say what
+  your choice commits the project to and what it makes harder, and keep it to 900 words. The
+  number in the file name is reserved for this parcel. A maintainer reviews the record as a
+  proposal: expect to revise it.
+
+  What this practises: turning a question an agent would settle silently in code into a decision
+  a person made, with reasons the next two hundred parcels can read.

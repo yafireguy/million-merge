@@ -25,7 +25,8 @@ spec: |
   Write a `Policy` that returns `Ask` for every `FsWrite` and every `ClockNow`, and
   `Allow` for the rest. Write an `Approver` that records the agent id, a clone of the call
   and the reason each time it is asked, and answers from a scripted list of yes and no (no
-  when the list is empty). Share its record with the test through an `Rc`. Register a
+  when the list is empty). Share its record with the test through an `Arc<Mutex<_>>`, not an
+  `Rc`: plug-ins will have to be `Send` (P-000010). Register a
   `MemFs` and no clock driver. Agents A and B may both read and write `/work`; A also
   holds `ClockRead`.
 

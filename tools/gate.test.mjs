@@ -1,7 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { stringify } from "yaml";
 import {
-  parcelIdFromTitle, inScope, checkScope, checkParcelEdit, checkSize, checkRing, acceptCwd,
+  parcelIdFromTitle, inScope, checkScope, checkParcelEdit, checkSize, checkRing, checkAfter, acceptCwd,
 } from "./gate.mjs";
 import {
   validateEpic, validateParcel, validateRepo, isSafePath, isSafeAcceptCommand,
@@ -116,6 +120,8 @@ test("validateParcel accepts a good parcel and names each problem in a bad one",
   has(parcel({ state: "merged" }), "P-000001.yaml", "GitHub handle");
   has(parcel({ touches: [".github/workflows/gate.yml"] }), "P-000001.yaml", "protected");
   has(parcel({ touches: ["tools/gate.mjs"] }), "P-000001.yaml", "protected");
+  has(parcel({ touches: ["sponsors/S-0001.yaml"] }), "P-000001.yaml", "protected");
+  has(parcel({ touches: ["sponsors/prices.yaml"] }), "P-000001.yaml", "protected");
   // Yard reference solutions are the one writable corner of tools/.
   has(parcel({ touches: ["tools/yard/levels.test.mjs"] }), "P-000001.yaml", "protected");
   has(parcel({ touches: ["tools/yard/solutions/"] }), "P-000001.yaml", "protected");
@@ -128,6 +134,59 @@ test("validateParcel accepts a good parcel and names each problem in a bad one",
   has(parcel({ spec: "line\n".repeat(200) }), "P-000001.yaml", "one page");
   has(parcel({ act: 11 }), "P-000001.yaml", "act");
   assert.ok(validateParcel({ ...parcel(), context: ["missing.md"] }, "P-000001.yaml", { ...ctx, fileExists: () => false }).some((e) => e.includes("does not exist")));
+});
+
+test("after: a parcel may wait for other parcels and for decision records, and for nothing else", () => {
+  const errs = (after) => validateParcel(parcel({ after }), "P-000001.yaml", ctx);
+  assert.deepEqual(errs(["P-000002", "docs/adr/0017-budgets.md"]), []);
+  assert.ok(errs([]).some((e) => e.includes("leave the key out")));
+  assert.ok(errs("P-000002").some((e) => e.includes("must list")));
+  assert.ok(errs(["P-000001"]).some((e) => e.includes("cannot wait for itself")));
+  for (const bad of ["P-2", "docs/playing.md", "docs/adr/README.md", "docs/adr/../../x.md", 7]) {
+    assert.ok(errs([bad]).some((e) => e.includes("must be a parcel id")), `expected ${bad} to be refused`);
+  }
+});
+
+test("after: the Gate refuses a parcel until what it waits for is merged or accepted", () => {
+  const files = {
+    "parcels/P-000002.yaml": "id: P-000002\nstate: open\n",
+    "parcels/P-000003.yaml": "id: P-000003\nstate: merged\n",
+    "docs/adr/0017-budgets.md": "# 0017. Budgets\n\n- Status: Proposed\n- Date: 2026-11-28\n",
+    "docs/adr/0002-kernel.md": "# 0002. Kernel\n\n- Status: Accepted (target design)\n- Date: 2026-11-27\n",
+    "docs/adr/0005-old.md": "# 0005. Old\n\n- Status: Superseded by 0006\n",
+  };
+  const read = (path) => files[path] ?? null;
+  const errs = (after) => checkAfter({ parcel: parcel(after ? { after } : {}), read });
+  assert.deepEqual(errs(undefined), []);
+  assert.deepEqual(errs(["P-000003", "docs/adr/0002-kernel.md"]), []);
+  assert.match(errs(["P-000002"])[0], /waits for P-000002, which is still open/);
+  assert.match(errs(["P-000009"])[0], /P-000009, which is not there/);
+  assert.match(errs(["docs/adr/0017-budgets.md"])[0], /which is Proposed/);
+  assert.match(errs(["docs/adr/0005-old.md"])[0], /which is Superseded by 0006/);
+  assert.match(errs(["docs/adr/0023-network-requests.md"])[0], /not written yet/);
+  assert.equal(errs(["P-000002", "docs/adr/0017-budgets.md"]).length, 2);
+});
+
+test("after: a repository where parcels wait in a circle, or for a parcel that is not there, is invalid", (t) => {
+  const root = mkdtempSync(join(tmpdir(), "mm-after-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  mkdirSync(join(root, "epics"));
+  mkdirSync(join(root, "parcels"));
+  writeFileSync(join(root, "epics/E-0018-docs.yaml"), stringify({ id: "E-0018", title: "Docs", ring: 3, subsystem: "docs", planned: 10, summary: "s" }));
+  writeFileSync(join(root, "README.md"), "x");
+  const put = (id, after) => writeFileSync(join(root, `parcels/${id}.yaml`), stringify(parcel({
+    id, epic: "E-0018", ring: 3, touches: ["docs/x.md"], context: ["README.md"], accept: ["node tools/check-doc.mjs docs/x.md"], ...(after ? { after } : {}),
+  })));
+  put("P-000001", ["P-000002"]);
+  put("P-000002", ["P-000003"]);
+  put("P-000003");
+  assert.deepEqual(validateRepo(root).errors, []);
+  put("P-000003", ["P-000001"]);
+  const circle = validateRepo(root).errors;
+  assert.equal(circle.length, 3);
+  assert.match(circle[0], /P-000001\.yaml: after: it waits for itself, through P-000002 and P-000003/);
+  put("P-000003", ["P-000099"]);
+  assert.deepEqual(validateRepo(root).errors, ["parcels/P-000003.yaml: after: P-000099 does not exist"]);
 });
 
 test("validateEpic checks ids, rings and subsystems", () => {

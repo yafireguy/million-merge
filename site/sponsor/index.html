@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sponsor · The Million Merge</title>
+  <meta name="description" content="Sponsored blocks: a sponsor pays for 100 bricks of Keep to be built and gets a name on the wall. Not open yet. Register your interest.">
+  <meta name="theme-color" content="#0a0c11">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0c11'/%3E%3Crect x='6' y='6' width='20' height='20' fill='none' stroke='%23ffb347' stroke-width='2'/%3E%3Crect x='13' y='13' width='6' height='6' fill='%23ffb347'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <link rel="stylesheet" href="../assets/map.css">
+  <link rel="stylesheet" href="../assets/builders.css">
+  <link rel="stylesheet" href="../assets/sponsor.css">
+</head>
+<body>
+  <a class="skip-link" href="#view">Skip to the content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="wordmark" href="../" aria-label="The Million Merge, home">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="18" height="18"/><rect x="8" y="8" width="8" height="8"/><rect x="11" y="11" width="2" height="2" fill="currentColor"/></svg>
+        <span>The Million Merge</span>
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="../#map">Map</a>
+        <a href="../builders/">Builders</a>
+        <a href="../review/">Review</a>
+        <a href="../yard/">The Yard</a>
+        <a href="./" aria-current="page">Sponsor</a>
+        <a href="https://github.com/yafireguy/million-merge/blob/main/docs/playing.md">How to play</a>
+        <a href="https://github.com/yafireguy/million-merge">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div id="load-error" class="wrap" hidden>
+      <div class="error-state" role="alert">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></svg>
+        <div>
+          <strong>The prices and the block counts could not be loaded.</strong>
+          <p id="load-error-detail">Check your connection and try again.</p>
+        </div>
+        <button class="btn" type="button" id="retry">Try again</button>
+      </div>
+    </div>
+
+    <div class="wrap page" id="view" tabindex="-1">
+      <div class="section-head">
+        <p class="eyebrow">Sponsor</p>
+        <h1>Sponsored blocks</h1>
+        <p class="lede">A block is a 10 by 10 square of bricks on the map, and every brick is a small, tested piece of Keep. A sponsor pays for a block to be built. The sponsor's name sits on that part of the wall: dim while the bricks are being built, lit once every one of them is merged.</p>
+      </div>
+
+      <section class="card sp-status" id="status" aria-labelledby="status-title">
+        <div class="sp-status-text">
+          <p class="sp-flag"><span class="badge" id="status-badge">Not open yet</span></p>
+          <h2 id="status-title">Sponsorship is not open yet</h2>
+          <p id="status-text">No block can be bought today. There is no way to pay and there are no sponsor terms yet, so nothing here is an offer. If you would like to sponsor a block when it opens, register your interest. It is a public GitHub issue. It costs nothing and commits you to nothing.</p>
+        </div>
+        <a class="btn btn-primary" id="interest" href="https://github.com/yafireguy/million-merge/issues/new?template=sponsor.yml">Register interest
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8M18 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4"/></svg>
+        </a>
+      </section>
+
+      <section class="sp-section" aria-labelledby="how-title">
+        <h2 id="how-title">How a sponsored block works</h2>
+        <ol class="steps sp-steps">
+          <li class="step"><span class="step-num">01</span><h3>A block is chosen</h3><p>You name a ring or an epic. A maintainer agrees the blocks with you and records them in the public sponsor ledger in the repository.</p></li>
+          <li class="step"><span class="step-num">02</span><h3>Players build it</h3><p>Each brick is a parcel with a spec and tests. Sponsored bricks pass the same Gate and the same reviews as every other brick.</p></li>
+          <li class="step"><span class="step-num">03</span><h3>The name lights up</h3><p>Your name shows dim on the block from the start. When every brick in the block is merged, it is lit and linked to your site.</p></li>
+        </ol>
+      </section>
+
+      <section class="sp-section" aria-labelledby="prices-title">
+        <h2 id="prices-title">Planned prices</h2>
+        <p class="sp-note" id="prices-note">A brick nearer the kernel takes more skill and more review, so it costs more. These are planned prices. They may change before sponsorship opens.</p>
+        <div class="card board-card" id="prices">
+          <p class="empty" id="prices-loading">Loading the planned prices</p>
+        </div>
+        <p class="sp-note sp-after" id="terms-line" hidden>Paying for a block means you accept the <a id="terms-link" href="https://github.com/yafireguy/million-merge/blob/main/docs/sponsoring.md">sponsor terms</a>. The seller is YAFG LLC. Payment is taken by Stripe; this site never sees your card.</p>
+        <p class="sp-note sp-after">Blocks in the Keep, the innermost ring, can be sponsored, but only maintainers build them.</p>
+      </section>
+
+      <section class="sp-section" aria-labelledby="numbers-title">
+        <h2 id="numbers-title">Blocks on the map</h2>
+        <p class="sp-note">Only a block that an epic has reserved can be sponsored, because only those blocks have work planned for them.</p>
+        <dl class="stat-row player-stats" id="numbers">
+          <div class="stat"><dt>Blocks on the map</dt><dd id="n-total">–</dd></div>
+          <div class="stat"><dt>Reserved by epics</dt><dd id="n-reserved">–</dd></div>
+          <div class="stat"><dt>Sponsored</dt><dd id="n-sponsored">–</dd></div>
+          <div class="stat"><dt>Lit</dt><dd id="n-lit">–</dd></div>
+        </dl>
+      </section>
+
+      <section class="sp-section" aria-labelledby="terms-title">
+        <h2 id="terms-title">What a sponsor gets, and does not get</h2>
+        <div class="sp-two">
+          <div class="card">
+            <h3>A sponsor gets</h3>
+            <ul class="sp-list sp-yes">
+              <li>The block built, by players, in the open.</li>
+              <li>A name on the wall of that block: text only, dim until the block is complete, then lit and linked.</li>
+              <li>A line in the public sponsor ledger, <code>sponsors/</code> in the repository.</li>
+              <li>The same label everywhere it shows: "Sponsored by", in plain words.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>A sponsor does not get</h3>
+            <ul class="sp-list sp-no">
+              <li>A say over what is merged, or when.</li>
+              <li>A say over who reviews the work, or a faster or softer review.</li>
+              <li>A say over security decisions, parcel specs or the roadmap.</li>
+              <li>A logo or an image on the map. Names are text in this version.</li>
+              <li>A claim that Keep is safe to rely on. Keep is security-first, and it has not been independently audited.</li>
+            </ul>
+          </div>
+        </div>
+        <p class="sp-note sp-after">Maintainers may refuse a sponsor, and may remove one. What happens to a sponsored block whose parcels are never written is not decided yet. It will be settled in writing before sponsorship opens. The full rules are in <a href="https://github.com/yafireguy/million-merge/blob/main/docs/sponsoring.md">docs/sponsoring.md</a> and <a href="https://github.com/yafireguy/million-merge/blob/main/docs/adr/0024-sponsored-blocks.md">decision record 0024</a>.</p>
+      </section>
+
+      <section class="sp-section" aria-labelledby="list-title">
+        <h2 id="list-title">Sponsors</h2>
+        <div class="card board-card" id="sponsor-list">
+          <p class="empty">Loading the sponsor ledger</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p>Sponsored blocks are always labelled. A sponsor has no say over what is merged, who reviews it or any security decision.</p>
+      <p class="footer-links">
+        <span>Apache-2.0</span>
+        <a href="https://github.com/yafireguy/million-merge">github.com/yafireguy/million-merge</a>
+      </p>
+    </div>
+  </footer>
+
+  <noscript><p class="wrap noscript">The prices and the block counts need JavaScript. The planned prices are also in <a href="https://github.com/yafireguy/million-merge/blob/main/sponsors/prices.yaml">sponsors/prices.yaml</a>.</p></noscript>
+  <script type="module" src="../assets/sponsor.js"></script>
+</body>
+</html>

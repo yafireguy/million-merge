@@ -13,6 +13,7 @@ touches:
   - kernel/crates/keep-kernel/src/policy.rs
   - kernel/crates/keep-kernel/src/kernel.rs
   - kernel/crates/keep-kernel/tests/send_bounds.rs
+  - kernel/crates/keep-kernel/tests/mediation.rs
 context:
   - kernel/crates/keep-kernel/src/kernel.rs
   - kernel/crates/keep-kernel/src/hooks.rs
@@ -24,9 +25,13 @@ spec: |
   threads. Today `Kernel` is not `Send`, because `Box<dyn Driver>`, `Box<dyn Hook>`,
   `Box<dyn Policy>` and `Box<dyn Approver>` carry no such promise.
 
-  Add `Send` as a supertrait of all four. Hooks that keep state will have to move from
-  `Cell`/`RefCell` to `Mutex` or atomics; update the doc comment on `Hook` to say so, and
-  update any test hook that no longer compiles without changing what it asserts.
+  Add `Send` as a supertrait of all four. A plug-in that keeps its state to itself in a
+  `Cell` or `RefCell` is still `Send`. One that shares state with the code outside it
+  through an `Rc` is not: it has to move to `Arc<Mutex<_>>` or atomics. Update the doc
+  comment on `Hook` to say so.
+
+  `tests/mediation.rs` has a hook and an approver that share their record through
+  `Rc<RefCell<_>>`. Move them to `Arc<Mutex<_>>` without changing what any test asserts.
 
   Add `tests/send_bounds.rs` with a compile-time check (`fn assert_send<T: Send>() {}`)
   for `Kernel`, and one test that builds a kernel, moves it into `std::thread::spawn`,

@@ -4,7 +4,7 @@
   "type": "module",
   "description": "The Gate: parcel validation, scope checks and the map builder.",
   "scripts": {
-    "validate": "node validate-parcels.mjs",
+    "validate": "node validate-parcels.mjs && node validate-sponsors.mjs",
     "map": "node build-map.mjs",
     "test": "node --test"
   },

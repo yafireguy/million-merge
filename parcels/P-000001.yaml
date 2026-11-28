@@ -14,6 +14,8 @@ touches:
 context:
   - docs/adr/0003-everything-is-a-syscall.md
   - kernel/crates/keep-kernel/src/capability.rs
+after:
+  - docs/adr/0017-budgets.md
 accept:
   - cargo test -p keep-kernel --test budget
   - cargo test --workspace
@@ -26,7 +28,10 @@ spec: |
   an agent must not be able to probe for free.
 
   When the budget is used up, the call is refused with `BudgetExhausted` before hooks,
-  capabilities or policy are consulted, and that refusal is audited as `Denied`.
+  capabilities or policy are consulted, and that refusal is audited as `Denied`. Today
+  `Kernel::syscall` records every error other than `Denied` as `Failed`: change that
+  mapping so a spent budget is recorded as `Denied`, with the error's own text as the
+  reason.
 
   Tests in `tests/budget.rs`: the limit is exact; denied calls count; one agent's budget
   does not affect another's; a budget of zero permits nothing; every refusal is in the

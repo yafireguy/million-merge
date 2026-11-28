@@ -9,11 +9,12 @@ Software development has changed. The job is less about typing code and more abo
 ## How it works
 
 1. **Play the Yard.** Ten short levels in your browser. Build an agent loop, give it a tool, watch it wreck a folder, then build the permissions, hooks and context management that stop it. No account, no API key, no cost.
-2. **Claim a parcel.** A parcel is a small, fully specified piece of Keep with tests that define done. Open a draft pull request and it is yours.
-3. **Brief your agent.** Use whatever AI coding tool you already have. The parcel tells you exactly what context to give it.
-4. **Pass the Gate.** CI checks that you changed only what the parcel allows and that its tests pass.
-5. **Get reviewed and merge.** Two other players review your work. When it merges, your brick lights up on the public map with your name on it.
-6. **Review someone else.** After your first merge your approval counts toward other players' merges. The [review queue](https://themillionmerge.com/review/) lists what is waiting, and [docs/reviewing.md](docs/reviewing.md) says what to look for.
+2. **Pick a parcel and plan it.** A parcel is a small, fully specified piece of Keep with tests that define done. Brief whatever AI coding tool you already have (the parcel tells you exactly what context to give it), argue with its plan, and write the plan down.
+3. **Claim it.** Commit the plan on its own and open a draft pull request. The parcel is yours, and the plan is on record before any code exists.
+4. **Do the work and keep the log.** What you gave the agent to read, the choices that came up, what you caught in its output. A design question too big for one parcel becomes a decision parcel, and you write the decision record with your agent. The log is merged with your code, so every brick shows how it was made.
+5. **Pass the Gate.** CI checks that the plan came first, that you changed only what the parcel and your plan allow, that what you handed your agent fits a budget, and that the parcel's tests failed before your work and pass after it.
+6. **Get reviewed and merge.** Two other players review your work. When it merges, your brick lights up on the public map with your name on it.
+7. **Review someone else.** After your first merge your approval counts toward other players' merges. The [review queue](https://themillionmerge.com/review/) lists what is waiting, and [docs/reviewing.md](docs/reviewing.md) says what to look for.
 
 Start here: [docs/playing.md](docs/playing.md).
 
@@ -58,10 +59,13 @@ docs/         How to play, how the pieces fit
 epics/        Areas of work, each reserving bricks on the map
 parcels/      The units of work. One file, one brick
 map/          The permanent ledger of who owns which cell
+sponsors/     The public ledger of sponsored blocks, and their planned prices
 kernel/       Keep itself (Rust)
 site/         The public map and the Yard (static site)
 tools/        The Gate: validation, scope checks, map builder
 ```
+
+Sponsored blocks are planned and not open yet: see the [sponsor page](https://themillionmerge.com/sponsor/) and [the rules](docs/sponsoring.md).
 
 ## Using an AI agent here
 

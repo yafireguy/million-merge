@@ -19,7 +19,7 @@ accept:
 spec: |
   Add `kernel/crates/keep-kernel/tests/attack_plugin_messages.rs`.
 
-  P-000039 attacks the log with strings the agent names directly. Three more strings reach
+  P-000037 attacks the log with strings the agent names directly. Three more strings reach
   the log from code the operator installed: a hook's veto reason, a policy's `Deny` or
   `Ask` reason, and a driver's name and error. Plug-ins build these from the call
   ("refused: `<path>` is off limits"), so the agent reaches them at one remove.

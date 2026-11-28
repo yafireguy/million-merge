@@ -1,0 +1,65 @@
+id: P-000192
+title: "Choose the WebAssembly runtime that hosts drivers"
+epic: E-0021
+ring: 2
+class: architect
+act: 7
+size: M
+state: open
+builder: null
+touches:
+  - docs/adr/0010-wasm-runtime.md
+context:
+  - docs/decisions.md
+  - docs/adr/README.md
+  - docs/adr/0002-drivers-are-wasm-components.md
+  - docs/adr/0001-rust-for-the-kernel.md
+  - kernel/Cargo.toml
+  - kernel/crates/keep-kernel/src/driver.rs
+  - kernel/README.md
+accept:
+  - node tools/check-doc.mjs docs/adr/0010-wasm-runtime.md --adr --status Proposed --min-words 350 --max-words 900
+spec: |
+  Write `docs/adr/0010-wasm-runtime.md` with status **Proposed**. This is a decision parcel:
+  what you deliver is a decision, written down so that the parcels after it start from it. You
+  change no code.
+
+  **The question.** Which WebAssembly runtime does the driver host embed, and in which crate
+  does that dependency live?
+
+  **Why it is open.**
+
+  - ADR 0002 says: "We take a dependency on a WASM runtime. Choosing it is a separate ADR." That
+    record does not exist.
+  - ADR 0001 treats every dependency as attack surface and forbids `unsafe` in kernel crates.
+    `kernel/Cargo.toml` has four dependencies today.
+  - ADR 0002 asks for components with a manifest of imports, so the runtime must support the
+    component model or the record must say what replaces it.
+  - No WebAssembly code is in the tree yet. `kernel/README.md` lists what is missing.
+
+  **What waits on it.** All of epic E-0008 (400 bricks) and every driver epic after it: E-0009
+  to E-0011 and E-0014.
+
+  **Your record must decide:**
+
+  - The runtime, by name, and the facts you checked about it: component model support, size of
+    its dependency tree, its use of `unsafe`, how it limits memory and time.
+  - Which crate depends on it, so that `keep-kernel` keeps its rules.
+  - What would make the project change its mind later.
+
+  **Places to start, not a menu.** A full runtime with a compiler; a small interpreter; a host
+  trait in a separate crate with one runtime behind it. Check each project's own documentation
+  as it is today, and say in the record what you checked and when. Do not rely on what an agent
+  remembers about them. You may find a better one.
+
+  How to work: read `docs/decisions.md` first. Have your agent lay out the options and what each
+  costs, with the file that shows each claim. Open every file it names. Then choose yourself,
+  and write the Decision section in your own words.
+
+  Follow the template in `docs/adr/README.md`. Compare at least two real alternatives, say what
+  your choice commits the project to and what it makes harder, and keep it to 900 words. The
+  number in the file name is reserved for this parcel. A maintainer reviews the record as a
+  proposal: expect to revise it.
+
+  What this practises: turning a question an agent would settle silently in code into a decision
+  a person made, with reasons the next two hundred parcels can read.

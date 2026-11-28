@@ -1,0 +1,62 @@
+id: P-000200
+title: "Decide whether a hook may change a call or a result"
+epic: E-0021
+ring: 2
+class: architect
+act: 7
+size: M
+state: open
+builder: null
+touches:
+  - docs/adr/0018-what-hooks-may-change.md
+context:
+  - docs/decisions.md
+  - docs/adr/README.md
+  - kernel/crates/keep-kernel/src/hooks.rs
+  - kernel/crates/keep-kernel/src/kernel.rs
+  - epics/E-0004-hook-bus.yaml
+  - docs/adr/0003-everything-is-a-syscall.md
+  - parcels/P-000086.yaml
+accept:
+  - node tools/check-doc.mjs docs/adr/0018-what-hooks-may-change.md --adr --status Proposed --min-words 350 --max-words 900
+spec: |
+  Write `docs/adr/0018-what-hooks-may-change.md` with status **Proposed**. This is a decision
+  parcel: what you deliver is a decision, written down so that the parcels after it start from
+  it. You change no code.
+
+  **The question.** May any hook rewrite a call or remove data from a result, and which events
+  does the hook bus offer beyond before and after a syscall?
+
+  **Why it is open.**
+
+  - Epic E-0004's summary says hooks let policy and tooling "observe, change or veto".
+  - `hooks.rs` and ADR 0003 say otherwise: a hook before a call may veto, a hook after it
+    "observes only", and there is deliberately no way for a hook to allow.
+  - Redaction of results is expected from the hook bus by other parcels (see P-000086), and
+    nothing can redact today.
+  - The epic and the code cannot both be right. One of them changes after this record.
+
+  **What waits on it.** Epic E-0004 (200 bricks), the memory epic E-0005, and every example hook
+  in E-0017.
+
+  **Your record must decide:**
+
+  - Whether a hook may change anything, and if so exactly what and at which point.
+  - What the audit log records when a call or a result was changed.
+  - Which events exist, and which of them can stop something.
+
+  **Places to start, not a menu.** Veto and observe only, for good; hooks after a call may only
+  remove data; hooks before a call may rewrite it ahead of the capability check; two kinds of
+  hook with different rights. You may find a better one.
+
+  How to work: read `docs/decisions.md` first. Have your agent lay out the options and what each
+  costs, with the file that shows each claim. Open every file it names. Then choose yourself,
+  and write the Decision section in your own words.
+
+  Follow the template in `docs/adr/README.md`. Compare at least two real alternatives, say what
+  your choice commits the project to and what it makes harder, and keep it to 900 words. The
+  number in the file name is reserved for this parcel. A maintainer reviews the record as a
+  proposal: expect to revise it.
+
+  What this practises: turning a question an agent would settle silently in code into a decision
+  a person made, with reasons the next two hundred parcels can read.

@@ -1,0 +1,32 @@
+# Planned prices for sponsored blocks. Read by tools/build-map.mjs and shown on the sponsor page.
+# The rules are in docs/sponsoring.md and docs/adr/0024-sponsored-blocks.md.
+#
+# Nothing is on sale while `open` is false. Only a maintainer changes this file.
+
+# false: sponsorship is not open, and the site says so. true: the site says it is open.
+open: false
+
+# Three-letter currency code for every price below.
+currency: USD
+
+# Planned price for one brick in each ring, in whole units of the currency.
+# A block is 100 bricks, so a block costs 100 times this.
+per_brick:
+  3: 1     # The Yard
+  2: 5     # Outer Ward
+  1: 25    # Inner Ward
+  0: 100   # The Keep
+
+# Rings where the price above is a starting price, not a fixed one.
+or_more: [0]
+
+# Two more keys are needed before anything can be sold. Both are left out until they are real.
+#
+# terms: the sponsor terms, a Markdown file in docs/. `open: true` and `pay` are refused without it.
+#   terms: docs/sponsor-terms.md
+#
+# pay: a live Stripe payment link for one block in a ring. A ring with no link shows "Ask".
+# Test links (buy.stripe.com/test_...) are refused.
+#   pay:
+#     3: https://buy.stripe.com/...
+#     2: https://buy.stripe.com/...

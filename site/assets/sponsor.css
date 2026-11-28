@@ -1,0 +1,41 @@
+/* The Sponsor page. Colours and fonts come from tokens.css only. */
+
+.sp-section { margin-top: var(--space-7); }
+.sp-section > h2 { font-size: var(--text-xl); margin: 0 0 var(--space-3); }
+.sp-note { max-width: 46em; margin: 0 0 var(--space-4); color: var(--text-muted); font-size: var(--text-sm); }
+.sp-after { margin: var(--space-4) 0 0; }
+.sp-note code, .sp-list code { font-size: 0.92em; color: var(--text); }
+
+/* The status card: whether sponsorship is open, and the one action. */
+.sp-status { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4) var(--space-6); border-color: var(--line); }
+.sp-status-text { flex: 1 1 420px; min-width: 0; }
+.sp-status-text p { max-width: 46em; margin: var(--space-2) 0 0; color: var(--text-muted); font-size: var(--text-sm); }
+.sp-status .sp-flag { margin: 0 0 var(--space-3); }
+.sp-status .badge { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 45%, transparent); font-weight: 500; }
+.sp-status.is-open .badge { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 45%, transparent); }
+.sp-status .btn { flex: none; padding: 12px 22px; font-size: var(--text-md); }
+
+/* How it works: the same step cards as the front page, three across. */
+.sp-steps { margin-top: var(--space-4); }
+@media (min-width: 800px) { .sp-steps { grid-template-columns: repeat(3, 1fr); } }
+
+/* Prices and the sponsor list reuse the leaderboard table. */
+.sp-table td, .sp-table th { white-space: nowrap; }
+.sp-table .sp-ring { white-space: nowrap; font-weight: 500; }
+.sp-table .sp-ring span { display: block; color: var(--text-muted); font-family: var(--font-mono); font-size: var(--text-xs); font-weight: 400; }
+.sp-num { text-align: right !important; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.sp-table td.sp-price { color: var(--ember); font-weight: 500; }
+.sp-name { font-weight: 500; overflow-wrap: anywhere; white-space: normal !important; }
+.sp-table .sp-pay { padding: 6px 14px; font-size: var(--text-sm); font-family: var(--font-body, inherit); }
+.sp-none { color: var(--text-faint); font-family: var(--font-body, inherit); font-size: var(--text-sm); }
+#numbers { margin-top: 0; }
+
+/* Gets and does not get */
+.sp-two { display: grid; gap: var(--space-4); }
+@media (min-width: 800px) { .sp-two { grid-template-columns: 1fr 1fr; } }
+.sp-two h3 { font-size: var(--text-lg); margin: 0 0 var(--space-3); }
+.sp-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); font-size: var(--text-sm); }
+.sp-list li { position: relative; padding-left: var(--space-5); color: var(--text); }
+.sp-list li::before { content: ""; position: absolute; left: 0; top: 0.5em; width: 10px; height: 10px; border-radius: 2px; }
+.sp-yes li::before { background: var(--ember); }
+.sp-no li::before { border: 1.5px solid var(--text-faint); }

@@ -1,0 +1,63 @@
+id: P-000196
+title: "Decide how the audit entry format may change"
+epic: E-0021
+ring: 2
+class: architect
+act: 7
+size: M
+state: open
+builder: null
+touches:
+  - docs/adr/0014-audit-entry-format.md
+context:
+  - docs/decisions.md
+  - docs/adr/README.md
+  - kernel/crates/keep-kernel/src/audit.rs
+  - kernel/crates/keep-kernel/src/syscall.rs
+  - parcels/P-000165.yaml
+  - parcels/P-000003.yaml
+  - epics/E-0003-tamper-evident-audit-log.yaml
+accept:
+  - node tools/check-doc.mjs docs/adr/0014-audit-entry-format.md --adr --status Proposed --min-words 350 --max-words 900
+spec: |
+  Write `docs/adr/0014-audit-entry-format.md` with status **Proposed**. This is a decision
+  parcel: what you deliver is a decision, written down so that the parcels after it start from
+  it. You change no code.
+
+  **The question.** How are audit entries versioned, and does an entry carry a time and the
+  identity of the kernel or session that wrote it?
+
+  **Why it is open.**
+
+  - An entry's hash covers a fixed list of fields. There is no version in it, so an old log and
+    a new log cannot be told apart by a verifier.
+  - `AuditEntry` has no time and no kernel identity. Agent numbers start again in every kernel,
+    so two sessions' logs look alike.
+  - `syscall.rs` already calls the names written to the log "a public format".
+  - Open parcels change what goes into an entry (P-000003 records rejected tokens) while
+    P-000165 pins what the head commits to, including that the clock does not affect it.
+
+  **What waits on it.** Epic E-0003, cost and time reporting in E-0006, and P-000003, P-000004
+  and P-000165.
+
+  **Your record must decide:**
+
+  - How a verifier knows which format an entry is in.
+  - Whether time and identity belong in the entry, beside it, or nowhere.
+  - What a parcel must do before it adds or changes a field.
+
+  **Places to start, not a menu.** Freeze the entry and keep everything else in a side record; a
+  version in every entry; a first entry per log that carries version, identity and start time;
+  an extensible section in each entry. You may find a better one.
+
+  How to work: read `docs/decisions.md` first. Have your agent lay out the options and what each
+  costs, with the file that shows each claim. Open every file it names. Then choose yourself,
+  and write the Decision section in your own words.
+
+  Follow the template in `docs/adr/README.md`. Compare at least two real alternatives, say what
+  your choice commits the project to and what it makes harder, and keep it to 900 words. The
+  number in the file name is reserved for this parcel. A maintainer reviews the record as a
+  proposal: expect to revise it.
+
+  What this practises: turning a question an agent would settle silently in code into a decision
+  a person made, with reasons the next two hundred parcels can read.

@@ -1,0 +1,64 @@
+id: P-000205
+title: "Decide what a network request is in Keep"
+epic: E-0021
+ring: 2
+class: architect
+act: 7
+size: M
+state: open
+builder: null
+touches:
+  - docs/adr/0023-network-requests.md
+context:
+  - docs/decisions.md
+  - docs/adr/README.md
+  - kernel/crates/keep-kernel/src/syscall.rs
+  - kernel/crates/keep-kernel/src/capability.rs
+  - parcels/P-000012.yaml
+  - epics/E-0010-network-egress-drivers.yaml
+  - docs/adr/0003-everything-is-a-syscall.md
+accept:
+  - node tools/check-doc.mjs docs/adr/0023-network-requests.md --adr --status Proposed --min-words 350 --max-words 900
+spec: |
+  Write `docs/adr/0023-network-requests.md` with status **Proposed**. This is a decision parcel:
+  what you deliver is a decision, written down so that the parcels after it start from it. You
+  change no code.
+
+  **The question.** What does a network syscall carry (method, headers, body), and where are
+  redirects and name lookups checked?
+
+  **Why it is open.**
+
+  - `Syscall::NetFetch` carries a URL and nothing else. A call to a model API or an MCP server
+    needs a method, headers and a body.
+  - The grant is called `NetConnect` and names a host. The call is called `NetFetch` and names a
+    URL.
+  - ADR 0003 says the syscall table is a stable public interface and that changing a variant
+    needs a record.
+  - P-000012 narrows the grant by scheme and port. Nothing says who checks the address a
+    redirect leads to.
+
+  **What waits on it.** Epic E-0010 (500 bricks), model adapters, the MCP bridge, and P-000012.
+
+  **Your record must decide:**
+
+  - The shape of the call, and whether the old one stays.
+  - What the audit log records of a request, given that headers carry secrets.
+  - Who follows a redirect and who checks where it goes.
+
+  **Places to start, not a menu.** Extend the fetch call; add a second request call and keep
+  fetch for reading; a lower connect call with HTTP inside drivers. For redirects: never
+  followed, or followed by the driver with the kernel checking each hop. You may find a better
+  one.
+
+  How to work: read `docs/decisions.md` first. Have your agent lay out the options and what each
+  costs, with the file that shows each claim. Open every file it names. Then choose yourself,
+  and write the Decision section in your own words.
+
+  Follow the template in `docs/adr/README.md`. Compare at least two real alternatives, say what
+  your choice commits the project to and what it makes harder, and keep it to 900 words. The
+  number in the file name is reserved for this parcel. A maintainer reviews the record as a
+  proposal: expect to revise it.
+
+  What this practises: turning a question an agent would settle silently in code into a decision
+  a person made, with reasons the next two hundred parcels can read.

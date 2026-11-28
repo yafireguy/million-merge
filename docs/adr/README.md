@@ -10,6 +10,33 @@ An ADR records one decision that shapes the project: what we chose, why, and wha
 | [0004](0004-parcels.md) | Work is split into parcels | Accepted |
 | [0005](0005-licence-and-contributions.md) | Apache-2.0 with DCO sign-off | Accepted |
 | [0006](0006-player-reviews.md) | Players review each other, and the right to review is earned | Proposed |
+| [0007](0007-work-log.md) | Every parcel carries a work log, and its plan is committed first | Proposed |
+| [0024](0024-sponsored-blocks.md) | Sponsors pay for blocks to be built and get a name on the wall, nothing more | Proposed |
+
+## Open decisions
+
+These questions are open. Each has a decision parcel and a number reserved for its record, so that parcels worked on at the same time never collide. The parcel says why the question is open and what waits on it. [Deciding in writing](../decisions.md) says how to write the record with an agent.
+
+| # | Question | Parcel |
+|---|---|---|
+| 0008 | What is one eval task, as a file? | P-000047 |
+| 0009 | How does a tool supplied by a driver or an MCP server become something an agent can call, when the list of syscalls is closed? | P-000191 |
+| 0010 | Which WebAssembly runtime does the driver host embed, and in which crate does that dependency live? | P-000192 |
+| 0011 | When a driver carries out a call, does it act with everything its manifest allows, or only with what the calling agent was granted? | P-000193 |
+| 0012 | When more than one agent is running, who owns the kernel, and is a run a loop that blocks, a step that can be resumed, or a task? | P-000194 |
+| 0013 | Does approval stay a yes or no answered on the spot, or can a call be set aside and resumed, and how does the audit log show that a person said yes? | P-000195 |
+| 0014 | How are audit entries versioned, and does an entry carry a time and the identity of the kernel or session that wrote it? | P-000196 |
+| 0015 | May an agent start another agent or send it a message through a syscall, and what limits the authority handed over? | P-000197 |
+| 0016 | Is a model adapter trusted code outside the syscall path, or a driver whose network use, key and cost go through `Kernel::syscall`? | P-000198 |
+| 0017 | Which part of Keep counts steps, calls, tokens, time and money, and how is a spent budget reported and recorded? | P-000199 |
+| 0018 | May any hook rewrite a call or remove data from a result, and which events does the hook bus offer beyond before and after a syscall? | P-000200 |
+| 0019 | What does an operating-system sandbox profile wrap: each program an agent spawns, the whole Keep process, an agent moved into its own process, or helper processes such as MCP servers? | P-000201 |
+| 0020 | How is the audit log made durable, where is its newest hash kept out of an attacker's reach, and does a call go ahead if its entry cannot be stored? | P-000202 |
+| 0021 | Where do credentials live, how are they named in grants and manifests, and how do they stay out of transcripts and logs? | P-000203 |
+| 0022 | Is managing the context part of the supervisor loop or a separate part behind an interface, and are compaction and memory recorded like other actions? | P-000204 |
+| 0023 | What does a network syscall carry (method, headers, body), and where are redirects and name lookups checked? | P-000205 |
+
+When a record is merged, a maintainer moves its row to the table above.
 
 ## When to write one
 
@@ -30,9 +57,10 @@ A good test: if an agent starting cold on a parcel would make the wrong call wit
 
 ## How to propose one
 
-1. Copy the template below to `docs/adr/NNNN-short-title.md` using the next free number.
-2. Set the status to `Proposed` and open a pull request. ADRs are reviewed by maintainers.
-3. Once merged with status `Accepted` it binds all new work. To change a decision, write a new ADR that supersedes the old one; do not edit history.
+1. If you met the question while working on a parcel, open a **Decision** issue. A maintainer turns it into a decision parcel and reserves the next free number. Maintainers may write a record directly.
+2. Copy the template below to `docs/adr/NNNN-short-title.md`, using the number reserved for the parcel.
+3. Set the status to `Proposed` and open a pull request. Decision records are reviewed by maintainers. Check the shape first: `node tools/check-doc.mjs docs/adr/NNNN-short-title.md --adr --status Proposed`.
+4. A maintainer changes the status to `Accepted`. From then on it binds all new work. To change a decision, write a new ADR that supersedes the old one; do not edit history.
 
 ## Template
 

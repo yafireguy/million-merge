@@ -5,8 +5,10 @@ The way to contribute is to play. [docs/playing.md](docs/playing.md) walks you t
 ## The short version
 
 - Work is done in **parcels** (`parcels/*.yaml`). Pick an open one; you cannot invent your own.
-- Claim it with a draft pull request titled `P-NNNNNN: <title>`.
-- Change only the paths the parcel lists under `touches`.
+- Plan it with your agent, and write the plan in the parcel's work log: `node tools/workshop.mjs log P-NNNNNN`.
+- Claim it: commit the work log on its own, before any code, and open a draft pull request titled `P-NNNNNN: <title>`.
+- Change only the paths the parcel lists under `touches`. If the parcel has tests and code, commit the tests first. Keep the work log as you go: what you gave the agent to read ([Managing your agent's context](docs/context.md)), the choices that came up ([Deciding in writing](docs/decisions.md)), what you caught. Why every parcel has one is in [ADR 0007](docs/adr/0007-work-log.md).
+- Before you push, run `node tools/workshop.mjs check P-NNNNNN` and `node tools/workshop.mjs tests P-NNNNNN`. They run the Gate's branch checks on your machine.
 - Sign your commits: `git commit -s`. This certifies the [Developer Certificate of Origin](https://developercertificate.org/): you wrote the change or have the right to submit it under Apache-2.0.
 - AI assistance is expected. You are the author and must be able to explain every line.
 

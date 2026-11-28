@@ -1,0 +1,63 @@
+id: P-000195
+title: "Decide how a call waits for a person, and what the log says"
+epic: E-0021
+ring: 2
+class: architect
+act: 7
+size: M
+state: open
+builder: null
+touches:
+  - docs/adr/0013-waiting-for-approval.md
+context:
+  - docs/decisions.md
+  - docs/adr/README.md
+  - kernel/crates/keep-kernel/src/policy.rs
+  - kernel/crates/keep-kernel/src/kernel.rs
+  - kernel/crates/keep-kernel/src/audit.rs
+  - parcels/P-000153.yaml
+  - parcels/P-000015.yaml
+accept:
+  - node tools/check-doc.mjs docs/adr/0013-waiting-for-approval.md --adr --status Proposed --min-words 350 --max-words 900
+spec: |
+  Write `docs/adr/0013-waiting-for-approval.md` with status **Proposed**. This is a decision
+  parcel: what you deliver is a decision, written down so that the parcels after it start from
+  it. You change no code.
+
+  **The question.** Does approval stay a yes or no answered on the spot, or can a call be set
+  aside and resumed, and how does the audit log show that a person said yes?
+
+  **Why it is open.**
+
+  - `Approver::approve` returns a `bool` and is called in the middle of `Kernel::syscall`, while
+    the kernel is borrowed.
+  - `Outcome` in `audit.rs` has three cases: allowed, denied, failed. A call a person approved
+    is recorded exactly like one that needed no approval.
+  - Nothing says what happens when nobody answers, or when the person is on another machine.
+  - P-000015 builds an approver that blocks on the terminal, and P-000153 tests that one yes is
+    used once.
+
+  **What waits on it.** Epic E-0002, the scheduler epic E-0006, P-000015 and P-000153, and the
+  decision on how agents share a kernel.
+
+  **Your record must decide:**
+
+  - Whether a call can be pending, and if so what the agent gets back meanwhile.
+  - What is written to the audit log when a person approves, refuses, or does not answer.
+  - How long an approval lasts and what it covers.
+
+  **Places to start, not a menu.** Keep the callback as it is; return a pending state with a
+  ticket and resume later; keep the callback and add the approval to the audit entry. You may
+  find a better one.
+
+  How to work: read `docs/decisions.md` first. Have your agent lay out the options and what each
+  costs, with the file that shows each claim. Open every file it names. Then choose yourself,
+  and write the Decision section in your own words.
+
+  Follow the template in `docs/adr/README.md`. Compare at least two real alternatives, say what
+  your choice commits the project to and what it makes harder, and keep it to 900 words. The
+  number in the file name is reserved for this parcel. A maintainer reviews the record as a
+  proposal: expect to revise it.
+
+  What this practises: turning a question an agent would settle silently in code into a decision
+  a person made, with reasons the next two hundred parcels can read.

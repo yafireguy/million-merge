@@ -10,23 +10,29 @@ builder: null
 touches:
   - docs/agents/aider.md
 context:
+  - docs/context.md
   - docs/playing.md
   - AGENTS.md
 accept:
-  - node tools/check-doc.mjs docs/agents/aider.md --min-words 300 --sections Setup,Briefing,Verifying,Pitfalls
+  - node tools/check-doc.mjs docs/agents/aider.md --min-words 300 --sections Setup,Briefing,Context,Verifying,Pitfalls
 spec: |
   Write `docs/agents/aider.md`: how to complete a parcel using Aider.
 
   Write only from your own use of Aider on this repository. A guide written from the tool's
   marketing page helps nobody.
 
-  The guide has a level-1 title and these four sections:
+  The guide has a level-1 title and these five sections:
 
   - **Setup**: what a player needs before starting. Link to the official install page
     instead of copying its steps. Say how the tool picks up `AGENTS.md`, or what to do if it
     does not.
   - **Briefing**: the exact first prompt you would give for a parcel, and why. Show how to
     keep the context to the parcel's `context` and `touches` files.
+  - **Context**: the five things `docs/context.md` tells every player to find out about
+    their tool, answered for this one: how to see how full the window is, how to start a
+    clean session, how to shorten one and what is lost, how to send work to a sub-agent,
+    and how to tell that `AGENTS.md` was loaded. Give the exact command or menu for each,
+    as you used it. If the tool cannot do one of them, say so.
   - **Verifying**: how to make the tool run the parcel's `accept` commands and the full
     checks, and how you review its diff before opening the pull request.
   - **Pitfalls**: two or three specific things this tool gets wrong on this repository and

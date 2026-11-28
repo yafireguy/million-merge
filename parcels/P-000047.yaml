@@ -8,18 +8,18 @@ size: M
 state: open
 builder: null
 touches:
-  - docs/adr/0006-eval-task-format.md
-  - docs/adr/README.md
+  - docs/adr/0008-eval-task-format.md
 context:
+  - docs/decisions.md
   - docs/adr/README.md
   - docs/adr/0004-parcels.md
   - docs/architecture.md
   - kernel/crates/keep-kernel/src/agent.rs
 accept:
-  - node tools/check-doc.mjs docs/adr/0006-eval-task-format.md --min-words 400 --sections Context,Decision,Consequences,Alternatives
+  - node tools/check-doc.mjs docs/adr/0008-eval-task-format.md --adr --status Proposed --min-words 400 --max-words 900
 spec: |
-  Write `docs/adr/0006-eval-task-format.md` with status **Proposed**, and add it to the
-  index in `docs/adr/README.md`.
+  Write `docs/adr/0008-eval-task-format.md` with status **Proposed**. The number is reserved
+  for this parcel in `docs/adr/README.md`; you do not change the index.
 
   The eval suite (epic E-0016) reserves 3,000 bricks. Before anyone can lay one, the
   project needs a decision: what is one eval task, as a file? This is a real ADR. It is
@@ -42,8 +42,8 @@ spec: |
 
   Include one complete example task in the proposed format, in a fenced code block.
 
-  Follow the template in `docs/adr/README.md`: Context, Decision, Consequences,
-  Alternatives considered. Compare at least two real alternatives. Keep it under 900
+  Read `docs/decisions.md` first: it says how to write a record with an agent. Follow the
+  template in `docs/adr/README.md`: Context, Decision, Consequences, Alternatives considered. Compare at least two real alternatives. Keep it under 900
   words; an ADR that needs more is usually two decisions.
 
   A maintainer will review this as a proposal. Expect to revise it.

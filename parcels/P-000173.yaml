@@ -20,8 +20,9 @@ spec: |
 
   "Show me what you would do" is one hook. Write a `Hook` whose `pre_syscall` vetoes every
   `FsWrite` with the reason `dry run` and records the path and the number of bytes that
-  would have been written. Keep the record in an `Rc<RefCell<Vec<_>>>` so `main` can read
-  it after the hook has moved into the kernel.
+  would have been written. Keep the record in an `Arc<Mutex<Vec<_>>>` so `main` can read
+  it after the hook has moved into the kernel. Not an `Rc`: plug-ins will have to be `Send`
+  (P-000010).
 
   Run the same `ScriptedModel` script twice on two fresh kernels, each with its own seeded
   `MemFs`: first with the hook, then without. The script reads two files and writes three.

@@ -68,7 +68,7 @@ Privilege in the code and trust in the game use the same four rings.
 |---|---|---|
 | 0 The Keep | Supervisor, capabilities and policy, audit log | E-0001 to E-0003 |
 | 1 Inner Ward | Hooks, context and memory, scheduler, agent messaging | E-0004 to E-0007 |
-| 2 Outer Ward | WASM driver host, drivers, model adapters, sandbox profiles, MCP bridge | E-0008 to E-0014 |
+| 2 Outer Ward | WASM driver host, drivers, model adapters, sandbox profiles, MCP bridge | E-0008 to E-0014, and design decisions in E-0021 |
 | 3 The Yard | Attack corpus, evals, example agents, docs, translations, tutorial levels | E-0015 to E-0020 |
 
 ## Can it boot yet?
@@ -83,7 +83,9 @@ Privilege in the code and trust in the game use the same four rings.
 | `parcels/` | One file per unit of work |
 | `map/allocations.json` | Append-only ledger of which cell belongs to which parcel |
 | `tools/validate-parcels.mjs` | Checks every epic and parcel file |
-| `tools/gate.mjs` | Checks one pull request against its parcel |
+| `worklog/` | One file per parcel: how the brick was made (ADR 0007) |
+| `tools/gate.mjs` | Checks one pull request against its parcel and its work log, and holds a parcel until what it lists under `after` is merged or accepted |
+| `tools/workshop.mjs` | The player's own commands: size a parcel's reading list, start a work log, run the Gate's branch checks and the red-before-green check locally, and the warm-up drills in `workshop/` |
 | `tools/reviews.mjs` | Reads open pull requests and their reviews, and says which reviews count (ADR 0006) |
 | `tools/build-map.mjs` | Builds `site/data/map.json` from the files above and the open pull requests |
 | `site/` | The map and the Yard, published as a static site |

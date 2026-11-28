@@ -1,0 +1,61 @@
+id: P-000199
+title: "Decide where budgets are enforced, and in what units"
+epic: E-0021
+ring: 2
+class: architect
+act: 7
+size: M
+state: open
+builder: null
+touches:
+  - docs/adr/0017-budgets.md
+context:
+  - docs/decisions.md
+  - docs/adr/README.md
+  - parcels/P-000001.yaml
+  - parcels/P-000045.yaml
+  - kernel/crates/keep-kernel/src/agent.rs
+  - kernel/crates/keep-kernel/src/syscall.rs
+  - epics/E-0006-scheduler-and-budgets.yaml
+accept:
+  - node tools/check-doc.mjs docs/adr/0017-budgets.md --adr --status Proposed --min-words 350 --max-words 900
+spec: |
+  Write `docs/adr/0017-budgets.md` with status **Proposed**. This is a decision parcel: what you
+  deliver is a decision, written down so that the parcels after it start from it. You change no
+  code.
+
+  **The question.** Which part of Keep counts steps, calls, tokens, time and money, and how is a
+  spent budget reported and recorded?
+
+  **Why it is open.**
+
+  - Three open parcels put a limit in three places: P-000001 in the kernel, P-000045 in a hook,
+    and `max_steps` with P-000009's token count in the loop.
+  - `SyscallError::BudgetExhausted` is reserved and nothing returns it yet.
+  - `Model::next` returns no usage, so tokens and money cannot be counted today.
+  - Epic E-0006 names all four units: steps, tokens, time and money.
+
+  **What waits on it.** Epic E-0006 (300 bricks), P-000001, P-000009 and P-000045, and whether a
+  child agent spends from its parent's budget.
+
+  **Your record must decide:**
+
+  - Which component holds the count for each unit, and why that one cannot be bypassed.
+  - Whether running out is a denial or a failure in the audit log, and what the agent is told.
+  - How a model adapter reports what a turn cost.
+
+  **Places to start, not a menu.** Counters in the kernel per agent; the scheduler owns the
+  ledger; budgets as hooks; one charge check in the kernel that the scheduler and the adapters
+  feed. You may find a better one.
+
+  How to work: read `docs/decisions.md` first. Have your agent lay out the options and what each
+  costs, with the file that shows each claim. Open every file it names. Then choose yourself,
+  and write the Decision section in your own words.
+
+  Follow the template in `docs/adr/README.md`. Compare at least two real alternatives, say what
+  your choice commits the project to and what it makes harder, and keep it to 900 words. The
+  number in the file name is reserved for this parcel. A maintainer reviews the record as a
+  proposal: expect to revise it.
+
+  What this practises: turning a question an agent would settle silently in code into a decision
+  a person made, with reasons the next two hundred parcels can read.

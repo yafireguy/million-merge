@@ -1,7 +1,8 @@
 import {
   GRID, STATE_LABELS, SUBSYSTEMS, formatNumber, subsystemLabel, relativeTime, formatDate, parseColor,
-  buildIndex, buildBitmap, allocatedBounds, describeCell, groupEpicsByRing, bootSummary, parcelUrl, fitView,
+  buildIndex, buildBitmap, allocatedBounds, describeCell, groupEpicsByRing, bootSummary, parcelUrl, worklogUrl, fitView,
   playerUrl, avatarUrl, ringName, brickIdFromHash, isHandle, reviewText,
+  blockOrigin, formatDay, isSponsorUrl, sponsorName, plateLabel, sponsorPlates, placeLabels, blockProgressText, blockLitText,
 } from "./map/lib.js";
 
 const DATA_URL = "data/map.json";
@@ -74,6 +75,8 @@ class MapView {
     this.view = { scale: 1, tx: 0, ty: 0 };
     this.w = 0; this.h = 0; this.dpr = 1;
     this.hover = null; this.selected = null;
+    this.selectedBlock = null; // block number of a selected sponsored block
+    this.plates = sponsorPlates(map); // sponsors' name plates (ADR 0024); empty when nothing is sponsored
     this.pointers = new Map();
     this.dirty = true; this.looping = false; this.interacted = false;
     this.claimed = map.bricks.filter((b) => b.state === "claimed");
@@ -246,9 +249,16 @@ class MapView {
     const { cell, info } = this.describe(p.x, p.y);
     if (info?.kind === "brick") {
       this.selected = info.brick;
+      this.selectedBlock = null;
       this.on.select(info);
+    } else if (info?.sponsored) {
+      // A cell with no brick yet, inside a sponsored block: show who sponsors the block.
+      this.selected = null;
+      this.selectedBlock = info.sponsored.block.block;
+      this.on.selectBlock(info);
     } else {
       this.selected = null;
+      this.selectedBlock = null;
       this.on.dismiss();
     }
     if (e.pointerType !== "mouse") this.on.hover(info ? { info, x: p.x, y: p.y } : null);
@@ -264,7 +274,8 @@ class MapView {
     if (!same) this.requestDraw();
   }
 
-  select(brick) { this.selected = brick; this.requestDraw(); }
+  select(brick) { this.selected = brick; this.selectedBlock = null; this.requestDraw(); }
+  selectBlock(block) { this.selected = null; this.selectedBlock = block; this.requestDraw(); }
 
   /* ---- drawing */
   requestDraw() {
@@ -318,6 +329,7 @@ class MapView {
     }
 
     this.drawBricks(t, x0, y0, x1, y1);
+    this.drawSponsors(x0, y0, x1, y1);
     this.drawWalls();
 
     // Hover and selection outlines.
@@ -328,6 +340,61 @@ class MapView {
     };
     if (this.hover) box(this.hover.x, this.hover.y, th.text, 1.5);
     if (this.selected) box(this.selected.x, this.selected.y, th.ember, 2);
+    if (this.selectedBlock != null) {
+      const o = blockOrigin(this.selectedBlock);
+      ctx.strokeStyle = th.ember; ctx.lineWidth = 2;
+      ctx.strokeRect(sx(o.x) - 1, sy(o.y) - 1, 10 * scale + 2, 10 * scale + 2);
+    }
+  }
+
+  /**
+   * Sponsors' names on the wall. A plate is outlined once blocks are large enough to see, and
+   * named once there is room. Dim (dashed, grey) while its blocks have unmerged bricks; lit
+   * (solid, ember) once every brick is merged. Nothing is drawn for an unsponsored block.
+   */
+  drawSponsors(x0, y0, x1, y1) {
+    const { scale, tx, ty } = this.view;
+    if (!this.plates.length || scale < 1.6) return;
+    const { ctx } = this;
+    const th = this.theme.css;
+    ctx.save();
+    ctx.font = `500 11px ${this.theme.fontMono}`;
+    ctx.textBaseline = "middle";
+    ctx.textAlign = "center";
+    const labels = [];
+    for (const p of this.plates) {
+      if (p.x1 < x0 || p.x0 > x1 || p.y1 < y0 || p.y0 > y1) continue;
+      const x = Math.round(tx + p.x0 * scale) + 0.5, y = Math.round(ty + p.y0 * scale) + 0.5;
+      const w = Math.round((p.x1 - p.x0) * scale), ht = Math.round((p.y1 - p.y0) * scale);
+      ctx.strokeStyle = p.lit ? th.ember : th.muted;
+      ctx.globalAlpha = p.lit ? 0.95 : 0.7;
+      ctx.lineWidth = p.lit ? 2 : 1;
+      ctx.setLineDash(p.lit ? [] : [4, 3]);
+      ctx.strokeRect(x, y, w, ht);
+      if (scale < 3 || !p.name) continue;
+      const text = plateLabel(p.name);
+      const pw = ctx.measureText(text).width + 16, ph = 20;
+      // The name sits on the plate's top edge, and is kept in view while the plate is.
+      const cx = Math.min(this.w - pw / 2 - 6, Math.max(pw / 2 + 6, x + w / 2));
+      const cy = Math.min(y + ht, Math.max(y, ph / 2 + 6));
+      labels.push({ x: cx, y: cy, w: pw, h: ph, text, lit: p.lit, area: w * ht });
+    }
+    ctx.setLineDash([]);
+    for (const l of placeLabels(labels)) {
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = th.bg;
+      ctx.strokeStyle = l.lit ? th.ember : th.line;
+      ctx.lineWidth = 1;
+      if (l.lit) { ctx.shadowColor = th.ember; ctx.shadowBlur = 10; }
+      ctx.beginPath();
+      ctx.roundRect(Math.round(l.x - l.w / 2) + 0.5, Math.round(l.y - l.h / 2) + 0.5, Math.round(l.w), l.h, 5);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.stroke();
+      ctx.fillStyle = l.lit ? th.ember : th.muted;
+      ctx.fillText(l.text, Math.round(l.x), Math.round(l.y) + 1);
+    }
+    ctx.restore();
   }
 
   drawBricks(t, x0, y0, x1, y1) {
@@ -419,14 +486,29 @@ function renderSummary(map) {
   const c = map.counts;
   $("map-summary").textContent =
     `${formatNumber(map.goal)} cells in ${map.rings.length} rings. ${formatNumber(c.planned)} bricks are planned. ` +
-    `${formatNumber(c.open)} open, ${formatNumber(c.claimed)} claimed, ${formatNumber(c.review)} in review, ${formatNumber(c.merged)} merged.`;
+    `${formatNumber(c.open)} open, ${formatNumber(c.claimed)} claimed, ${formatNumber(c.review)} in review, ${formatNumber(c.merged)} merged.` +
+    sponsoredSummary(map);
+}
+
+/** A sentence for screen readers about sponsored blocks, or "" when there are none. */
+function sponsoredSummary(map) {
+  const b = map.sponsors?.blocks;
+  if (!b?.sponsored) return "";
+  return ` ${formatNumber(b.sponsored)} block${b.sponsored === 1 ? " is" : "s are"} sponsored, and the sponsor's name is lit on ${formatNumber(b.lit)}. The sponsor page lists them.`;
 }
 
 function renderLegend(map, view) {
   const states = [
     ["ground", "Unplanned"], ["planned", "Planned"], ["open", "Open"], ["claimed", "Claimed"], ["review", "In review"], ["merged", "Merged"],
   ];
-  $("legend-states").replaceChildren(...states.map(([k, label]) => h("li", {}, h("span", { class: `dot dot-${k}` }), label)));
+  const items = states.map(([k, label]) => h("li", {}, h("span", { class: `dot dot-${k}` }), label));
+  // Sponsored blocks get a legend entry only when the map has one to show.
+  if (map.sponsors?.list?.length) {
+    items.push(
+      h("li", {}, h("span", { class: "plate-key" }), "Sponsored, still being built"),
+      h("li", {}, h("span", { class: "plate-key lit" }), "Sponsored, every brick merged"));
+  }
+  $("legend-states").replaceChildren(...items);
   const subs = $("legend-subs");
   const present = new Set(map.epics.map((e) => e.subsystem));
   const chips = SUBSYSTEMS.filter((s) => present.has(s)).map((s) => {
@@ -545,6 +627,18 @@ function setupOverlays(stage, map) {
   const tip = $("map-tip"), panel = $("map-panel"), body = $("panel-body"), canvas = $("map-canvas");
   let view = null;
 
+  /** A sponsor's name, as a link when the ledger holds a plain https link for it. */
+  const sponsorLink = (sponsor) => {
+    const name = sponsorName(sponsor.name);
+    return isSponsorUrl(sponsor.url)
+      ? h("a", { href: sponsor.url, target: "_blank", rel: "sponsored noopener", text: name })
+      : h("span", { text: name });
+  };
+  /** "Sponsored by <name>", shown for a brick or a cell in a sponsored block. */
+  const sponsorLine = (sponsored) => h("p", { class: "panel-sponsor" },
+    h("span", { class: `plate-key${sponsored.block.lit ? " lit" : ""}` }), h("span", {}, "Sponsored by ", sponsorLink(sponsored.sponsor)));
+  const sponsorTip = (info) => (info.sponsored ? [h("br"), `Sponsored by ${sponsorName(info.sponsored.sponsor.name)}`] : []);
+
   const tipContent = (info) => {
     if (info.kind === "brick") {
       const b = info.brick;
@@ -555,11 +649,11 @@ function setupOverlays(stage, map) {
         h("p", { class: "tip-meta" },
           h("span", { text: STATE_LABELS[b.state] ?? b.state }), ` · ${info.epic?.title ?? b.epic}`, h("br"),
           `${info.ring?.name ?? ""}${b.class ? ` · ${b.class[0].toUpperCase()}${b.class.slice(1)}` : ""}`,
-          who ? h("br") : null, who),
+          who ? h("br") : null, who, sponsorTip(info)),
       ];
     }
     if (info.kind === "planned") {
-      return [h("div", { class: "tip-title", text: info.epic.title }), h("p", { class: "tip-meta", text: `Planned, not yet specified · ${info.ring.name}` })];
+      return [h("div", { class: "tip-title", text: info.epic.title }), h("p", { class: "tip-meta" }, `Planned, not yet specified · ${info.ring.name}`, sponsorTip(info))];
     }
     return [h("div", { class: "tip-title", text: info.ring.name }), h("p", { class: "tip-meta", text: "Unplanned" })];
   };
@@ -579,6 +673,7 @@ function setupOverlays(stage, map) {
   const closePanel = (refocus = false) => {
     panel.hidden = true;
     view?.select(null);
+    view?.selectBlock(null);
     if (refocus) canvas.focus({ preventScroll: true });
   };
 
@@ -600,13 +695,39 @@ function setupOverlays(stage, map) {
     const dot = h("span", { class: `dot dot-${b.state}` });
     const links = [h("a", { class: "btn btn-primary", href: parcelUrl(map.repo, b.id), target: "_blank", rel: "noopener" }, "Open the parcel", icon("external"))];
     if (b.prUrl) links.push(h("a", { class: "btn", href: b.prUrl, target: "_blank", rel: "noopener" }, b.pr ? `View pull request #${b.pr}` : "View pull request", icon("external")));
+    if (b.log) links.push(h("a", { class: "btn", href: worklogUrl(map.repo, b.id), target: "_blank", rel: "noopener" }, "How it was made", icon("external")));
     if (b.state === "review") links.push(h("a", { class: "btn", href: "review/" }, "Review queue"));
     body.replaceChildren(
       h("p", { class: "panel-id", text: b.id }),
       h("h3", { class: "panel-title", text: b.title }),
       h("span", { class: "badge" }, dot, STATE_LABELS[b.state] ?? b.state),
+      info.sponsored ? sponsorLine(info.sponsored) : null,
       h("dl", { class: "panel-facts" }, facts.flatMap(([k, v, mono]) => [h("dt", { text: k }), h("dd", { class: mono ? "mono" : "" }, v)])),
       h("div", { class: "panel-links" }, links));
+    panel.setAttribute("aria-label", "Brick details");
+    panel.hidden = false;
+    $("panel-close").focus({ preventScroll: true });
+  };
+
+  /** The panel for a cell that has no brick yet but lies in a sponsored block. */
+  const openBlockPanel = (info) => {
+    const { sponsor, block } = info.sponsored;
+    const facts = [
+      ["Epic", `${info.epic.id} ${info.epic.title}`],
+      ["Ring", info.ring?.name],
+      ["Subsystem", subsystemLabel(info.epic.subsystem)],
+      ["Progress", blockProgressText(block)],
+      ["Name on the wall", blockLitText(block)],
+      ["Sponsor since", formatDay(sponsor.since)],
+    ].filter(([, v]) => v);
+    body.replaceChildren(
+      h("p", { class: "panel-id", text: `Block ${block.block}` }),
+      h("h3", { class: "panel-title", text: info.epic.title }),
+      h("span", { class: "badge", text: "Sponsored block" }),
+      sponsorLine(info.sponsored),
+      h("dl", { class: "panel-facts" }, facts.flatMap(([k, v]) => [h("dt", { text: k }), h("dd", {}, v)])),
+      h("div", { class: "panel-links" }, h("a", { class: "btn", href: "sponsor/" }, "About sponsored blocks")));
+    panel.setAttribute("aria-label", "Sponsored block details");
     panel.hidden = false;
     $("panel-close").focus({ preventScroll: true });
   };
@@ -619,6 +740,7 @@ function setupOverlays(stage, map) {
     handlers: {
       hover: showTip,
       select: (info) => { showTip(null); view?.select(info.brick); openPanel(info); },
+      selectBlock: (info) => { showTip(null); view?.selectBlock(info.sponsored.block.block); openBlockPanel(info); },
       dismiss: () => { if (!panel.hidden) closePanel(false); },
     },
   };
@@ -634,6 +756,8 @@ function validate(map) {
   map.boot ??= [];
   map.recent ??= [];
   map.repo ??= "https://github.com/yafireguy/million-merge";
+  // Sponsor data is optional: an older map file, or a broken list, means no sponsors are shown.
+  if (!map.sponsors || !Array.isArray(map.sponsors.list)) map.sponsors = { open: false, list: [] };
   return map;
 }
 

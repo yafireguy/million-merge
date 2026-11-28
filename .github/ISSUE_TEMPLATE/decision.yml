@@ -1,0 +1,46 @@
+name: Decision bigger than my parcel
+description: A design question you met while working that other parcels will depend on
+title: "Decision: "
+labels: ["decision"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this when a choice is hard to reverse, binds other parcels, or would surprise a
+        capable newcomer. Do not settle it in code. A maintainer may turn it into a decision
+        parcel. See docs/decisions.md.
+  - type: input
+    id: question
+    attributes:
+      label: The question, in one sentence
+    validations:
+      required: true
+  - type: input
+    id: parcel
+    attributes:
+      label: Where you met it
+      description: The parcel you were working on, and the file
+      placeholder: P-000042, kernel/crates/keep-kernel/src/driver.rs
+    validations:
+      required: true
+  - type: textarea
+    id: options
+    attributes:
+      label: The options you see
+      description: At least two, with what each would cost. Name the files that show it.
+    validations:
+      required: true
+  - type: textarea
+    id: waits
+    attributes:
+      label: What waits on the answer
+      description: Parcels or epics that cannot be done well until this is decided
+  - type: dropdown
+    id: meanwhile
+    attributes:
+      label: What you did in your own parcel
+      options:
+        - Finished with the narrowest thing that works, and said so in the work log
+        - Waiting for the answer
+    validations:
+      required: true
