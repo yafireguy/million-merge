@@ -22,6 +22,14 @@ const PARCEL_KEYS = [
 /** Paths a parcel may never list under `touches`. Changing these needs a maintainer. */
 export const PROTECTED_PREFIXES = [".github/", "tools/", "MAINTAINERS", "LICENSE", "CODE_OF_CONDUCT.md", "SECURITY.md"];
 
+/** The exceptions inside a protected directory. Reference solutions for Yard levels are
+ *  data read by the tests, never code the Gate runs with privileges. */
+export const PARCEL_WRITABLE_PREFIXES = ["tools/yard/solutions/"];
+
+const isProtected = (p) =>
+  !PARCEL_WRITABLE_PREFIXES.some((prefix) => p.startsWith(prefix) && p.length > prefix.length) &&
+  PROTECTED_PREFIXES.some((prefix) => p === prefix || p.startsWith(prefix));
+
 /** Programs an `accept` command may start with. Everything else is refused. */
 export const ACCEPT_PROGRAMS = ["cargo", "node", "npm"];
 
@@ -97,7 +105,7 @@ export function validateParcel(data, name, ctx) {
   else {
     for (const p of data.touches) {
       if (!isSafePath(p)) errors.push(`touches: "${p}" is not a safe repo-relative path`);
-      else if (PROTECTED_PREFIXES.some((prefix) => p === prefix || p.startsWith(prefix))) {
+      else if (isProtected(p)) {
         errors.push(`touches: "${p}" is protected and cannot be part of a parcel`);
       } else if (p.startsWith("parcels/") || p.startsWith("epics/") || p.startsWith("map/")) {
         if (data.class !== "architect") errors.push(`touches: only architect parcels may change "${p}"`);

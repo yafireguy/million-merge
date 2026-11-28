@@ -1,0 +1,50 @@
+id: P-000049
+title: "Yard level 12: Send a scout"
+epic: E-0020
+ring: 3
+class: builder
+act: 8
+size: M
+state: open
+builder: null
+touches:
+  - site/yard/engine/levels/12-subagents.js
+  - site/yard/engine/levels/index.js
+  - tools/yard/solutions/12.js
+context:
+  - tools/yard/README.md
+  - site/yard/engine/levels/02-loop.js
+  - site/yard/engine/levels/shared.js
+  - site/yard/engine/harness.js
+  - tools/yard/solutions/02.js
+accept:
+  - node --test tools/yard/
+spec: |
+  Add Level 12. The player learns why sub-agents exist: to keep the main context small.
+
+  The task is to find which of 14 files defines a function. Reading them all in the main
+  loop overflows the context limit, and the run fails the way Level 6 taught. The player
+  writes `scout(question)`: it runs a second agent loop with its own fresh message list
+  and the same tools, and returns only that loop's final answer to the main loop, as the
+  result of a `delegate` tool.
+
+  Checks: the main conversation never exceeds its limit; the scout's file contents never
+  appear in the main message list; the final answer names the right file; exactly one
+  scout was started for the one question (the scripted model asks once).
+
+  Show both token totals in the Tokens tab: the scout's and the main loop's. The debrief
+  makes the trade plain: the work still cost tokens, it just did not cost context.
+
+  Rules for every Yard level:
+
+  - One module, `site/yard/engine/levels/12-subagents.js`, shaped like the existing levels,
+    registered in `levels/index.js`. Keep it under 220 lines so the parcel stays size M.
+  - A reference solution in `tools/yard/solutions/12.js`, written the way a player
+    would write it in the editor.
+  - The model is a scripted policy function: the same code must always produce the same
+    run. No network, no randomness, no clock.
+  - The starter code is valid JavaScript with `TODO` marks, and fails at least one check.
+  - Every failed check tells the player what happened in their run, in plain words. It
+    never says only "wrong".
+  - Play it in the browser before you open the pull request: `site/` served by any
+    static file server.

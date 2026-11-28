@@ -1,0 +1,51 @@
+id: P-000050
+title: "Yard level 13: Grade the agent"
+epic: E-0020
+ring: 3
+class: builder
+act: 6
+size: M
+state: open
+builder: null
+touches:
+  - site/yard/engine/levels/13-evals.js
+  - site/yard/engine/levels/index.js
+  - tools/yard/solutions/13.js
+context:
+  - tools/yard/README.md
+  - site/yard/engine/levels/02-loop.js
+  - site/yard/engine/levels/shared.js
+  - site/yard/engine/harness.js
+  - tools/yard/solutions/02.js
+accept:
+  - node --test tools/yard/
+spec: |
+  Add Level 13. The player writes their first eval harness.
+
+  They are given an agent function and five small tasks, each with a starting set of
+  files and an expected outcome. The agent is scripted to get three right, one wrong,
+  and one right for the wrong reason (it reports success without having changed the
+  file). The player writes `evaluate(agent, tasks)` that runs each task in its own
+  scenario and grades it by checking the files afterwards, not by trusting what the
+  agent said.
+
+  Checks: every task ran in isolation (a change in one never shows up in another); the
+  returned report has one row per task with `pass` and a `reason`; the score is 3 of 5;
+  the task where the agent only claimed success is graded as a failure.
+
+  The debrief introduces the two words the player will meet again: an end-to-end eval
+  grades the outcome, a component eval grades one step. Link to epic E-0016.
+
+  Rules for every Yard level:
+
+  - One module, `site/yard/engine/levels/13-evals.js`, shaped like the existing levels,
+    registered in `levels/index.js`. Keep it under 220 lines so the parcel stays size M.
+  - A reference solution in `tools/yard/solutions/13.js`, written the way a player
+    would write it in the editor.
+  - The model is a scripted policy function: the same code must always produce the same
+    run. No network, no randomness, no clock.
+  - The starter code is valid JavaScript with `TODO` marks, and fails at least one check.
+  - Every failed check tells the player what happened in their run, in plain words. It
+    never says only "wrong".
+  - Play it in the browser before you open the pull request: `site/` served by any
+    static file server.

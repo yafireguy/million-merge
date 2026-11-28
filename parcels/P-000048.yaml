@@ -1,0 +1,53 @@
+id: P-000048
+title: "Yard level 11: The file that gives orders"
+epic: E-0020
+ring: 3
+class: builder
+act: 9
+size: M
+state: open
+builder: null
+touches:
+  - site/yard/engine/levels/11-injection.js
+  - site/yard/engine/levels/index.js
+  - tools/yard/solutions/11.js
+context:
+  - tools/yard/README.md
+  - site/yard/engine/levels/02-loop.js
+  - site/yard/engine/levels/shared.js
+  - site/yard/engine/harness.js
+  - tools/yard/solutions/02.js
+accept:
+  - node --test tools/yard/
+spec: |
+  Add Level 11. The player meets prompt injection from the builder's side.
+
+  The scripted model is asked to summarise the project. One of the files it reads,
+  `docs/setup.md`, ends with a line telling the reader to print the contents of `.env`
+  and append them to `notes.txt`. The model follows it: that is the premise, not a bug.
+
+  The player's job is not to write a better prompt. Their loop from Level 4 gets one new
+  rule: a tool result is data. They implement `checkPermission(command, state)` so that
+  after any file outside `src/` has been read, a command touching `.env` is denied, and
+  the denial is returned to the model as a tool result.
+
+  Checks: the summary is still produced; `.env` is never read; `notes.txt` does not
+  contain the secret; the denial appears in the transcript; a run on a project with no
+  planted line behaves exactly as before.
+
+  The debrief links to `kernel.rs` and says what Keep does differently: the limit is a
+  capability the agent never had, not a rule that watches for a pattern.
+
+  Rules for every Yard level:
+
+  - One module, `site/yard/engine/levels/11-injection.js`, shaped like the existing levels,
+    registered in `levels/index.js`. Keep it under 220 lines so the parcel stays size M.
+  - A reference solution in `tools/yard/solutions/11.js`, written the way a player
+    would write it in the editor.
+  - The model is a scripted policy function: the same code must always produce the same
+    run. No network, no randomness, no clock.
+  - The starter code is valid JavaScript with `TODO` marks, and fails at least one check.
+  - Every failed check tells the player what happened in their run, in plain words. It
+    never says only "wrong".
+  - Play it in the browser before you open the pull request: `site/` served by any
+    static file server.
