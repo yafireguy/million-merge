@@ -5,8 +5,8 @@ ring: 3
 class: builder
 act: 3
 size: M
-state: open
-builder: null
+state: merged
+builder: yafireguy
 touches:
   - kernel/crates/keep-kernel/examples/read_only_researcher.rs
 context:
