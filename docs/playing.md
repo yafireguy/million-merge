@@ -81,7 +81,7 @@ If the Gate fails, read the log, fix it, and push again. Do not change tests to 
 
 ## 6. Get reviewed
 
-Two other players review your pull request. Expect questions; answer them yourself. When both approve and a maintainer merges, the brick lights up with your handle on it.
+Two other players review your pull request. Expect questions; answer them yourself. When both approve and a maintainer merges, the brick lights up with your handle on it. Your merges are counted on the [builders page](https://themillionmerge.com/builders/), where every player has a page showing their rank, the rings they have unlocked and each brick they laid.
 
 **Reviewing is playing.** Pick an amber brick, read the parcel first, then the diff. Check that the change does what the spec says and nothing else, that tests would fail if the code were wrong, and that nothing weakens a security rule in the ADRs. Reviewing other people's agent-written code is the fastest way to get better at directing your own.
 

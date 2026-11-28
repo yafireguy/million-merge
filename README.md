@@ -2,7 +2,7 @@
 
 **A free game that turns developers into agentic engineers. Every quest you clear is a real, tested, merged contribution to Keep, a security-first operating layer for AI agents. The goal is one million merges.**
 
-**[Play the Yard](https://themillionmerge.com/yard/)** · **[See the live map](https://themillionmerge.com/)** · **[How to play](docs/playing.md)**
+**[Play the Yard](https://themillionmerge.com/yard/)** · **[See the live map](https://themillionmerge.com/)** · **[Meet the builders](https://themillionmerge.com/builders/)** · **[How to play](docs/playing.md)**
 
 Software development has changed. The job is less about typing code and more about directing agents that type it: giving them context, limits, tests and review. You can watch thirty hours of video about that, or you can do it for real, in public, on a project that needs the work.
 

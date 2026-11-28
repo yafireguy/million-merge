@@ -172,3 +172,58 @@ export function fitView(box, width, height, pad = 24, maxScale = 40) {
     ty: (height - h * scale) / 2 - box.y0 * scale,
   };
 }
+
+// ---------------------------------------------------------------- players
+
+export const CLASS_LABELS = { builder: "Builder", warden: "Warden", judge: "Judge", scribe: "Scribe", architect: "Architect" };
+export const CLASS_BLURBS = {
+  builder: "Features and examples",
+  warden: "Attack tests",
+  judge: "Evals and review",
+  scribe: "Docs and translations",
+  architect: "Decision records",
+};
+export const ACT_LABELS = {
+  1: "What an agent is", 2: "Tools", 3: "Harnesses", 4: "Context management", 5: "Hooks and observability",
+  6: "Reflection and evals", 7: "Decision records and specs", 8: "Planning and multi-agent", 9: "Security", 10: "Shipping at scale",
+};
+
+/** A GitHub handle: the only text we ever put into a URL or an image address. */
+export const isHandle = (s) => typeof s === "string" && /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/.test(s);
+const sameHandle = (a, b) => typeof a === "string" && typeof b === "string" && a.toLowerCase() === b.toLowerCase();
+
+/** Link to a player's page. `base` is the path from the current page to the site root. */
+export const playerUrl = (handle, base = "") => `${base}builders/#${encodeURIComponent(handle)}`;
+/** Link to one brick on the map. */
+export const brickUrl = (id, base = "") => `${base}#${id}`;
+export const brickIdFromHash = (hash) => /^#(P-\d{6})$/.exec(hash ?? "")?.[1] ?? null;
+export const handleFromHash = (hash) => {
+  let raw = String(hash ?? "").replace(/^#\/?/, "");
+  try { raw = decodeURIComponent(raw); } catch { return null; }
+  raw = raw.replace(/^@/, "");
+  return isHandle(raw) ? raw : null;
+};
+export const avatarUrl = (handle, size = 96) => (isHandle(handle) ? `https://github.com/${handle}.png?size=${size}` : null);
+export const ringName = (map, ring) => map.rings.find((r) => r.ring === ring)?.name ?? `Ring ${ring}`;
+
+/** Everything the player page shows for one handle. `player` is null for someone with no merges yet. */
+export function playerView(map, handle) {
+  const player = (map.players ?? []).find((p) => sameHandle(p.handle, handle)) ?? null;
+  const byNewest = (a, b) => (b.mergedAt ?? "").localeCompare(a.mergedAt ?? "") || (a.id < b.id ? 1 : -1);
+  const merged = map.bricks.filter((b) => b.state === "merged" && sameHandle(b.builder, handle)).sort(byNewest);
+  const active = map.bricks.filter((b) => (b.state === "claimed" || b.state === "review") && sameHandle(b.claimant, handle));
+  return { handle: player?.handle ?? handle, player, merged, active, total: (map.players ?? []).length };
+}
+
+/** Case-insensitive filter for the leaderboard's search box. */
+export function filterPlayers(players, query) {
+  const q = String(query ?? "").trim().replace(/^@/, "").toLowerCase();
+  return q ? players.filter((p) => p.handle.toLowerCase().includes(q)) : players;
+}
+
+/** "4 more merges to the Inner Ward", or what to say at the top of the ladder. */
+export function nextRingText(player) {
+  if (!player?.next) return "Every ring a player can earn is unlocked.";
+  const n = player.next.remaining;
+  return `${n} more merge${n === 1 ? "" : "s"} to unlock the ${player.next.name.replace(/^The /, "")}`;
+}

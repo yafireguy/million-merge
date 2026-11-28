@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import {
   ringOfCell, ringCellCount, sweepOrder, blockIndexOfCell, ringOfBlock, run, main, MapError, stateFromPrs,
+  buildPlayers, ringProgress, LADDER,
 } from "./build-map.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -143,6 +144,56 @@ test("demo fixture: merged, claimed, review and recent", () => {
   rmSync(dir, { recursive: true });
 });
 
+test("ring progress follows the Gate's thresholds", () => {
+  assert.deepEqual(LADDER.map((s) => [s.ring, s.need]), [[3, 0], [2, 3], [1, 10]]);
+  assert.deepEqual(ringProgress(0), { unlocked: 3, next: { ring: 2, name: "Outer Ward", need: 3, remaining: 3 } });
+  assert.equal(ringProgress(2).next.remaining, 1);
+  assert.deepEqual(ringProgress(3), { unlocked: 2, next: { ring: 1, name: "Inner Ward", need: 10, remaining: 7 } });
+  assert.equal(ringProgress(9).unlocked, 2);
+  // Ring 0 is for maintainers, so nobody is ever shown as "on the way" to it.
+  assert.deepEqual(ringProgress(10), { unlocked: 1, next: null });
+  assert.deepEqual(ringProgress(5000), { unlocked: 1, next: null });
+});
+
+test("players: only merged work counts, handles ignore case, ties share a rank", () => {
+  const brick = (builder, extra = {}) => ({ state: "merged", builder, class: "builder", ring: 3, act: 3, mergedAt: "2026-01-01T00:00:00Z", ...extra });
+  const players = buildPlayers([
+    brick("Ada", { mergedAt: "2026-01-05T00:00:00Z", class: "warden", act: 9 }),
+    brick("ada", { mergedAt: "2026-01-02T00:00:00Z", ring: 2 }),
+    brick("ada", { mergedAt: "2026-01-09T00:00:00Z", class: "warden", act: 9 }),
+    brick("zed", { mergedAt: "2026-01-03T00:00:00Z" }),
+    brick("bob", { mergedAt: "2026-01-04T00:00:00Z" }),
+    brick("root", { class: "architect", act: null }),
+    { state: "review", builder: null, claimant: "eve", class: "builder", ring: 3, act: 1 },
+    { state: "open", builder: null },
+    { state: "merged", builder: null },
+  ], ["ROOT"]);
+
+  assert.deepEqual(players.map((p) => [p.handle, p.merged, p.rank]), [["Ada", 3, 1], ["root", 1, 2], ["zed", 1, 2], ["bob", 1, 2]]);
+  const ada = players[0];
+  assert.deepEqual(ada.classes, { builder: 1, warden: 2, judge: 0, scribe: 0, architect: 0 });
+  assert.deepEqual(ada.rings, [0, 0, 1, 2]);
+  assert.deepEqual(ada.acts, [3, 9]);
+  assert.equal(ada.firstAt, "2026-01-02T00:00:00Z");
+  assert.equal(ada.lastAt, "2026-01-09T00:00:00Z");
+  assert.equal(ada.unlocked, 2);
+  assert.equal(ada.next.remaining, 7);
+  assert.deepEqual(players.map((p) => p.maintainer), [false, true, false, false]);
+  assert.deepEqual(players[1].acts, []);
+  assert.deepEqual(buildPlayers([]), []);
+});
+
+test("demo fixture: the leaderboard adds up to the merged count", () => {
+  const dir = scratch("demo");
+  const { map } = run({ root: dir, allocate: true, prs: join(dir, "prs.json"), git: noGit });
+  assert.equal(map.players.reduce((n, p) => n + p.merged, 0), map.counts.merged);
+  assert.deepEqual(map.players.map((p) => p.merged), [...map.players.map((p) => p.merged)].sort((a, b) => b - a));
+  assert.equal(map.players[0].rank, 1);
+  assert.ok(map.players.every((p) => p.handle && p.unlocked >= 1 && p.unlocked <= 3));
+  assert.deepEqual(map.ladder, LADDER);
+  rmSync(dir, { recursive: true });
+});
+
 test("a parcel never lands outside its epic's blocks or ring", () => {
   const dir = scratch("demo");
   const { map } = run({ root: dir, allocate: true, git: noGit });
@@ -243,5 +294,48 @@ test("page helpers: bitmap, hit testing, formatting", async () => {
   assert.deepEqual(lib.parseColor("#ffb347"), [255, 179, 71]);
   assert.equal(lib.bootSummary(map.boot), "2 of 4 checks passing");
   assert.ok(lib.allocatedBounds(map).x1 > lib.allocatedBounds(map).x0);
+  rmSync(dir, { recursive: true });
+});
+
+test("page helpers: players, handles and deep links", async () => {
+  const src = readFileSync(join(HERE, "..", "site", "assets", "map", "lib.js"), "utf8");
+  const lib = await import("data:text/javascript;base64," + Buffer.from(src).toString("base64"));
+  const dir = scratch("demo");
+  const { map } = run({ root: dir, allocate: true, prs: join(dir, "prs.json"), git: noGit });
+
+  // Handles are the only user-controlled text that reaches a URL, so the check is strict.
+  for (const ok of ["ada-l", "a", "A1", "x".repeat(39)]) assert.equal(lib.isHandle(ok), true, ok);
+  for (const bad of ["", "-ada", "ada-", "a b", "a/b", "a.b", "<img>", "javascript:x", "x".repeat(40), null, 7]) assert.equal(lib.isHandle(bad), false, String(bad));
+  assert.equal(lib.handleFromHash("#ada-l"), "ada-l");
+  assert.equal(lib.handleFromHash("#/@Ada-L"), "Ada-L");
+  assert.equal(lib.handleFromHash("#%40ada-l"), "ada-l");
+  assert.equal(lib.handleFromHash(""), null);
+  assert.equal(lib.handleFromHash("#../../etc"), null);
+  assert.equal(lib.handleFromHash("#%E0%A4%A"), null);
+  assert.equal(lib.avatarUrl("ada-l", 64), "https://github.com/ada-l.png?size=64");
+  assert.equal(lib.avatarUrl("a/../b"), null);
+  assert.equal(lib.playerUrl("ada-l", "../"), "../builders/#ada-l");
+  assert.equal(lib.brickUrl("P-000042", "../"), "../#P-000042");
+  assert.equal(lib.brickIdFromHash("#P-000042"), "P-000042");
+  assert.equal(lib.brickIdFromHash("#map"), null);
+
+  const top = map.players[0];
+  const view = lib.playerView(map, top.handle.toUpperCase());
+  assert.equal(view.player, top);
+  assert.equal(view.handle, top.handle);
+  assert.equal(view.merged.length, top.merged);
+  assert.equal(view.total, map.players.length);
+  assert.deepEqual(view.merged.map((b) => b.mergedAt), [...view.merged.map((b) => b.mergedAt)].sort().reverse());
+  const claimant = map.bricks.find((b) => b.state === "claimed").claimant;
+  assert.ok(lib.playerView(map, claimant).active.length >= 1);
+  const nobody = lib.playerView(map, "nobody-here");
+  assert.deepEqual([nobody.player, nobody.merged.length, nobody.active.length, nobody.handle], [null, 0, 0, "nobody-here"]);
+
+  assert.equal(lib.filterPlayers(map.players, " @ADA ").length, 1);
+  assert.equal(lib.filterPlayers(map.players, "").length, map.players.length);
+  assert.equal(lib.nextRingText({ next: { name: "Outer Ward", remaining: 1 } }), "1 more merge to unlock the Outer Ward");
+  assert.equal(lib.nextRingText({ next: { name: "Inner Ward", remaining: 4 } }), "4 more merges to unlock the Inner Ward");
+  assert.match(lib.nextRingText({ next: null }), /unlocked/);
+  assert.equal(lib.ringName(map, 3), "The Yard");
   rmSync(dir, { recursive: true });
 });

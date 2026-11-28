@@ -9,7 +9,7 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { join, dirname, relative, resolve } from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { loadEpics, loadParcels, RINGS, REPO_ROOT } from "./lib/repo.mjs";
+import { loadEpics, loadParcels, RINGS, RING_THRESHOLDS, CLASSES, REPO_ROOT } from "./lib/repo.mjs";
 
 export const GRID = 1000;
 export const BLOCK = 10; // cells per block edge
@@ -293,9 +293,85 @@ export function gitMerge(root, file) {
   }
 }
 
+// ---------------------------------------------------------------- players
+
+/** The rings a player can earn, outermost first, with the merged parcels each one needs. */
+export const LADDER = RINGS
+  .map((r) => ({ ring: r.ring, name: r.name, need: RING_THRESHOLDS[r.ring] }))
+  .filter((r) => Number.isFinite(r.need))
+  .sort((a, b) => a.need - b.need);
+
+/** The innermost ring that `merged` parcels unlock, and the next one to aim for (null at the top). */
+export function ringProgress(merged) {
+  let unlocked = LADDER[0];
+  let next = null;
+  for (const step of LADDER) {
+    if (merged >= step.need) unlocked = step;
+    else if (!next) next = step;
+  }
+  return {
+    unlocked: unlocked.ring,
+    next: next ? { ring: next.ring, name: next.name, need: next.need, remaining: next.need - merged } : null,
+  };
+}
+
+/**
+ * The leaderboard. It is built only from merged parcels, which are files in the repository, so
+ * there is no account system and nothing to keep in sync: a merge is the only way onto it.
+ * Handles are compared without case, as GitHub does. Ties share a rank.
+ */
+export function buildPlayers(bricks, maintainers = []) {
+  const staff = new Set(maintainers.map((m) => m.toLowerCase()));
+  const byKey = new Map();
+  for (const b of bricks) {
+    if (b.state !== "merged" || typeof b.builder !== "string" || !b.builder) continue;
+    const key = b.builder.toLowerCase();
+    let p = byKey.get(key);
+    if (!p) {
+      p = { handle: b.builder, merged: 0, classes: Object.fromEntries(CLASSES.map((c) => [c, 0])), rings: RINGS.map(() => 0), acts: new Set(), firstAt: null, lastAt: null };
+      byKey.set(key, p);
+    }
+    p.merged++;
+    if (b.class in p.classes) p.classes[b.class]++;
+    if (Number.isInteger(b.ring) && b.ring in p.rings) p.rings[b.ring]++;
+    if (Number.isInteger(b.act)) p.acts.add(b.act);
+    if (b.mergedAt) {
+      if (!p.firstAt || b.mergedAt < p.firstAt) p.firstAt = b.mergedAt;
+      if (!p.lastAt || b.mergedAt > p.lastAt) p.lastAt = b.mergedAt;
+    }
+  }
+  const players = [...byKey.entries()].map(([key, p]) => ({
+    handle: p.handle,
+    merged: p.merged,
+    rank: 0,
+    maintainer: staff.has(key),
+    ...ringProgress(p.merged),
+    classes: p.classes,
+    rings: p.rings,
+    acts: [...p.acts].sort((a, b) => a - b),
+    firstAt: p.firstAt,
+    lastAt: p.lastAt,
+  }));
+  // Most merges first. Between equals, whoever got there first is listed first.
+  players.sort((a, b) =>
+    b.merged - a.merged ||
+    (a.lastAt ?? "￿").localeCompare(b.lastAt ?? "￿") ||
+    a.handle.toLowerCase().localeCompare(b.handle.toLowerCase()));
+  players.forEach((p, i) => {
+    p.rank = i > 0 && players[i - 1].merged === p.merged ? players[i - 1].rank : i + 1;
+  });
+  return players;
+}
+
+export function readMaintainers(root) {
+  const file = join(root, "MAINTAINERS");
+  if (!existsSync(file)) return [];
+  return readFileSync(file, "utf8").split("\n").map((l) => l.trim()).filter((l) => l && !l.startsWith("#"));
+}
+
 // ---------------------------------------------------------------- map.json
 
-export function buildMapData({ epics, parcels, ledger, prs = [], boot = [], repo = REPO_URL, root = REPO_ROOT, git = gitMerge }) {
+export function buildMapData({ epics, parcels, ledger, prs = [], boot = [], maintainers = [], repo = REPO_URL, root = REPO_ROOT, git = gitMerge }) {
   const prState = stateFromPrs(prs);
   const epicById = new Map(epics.map((e) => [e.id, e]));
   const bricks = parcels.map((p) => {
@@ -350,6 +426,7 @@ export function buildMapData({ epics, parcels, ledger, prs = [], boot = [], repo
   return {
     generated: new Date().toISOString(), repo, goal: GOAL, size: GRID, rings, counts,
     epics: epicOut, bricks, boot, recent,
+    ladder: LADDER, players: buildPlayers(bricks, maintainers),
   };
 }
 
@@ -383,7 +460,7 @@ export function run({ root = REPO_ROOT, allocate: doAllocate = false, prs = null
   const prList = prs ? readJson(prs, "pull requests") : [];
   const bootFile = boot ?? (existsSync(join(root, "site", "data", "boot.json")) ? join(root, "site", "data", "boot.json") : null);
   const bootList = bootFile ? normaliseBoot(readJson(bootFile, "boot checklist"), bootFile) : [];
-  const map = buildMapData({ epics, parcels, ledger, prs: prList, boot: bootList, root, ...(git ? { git } : {}) });
+  const map = buildMapData({ epics, parcels, ledger, prs: prList, boot: bootList, maintainers: readMaintainers(root), root, ...(git ? { git } : {}) });
   return { map, ledgerText: text, changed: text !== oldText };
 }
 
