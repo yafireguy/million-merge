@@ -7,16 +7,31 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import { runLevel } from "../../site/yard/engine/run.js";
-import { levels } from "../../site/yard/engine/levels/index.js";
+import { levels, levelAfter, levelBefore } from "../../site/yard/engine/levels/index.js";
 
 const solutionFor = (id) =>
   readFileSync(fileURLToPath(new URL(`./solutions/${String(id).padStart(2, "0")}.js`, import.meta.url)), "utf8");
 
 const failed = (result) => result.checks.filter((c) => !c.pass).map((c) => `${c.name}: ${c.detail}`);
 
-test("there are at least ten levels, numbered from 1 with no gaps", () => {
-  assert.ok(levels.length >= 10);
-  assert.deepEqual(levels.map((l) => l.id), levels.map((_, index) => index + 1));
+// Levels 1 to 10 are the core path. Later levels arrive one parcel at a time and
+// in any order, so their numbers may have gaps, but never repeats.
+test("levels 1 to 10 exist, and every id is a unique whole number in ascending order", () => {
+  const ids = levels.map((l) => l.id);
+  assert.deepEqual(ids.slice(0, 10), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+  assert.ok(ids.every((id) => Number.isInteger(id) && id >= 1), `bad id in ${ids}`);
+  assert.deepEqual(ids, [...new Set(ids)].sort((a, b) => a - b), "ids must be unique and in ascending order");
+});
+
+test("next and previous follow the list, not the numbers", () => {
+  assert.equal(levelBefore(levels[0].id), null);
+  assert.equal(levelAfter(levels[levels.length - 1].id), null);
+  for (let i = 1; i < levels.length; i++) {
+    assert.equal(levelAfter(levels[i - 1].id), levels[i]);
+    assert.equal(levelBefore(levels[i].id), levels[i - 1]);
+  }
+  assert.equal(levelAfter(9999), null);
+  assert.equal(levelBefore(9999), null);
 });
 
 for (const level of levels) {

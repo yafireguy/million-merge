@@ -2,7 +2,7 @@
 //   #/            the ten levels as a path
 //   #/level/4     one level: brief, editor, results
 
-import { levels, getLevel } from "./engine/levels/index.js";
+import { levels, getLevel, levelAfter, levelBefore } from "./engine/levels/index.js";
 import { store } from "./store.js";
 import { h, icon, inline, rich, clear } from "./dom.js";
 import { PANELS, errorCard } from "./panels.js";
@@ -22,7 +22,13 @@ const announce = (text) => {
   if (announcer) announcer.textContent = text;
 };
 
-const stateOf = (level) => (store.isDone(level.id) ? "done" : store.isOpen(level.id) ? "ready" : "locked");
+// A level is open once the one before it in the list is done. The store only
+// knows ids, and ids may have gaps, so "the one before" is looked up here.
+const isOpen = (level) => store.isOpen(level.id) || Boolean(levelBefore(level.id) && store.isDone(levelBefore(level.id).id));
+// "Level 3 of 10" only makes sense while the numbers run 1..N without gaps.
+const numbered = (level) => (levels[TOTAL - 1].id === TOTAL ? `Level ${level.id} of ${TOTAL}` : `Level ${level.id}`);
+const finaleLevel = () => levels.find((l) => l.finale) ?? null;
+const stateOf = (level) => (store.isDone(level.id) ? "done" : isOpen(level) ? "ready" : "locked");
 const STATE_LABEL = { done: "Done", ready: "Ready", locked: "Locked" };
 const nextTodo = () => levels.find((l) => !store.isDone(l.id)) ?? null;
 
@@ -65,7 +71,8 @@ function renderOverview() {
   let cta;
   if (done === 0) cta = h("a", { class: "btn btn-primary", href: "#/level/1" }, "Start level 1", icon("arrowRight"));
   else if (todo) cta = h("a", { class: "btn btn-primary", href: `#/level/${todo.id}` }, `Continue with level ${todo.id}`, icon("arrowRight"));
-  else cta = h("a", { class: "btn btn-primary", href: getLevel(TOTAL).finale.primary.href }, getLevel(TOTAL).finale.primary.label, icon("external"));
+  else if (finaleLevel()) cta = h("a", { class: "btn btn-primary", href: finaleLevel().finale.primary.href }, finaleLevel().finale.primary.label, icon("external"));
+  else cta = null;
 
   frag.append(
     h(
@@ -150,7 +157,7 @@ function synthetic(level, error) {
 }
 
 function debriefCard(level) {
-  const next = getLevel(level.id + 1);
+  const next = levelAfter(level.id);
   const card = h("section", { class: "card debrief", tabindex: "-1", "aria-label": "Level complete" });
   card.append(
     h("div", { class: "debrief-head" }, h("span", { class: "debrief-badge" }, icon("check", { size: 18 })), h("div", null, h("p", { class: "eyebrow" }, `Level ${level.id} complete`), h("h2", null, level.title))),
@@ -181,8 +188,11 @@ function debriefCard(level) {
         ),
       ),
     );
-  } else if (next) {
-    card.append(h("div", { class: "actions" }, h("a", { class: "btn btn-primary", href: `#/level/${next.id}` }, `Next level: ${next.title}`, icon("arrowRight")), h("a", { class: "btn", href: "#/" }, "All levels")));
+  }
+  if (next) {
+    // After the finale the Gate is the main action, so the next level is offered quietly.
+    const kind = level.finale ? "btn" : "btn btn-primary";
+    card.append(h("div", { class: "actions" }, h("a", { class: kind, href: `#/level/${next.id}` }, `Next level: ${next.title}`, icon("arrowRight")), h("a", { class: "btn", href: "#/" }, "All levels")));
   }
   return card;
 }
@@ -226,7 +236,7 @@ function renderLevel(id) {
   if (!level) return renderMissing();
   document.title = `Level ${level.id}: ${level.title} · The Yard`;
 
-  const skipped = !store.isOpen(level.id);
+  const skipped = !isOpen(level);
   store.markOpened(level.id);
   if (!runner) runner = createRunner();
 
@@ -239,8 +249,8 @@ function renderLevel(id) {
   let nearLine = null;
   let animateFiles = false;
 
-  const prev = getLevel(level.id - 1);
-  const next = getLevel(level.id + 1);
+  const prev = levelBefore(level.id);
+  const next = levelAfter(level.id);
 
   // Header
   const doneChip = h("span", { class: "chip chip-state-done", hidden: !store.isDone(level.id) }, "Done");
@@ -251,14 +261,14 @@ function renderLevel(id) {
     h(
       "div",
       { class: "level-title" },
-      h("p", { class: "eyebrow" }, `${level.act} · Level ${level.id} of ${TOTAL}`),
+      h("p", { class: "eyebrow" }, `${level.act} · ${numbered(level)}`),
       h("h1", null, level.title, " ", doneChip),
     ),
     h(
       "nav",
       { class: "level-nav", "aria-label": "Levels" },
       prev ? h("a", { class: "btn btn-sm", href: `#/level/${prev.id}`, "aria-label": `Previous level: ${prev.title}` }, icon("arrowLeft"), "Previous") : null,
-      next ? h("a", { class: "btn btn-sm", href: `#/level/${next.id}`, "aria-label": `${store.isOpen(next.id) ? "Next level" : "Skip ahead to"}: ${next.title}` }, store.isOpen(next.id) ? "Next" : "Skip ahead", icon("arrowRight")) : null,
+      next ? h("a", { class: "btn btn-sm", href: `#/level/${next.id}`, "aria-label": `${isOpen(next) ? "Next level" : "Skip ahead to"}: ${next.title}` }, isOpen(next) ? "Next" : "Skip ahead", icon("arrowRight")) : null,
     ),
   );
 
