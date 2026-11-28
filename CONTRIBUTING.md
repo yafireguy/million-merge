@@ -22,3 +22,9 @@ Pull requests that are not tied to a parcel need a maintainer and do not light a
 ## Reviewing
 
 Anyone may review. Read the parcel before the diff. Approve only what you would be willing to maintain.
+
+Your approval counts toward the merge once you have merged parcels of your own: 1 for Ring 3, 3 for Ring 2. Two counting reviews make a parcel in those rings ready to merge; Ring 1 and Ring 0 also need a maintainer. The rules and the reasons are in [ADR 0006](docs/adr/0006-player-reviews.md).
+
+- **What to look for, and how to write the review:** [docs/reviewing.md](docs/reviewing.md).
+- **What is waiting for a reviewer:** the [review queue](https://themillionmerge.com/review/).
+- **Check a count yourself:** `node tools/reviews.mjs 42` prints which reviews of pull request 42 count, and why the others do not.

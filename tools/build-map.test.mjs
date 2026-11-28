@@ -183,6 +183,32 @@ test("players: only merged work counts, handles ignore case, ties share a rank",
   assert.deepEqual(buildPlayers([]), []);
 });
 
+test("bricks in review carry a review count; other bricks and unfetched reviews do not", () => {
+  const dir = scratch("demo");
+  const { map } = run({ root: dir, allocate: true, prs: join(dir, "prs.json"), git: noGit });
+  const inReview = map.bricks.filter((b) => b.state === "review");
+  assert.ok(inReview.length > 5);
+  assert.ok(inReview.every((b) => b.review && b.review.need === 2 && b.review.have <= 2));
+  assert.ok(map.bricks.filter((b) => b.state !== "review").every((b) => b.review === null));
+  // The fixture has every case: none, some, ready, blocked.
+  const outer = inReview.filter((b) => !b.review.maintainerRequired);
+  assert.ok(outer.some((b) => b.review.have === 0) && outer.some((b) => b.review.have === 1));
+  assert.ok(outer.some((b) => b.review.ready && b.review.by.length === 2));
+  assert.ok(inReview.some((b) => b.review.blocked && !b.review.ready));
+  // Nobody is listed as a reviewer of their own brick, and "first-timer" has no merged parcel.
+  assert.ok(inReview.every((b) => !b.review.by.includes(b.claimant) && !b.review.by.includes("first-timer")));
+  // The inner rings wait for a maintainer however many players approve.
+  assert.ok(inReview.filter((b) => b.review.maintainerRequired).every((b) => !b.review.ready));
+  assert.deepEqual([...new Set(inReview.map((b) => `${b.ring}:${b.review.reviewerNeeds}`))].sort(), ["0:null", "1:10", "2:3", "3:1"].filter((k) => inReview.some((b) => String(b.ring) === k[0])));
+
+  const prs = JSON.parse(readFileSync(join(dir, "prs.json"), "utf8")).map(({ reviews, ...pr }) => pr);
+  writeFileSync(join(dir, "prs.json"), JSON.stringify(prs));
+  const bare = run({ root: dir, allocate: true, prs: join(dir, "prs.json"), git: noGit }).map;
+  assert.ok(bare.bricks.every((b) => b.review === null));
+  assert.equal(bare.counts.review, map.counts.review);
+  rmSync(dir, { recursive: true });
+});
+
 test("demo fixture: the leaderboard adds up to the merged count", () => {
   const dir = scratch("demo");
   const { map } = run({ root: dir, allocate: true, prs: join(dir, "prs.json"), git: noGit });
@@ -337,5 +363,65 @@ test("page helpers: players, handles and deep links", async () => {
   assert.equal(lib.nextRingText({ next: { name: "Inner Ward", remaining: 4 } }), "4 more merges to unlock the Inner Ward");
   assert.match(lib.nextRingText({ next: null }), /unlocked/);
   assert.equal(lib.ringName(map, 3), "The Yard");
+  rmSync(dir, { recursive: true });
+});
+
+test("page helpers: the review queue and whose review counts", async () => {
+  const src = readFileSync(join(HERE, "..", "site", "assets", "map", "lib.js"), "utf8");
+  const lib = await import("data:text/javascript;base64," + Buffer.from(src).toString("base64"));
+  const dir = scratch("demo");
+  const { map } = run({ root: dir, allocate: true, prs: join(dir, "prs.json"), git: noGit });
+
+  // Every brick in review is in exactly one list, oldest pull request first.
+  const q = lib.reviewQueue(map);
+  assert.equal(q.needs.length + q.changes.length + q.ready.length, map.counts.review);
+  assert.ok(q.needs.length && q.changes.length && q.ready.length);
+  assert.ok(q.changes.every((b) => b.review.blocked) && q.ready.every((b) => b.review.ready && !b.review.blocked));
+  assert.ok(q.needs.every((b) => !b.review.ready && !b.review.blocked));
+  for (const list of Object.values(q)) assert.deepEqual(list.map((b) => b.pr), [...list.map((b) => b.pr)].sort((a, b) => a - b));
+  assert.equal(lib.reviewGroup({ review: null }), "needs");
+
+  const r = { ready: false, have: 1, need: 2, by: ["a"], maintainer: false, maintainerRequired: false, blocked: false, reviewerNeeds: 1 };
+  assert.equal(lib.reviewText(r), "1 of 2 reviews");
+  assert.equal(lib.reviewText({ ...r, blocked: true }), "Changes requested");
+  assert.equal(lib.reviewText({ ...r, maintainer: true, have: 2, ready: true }), "Approved by a maintainer");
+  assert.equal(lib.reviewText({ ...r, maintainerRequired: true }), "1 player review, waiting for a maintainer");
+  assert.equal(lib.reviewText({ ...r, maintainerRequired: true, by: [] }), "Waiting for a maintainer");
+  assert.equal(lib.reviewText(null), "");
+
+  // The page's thresholds are the Gate's: the ring's own, and never fewer than one merge.
+  assert.deepEqual([3, 2, 1, 0].map((ring) => lib.reviewerNeedFor(map, ring)), [1, 3, 10, null]);
+  for (const b of map.bricks.filter((x) => x.review)) assert.equal(b.review.reviewerNeeds, lib.reviewerNeedFor(map, b.ring), b.id);
+
+  assert.deepEqual(map.maintainers, []);
+  const top = map.players[0];
+  const me = lib.reviewerStanding(map, top.handle.toUpperCase());
+  assert.deepEqual(me, { handle: top.handle, merged: top.merged, maintainer: false });
+  assert.deepEqual(lib.reviewerStanding(map, "nobody-here"), { handle: "nobody-here", merged: 0, maintainer: false });
+  assert.equal(lib.reviewerStanding(map, "not a handle"), null);
+  assert.equal(lib.reviewerStanding({ ...map, maintainers: ["Staff-1"] }, "staff-1").maintainer, true);
+
+  const yard = { claimant: "someone", ring: 3, review: { ...r, by: [] } };
+  const keep = { claimant: "someone", ring: 0, review: { ...r, by: [], maintainerRequired: true, reviewerNeeds: null } };
+  const ward = { claimant: "someone", ring: 1, review: { ...r, by: [], maintainerRequired: true, reviewerNeeds: 10 } };
+  const fit = (b, s) => lib.reviewerFit(map, b, s);
+  assert.equal(fit(yard, null), null);
+  assert.deepEqual(fit(yard, { handle: "new", merged: 0, maintainer: false }), { counts: false, text: "Needs 1 merged parcel" });
+  assert.deepEqual(fit(yard, { handle: "one", merged: 1, maintainer: false }), { counts: true, text: "Your review counts" });
+  assert.deepEqual(fit(ward, { handle: "nine", merged: 9, maintainer: false }), { counts: false, text: "Needs 10 merged parcels" });
+  assert.deepEqual(fit(keep, { handle: "many", merged: 500, maintainer: false }), { counts: false, text: "Maintainers only" });
+  assert.deepEqual(fit(keep, { handle: "staff", merged: 0, maintainer: true }), { counts: true, text: "Your review counts" });
+  assert.deepEqual(fit(yard, { handle: "SomeOne", merged: 50, maintainer: true }), { counts: false, text: "Your pull request" });
+  assert.deepEqual(fit({ ...yard, review: { ...r, by: ["One"] } }, { handle: "one", merged: 1, maintainer: false }), { counts: false, text: "You reviewed this" });
+  // Reviews that were not loaded fall back to the ring's threshold.
+  assert.deepEqual(fit({ claimant: "someone", ring: 2, review: null }, { handle: "two", merged: 2, maintainer: false }), { counts: false, text: "Needs 3 merged parcels" });
+
+  const say = (merged, maintainer = false) => lib.reviewerSummary(map, { handle: "ada-l", merged, maintainer });
+  assert.match(say(0), /^@ada-l has 0 merged parcels\. Your review counts after your first merge/);
+  assert.equal(say(1), "@ada-l has 1 merged parcel. Your review counts in the Yard.");
+  assert.equal(say(3), "@ada-l has 3 merged parcels. Your review counts in the Yard and the Outer Ward.");
+  assert.equal(say(12), "@ada-l has 12 merged parcels. Your review counts in the Yard, the Outer Ward and the Inner Ward.");
+  assert.match(say(0, true), /maintainer\. Your review counts in every ring/);
+  assert.equal(lib.reviewerSummary(map, null), "");
   rmSync(dir, { recursive: true });
 });

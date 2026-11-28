@@ -10,6 +10,7 @@ import { join, dirname, relative, resolve } from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { loadEpics, loadParcels, RINGS, RING_THRESHOLDS, CLASSES, REPO_ROOT } from "./lib/repo.mjs";
+import { mergedCounts, reviewVerdict, reviewerNeed } from "./lib/reviews.mjs";
 
 export const GRID = 1000;
 export const BLOCK = 10; // cells per block edge
@@ -277,6 +278,23 @@ export function stateFromPrs(prs) {
   return byParcel;
 }
 
+/**
+ * What the map says about a brick in review: how many counting reviews it has, who gave
+ * them, and what a reviewer needs. Null when the reviews were not fetched, so the page shows
+ * no count instead of a wrong one. The rules are in lib/reviews.mjs (ADR 0006).
+ */
+export function reviewSummary(ring, pr, mergedBy, maintainers) {
+  if (!Array.isArray(pr.reviews)) return null;
+  const v = reviewVerdict({ ring, author: pr.user, head: pr.head, reviews: pr.reviews, merged: mergedBy, maintainers });
+  const reviewerNeeds = reviewerNeed(ring);
+  return {
+    ready: v.ready, have: v.have, need: v.need,
+    by: v.counting, maintainer: v.maintainerApproved, maintainerRequired: v.maintainerRequired,
+    blocked: v.blocking.length > 0,
+    reviewerNeeds: Number.isFinite(reviewerNeeds) ? reviewerNeeds : null,
+  };
+}
+
 export function gitMerge(root, file) {
   try {
     const out = execFileSync("git", ["log", "-1", "--format=%cI%x1f%s", "--", file], {
@@ -373,6 +391,7 @@ export function readMaintainers(root) {
 
 export function buildMapData({ epics, parcels, ledger, prs = [], boot = [], maintainers = [], repo = REPO_URL, root = REPO_ROOT, git = gitMerge }) {
   const prState = stateFromPrs(prs);
+  const mergedBy = mergedCounts(parcels);
   const epicById = new Map(epics.map((e) => [e.id, e]));
   const bricks = parcels.map((p) => {
     const e = epicById.get(p.epic);
@@ -380,7 +399,7 @@ export function buildMapData({ epics, parcels, ledger, prs = [], boot = [], main
     const b = {
       id: p.id, title: p.title, x, y, ring: p.ring, epic: p.epic, subsystem: e.subsystem,
       class: p.cls, act: p.act, size: p.size, state: "open",
-      builder: null, claimant: null, pr: null, prUrl: null, mergedAt: null,
+      builder: null, claimant: null, pr: null, prUrl: null, mergedAt: null, review: null,
     };
     if (p.state === "merged") {
       const g = git(root, p.file);
@@ -396,6 +415,7 @@ export function buildMapData({ epics, parcels, ledger, prs = [], boot = [], main
         b.claimant = hit.pr.user ?? null;
         b.pr = hit.pr.number ?? null;
         b.prUrl = hit.pr.url ?? (hit.pr.number ? `${repo}/pull/${hit.pr.number}` : null);
+        if (b.state === "review") b.review = reviewSummary(p.ring, hit.pr, mergedBy, maintainers);
       }
     }
     return b;
@@ -426,7 +446,7 @@ export function buildMapData({ epics, parcels, ledger, prs = [], boot = [], main
   return {
     generated: new Date().toISOString(), repo, goal: GOAL, size: GRID, rings, counts,
     epics: epicOut, bricks, boot, recent,
-    ladder: LADDER, players: buildPlayers(bricks, maintainers),
+    ladder: LADDER, players: buildPlayers(bricks, maintainers), maintainers: [...maintainers],
   };
 }
 

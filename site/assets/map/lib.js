@@ -227,3 +227,70 @@ export function nextRingText(player) {
   const n = player.next.remaining;
   return `${n} more merge${n === 1 ? "" : "s"} to unlock the ${player.next.name.replace(/^The /, "")}`;
 }
+
+// ---------------------------------------------------------------- reviews
+
+/** One line for a brick's review count (ADR 0006), or "" when its reviews were not loaded. */
+export function reviewText(review) {
+  if (!review) return "";
+  if (review.blocked) return "Changes requested";
+  if (review.maintainer) return "Approved by a maintainer";
+  if (review.maintainerRequired) {
+    const n = review.by.length;
+    return n ? `${n} player review${n === 1 ? "" : "s"}, waiting for a maintainer` : "Waiting for a maintainer";
+  }
+  return `${review.have} of ${review.need} reviews`;
+}
+
+/** Which list of the review queue a brick belongs in: "needs", "changes" or "ready". */
+export function reviewGroup(brick) {
+  const r = brick.review;
+  if (r?.blocked) return "changes";
+  return r?.ready ? "ready" : "needs";
+}
+
+/** Bricks in review, split into the queue's three lists, oldest pull request first. */
+export function reviewQueue(map) {
+  const out = { needs: [], changes: [], ready: [] };
+  const inReview = map.bricks.filter((b) => b.state === "review").sort((a, b) => (a.pr ?? Infinity) - (b.pr ?? Infinity) || (a.id < b.id ? -1 : 1));
+  for (const b of inReview) out[reviewGroup(b)].push(b);
+  return out;
+}
+
+/** Merged parcels a reviewer needs in a ring, or null where only maintainers review. */
+export function reviewerNeedFor(map, ring) {
+  const step = (map.ladder ?? []).find((s) => s.ring === ring);
+  return step ? Math.max(1, step.need) : null;
+}
+
+/** What the site knows about a would-be reviewer: merged parcels and whether they maintain the project. */
+export function reviewerStanding(map, handle) {
+  if (!isHandle(handle)) return null;
+  const player = (map.players ?? []).find((p) => sameHandle(p.handle, handle));
+  const maintainer = (map.maintainers ?? []).some((m) => sameHandle(m, handle));
+  return { handle: player?.handle ?? handle, merged: player?.merged ?? 0, maintainer };
+}
+
+/** Whether this person's approval of this brick would count, with a short reason. */
+export function reviewerFit(map, brick, standing) {
+  if (!standing) return null;
+  if (sameHandle(brick.claimant, standing.handle)) return { counts: false, text: "Your pull request" };
+  if ((brick.review?.by ?? []).some((u) => sameHandle(u, standing.handle))) return { counts: false, text: "You reviewed this" };
+  if (standing.maintainer) return { counts: true, text: "Your review counts" };
+  const need = brick.review ? brick.review.reviewerNeeds : reviewerNeedFor(map, brick.ring);
+  if (need == null) return { counts: false, text: "Maintainers only" };
+  if (standing.merged >= need) return { counts: true, text: "Your review counts" };
+  return { counts: false, text: `Needs ${need} merged parcel${need === 1 ? "" : "s"}` };
+}
+
+/** One sentence that tells a player where their reviews count. */
+export function reviewerSummary(map, standing) {
+  if (!standing) return "";
+  const who = `@${standing.handle}`;
+  if (standing.maintainer) return `${who} is a maintainer. Your review counts in every ring.`;
+  const has = `${who} has ${formatNumber(standing.merged)} merged parcel${standing.merged === 1 ? "" : "s"}.`;
+  const rings = [...(map.ladder ?? [])].filter((s) => standing.merged >= Math.max(1, s.need)).map((s) => `the ${s.name.replace(/^The /, "")}`);
+  if (!rings.length) return `${has} Your review counts after your first merge. You can still read and comment now.`;
+  const last = rings.pop();
+  return `${has} Your review counts in ${rings.length ? `${rings.join(", ")} and ${last}` : last}.`;
+}

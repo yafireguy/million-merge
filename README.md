@@ -2,7 +2,7 @@
 
 **A free game that turns developers into agentic engineers. Every quest you clear is a real, tested, merged contribution to Keep, a security-first operating layer for AI agents. The goal is one million merges.**
 
-**[Play the Yard](https://themillionmerge.com/yard/)** · **[See the live map](https://themillionmerge.com/)** · **[Meet the builders](https://themillionmerge.com/builders/)** · **[How to play](docs/playing.md)**
+**[Play the Yard](https://themillionmerge.com/yard/)** · **[See the live map](https://themillionmerge.com/)** · **[Meet the builders](https://themillionmerge.com/builders/)** · **[Review a parcel](https://themillionmerge.com/review/)** · **[How to play](docs/playing.md)**
 
 Software development has changed. The job is less about typing code and more about directing agents that type it: giving them context, limits, tests and review. You can watch thirty hours of video about that, or you can do it for real, in public, on a project that needs the work.
 
@@ -13,6 +13,7 @@ Software development has changed. The job is less about typing code and more abo
 3. **Brief your agent.** Use whatever AI coding tool you already have. The parcel tells you exactly what context to give it.
 4. **Pass the Gate.** CI checks that you changed only what the parcel allows and that its tests pass.
 5. **Get reviewed and merge.** Two other players review your work. When it merges, your brick lights up on the public map with your name on it.
+6. **Review someone else.** After your first merge your approval counts toward other players' merges. The [review queue](https://themillionmerge.com/review/) lists what is waiting, and [docs/reviewing.md](docs/reviewing.md) says what to look for.
 
 Start here: [docs/playing.md](docs/playing.md).
 

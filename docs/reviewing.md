@@ -1,0 +1,64 @@
+# Reviewing
+
+Reviewing is playing. Most of the code here was typed by an agent, and the review is where a person decides whether it is right. Whose reviews count, and why, is in [ADR 0006](adr/0006-player-reviews.md).
+
+## Does my review count?
+
+Anyone may review and comment. Your approval **counts** toward the merge when you have enough merged parcels for the parcel's ring: 1 for Ring 3, 3 for Ring 2. Ring 1 and Ring 0 also need a maintainer. You cannot count on your own pull request, and an approval is set aside if the author pushes after it.
+
+## How to review a parcel
+
+Give it fifteen minutes. If it needs more, the parcel was too big; say so.
+
+1. **Read the parcel file first**, not the diff. `parcels/P-NNNNNN.yaml` says what was asked. You are checking the diff against the spec, not against your taste.
+2. **Check the scope.** The Gate already refuses files outside `touches`. Look for scope creep inside the allowed files: extra features, refactors nobody asked for, a dependency the spec did not name.
+3. **Read every changed line.** If you skim, do not approve.
+4. **Ask whether the tests could fail.** For each test, name a wrong implementation that would make it fail. A test that passes whatever the code does is the most common defect in agent-written work. Look for assertions on nothing, tests that only check "it did not crash", and expected values copied from the code's own output.
+5. **Check the security rules** in [AGENTS.md](../AGENTS.md) for anything under `kernel/`: no path around `Kernel::syscall`, no missing rule that means "allow", nothing that puts file contents or secrets in the audit log, no `unsafe`, no `unwrap` outside tests.
+6. **Check that nothing was weakened.** A deleted test, a loosened assertion, a lint switched off or a skipped check is a refusal, whatever the reason given.
+7. **Ask the author one question** about a choice in the diff. They must be able to explain their own work. "My agent wrote it that way" is not an answer.
+
+### By kind of parcel
+
+| Class | Look hardest at |
+|---|---|
+| Builder | Does it do what the spec says and nothing else? Are errors handled, not swallowed? |
+| Warden | Does each test state the attacker's goal and assert the outcome the kernel promises? Would it fail if the defence were removed? |
+| Scribe | Is it true? Run the commands it shows. For a translation you must read the language yourself; if you cannot, comment and leave the approval to someone who can. |
+| Judge | Does the eval measure the task, or something easier that happens to correlate with it? |
+| Architect | Can each new parcel be done within its `touches`, by a stranger, from the spec alone? |
+
+## Writing the review
+
+- **Approve** when you would be willing to maintain this code yourself.
+- **Request changes** when something must change before merge. Say what, where and why, and what would satisfy you. Come back when the author pushes: your request blocks the merge until you do.
+- **Comment** for questions and suggestions that should not block.
+- Criticise the work, not the person. Many players are being reviewed for the first time.
+- Do not push fixes to someone else's branch, and do not rewrite their work in a comment. Point at the problem; the fix is theirs to make.
+- Found something that looks like a real security defect? Do not describe it in the pull request. Follow [SECURITY.md](../SECURITY.md).
+
+## Do not
+
+- Approve in exchange for an approval.
+- Approve what you have not read, or what you could not explain.
+- Review with an agent and paste its verdict. Use one to help you read; the judgment is yours.
+
+A maintainer may set aside any review, and reads a sample of merged work in full.
+
+## For maintainers
+
+Before merging, pull `main` and run:
+
+```
+node tools/reviews.mjs          # every parcel waiting on review
+node tools/reviews.mjs 42       # one pull request, with the reason for each review
+```
+
+Then, for a pull request the command reports as reviewed:
+
+1. All Gate checks are green.
+2. The title is the parcel's title, and the files changed are what the parcel lists.
+3. **Read it in full yourself** if any of these is true: it is the author's first merged parcel; it is Ring 1 or Ring 0; it touches a path in `.github/CODEOWNERS`; a reviewer raised a concern that was closed without a change; or it falls in your sample. Start the sample at one in five and lower it as trust in the reviewers grows.
+4. Squash and merge.
+
+Release a claim that has had no activity for 48 hours by closing its draft pull request with a short, kind note. Close a pull request that weakens a test or a check; do not fix it for the author.

@@ -81,9 +81,9 @@ If the Gate fails, read the log, fix it, and push again. Do not change tests to 
 
 ## 6. Get reviewed
 
-Two other players review your pull request. Expect questions; answer them yourself. When both approve and a maintainer merges, the brick lights up with your handle on it. Your merges are counted on the [builders page](https://themillionmerge.com/builders/), where every player has a page showing their rank, the rings they have unlocked and each brick they laid.
+Two other players review your pull request. Expect questions; answer them yourself. A review counts when the reviewer has merged parcels of their own (1 for Ring 3, 3 for Ring 2) and approved your latest commit, so a push after an approval sets it aside until they look again. Ring 1 and Ring 0 also need a maintainer, and a maintainer reads every player's first parcel. When the reviews are in and a maintainer merges, the brick lights up with your handle on it. Your merges are counted on the [builders page](https://themillionmerge.com/builders/), where every player has a page showing their rank, the rings they have unlocked and each brick they laid.
 
-**Reviewing is playing.** Pick an amber brick, read the parcel first, then the diff. Check that the change does what the spec says and nothing else, that tests would fail if the code were wrong, and that nothing weakens a security rule in the ADRs. Reviewing other people's agent-written code is the fastest way to get better at directing your own.
+**Reviewing is playing.** Pick an amber brick from the [review queue](https://themillionmerge.com/review/), read the parcel first, then the diff. Check that the change does what the spec says and nothing else, that tests would fail if the code were wrong, and that nothing weakens a security rule in the ADRs. Reviewing other people's agent-written code is the fastest way to get better at directing your own. The playbook is linked under Rules below.
 
 ## Rings
 
@@ -116,3 +116,4 @@ A parcel's `class` says what kind of work it is.
 4. Never weaken or delete a test, a lint, or a security check to get through the Gate.
 5. Found a way to break Keep? Read [SECURITY.md](../SECURITY.md) before posting it in public.
 6. Be decent to each other. See the [code of conduct](../CODE_OF_CONDUCT.md).
+7. Review as carefully as you build. The playbook is [reviewing.md](reviewing.md), and [ADR 0006](adr/0006-player-reviews.md) decides whose reviews count.

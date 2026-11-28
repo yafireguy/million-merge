@@ -49,13 +49,10 @@ jobs:
       - name: Run the boot checks
         working-directory: kernel
         run: cargo run -q -p keep-cli -- boot-check --json > ../site/data/boot.json
-      - name: List open pull requests
+      - name: List open pull requests and their reviews
         env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh pr list --repo "$GITHUB_REPOSITORY" --state open --limit 1000 \
-            --json number,title,isDraft,author,url \
-            --jq 'map({number, title, draft: .isDraft, user: .author.login, url})' > "$RUNNER_TEMP/prs.json"
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node tools/reviews.mjs --out "$RUNNER_TEMP/prs.json"
       - name: Build the map
         run: node tools/build-map.mjs --prs "$RUNNER_TEMP/prs.json"
       - uses: actions/configure-pages@v6

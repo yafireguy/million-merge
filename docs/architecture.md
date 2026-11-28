@@ -84,5 +84,6 @@ Privilege in the code and trust in the game use the same four rings.
 | `map/allocations.json` | Append-only ledger of which cell belongs to which parcel |
 | `tools/validate-parcels.mjs` | Checks every epic and parcel file |
 | `tools/gate.mjs` | Checks one pull request against its parcel |
+| `tools/reviews.mjs` | Reads open pull requests and their reviews, and says which reviews count (ADR 0006) |
 | `tools/build-map.mjs` | Builds `site/data/map.json` from the files above and the open pull requests |
 | `site/` | The map and the Yard, published as a static site |

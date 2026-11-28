@@ -1,7 +1,7 @@
 import {
   GRID, STATE_LABELS, SUBSYSTEMS, formatNumber, subsystemLabel, relativeTime, formatDate, parseColor,
   buildIndex, buildBitmap, allocatedBounds, describeCell, groupEpicsByRing, bootSummary, parcelUrl, fitView,
-  playerUrl, avatarUrl, ringName, brickIdFromHash, isHandle,
+  playerUrl, avatarUrl, ringName, brickIdFromHash, isHandle, reviewText,
 } from "./map/lib.js";
 
 const DATA_URL = "data/map.json";
@@ -594,10 +594,13 @@ function setupOverlays(stage, map) {
       ["Cell", `${b.x}, ${b.y}`, true],
       [b.state === "merged" ? "Builder" : "Claimed by", (b.state === "merged" ? b.builder : b.claimant) && playerLink(b.state === "merged" ? b.builder : b.claimant)],
       ["Merged", b.state === "merged" ? formatDate(b.mergedAt) : null],
+      ["Reviews", b.state === "review" ? reviewText(b.review) : null],
+      ["Approved by", b.state === "review" && b.review?.by.length ? b.review.by.flatMap((u, i) => [i ? ", " : null, playerLink(u)]) : null],
     ].filter(([, v]) => v);
     const dot = h("span", { class: `dot dot-${b.state}` });
     const links = [h("a", { class: "btn btn-primary", href: parcelUrl(map.repo, b.id), target: "_blank", rel: "noopener" }, "Open the parcel", icon("external"))];
     if (b.prUrl) links.push(h("a", { class: "btn", href: b.prUrl, target: "_blank", rel: "noopener" }, b.pr ? `View pull request #${b.pr}` : "View pull request", icon("external")));
+    if (b.state === "review") links.push(h("a", { class: "btn", href: "review/" }, "Review queue"));
     body.replaceChildren(
       h("p", { class: "panel-id", text: b.id }),
       h("h3", { class: "panel-title", text: b.title }),

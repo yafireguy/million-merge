@@ -1,0 +1,50 @@
+/* The Review page. Colours and fonts come from tokens.css only. */
+
+.rv-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin: var(--space-5) 0 0; }
+.rv-updated { color: var(--text-faint); font-family: var(--font-mono); font-size: var(--text-xs); }
+
+/* "Does your review count?" */
+.rv-who { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-6); margin-bottom: var(--space-4); }
+.rv-who-text { flex: 1 1 320px; min-width: 0; }
+.rv-who .card-note { margin-bottom: 0; }
+.rv-who-form { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); flex: 0 1 auto; }
+.rv-who-form .find { flex: 1 1 200px; max-width: 260px; background: var(--bg-sunken); }
+.rv-who-error { flex: 1 1 100%; margin: 0; color: var(--bad); font-size: var(--text-sm); }
+.rv-who-error[hidden] { display: none; }
+
+/* A list of parcels in review */
+.rv-card { padding-bottom: var(--space-2); }
+.rv-head { display: flex; align-items: baseline; gap: var(--space-3); }
+.rv-total { color: var(--text-muted); font-family: var(--font-mono); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.rv-list { list-style: none; margin: 0; padding: 0; }
+.rv-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3) var(--space-5); padding: var(--space-4) 0; border-top: 1px solid var(--line-soft); }
+.rv-main { flex: 1 1 320px; min-width: 0; }
+.rv-top { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: 0; }
+.rv-title { margin: var(--space-2) 0; font-family: var(--font-body); font-size: var(--text-md); font-weight: 500; line-height: 1.35; overflow-wrap: anywhere; }
+.rv-title a { color: var(--text); }
+.rv-title a:hover { color: var(--ember); }
+.rv-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0; color: var(--text-muted); font-size: var(--text-sm); }
+.rv-meta > span:last-child::before { content: "·"; margin-right: var(--space-2); color: var(--text-faint); }
+.rv-meta > span:only-child::before { content: none; }
+
+.rv-side { display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-2); flex: 0 1 auto; text-align: right; }
+.rv-count { display: inline-flex; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--text-sm); font-weight: 500; }
+.rv-count svg { color: var(--text-muted); flex: none; }
+.rv-row.is-ready .rv-count { color: var(--state-merged); }
+.rv-row.is-blocked .rv-count { color: var(--bad); }
+.rv-by { margin: 0; color: var(--text-muted); font-size: var(--text-xs); overflow-wrap: anywhere; }
+.rv-open { padding: 6px 12px; font-size: var(--text-sm); }
+
+.pips { display: inline-flex; gap: 4px; }
+.pips span { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--text-faint); }
+.pips span.on { background: var(--state-review); border-color: var(--state-review); }
+.rv-row.is-ready .pips span.on { background: var(--state-merged); border-color: var(--state-merged); }
+
+.rv-fit { gap: var(--space-1); padding: 2px 8px; color: var(--text-muted); }
+.rv-fit.counts { color: var(--ember); border-color: color-mix(in srgb, var(--ember) 45%, transparent); background: var(--ember-glow); }
+
+@media (max-width: 640px) {
+  .rv-side { flex: 1 1 100%; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; text-align: left; }
+  .rv-by { flex: 1 1 100%; order: 3; }
+  .rv-who-form .find { max-width: none; }
+}

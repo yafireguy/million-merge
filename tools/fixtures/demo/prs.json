@@ -4,265 +4,502 @@
     "title": "P-000025: Fixture",
     "draft": false,
     "user": "linus-t",
-    "url": "https://github.com/yafireguy/million-merge/pull/100"
+    "url": "https://github.com/yafireguy/million-merge/pull/100",
+    "head": "00000000000000000000000000000000000c155c",
+    "reviews": []
   },
   {
     "number": 101,
     "title": "P-000026: Fixture",
     "draft": true,
     "user": "grace-h",
-    "url": "https://github.com/yafireguy/million-merge/pull/101"
+    "url": "https://github.com/yafireguy/million-merge/pull/101",
+    "head": "00000000000000000000000000000000000c344b"
   },
   {
     "number": 102,
     "title": "P-000031: Fixture",
     "draft": true,
     "user": "ada-l",
-    "url": "https://github.com/yafireguy/million-merge/pull/102"
+    "url": "https://github.com/yafireguy/million-merge/pull/102",
+    "head": "00000000000000000000000000000000000c533a"
   },
   {
     "number": 103,
     "title": "P-000032: Fixture",
     "draft": false,
     "user": "margaret-h",
-    "url": "https://github.com/yafireguy/million-merge/pull/103"
+    "url": "https://github.com/yafireguy/million-merge/pull/103",
+    "head": "00000000000000000000000000000000000c7229",
+    "reviews": [
+      {
+        "user": "grace-h",
+        "state": "APPROVED",
+        "commit": "00000000000000000000000000000000000c7229",
+        "at": "2026-11-21T10:05:00Z"
+      }
+    ]
   },
   {
     "number": 104,
     "title": "P-000045: Fixture",
     "draft": true,
     "user": "linus-t",
-    "url": "https://github.com/yafireguy/million-merge/pull/104"
+    "url": "https://github.com/yafireguy/million-merge/pull/104",
+    "head": "00000000000000000000000000000000000c9118"
   },
   {
     "number": 105,
     "title": "P-000045: Fixture",
     "draft": false,
     "user": "dennis-r",
-    "url": "https://github.com/yafireguy/million-merge/pull/105"
+    "url": "https://github.com/yafireguy/million-merge/pull/105",
+    "head": "00000000000000000000000000000000000cb007",
+    "reviews": [
+      {
+        "user": "linus-t",
+        "state": "APPROVED",
+        "commit": "00000000000000000000000000000000000cb007",
+        "at": "2026-11-22T10:05:00Z"
+      },
+      {
+        "user": "margaret-h",
+        "state": "COMMENTED",
+        "commit": "00000000000000000000000000000000000cb007",
+        "at": "2026-11-22T10:07:00Z"
+      },
+      {
+        "user": "margaret-h",
+        "state": "APPROVED",
+        "commit": "00000000000000000000000000000000000cb007",
+        "at": "2026-11-22T10:09:00Z"
+      }
+    ]
   },
   {
     "number": 106,
     "title": "P-000050: Fixture",
     "draft": true,
     "user": "grace-h",
-    "url": "https://github.com/yafireguy/million-merge/pull/106"
+    "url": "https://github.com/yafireguy/million-merge/pull/106",
+    "head": "00000000000000000000000000000000000ccef6"
   },
   {
     "number": 107,
     "title": "P-000052: Fixture",
     "draft": false,
     "user": "octocat",
-    "url": "https://github.com/yafireguy/million-merge/pull/107"
+    "url": "https://github.com/yafireguy/million-merge/pull/107",
+    "head": "00000000000000000000000000000000000cede5",
+    "reviews": [
+      {
+        "user": "dennis-r",
+        "state": "APPROVED",
+        "commit": "00000000000000000000000000000000000cede4",
+        "at": "2026-11-23T10:05:00Z"
+      },
+      {
+        "user": "ada-l",
+        "state": "APPROVED",
+        "commit": "00000000000000000000000000000000000cede5",
+        "at": "2026-11-23T10:09:00Z"
+      }
+    ]
   },
   {
     "number": 108,
     "title": "P-000055: Fixture",
     "draft": true,
     "user": "ada-l",
-    "url": "https://github.com/yafireguy/million-merge/pull/108"
+    "url": "https://github.com/yafireguy/million-merge/pull/108",
+    "head": "00000000000000000000000000000000000d0cd4"
   },
   {
     "number": 109,
     "title": "P-000059: Fixture",
     "draft": false,
     "user": "ada-l",
-    "url": "https://github.com/yafireguy/million-merge/pull/109"
+    "url": "https://github.com/yafireguy/million-merge/pull/109",
+    "head": "00000000000000000000000000000000000d2bc3",
+    "reviews": [
+      {
+        "user": "margaret-h",
+        "state": "APPROVED",
+        "commit": "00000000000000000000000000000000000d2bc3",
+        "at": "2026-11-24T10:05:00Z"
+      },
+      {
+        "user": "linus-t",
+        "state": "CHANGES_REQUESTED",
+        "commit": "00000000000000000000000000000000000d2bc3",
+        "at": "2026-11-24T10:09:00Z"
+      }
+    ]
   },
   {
     "number": 110,
     "title": "P-000060: Fixture",
     "draft": true,
     "user": "octocat",
-    "url": "https://github.com/yafireguy/million-merge/pull/110"
+    "url": "https://github.com/yafireguy/million-merge/pull/110",
+    "head": "00000000000000000000000000000000000d4ab2"
   },
   {
     "number": 111,
     "title": "P-000070: Fixture",
     "draft": true,
     "user": "margaret-h",
-    "url": "https://github.com/yafireguy/million-merge/pull/111"
+    "url": "https://github.com/yafireguy/million-merge/pull/111",
+    "head": "00000000000000000000000000000000000d69a1"
   },
   {
     "number": 112,
     "title": "P-000075: Fixture",
     "draft": true,
     "user": "linus-t",
-    "url": "https://github.com/yafireguy/million-merge/pull/112"
+    "url": "https://github.com/yafireguy/million-merge/pull/112",
+    "head": "00000000000000000000000000000000000d8890"
   },
   {
     "number": 113,
     "title": "P-000075: Fixture",
     "draft": false,
     "user": "dennis-r",
-    "url": "https://github.com/yafireguy/million-merge/pull/113"
+    "url": "https://github.com/yafireguy/million-merge/pull/113",
+    "head": "00000000000000000000000000000000000da77f",
+    "reviews": [
+      {
+        "user": "first-timer",
+        "state": "APPROVED",
+        "commit": "00000000000000000000000000000000000da77f",
+        "at": "2026-11-25T10:05:00Z"
+      },
+      {
+        "user": "ada-l",
+        "state": "APPROVED",
+        "commit": "00000000000000000000000000000000000da77f",
+        "at": "2026-11-25T10:08:00Z"
+      }
+    ]
   },
   {
     "number": 114,
     "title": "P-000080: Fixture",
     "draft": true,
     "user": "grace-h",
-    "url": "https://github.com/yafireguy/million-merge/pull/114"
+    "url": "https://github.com/yafireguy/million-merge/pull/114",
+    "head": "00000000000000000000000000000000000dc66e"
   },
   {
     "number": 115,
     "title": "P-000082: Fixture",
     "draft": false,
     "user": "octocat",
-    "url": "https://github.com/yafireguy/million-merge/pull/115"
+    "url": "https://github.com/yafireguy/million-merge/pull/115",
+    "head": "00000000000000000000000000000000000de55d",
+    "reviews": []
   },
   {
     "number": 116,
     "title": "P-000085: Fixture",
     "draft": true,
     "user": "ada-l",
-    "url": "https://github.com/yafireguy/million-merge/pull/116"
+    "url": "https://github.com/yafireguy/million-merge/pull/116",
+    "head": "00000000000000000000000000000000000e044c"
   },
   {
     "number": 117,
     "title": "P-000089: Fixture",
     "draft": false,
     "user": "ada-l",
-    "url": "https://github.com/yafireguy/million-merge/pull/117"
+    "url": "https://github.com/yafireguy/million-merge/pull/117",
+    "head": "00000000000000000000000000000000000e233b",
+    "reviews": [
+      {
+        "user": "octocat",
+        "state": "APPROVED",
+        "commit": "00000000000000000000000000000000000e233b",
+        "at": "2026-11-20T10:05:00Z"
+      }
+    ]
   },
   {
     "number": 118,
     "title": "P-000090: Fixture",
     "draft": true,
     "user": "octocat",
-    "url": "https://github.com/yafireguy/million-merge/pull/118"
+    "url": "https://github.com/yafireguy/million-merge/pull/118",
+    "head": "00000000000000000000000000000000000e422a"
   },
   {
     "number": 119,
     "title": "P-000094: Fixture",
     "draft": false,
     "user": "octocat",
-    "url": "https://github.com/yafireguy/million-merge/pull/119"
+    "url": "https://github.com/yafireguy/million-merge/pull/119",
+    "head": "00000000000000000000000000000000000e6119",
+    "reviews": [
+      {
+        "user": "dennis-r",
+        "state": "APPROVED",
+        "commit": "00000000000000000000000000000000000e6119",
+        "at": "2026-11-21T10:05:00Z"
+      },
+      {
+        "user": "ada-l",
+        "state": "COMMENTED",
+        "commit": "00000000000000000000000000000000000e6119",
+        "at": "2026-11-21T10:07:00Z"
+      },
+      {
+        "user": "ada-l",
+        "state": "APPROVED",
+        "commit": "00000000000000000000000000000000000e6119",
+        "at": "2026-11-21T10:09:00Z"
+      }
+    ]
   },
   {
     "number": 120,
     "title": "P-000096: Fixture",
     "draft": true,
     "user": "octocat",
-    "url": "https://github.com/yafireguy/million-merge/pull/120"
+    "url": "https://github.com/yafireguy/million-merge/pull/120",
+    "head": "00000000000000000000000000000000000e8008"
   },
   {
     "number": 121,
     "title": "P-000101: Fixture",
     "draft": true,
     "user": "dennis-r",
-    "url": "https://github.com/yafireguy/million-merge/pull/121"
+    "url": "https://github.com/yafireguy/million-merge/pull/121",
+    "head": "00000000000000000000000000000000000e9ef7"
   },
   {
     "number": 122,
     "title": "P-000101: Fixture",
     "draft": false,
     "user": "ada-l",
-    "url": "https://github.com/yafireguy/million-merge/pull/122"
+    "url": "https://github.com/yafireguy/million-merge/pull/122",
+    "head": "00000000000000000000000000000000000ebde6",
+    "reviews": [
+      {
+        "user": "margaret-h",
+        "state": "APPROVED",
+        "commit": "00000000000000000000000000000000000ebde5",
+        "at": "2026-11-22T10:05:00Z"
+      },
+      {
+        "user": "linus-t",
+        "state": "APPROVED",
+        "commit": "00000000000000000000000000000000000ebde6",
+        "at": "2026-11-22T10:09:00Z"
+      }
+    ]
   },
   {
     "number": 123,
     "title": "P-000106: Fixture",
     "draft": true,
     "user": "margaret-h",
-    "url": "https://github.com/yafireguy/million-merge/pull/123"
+    "url": "https://github.com/yafireguy/million-merge/pull/123",
+    "head": "00000000000000000000000000000000000edcd5"
   },
   {
     "number": 124,
     "title": "P-000108: Fixture",
     "draft": false,
     "user": "grace-h",
-    "url": "https://github.com/yafireguy/million-merge/pull/124"
+    "url": "https://github.com/yafireguy/million-merge/pull/124",
+    "head": "00000000000000000000000000000000000efbc4",
+    "reviews": [
+      {
+        "user": "ada-l",
+        "state": "APPROVED",
+        "commit": "00000000000000000000000000000000000efbc4",
+        "at": "2026-11-23T10:05:00Z"
+      },
+      {
+        "user": "octocat",
+        "state": "CHANGES_REQUESTED",
+        "commit": "00000000000000000000000000000000000efbc4",
+        "at": "2026-11-23T10:09:00Z"
+      }
+    ]
   },
   {
     "number": 125,
     "title": "P-000112: Fixture",
     "draft": false,
     "user": "octocat",
-    "url": "https://github.com/yafireguy/million-merge/pull/125"
+    "url": "https://github.com/yafireguy/million-merge/pull/125",
+    "head": "00000000000000000000000000000000000f1ab3",
+    "reviews": [
+      {
+        "user": "first-timer",
+        "state": "APPROVED",
+        "commit": "00000000000000000000000000000000000f1ab3",
+        "at": "2026-11-24T10:05:00Z"
+      },
+      {
+        "user": "grace-h",
+        "state": "APPROVED",
+        "commit": "00000000000000000000000000000000000f1ab3",
+        "at": "2026-11-24T10:08:00Z"
+      }
+    ]
   },
   {
     "number": 126,
     "title": "P-000114: Fixture",
     "draft": true,
     "user": "octocat",
-    "url": "https://github.com/yafireguy/million-merge/pull/126"
+    "url": "https://github.com/yafireguy/million-merge/pull/126",
+    "head": "00000000000000000000000000000000000f39a2"
   },
   {
     "number": 127,
     "title": "P-000119: Fixture",
     "draft": true,
     "user": "dennis-r",
-    "url": "https://github.com/yafireguy/million-merge/pull/127"
+    "url": "https://github.com/yafireguy/million-merge/pull/127",
+    "head": "00000000000000000000000000000000000f5891"
   },
   {
     "number": 128,
     "title": "P-000119: Fixture",
     "draft": false,
     "user": "ada-l",
-    "url": "https://github.com/yafireguy/million-merge/pull/128"
+    "url": "https://github.com/yafireguy/million-merge/pull/128",
+    "head": "00000000000000000000000000000000000f7780",
+    "reviews": []
   },
   {
     "number": 129,
     "title": "P-000124: Fixture",
     "draft": true,
     "user": "margaret-h",
-    "url": "https://github.com/yafireguy/million-merge/pull/129"
+    "url": "https://github.com/yafireguy/million-merge/pull/129",
+    "head": "00000000000000000000000000000000000f966f"
   },
   {
     "number": 130,
     "title": "P-000126: Fixture",
     "draft": false,
     "user": "grace-h",
-    "url": "https://github.com/yafireguy/million-merge/pull/130"
+    "url": "https://github.com/yafireguy/million-merge/pull/130",
+    "head": "00000000000000000000000000000000000fb55e",
+    "reviews": [
+      {
+        "user": "dennis-r",
+        "state": "APPROVED",
+        "commit": "00000000000000000000000000000000000fb55e",
+        "at": "2026-11-26T10:05:00Z"
+      }
+    ]
   },
   {
     "number": 131,
     "title": "P-000129: Fixture",
     "draft": true,
     "user": "linus-t",
-    "url": "https://github.com/yafireguy/million-merge/pull/131"
+    "url": "https://github.com/yafireguy/million-merge/pull/131",
+    "head": "00000000000000000000000000000000000fd44d"
   },
   {
     "number": 132,
     "title": "P-000133: Fixture",
     "draft": false,
     "user": "linus-t",
-    "url": "https://github.com/yafireguy/million-merge/pull/132"
+    "url": "https://github.com/yafireguy/million-merge/pull/132",
+    "head": "00000000000000000000000000000000000ff33c",
+    "reviews": [
+      {
+        "user": "margaret-h",
+        "state": "APPROVED",
+        "commit": "00000000000000000000000000000000000ff33c",
+        "at": "2026-11-20T10:05:00Z"
+      },
+      {
+        "user": "grace-h",
+        "state": "COMMENTED",
+        "commit": "00000000000000000000000000000000000ff33c",
+        "at": "2026-11-20T10:07:00Z"
+      },
+      {
+        "user": "grace-h",
+        "state": "APPROVED",
+        "commit": "00000000000000000000000000000000000ff33c",
+        "at": "2026-11-20T10:09:00Z"
+      }
+    ]
   },
   {
     "number": 133,
     "title": "P-000134: Fixture",
     "draft": true,
     "user": "grace-h",
-    "url": "https://github.com/yafireguy/million-merge/pull/133"
+    "url": "https://github.com/yafireguy/million-merge/pull/133",
+    "head": "000000000000000000000000000000000010122b"
   },
   {
     "number": 134,
     "title": "P-000139: Fixture",
     "draft": true,
     "user": "ada-l",
-    "url": "https://github.com/yafireguy/million-merge/pull/134"
+    "url": "https://github.com/yafireguy/million-merge/pull/134",
+    "head": "000000000000000000000000000000000010311a"
   },
   {
     "number": 135,
     "title": "P-000140: Fixture",
     "draft": false,
     "user": "margaret-h",
-    "url": "https://github.com/yafireguy/million-merge/pull/135"
+    "url": "https://github.com/yafireguy/million-merge/pull/135",
+    "head": "0000000000000000000000000000000000105009",
+    "reviews": [
+      {
+        "user": "ada-l",
+        "state": "APPROVED",
+        "commit": "0000000000000000000000000000000000105008",
+        "at": "2026-11-21T10:05:00Z"
+      },
+      {
+        "user": "linus-t",
+        "state": "APPROVED",
+        "commit": "0000000000000000000000000000000000105009",
+        "at": "2026-11-21T10:09:00Z"
+      }
+    ]
   },
   {
     "number": 136,
     "title": "P-000144: Fixture",
     "draft": true,
     "user": "octocat",
-    "url": "https://github.com/yafireguy/million-merge/pull/136"
+    "url": "https://github.com/yafireguy/million-merge/pull/136",
+    "head": "0000000000000000000000000000000000106ef8"
   },
   {
     "number": 137,
     "title": "P-000147: Fixture",
     "draft": false,
     "user": "dennis-r",
-    "url": "https://github.com/yafireguy/million-merge/pull/137"
+    "url": "https://github.com/yafireguy/million-merge/pull/137",
+    "head": "0000000000000000000000000000000000108de7",
+    "reviews": [
+      {
+        "user": "grace-h",
+        "state": "APPROVED",
+        "commit": "0000000000000000000000000000000000108de7",
+        "at": "2026-11-22T10:05:00Z"
+      },
+      {
+        "user": "octocat",
+        "state": "CHANGES_REQUESTED",
+        "commit": "0000000000000000000000000000000000108de7",
+        "at": "2026-11-22T10:09:00Z"
+      }
+    ]
   }
 ]
