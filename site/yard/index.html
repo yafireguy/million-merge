@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Yard · The Million Merge</title>
+  <meta name="description" content="Ten short levels that teach how AI agents work by having you build one: the model call, the loop, tools, permissions, context, hooks and reflection. Runs in your browser, with no account and no API key.">
+  <meta name="theme-color" content="#0a0c11">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0c11'/%3E%3Crect x='6' y='6' width='20' height='20' fill='none' stroke='%23ffb347' stroke-width='2'/%3E%3Crect x='13' y='13' width='6' height='6' fill='%23ffb347'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <link rel="stylesheet" href="./yard.css">
+
+  <!-- The editor is CodeMirror 6, loaded on demand from jsDelivr. Every package
+       is pinned to one exact version so only one copy of each is ever loaded.
+       If the CDN cannot be reached, the page falls back to a plain textarea. -->
+  <script type="importmap">
+  {
+    "imports": {
+      "@codemirror/state": "https://cdn.jsdelivr.net/npm/@codemirror/state@6.4.1/dist/index.js",
+      "@codemirror/view": "https://cdn.jsdelivr.net/npm/@codemirror/view@6.34.1/dist/index.js",
+      "@codemirror/commands": "https://cdn.jsdelivr.net/npm/@codemirror/commands@6.7.0/dist/index.js",
+      "@codemirror/language": "https://cdn.jsdelivr.net/npm/@codemirror/language@6.10.3/dist/index.js",
+      "@codemirror/lang-javascript": "https://cdn.jsdelivr.net/npm/@codemirror/lang-javascript@6.2.2/dist/index.js",
+      "@codemirror/autocomplete": "https://cdn.jsdelivr.net/npm/@codemirror/autocomplete@6.18.1/dist/index.js",
+      "@lezer/common": "https://cdn.jsdelivr.net/npm/@lezer/common@1.2.2/dist/index.js",
+      "@lezer/highlight": "https://cdn.jsdelivr.net/npm/@lezer/highlight@1.2.1/dist/index.js",
+      "@lezer/lr": "https://cdn.jsdelivr.net/npm/@lezer/lr@1.4.2/dist/index.js",
+      "@lezer/javascript": "https://cdn.jsdelivr.net/npm/@lezer/javascript@1.4.19/dist/index.js",
+      "style-mod": "https://cdn.jsdelivr.net/npm/style-mod@4.1.2/src/style-mod.js",
+      "w3c-keyname": "https://cdn.jsdelivr.net/npm/w3c-keyname@2.2.8/index.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#app">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="wordmark" href="../" aria-label="The Million Merge, home">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="18" height="18"/><rect x="8" y="8" width="8" height="8"/><rect x="11" y="11" width="2" height="2" fill="currentColor"/></svg>
+        <span>The Million Merge</span>
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="../">Map</a>
+        <a href="./" aria-current="page">The Yard</a>
+        <a href="https://github.com/yafireguy/million-merge">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="app" tabindex="-1">
+    <div class="wrap boot">
+      <p class="eyebrow">The Yard</p>
+      <p class="boot-text">Loading the Yard.</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p>The Yard runs in your browser against a scripted model. Nothing you type leaves this page.</p>
+      <p class="footer-links">
+        <span>Apache-2.0</span>
+        <a href="https://github.com/yafireguy/million-merge">github.com/yafireguy/million-merge</a>
+      </p>
+    </div>
+  </footer>
+
+  <div id="announcer" class="sr-only" aria-live="polite"></div>
+  <noscript><p class="wrap noscript">The Yard needs JavaScript: you write code and it runs here. The project lives on <a href="https://github.com/yafireguy/million-merge">GitHub</a>.</p></noscript>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

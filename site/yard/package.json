@@ -1,0 +1,6 @@
+{
+  "name": "million-merge-yard",
+  "private": true,
+  "type": "module",
+  "description": "Marks the Yard's .js files as ES modules so Node can import the level engine for tests. No dependencies, no build step."
+}
