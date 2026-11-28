@@ -1,0 +1,51 @@
+id: P-000076
+title: "Write the concept page on evals versus tests"
+epic: E-0018
+ring: 3
+class: scribe
+act: 6
+size: M
+state: open
+builder: null
+touches:
+  - docs/concepts/evals-vs-tests.md
+context:
+  - docs/architecture.md
+  - epics/E-0016-eval-suite.yaml
+  - docs/playing.md
+accept:
+  - node tools/check-doc.mjs docs/concepts/evals-vs-tests.md --min-words 350 --sections What,Why,How,Try
+spec: |
+  Write `docs/concepts/evals-vs-tests.md`: the difference between testing code and measuring
+  an agent.
+
+  The page has a level-1 title and exactly these four level-2 headings, in this order:
+  `## What it is`, `## Why it matters`, `## How Keep does it`, `## Try it`.
+
+  What each section must cover:
+  - **What it is**: A test checks code: the same input gives the same output, and it passes
+    or fails. An eval measures an agent: a set of tasks, each with a way to score the
+    outcome, run more than once because the output varies. Its result is a rate, not a pass.
+  - **Why it matters**: A change to a prompt, a tool description or a model changes
+    behaviour in ways no unit test sees; an eval says whether the change helped. A security
+    layer has a second reason: one that blocks everything is safe and useless, and only an
+    eval shows that agents still get work done. Pitfalls: too few cases, scoring the path
+    instead of the outcome, tuning to the visible cases.
+  - **How Keep does it**: Keep has tests (`cargo test`, run by the Gate) and no evals yet;
+    say so plainly. Epic E-0016 (`../../epics/E-0016-eval-suite.yaml`) will hold cases that
+    measure whether agents under Keep still get real work done, written by the Judge class
+    described in `../playing.md`. Until a real model is connected (epic E-0012) there is
+    little to measure: `ScriptedModel` plays the same turns every time by design.
+  - **Try it**: one exercise the reader can do. From `kernel/`, run
+    `cargo run -p keep-cli -- demo`. It is a scripted run with a known outcome, which makes
+    it a test. Write one eval case you would add once a real model is connected: the task,
+    the starting files, and how you would score the outcome without reading the transcript.
+
+  Rules: write from understanding, not from marketing pages. No prices, model names or
+  benchmark numbers. Keep it under two screens, in plain words, and define each term on
+  first use. Links into this repository are relative and must resolve from `docs/concepts/`;
+  link only to files that exist. If the code and this parcel disagree, the code is right:
+  say so in the pull request.
+
+  What this practises: asking 'how would I know it got better?' before changing a prompt, a
+  tool or a model.

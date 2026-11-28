@@ -1,0 +1,52 @@
+id: P-000052
+title: "Write the concept page on messages and roles"
+epic: E-0018
+ring: 3
+class: scribe
+act: 1
+size: M
+state: open
+builder: null
+touches:
+  - docs/concepts/messages-and-roles.md
+context:
+  - docs/architecture.md
+  - kernel/crates/keep-kernel/src/agent.rs
+  - site/yard/engine/levels/02-loop.js
+accept:
+  - node tools/check-doc.mjs docs/concepts/messages-and-roles.md --min-words 350 --sections What,Why,How,Try
+spec: |
+  Write `docs/concepts/messages-and-roles.md`: what a model call is made of: a list of
+  messages, each with a role, and nothing else.
+
+  The page has a level-1 title and exactly these four level-2 headings, in this order:
+  `## What it is`, `## Why it matters`, `## How Keep does it`, `## Try it`.
+
+  What each section must cover:
+  - **What it is**: A model takes a list of messages and returns the next one. Define the
+    four roles: system (the developer's standing instructions), user (the person's request),
+    assistant (the model's own turns, tool requests included) and tool (the result of a
+    call). The model is stateless: a conversation exists only because the harness sends it
+    again.
+  - **Why it matters**: The role says who wrote a message, and so how far it can be trusted.
+    A tool message is data from the outside world, not an order. Explain why an assistant
+    message that asks for a tool must be followed by the matching tool message, and what
+    breaks when a harness drops one of the pair.
+  - **How Keep does it**: `Role` and `Message` are in
+    `../../kernel/crates/keep-kernel/src/agent.rs`. `run_agent` starts the transcript with
+    the task as a user message, records each requested call as an assistant message using
+    the redacted `Syscall::summary`, and records the kernel's result or refusal as a tool
+    message. It adds no system message today; say so.
+  - **Try it**: one exercise the reader can do. In the Yard
+    (https://themillionmerge.com/yard/), finish Level 2 and open the Transcript tab. Write
+    down the role of every message in order, then explain in one sentence each why the list
+    starts and ends the way it does.
+
+  Rules: write from understanding, not from marketing pages. No prices, model names or
+  benchmark numbers. Keep it under two screens, in plain words, and define each term on
+  first use. Links into this repository are relative and must resolve from `docs/concepts/`;
+  link only to files that exist. If the code and this parcel disagree, the code is right:
+  say so in the pull request.
+
+  What this practises: reading a conversation the way the model receives it, which is the
+  first step in debugging any agent.

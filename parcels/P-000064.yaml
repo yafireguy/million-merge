@@ -1,0 +1,49 @@
+id: P-000064
+title: "Write the concept page on permission modes and allow-lists"
+epic: E-0018
+ring: 3
+class: scribe
+act: 3
+size: M
+state: open
+builder: null
+touches:
+  - docs/concepts/permissions-and-allow-lists.md
+context:
+  - docs/architecture.md
+  - kernel/crates/keep-kernel/src/policy.rs
+  - site/yard/engine/levels/04-permissions.js
+accept:
+  - node tools/check-doc.mjs docs/concepts/permissions-and-allow-lists.md --min-words 350 --sections What,Why,How,Try
+spec: |
+  Write `docs/concepts/permissions-and-allow-lists.md`: how a harness decides whether an
+  action runs: allow, deny or ask.
+
+  The page has a level-1 title and exactly these four level-2 headings, in this order:
+  `## What it is`, `## Why it matters`, `## How Keep does it`, `## Try it`.
+
+  What each section must cover:
+  - **What it is**: Every action gets one of three answers: allow, deny, or ask a person. An
+    allow-list names what may run without asking. A permission mode is a preset of those
+    answers, such as read-only or ask before edits.
+  - **Why it matters**: The default matters more than the rules: a system that allows
+    whatever no rule mentions fails open. Matching on the text of a command is easy to fool.
+    And too many prompts teach people to approve without reading.
+  - **How Keep does it**: Two layers. Capabilities in
+    `../../kernel/crates/keep-kernel/src/capability.rs` are grants, checked first, and the
+    absence of a grant is the denial. A `Policy` in
+    `../../kernel/crates/keep-kernel/src/policy.rs` then answers `Allow`, `Deny` or `Ask`
+    for calls the grants already cover; it can narrow them, never widen them. A new kernel
+    has no drivers and the `DenyAll` approver.
+  - **Try it**: one exercise the reader can do. In the Yard
+    (https://themillionmerge.com/yard/), Level 4: press Run before changing anything and
+    count the files that survive. Write `checkPermission`, then add one more read-only
+    command to your allow-list and say how you know it cannot change anything.
+
+  Rules: write from understanding, not from marketing pages. No prices, model names or
+  benchmark numbers. Keep it under two screens, in plain words, and define each term on
+  first use. Links into this repository are relative and must resolve from `docs/concepts/`;
+  link only to files that exist. If the code and this parcel disagree, the code is right:
+  say so in the pull request.
+
+  What this practises: deciding in advance, and in code, what an agent may do without you.

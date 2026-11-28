@@ -1,0 +1,53 @@
+id: P-000071
+title: "Write the concept page on prompt caching"
+epic: E-0018
+ring: 3
+class: scribe
+act: 4
+size: M
+state: open
+builder: null
+touches:
+  - docs/concepts/prompt-caching.md
+context:
+  - docs/architecture.md
+  - epics/E-0012-model-adapters.yaml
+  - site/yard/engine/levels/08-observe.js
+accept:
+  - node tools/check-doc.mjs docs/concepts/prompt-caching.md --min-words 350 --sections What,Why,How,Try
+spec: |
+  Write `docs/concepts/prompt-caching.md`: why the order of a request matters to its cost,
+  and how a stable beginning is reused.
+
+  The page has a level-1 title and exactly these four level-2 headings, in this order:
+  `## What it is`, `## Why it matters`, `## How Keep does it`, `## Try it`.
+
+  What each section must cover:
+  - **What it is**: A provider can keep the processed form of the beginning of a request,
+    the prefix, so that a later request starting with exactly the same text is cheaper and
+    faster. It works on exact prefixes: a change anywhere invalidates everything after it.
+    Stored prefixes expire.
+  - **Why it matters**: An agent loop resends a large stable prefix (system prompt, tool
+    schemas, early history) at every step, so caching matters more for agents than for
+    single calls. Hence the rule: stable material first, changing material last. List what
+    breaks it: a timestamp in the system prompt, tools in a different order, compaction that
+    rewrites history.
+  - **How Keep does it**: Keep does not implement prompt caching, and the page must say so
+    plainly: it calls no real model, so there is nothing to cache. That work belongs to
+    model adapters, epic E-0012 (`../../epics/E-0012-model-adapters.yaml`). One thing
+    already fits: the transcript in `run_agent`
+    (`../../kernel/crates/keep-kernel/src/agent.rs`) only ever grows at the end.
+  - **Try it**: one exercise the reader can do. In the Yard
+    (https://themillionmerge.com/yard/), Level 8: the Tokens tab splits a request into
+    system, tools, history and latest. Mark which parts are identical from one request to
+    the next, then say what happens to that stable prefix if your hook returns a different
+    tool list on each request.
+
+  Rules: write from understanding, not from marketing pages. No prices, model names or
+  benchmark numbers. Keep it under two screens, in plain words, and define each term on
+  first use. Links into this repository are relative and must resolve from `docs/concepts/`;
+  link only to files that exist. If the code and this parcel disagree, the code is right:
+  say so in the pull request.
+
+  What this practises: arranging a request for the machine that processes it, without
+  changing what it says.

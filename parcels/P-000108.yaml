@@ -1,0 +1,38 @@
+id: P-000108
+title: "Translate How Keep fits together into Hindi"
+epic: E-0019
+ring: 3
+class: scribe
+act: 3
+size: M
+state: open
+builder: null
+touches:
+  - docs/i18n/hi/architecture.md
+context:
+  - docs/architecture.md
+accept:
+  - node tools/check-doc.mjs docs/i18n/hi/architecture.md --mirrors docs/architecture.md
+spec: |
+  Translate `docs/architecture.md` into Hindi as `docs/i18n/hi/architecture.md`.
+
+  You must read and write Hindi fluently. A machine translation you cannot check yourself is
+  not acceptable, and the reviewers of this parcel must read Hindi too. Using an agent to
+  draft is fine; you are the one who decides whether each sentence is right.
+
+  Rules:
+  - Keep the same headings, in the same order and at the same levels.
+  - Keep every code block exactly as it is. The diagram of one call is a code block and the
+    check compares it byte for byte, so it stays in English. File paths, commands and names
+    from the code such as `Kernel::syscall` and `RunReport` are never translated.
+  - Keep every table, with the same number of rows. Translate the prose in the cells, not
+    the paths or the epic ids.
+  - Project terms stay in English the first time, followed by your translation in brackets:
+    syscall, capability, policy, audit log, hook, driver, kernel, parcel, epic, ring. After
+    that use whichever reads naturally, consistently.
+  - Relative links must still work from the new location. `adr/README.md` in the source
+    becomes `../../adr/README.md` here.
+  - Translate meaning, not words. Plain, friendly, direct. No added marketing.
+
+  What this practises: giving an agent a bounded task with a mechanical check, then doing
+  the part the check cannot do, which is judging quality.

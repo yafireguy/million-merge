@@ -1,0 +1,39 @@
+id: P-000133
+title: "Translate the contributing guide into Polish"
+epic: E-0019
+ring: 3
+class: scribe
+act: 3
+size: M
+state: open
+builder: null
+touches:
+  - docs/i18n/pl/CONTRIBUTING.md
+context:
+  - CONTRIBUTING.md
+accept:
+  - node tools/check-doc.mjs docs/i18n/pl/CONTRIBUTING.md --mirrors CONTRIBUTING.md
+spec: |
+  Translate `CONTRIBUTING.md` into Polish as `docs/i18n/pl/CONTRIBUTING.md`.
+
+  You must read and write Polish fluently. A machine translation you cannot check yourself
+  is not acceptable, and the reviewers of this parcel must read Polish too. Using an agent
+  to draft is fine; you are the one who decides whether each sentence is right.
+
+  Rules:
+  - Keep the same headings, in the same order and at the same levels.
+  - The source has no code blocks and no tables; do not add any. Inline code such as
+    `parcels/*.yaml`, `touches` and `git commit -s` is never translated.
+  - Keep the names Developer Certificate of Origin and Apache-2.0 in English; you may add
+    your translation of the first in brackets.
+  - Project terms stay in English the first time, followed by your translation in brackets:
+    parcel, brick, the Gate, epic, Architect. After that use whichever reads naturally,
+    consistently.
+  - Relative links must still work from the new location. `docs/playing.md` in the source
+    becomes `../../playing.md` here, and `SECURITY.md` becomes `../../../SECURITY.md`. Link
+    to a translated page only if it is already on `main`; otherwise link to the English
+    original.
+  - Translate meaning, not words. Plain, friendly, direct. No added marketing.
+
+  What this practises: giving an agent a bounded task with a mechanical check, then doing
+  the part the check cannot do, which is judging quality.

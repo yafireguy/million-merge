@@ -1,0 +1,51 @@
+id: P-000058
+title: "Write the concept page on tool results as data"
+epic: E-0018
+ring: 3
+class: scribe
+act: 2
+size: M
+state: open
+builder: null
+touches:
+  - docs/concepts/tool-results-as-data.md
+context:
+  - docs/architecture.md
+  - kernel/crates/keep-kernel/src/agent.rs
+  - kernel/crates/keep-kernel/src/kernel.rs
+accept:
+  - node tools/check-doc.mjs docs/concepts/tool-results-as-data.md --min-words 350 --sections What,Why,How,Try
+spec: |
+  Write `docs/concepts/tool-results-as-data.md`: what happens to a tool's output once it is
+  back in the conversation, and why it must be treated as data.
+
+  The page has a level-1 title and exactly these four level-2 headings, in this order:
+  `## What it is`, `## Why it matters`, `## How Keep does it`, `## Try it`.
+
+  What each section must cover:
+  - **What it is**: Whatever a tool returns (file contents, a web page, command output, an
+    error, a refusal) is appended to the conversation as a tool message, and the model reads
+    it like everything else. Errors and refusals are results too.
+  - **Why it matters**: Three consequences. A clear error lets the model recover, so say
+    what failed and why. A result comes from the outside world and may contain text that
+    looks like instructions; the model cannot reliably tell, so the harness must not depend
+    on it telling. And a large result fills the context, so bound it.
+  - **How Keep does it**: Read the doc comment on `run_agent` in
+    `../../kernel/crates/keep-kernel/src/agent.rs`: a denial is information, not a crash,
+    and tool output is data, not instructions. A refused call becomes a tool message that
+    starts with `error:` and the run goes on. The kernel in
+    `../../kernel/crates/keep-kernel/src/kernel.rs` answers by the agent's capabilities,
+    however persuaded the model is.
+  - **Try it**: one exercise the reader can do. From `kernel/`, run
+    `cargo run -p keep-cli -- demo`. Find the two denied steps, copy the reason the model
+    was given for each, confirm that the run continued, and find the same two calls in the
+    audit log.
+
+  Rules: write from understanding, not from marketing pages. No prices, model names or
+  benchmark numbers. Keep it under two screens, in plain words, and define each term on
+  first use. Links into this repository are relative and must resolve from `docs/concepts/`;
+  link only to files that exist. If the code and this parcel disagree, the code is right:
+  say so in the pull request.
+
+  What this practises: designing what an agent sees after an action, which shapes its next
+  move as much as the prompt does.

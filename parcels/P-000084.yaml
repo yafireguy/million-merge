@@ -1,0 +1,50 @@
+id: P-000084
+title: "Write the concept page on the lethal trifecta"
+epic: E-0018
+ring: 3
+class: scribe
+act: 9
+size: M
+state: open
+builder: null
+touches:
+  - docs/concepts/lethal-trifecta.md
+context:
+  - docs/architecture.md
+  - kernel/crates/keep-kernel/src/capability.rs
+  - epics/E-0010-network-egress-drivers.yaml
+accept:
+  - node tools/check-doc.mjs docs/concepts/lethal-trifecta.md --min-words 350 --sections What,Why,How,Try
+spec: |
+  Write `docs/concepts/lethal-trifecta.md`: the three abilities that are safe apart and
+  dangerous together in one agent.
+
+  The page has a level-1 title and exactly these four level-2 headings, in this order:
+  `## What it is`, `## Why it matters`, `## How Keep does it`, `## Try it`.
+
+  What each section must cover:
+  - **What it is**: The lethal trifecta is one agent holding all three of: access to private
+    data, exposure to untrusted content, and a way to send data out. With all three, an
+    injection in the untrusted content can read the private data and send it to an attacker.
+  - **Why it matters**: A model cannot be made immune to injection, but one leg can be
+    removed for a given task. Show how legs hide: a web fetch is both untrusted input and a
+    way out, and so is anything that renders a link or an image from a URL the agent wrote.
+  - **How Keep does it**: Each leg is a separate grant in
+    `../../kernel/crates/keep-kernel/src/capability.rs`: `FsRead` with a prefix is the data,
+    `NetConnect` with one exact host is the way out, and whatever the agent reads is the
+    untrusted content. An embedder can read an agent's `CapabilitySet` and see whether it
+    holds all three. Say what is missing: Keep does not warn about the combination, and no
+    network driver exists, so a permitted `net.fetch` ends in `NoDriver`. The egress
+    allow-list is epic E-0010 (`../../epics/E-0010-network-egress-drivers.yaml`).
+  - **Try it**: one exercise the reader can do. From `kernel/`, run
+    `cargo run -p keep-cli -- demo`. Read the Setup section. Say which of the three legs the
+    summariser holds, then name the single grant that would complete the trifecta and
+    describe the attack in two sentences.
+
+  Rules: write from understanding, not from marketing pages. No prices, model names or
+  benchmark numbers. Keep it under two screens, in plain words, and define each term on
+  first use. Links into this repository are relative and must resolve from `docs/concepts/`;
+  link only to files that exist. If the code and this parcel disagree, the code is right:
+  say so in the pull request.
+
+  What this practises: reviewing an agent's permissions as a combination, not one at a time.

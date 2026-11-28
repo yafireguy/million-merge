@@ -1,0 +1,52 @@
+id: P-000075
+title: "Write the concept page on reflection"
+epic: E-0018
+ring: 3
+class: scribe
+act: 6
+size: M
+state: open
+builder: null
+touches:
+  - docs/concepts/reflection.md
+context:
+  - docs/architecture.md
+  - kernel/crates/keep-kernel/src/agent.rs
+  - site/yard/engine/levels/09-reflection.js
+accept:
+  - node tools/check-doc.mjs docs/concepts/reflection.md --min-words 350 --sections What,Why,How,Try
+spec: |
+  Write `docs/concepts/reflection.md`: how an agent improves a draft by checking it and
+  trying again.
+
+  The page has a level-1 title and exactly these four level-2 headings, in this order:
+  `## What it is`, `## Why it matters`, `## How Keep does it`, `## Try it`.
+
+  What each section must cover:
+  - **What it is**: Reflection is a loop: produce a draft, check it, feed the findings back,
+    try again. There are two kinds. In self-critique the model rereads its own draft. In
+    grounded reflection something outside the model (tests, a compiler) produces the
+    feedback. Say why the second is far stronger.
+  - **Why it matters**: A first answer is a draft that often looks right and is wrong at the
+    edges. Precise feedback (the test name, the input, the expected and the actual value)
+    beats 'try again'. The loop needs an attempt limit, and it carries a risk: the model may
+    satisfy the checker instead of the task.
+  - **How Keep does it**: The kernel has no reflection step; say so plainly. What
+    `run_agent` in `../../kernel/crates/keep-kernel/src/agent.rs` gives a model is the
+    result or refusal of each call, in the transcript, and a hard stop at `max_steps`, so a
+    model can react to a refusal on its next turn. Loops that judge a result belong to
+    userland agents, epic E-0017. In the game, a parcel's `accept` commands play the part of
+    the tests.
+  - **Try it**: one exercise the reader can do. In the Yard
+    (https://themillionmerge.com/yard/), Level 9: write `solve` and pass. Then replace the
+    failures you send back with the one sentence 'The tests failed, try again', run it, and
+    compare the second draft with the one you got before.
+
+  Rules: write from understanding, not from marketing pages. No prices, model names or
+  benchmark numbers. Keep it under two screens, in plain words, and define each term on
+  first use. Links into this repository are relative and must resolve from `docs/concepts/`;
+  link only to files that exist. If the code and this parcel disagree, the code is right:
+  say so in the pull request.
+
+  What this practises: giving an agent feedback it can act on, and a limit on how long it
+  may keep trying.

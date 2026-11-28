@@ -1,0 +1,50 @@
+id: P-000056
+title: "Write the concept page on degrees of autonomy"
+epic: E-0018
+ring: 3
+class: scribe
+act: 1
+size: M
+state: open
+builder: null
+touches:
+  - docs/concepts/degrees-of-autonomy.md
+context:
+  - docs/architecture.md
+  - kernel/crates/keep-kernel/src/policy.rs
+  - site/yard/engine/levels/04-permissions.js
+accept:
+  - node tools/check-doc.mjs docs/concepts/degrees-of-autonomy.md --min-words 350 --sections What,Why,How,Try
+spec: |
+  Write `docs/concepts/degrees-of-autonomy.md`: the range between an assistant that only
+  suggests and an agent that runs unattended, and how to choose a point on it.
+
+  The page has a level-1 title and exactly these four level-2 headings, in this order:
+  `## What it is`, `## Why it matters`, `## How Keep does it`, `## Try it`.
+
+  What each section must cover:
+  - **What it is**: Autonomy is a dial, not a switch. Describe four settings: suggest only,
+    ask before every action, run allow-listed actions unasked and ask about the rest, and
+    run unattended. What changes between them is who approves each action, and when.
+  - **Why it matters**: More autonomy means more speed and more damage from one mistake. The
+    right setting depends on how reversible the actions are and how well the result can be
+    checked. Explain approval fatigue: a person asked about everything stops reading the
+    questions, so asking about everything is not the safe end of the dial.
+  - **How Keep does it**: The dial is `Decision` in
+    `../../kernel/crates/keep-kernel/src/policy.rs`: `Allow`, `Deny` or `Ask`. An `Ask` goes
+    to an `Approver`, and the default approver is `DenyAll`, so with nobody at the keyboard
+    an unanswered question is a refusal. An interactive approval flow is not built:
+    `keep boot-check` lists it as pending and it belongs to epic E-0002. Say so plainly.
+  - **Try it**: one exercise the reader can do. In the Yard
+    (https://themillionmerge.com/yard/), finish Level 4. Then make `checkPermission` return
+    `"ask"` for everything and count the approvals one task needs. Make it return `"allow"`
+    for everything and open the Files tab. Write down which commands deserve which answer.
+
+  Rules: write from understanding, not from marketing pages. No prices, model names or
+  benchmark numbers. Keep it under two screens, in plain words, and define each term on
+  first use. Links into this repository are relative and must resolve from `docs/concepts/`;
+  link only to files that exist. If the code and this parcel disagree, the code is right:
+  say so in the pull request.
+
+  What this practises: choosing how much to let an agent do unasked from the cost of its
+  mistakes, not from how much you trust it today.

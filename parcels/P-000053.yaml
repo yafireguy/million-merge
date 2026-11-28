@@ -1,0 +1,52 @@
+id: P-000053
+title: "Write the concept page on system prompts"
+epic: E-0018
+ring: 3
+class: scribe
+act: 1
+size: M
+state: open
+builder: null
+touches:
+  - docs/concepts/system-prompts.md
+context:
+  - docs/architecture.md
+  - kernel/crates/keep-kernel/src/capability.rs
+  - site/yard/engine/levels/05-rules.js
+accept:
+  - node tools/check-doc.mjs docs/concepts/system-prompts.md --min-words 350 --sections What,Why,How,Try
+spec: |
+  Write `docs/concepts/system-prompts.md`: what a system prompt is, who writes it, and what
+  it can and cannot guarantee.
+
+  The page has a level-1 title and exactly these four level-2 headings, in this order:
+  `## What it is`, `## Why it matters`, `## How Keep does it`, `## Try it`.
+
+  What each section must cover:
+  - **What it is**: The system prompt is the first message of every request, written by the
+    developer or assembled by the harness, never by the user. List what a harness usually
+    puts in it: who the agent is, where it is working, the project's instruction file, and
+    rules for using tools.
+  - **Why it matters**: It is sent and paid for on every call, so its length matters. It is
+    guidance, not enforcement: a model can misread it, lose track of it in a long session,
+    or be talked out of it by text it reads later. Anything that must always hold needs a
+    check outside the model.
+  - **How Keep does it**: No prompt decides what an agent may do in Keep. Authority comes
+    only from the `CapabilitySet` passed to `Kernel::spawn_agent`; link to
+    `../../kernel/crates/keep-kernel/src/capability.rs`. `run_agent` in
+    `../../kernel/crates/keep-kernel/src/agent.rs` builds no system prompt today, and the
+    page must say so plainly. Prompt assembly will arrive with model adapters (epic E-0012)
+    and userland agents (epic E-0017).
+  - **Try it**: one exercise the reader can do. In the Yard
+    (https://themillionmerge.com/yard/), Level 5: run the starter and read the Transcript to
+    see the model guess. Write `buildSystemPrompt`, then delete the sentence that states the
+    working directory and note which check fails and why.
+
+  Rules: write from understanding, not from marketing pages. No prices, model names or
+  benchmark numbers. Keep it under two screens, in plain words, and define each term on
+  first use. Links into this repository are relative and must resolve from `docs/concepts/`;
+  link only to files that exist. If the code and this parcel disagree, the code is right:
+  say so in the pull request.
+
+  What this practises: separating what you ask a model to do from what you can make certain,
+  and putting each rule in the right place.

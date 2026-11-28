@@ -1,0 +1,52 @@
+id: P-000054
+title: "Write the concept page on structured output"
+epic: E-0018
+ring: 3
+class: scribe
+act: 1
+size: M
+state: open
+builder: null
+touches:
+  - docs/concepts/structured-output.md
+context:
+  - docs/architecture.md
+  - kernel/crates/keep-kernel/src/agent.rs
+  - kernel/crates/keep-kernel/src/syscall.rs
+accept:
+  - node tools/check-doc.mjs docs/concepts/structured-output.md --min-words 350 --sections What,Why,How,Try
+spec: |
+  Write `docs/concepts/structured-output.md`: how a program gets data it can parse out of a
+  model that writes text.
+
+  The page has a level-1 title and exactly these four level-2 headings, in this order:
+  `## What it is`, `## Why it matters`, `## How Keep does it`, `## Try it`.
+
+  What each section must cover:
+  - **What it is**: Structured output is a reply in a fixed shape, usually JSON that matches
+    a schema, instead of prose. Define schema on first use. A tool call is the commonest
+    case: a tool name and a set of named arguments.
+  - **Why it matters**: Code cannot act on prose. A schema lets the harness validate a
+    reply, and reject it and ask again when it does not fit. Make the limit clear: a reply
+    with the right shape can still be wrong, so validate the shape and then check the
+    content.
+  - **How Keep does it**: In Keep a model's turn is a typed value, not text: `ModelTurn` in
+    `../../kernel/crates/keep-kernel/src/agent.rs` is either `ToolCall(Syscall)` or
+    `Final(String)`, and `Syscall` in `../../kernel/crates/keep-kernel/src/syscall.rs` is a
+    closed list, so a request that fits no variant cannot be expressed. Turning a real
+    model's reply into a `ModelTurn`, and refusing malformed ones, is not built: today
+    `ScriptedModel` produces typed turns directly. That parsing belongs to model adapters,
+    epic E-0012. Say so plainly.
+  - **Try it**: one exercise the reader can do. In the Yard
+    (https://themillionmerge.com/yard/), finish Level 3 and find the tool call in the
+    Transcript. Compare its arguments with the schema you wrote, then rename the required
+    parameter in the schema, run again, and record what the model sends.
+
+  Rules: write from understanding, not from marketing pages. No prices, model names or
+  benchmark numbers. Keep it under two screens, in plain words, and define each term on
+  first use. Links into this repository are relative and must resolve from `docs/concepts/`;
+  link only to files that exist. If the code and this parcel disagree, the code is right:
+  say so in the pull request.
+
+  What this practises: treating a model's reply as untrusted input to be validated, like any
+  other input to a program.

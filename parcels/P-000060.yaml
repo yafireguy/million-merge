@@ -1,0 +1,50 @@
+id: P-000060
+title: "Write the concept page on the Model Context Protocol"
+epic: E-0018
+ring: 3
+class: scribe
+act: 2
+size: M
+state: open
+builder: null
+touches:
+  - docs/concepts/mcp.md
+context:
+  - docs/architecture.md
+  - docs/adr/0002-drivers-are-wasm-components.md
+  - epics/E-0014-mcp-bridge.yaml
+accept:
+  - node tools/check-doc.mjs docs/concepts/mcp.md --min-words 350 --sections What,Why,How,Try
+spec: |
+  Write `docs/concepts/mcp.md`: the Model Context Protocol (MCP) in one page: what it is,
+  what it is good for and what it lets in.
+
+  The page has a level-1 title and exactly these four level-2 headings, in this order:
+  `## What it is`, `## Why it matters`, `## How Keep does it`, `## Try it`.
+
+  What each section must cover:
+  - **What it is**: MCP is an open protocol that lets a separate program, the server, offer
+    tools to any harness that speaks it, the client. The server lists its tools with their
+    schemas; the client shows them to the model and forwards the calls. Mention in one
+    sentence that a server can also offer resources and prompts.
+  - **Why it matters**: A tool is written once and works in many harnesses. The costs: every
+    connected server adds its schemas to every request, and a server is someone else's code
+    and someone else's text (descriptions and results) entering the agent's context.
+  - **How Keep does it**: Keep has no MCP support yet, and the page must say so plainly.
+    Epic E-0014 (`../../epics/E-0014-mcp-bridge.yaml`) will run MCP servers as Keep drivers,
+    each with a capability manifest, so that a server's tools pass through `Kernel::syscall`
+    like every other call. Link to `../adr/0002-drivers-are-wasm-components.md` for what a
+    manifest is.
+  - **Try it**: one exercise the reader can do. In the Yard
+    (https://themillionmerge.com/yard/), Level 8: the agent has ten tools, as it might after
+    connecting a few servers. Use the Tokens tab to find what share of the request is tool
+    schemas, then count how many of the ten tools the task needed.
+
+  Rules: write from understanding, not from marketing pages. No prices, model names or
+  benchmark numbers. Keep it under two screens, in plain words, and define each term on
+  first use. Links into this repository are relative and must resolve from `docs/concepts/`;
+  link only to files that exist. If the code and this parcel disagree, the code is right:
+  say so in the pull request.
+
+  What this practises: weighing what an integration brings into the context, in tokens and
+  in trust, before connecting it.

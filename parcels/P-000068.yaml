@@ -1,0 +1,53 @@
+id: P-000068
+title: "Write the concept page on sub-agents for context isolation"
+epic: E-0018
+ring: 3
+class: scribe
+act: 4
+size: M
+state: open
+builder: null
+touches:
+  - docs/concepts/sub-agents.md
+context:
+  - docs/architecture.md
+  - kernel/crates/keep-kernel/src/agent.rs
+  - epics/E-0007-agent-to-agent-ipc.yaml
+accept:
+  - node tools/check-doc.mjs docs/concepts/sub-agents.md --min-words 350 --sections What,Why,How,Try
+spec: |
+  Write `docs/concepts/sub-agents.md`: why an agent hands part of a job to a second agent
+  with a fresh context, and what the handoff costs.
+
+  The page has a level-1 title and exactly these four level-2 headings, in this order:
+  `## What it is`, `## Why it matters`, `## How Keep does it`, `## Try it`.
+
+  What each section must cover:
+  - **What it is**: A sub-agent is a second agent loop with its own empty context, started
+    by the first for one bounded job such as a search or a test run. Only its short final
+    answer goes back to the parent.
+  - **Why it matters**: The bulk of the work (file dumps, logs, dead ends) stays out of the
+    parent's context. The price: the sub-agent knows only what its brief says, the parent
+    sees only the summary, both handoffs lose detail, mistakes come back sounding as
+    confident as findings, and the total token count goes up.
+  - **How Keep does it**: Nothing in Keep starts a sub-agent yet; say so plainly. The pieces
+    that exist: `Kernel::spawn_agent` in `../../kernel/crates/keep-kernel/src/kernel.rs`
+    gives every agent its own token and capability set, so a sub-agent could hold fewer
+    grants than its parent, and each `run_agent` call in
+    `../../kernel/crates/keep-kernel/src/agent.rs` has its own transcript. Running and
+    connecting several agents belongs to epics E-0006 (scheduler and budgets) and E-0007
+    (agent-to-agent IPC).
+  - **Try it**: one exercise the reader can do. In the Yard
+    (https://themillionmerge.com/yard/), finish Level 2 and note in the Tokens tab how large
+    the history was by the last request. Write the two-sentence brief you would give a
+    sub-agent for the same search and the one line it would send back, and compare the
+    sizes.
+
+  Rules: write from understanding, not from marketing pages. No prices, model names or
+  benchmark numbers. Keep it under two screens, in plain words, and define each term on
+  first use. Links into this repository are relative and must resolve from `docs/concepts/`;
+  link only to files that exist. If the code and this parcel disagree, the code is right:
+  say so in the pull request.
+
+  What this practises: writing a brief that stands on its own, because its reader has none
+  of your context.

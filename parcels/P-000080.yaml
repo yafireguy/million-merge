@@ -1,0 +1,51 @@
+id: P-000080
+title: "Write the concept page on spec-driven and test-first work with agents"
+epic: E-0018
+ring: 3
+class: scribe
+act: 7
+size: M
+state: open
+builder: null
+touches:
+  - docs/concepts/spec-driven-work.md
+context:
+  - docs/architecture.md
+  - docs/adr/0004-parcels.md
+  - docs/playing.md
+accept:
+  - node tools/check-doc.mjs docs/concepts/spec-driven-work.md --min-words 350 --sections What,Why,How,Try
+spec: |
+  Write `docs/concepts/spec-driven-work.md`: why the definition of done is written before an
+  agent writes any code.
+
+  The page has a level-1 title and exactly these four level-2 headings, in this order:
+  `## What it is`, `## Why it matters`, `## How Keep does it`, `## Try it`.
+
+  What each section must cover:
+  - **What it is**: Spec-driven work fixes three things before the agent starts: a spec
+    (what to build and its limits), tests that fail now and will pass when the work is right
+    (test-first), and the files that may change. The agent's job becomes making a defined
+    check pass.
+  - **Why it matters**: Agents write code faster than anyone can review it. A spec with
+    tests makes the checkable part of review mechanical and leaves people the part that
+    needs judgment. A vague spec produces confident, wrong work. Tests written first cannot
+    be bent to fit the code. Hazards: an agent that fits only the visible tests, or edits
+    them.
+  - **How Keep does it**: A parcel is exactly this: `spec`, `touches`, `context` and
+    `accept`, as decided in `../adr/0004-parcels.md` and checked by the Gate (step 5 of
+    `../playing.md`). Say what is not built: hidden acceptance tests, which that ADR lists
+    under alternatives as planned.
+  - **Try it**: one exercise the reader can do. In the Yard
+    (https://themillionmerge.com/yard/), Level 9: the tests existed before the model's first
+    draft. List what the tests pin down that the task sentence alone does not, then write
+    the one-paragraph spec you would give an agent for the same function.
+
+  Rules: write from understanding, not from marketing pages. No prices, model names or
+  benchmark numbers. Keep it under two screens, in plain words, and define each term on
+  first use. Links into this repository are relative and must resolve from `docs/concepts/`;
+  link only to files that exist. If the code and this parcel disagree, the code is right:
+  say so in the pull request.
+
+  What this practises: writing the check before the work, which is most of what directing an
+  agent well consists of.

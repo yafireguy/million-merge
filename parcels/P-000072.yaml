@@ -1,0 +1,53 @@
+id: P-000072
+title: "Write the concept page on the hook lifecycle"
+epic: E-0018
+ring: 3
+class: scribe
+act: 5
+size: M
+state: open
+builder: null
+touches:
+  - docs/concepts/hook-lifecycle.md
+context:
+  - docs/architecture.md
+  - kernel/crates/keep-kernel/src/hooks.rs
+  - site/yard/engine/levels/07-hooks.js
+accept:
+  - node tools/check-doc.mjs docs/concepts/hook-lifecycle.md --min-words 350 --sections What,Why,How,Try
+spec: |
+  Write `docs/concepts/hook-lifecycle.md`: the points in a harness where your own code runs,
+  and what it may do there.
+
+  The page has a level-1 title and exactly these four level-2 headings, in this order:
+  `## What it is`, `## Why it matters`, `## How Keep does it`, `## Try it`.
+
+  What each section must cover:
+  - **What it is**: A hook is a function the harness calls at a named point in its
+    lifecycle: before a tool call, after one, before each request, when a session starts or
+    ends. At each point a hook may observe, block or, in some harnesses, change what passes
+    through.
+  - **Why it matters**: A rule in a hook does not depend on the model cooperating or on a
+    sentence in the prompt. Give the main uses: logging, vetoes, redaction, running a
+    formatter or the tests after an edit. A hook is trusted code that runs with your
+    privileges, so it should be small and fast.
+  - **How Keep does it**: The `Hook` trait in `../../kernel/crates/keep-kernel/src/hooks.rs`
+    has `pre_syscall` and `post_syscall`. A pre-hook returns `Continue` or `Veto`; there is
+    no allow, so hooks can only make Keep stricter, and the first veto wins. Post-hooks run
+    after the audit entry is written, for denied calls too, and only observe: unlike
+    `postToolUse` in the Yard they cannot change a result. Show where both sit in
+    `Kernel::syscall` (`../../kernel/crates/keep-kernel/src/kernel.rs`). More events belong
+    to the hook bus, epic E-0004.
+  - **Try it**: one exercise the reader can do. In the Yard
+    (https://themillionmerge.com/yard/), Level 7: run the starter and find where the key
+    leaks in the Transcript. Register both hooks, then remove the `reason` from your veto
+    and describe how the model reacts to a refusal it cannot read.
+
+  Rules: write from understanding, not from marketing pages. No prices, model names or
+  benchmark numbers. Keep it under two screens, in plain words, and define each term on
+  first use. Links into this repository are relative and must resolve from `docs/concepts/`;
+  link only to files that exist. If the code and this parcel disagree, the code is right:
+  say so in the pull request.
+
+  What this practises: moving a rule out of the prompt and into code that runs whether or
+  not the model agrees.

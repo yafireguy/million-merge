@@ -1,0 +1,49 @@
+id: P-000063
+title: "Write the concept page on plan mode and approval"
+epic: E-0018
+ring: 3
+class: scribe
+act: 3
+size: M
+state: open
+builder: null
+touches:
+  - docs/concepts/plan-mode-and-approval.md
+context:
+  - docs/architecture.md
+  - docs/playing.md
+  - kernel/crates/keep-kernel/src/policy.rs
+accept:
+  - node tools/check-doc.mjs docs/concepts/plan-mode-and-approval.md --min-words 350 --sections What,Why,How,Try
+spec: |
+  Write `docs/concepts/plan-mode-and-approval.md`: why an agent should show its plan before
+  it changes anything, and what approving a plan does and does not buy.
+
+  The page has a level-1 title and exactly these four level-2 headings, in this order:
+  `## What it is`, `## Why it matters`, `## How Keep does it`, `## Try it`.
+
+  What each section must cover:
+  - **What it is**: In plan mode the agent may read and think but not change anything, and
+    it must present a plan for a person to approve before it acts. Approval moves from each
+    action to the whole approach.
+  - **Why it matters**: Reading a ten-line plan is far cheaper than reviewing a diff built
+    on a wrong idea, and a misunderstanding caught in the plan costs nothing to fix. The
+    plan is also something to check the diff against. Its limits: an approved plan is not a
+    guarantee, and an agent can drift from it.
+  - **How Keep does it**: The game asks for a plan: step 3 of `../playing.md` and the first
+    section of `../../AGENTS.md`. The kernel has no plan mode. Its nearest pieces are an
+    agent spawned with read-only capabilities, which cannot write whatever it decides, and
+    `Decision::Ask` with an `Approver` in `../../kernel/crates/keep-kernel/src/policy.rs`.
+    An interactive approval flow is pending and belongs to epic E-0002. Say so plainly.
+  - **Try it**: one exercise the reader can do. From `kernel/`, run
+    `cargo run -p keep-cli -- demo`. The summariser may read under `/work` and write under
+    `/work/out`. Write the capability set that would make it a plan-only agent, and say
+    which of its four calls would then be refused.
+
+  Rules: write from understanding, not from marketing pages. No prices, model names or
+  benchmark numbers. Keep it under two screens, in plain words, and define each term on
+  first use. Links into this repository are relative and must resolve from `docs/concepts/`;
+  link only to files that exist. If the code and this parcel disagree, the code is right:
+  say so in the pull request.
+
+  What this practises: reviewing intent before output, the cheapest review there is.

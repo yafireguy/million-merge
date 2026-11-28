@@ -1,0 +1,52 @@
+id: P-000077
+title: "Write the concept page on error analysis"
+epic: E-0018
+ring: 3
+class: scribe
+act: 6
+size: M
+state: open
+builder: null
+touches:
+  - docs/concepts/error-analysis.md
+context:
+  - docs/architecture.md
+  - kernel/crates/keep-kernel/src/agent.rs
+  - kernel/crates/keep-kernel/src/audit.rs
+accept:
+  - node tools/check-doc.mjs docs/concepts/error-analysis.md --min-words 350 --sections What,Why,How,Try
+spec: |
+  Write `docs/concepts/error-analysis.md`: how to learn from failed runs by reading them,
+  grouping them and counting.
+
+  The page has a level-1 title and exactly these four level-2 headings, in this order:
+  `## What it is`, `## Why it matters`, `## How Keep does it`, `## Try it`.
+
+  What each section must cover:
+  - **What it is**: Error analysis is reading a sample of failed runs one at a time, writing
+    down the first thing that went wrong in each, grouping those notes into categories and
+    counting them. The counts, not intuition, decide what to fix next.
+  - **Why it matters**: A score says that runs fail, not why. Most failures fall into a few
+    causes: missing context, a poor tool description, a wrong assumption, an ignored error.
+    Fix the largest group, run again, repeat. Do this before writing more evals or changing
+    the model.
+  - **How Keep does it**: The raw material exists: `RunReport` in
+    `../../kernel/crates/keep-kernel/src/agent.rs` (transcript, steps, `StopReason`) and the
+    reasons in `Outcome::Denied` and `Outcome::Failed` in
+    `../../kernel/crates/keep-kernel/src/audit.rs`. Nothing collects or groups failures yet;
+    say so plainly. That belongs to the eval suite, epic E-0016. The attack corpus, epic
+    E-0015, applies the same habit to security: every attack that works is kept as a
+    regression test.
+  - **Try it**: one exercise the reader can do. From `kernel/`, run
+    `cargo run -p keep-cli -- demo`. Treat the two denied calls as failures. For each, write
+    the first cause in a few words, give it a category, and say what you would change: the
+    brief, the grants, or nothing.
+
+  Rules: write from understanding, not from marketing pages. No prices, model names or
+  benchmark numbers. Keep it under two screens, in plain words, and define each term on
+  first use. Links into this repository are relative and must resolve from `docs/concepts/`;
+  link only to files that exist. If the code and this parcel disagree, the code is right:
+  say so in the pull request.
+
+  What this practises: looking at the failures themselves before forming a theory about
+  them.

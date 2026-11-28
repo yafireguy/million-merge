@@ -1,0 +1,53 @@
+id: P-000070
+title: "Write the concept page on retrieval and embeddings"
+epic: E-0018
+ring: 3
+class: scribe
+act: 4
+size: M
+state: open
+builder: null
+touches:
+  - docs/concepts/retrieval-and-embeddings.md
+context:
+  - docs/architecture.md
+  - kernel/crates/keep-kernel/src/syscall.rs
+  - site/yard/engine/levels/02-loop.js
+accept:
+  - node tools/check-doc.mjs docs/concepts/retrieval-and-embeddings.md --min-words 350 --sections What,Why,How,Try
+spec: |
+  Write `docs/concepts/retrieval-and-embeddings.md`: how an agent finds the few relevant
+  pieces of a body of text too large to load.
+
+  The page has a level-1 title and exactly these four level-2 headings, in this order:
+  `## What it is`, `## Why it matters`, `## How Keep does it`, `## Try it`.
+
+  What each section must cover:
+  - **What it is**: Retrieval is fetching only the relevant pieces into the context when
+    they are needed. Describe the two ways: search with tools (the model lists, searches and
+    reads files itself) and embedding search (chunks of text are turned into vectors, lists
+    of numbers in which similar meanings lie close together, and the nearest chunks are
+    fetched).
+  - **Why it matters**: A repository does not fit in a context window. Compare the two
+    honestly: an embedding index goes stale, returns near misses and loses structure; tool
+    search is slower and costs turns, but is exact and current. Either way, retrieved text
+    is untrusted data.
+  - **How Keep does it**: Keep has no retrieval layer and no embedding index, and no epic
+    plans an index by name; say so plainly. Today an agent finds things with `fs.list` and
+    `fs.read` (`../../kernel/crates/keep-kernel/src/syscall.rs`), and only under a prefix it
+    holds `Capability::FsRead` for. The nearest planned work is paging in epic E-0005.
+    Whatever is built must go through the same syscalls, so an agent can never retrieve what
+    it may not read.
+  - **Try it**: one exercise the reader can do. In the Yard
+    (https://themillionmerge.com/yard/), Level 2: the model finds the file that mentions
+    "portcullis" with `list_files` and `read_file`. Count the turns it took, then say what
+    an index would have saved and what would go wrong if the files changed after indexing.
+
+  Rules: write from understanding, not from marketing pages. No prices, model names or
+  benchmark numbers. Keep it under two screens, in plain words, and define each term on
+  first use. Links into this repository are relative and must resolve from `docs/concepts/`;
+  link only to files that exist. If the code and this parcel disagree, the code is right:
+  say so in the pull request.
+
+  What this practises: choosing how an agent finds things by what the method can get wrong,
+  not by what is fashionable.

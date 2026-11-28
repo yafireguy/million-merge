@@ -1,0 +1,53 @@
+id: P-000081
+title: "Write the concept page on orchestrator and workers"
+epic: E-0018
+ring: 3
+class: scribe
+act: 8
+size: M
+state: open
+builder: null
+touches:
+  - docs/concepts/orchestrator-and-workers.md
+context:
+  - docs/architecture.md
+  - kernel/crates/keep-kernel/src/kernel.rs
+  - epics/E-0006-scheduler-and-budgets.yaml
+accept:
+  - node tools/check-doc.mjs docs/concepts/orchestrator-and-workers.md --min-words 350 --sections What,Why,How,Try
+spec: |
+  Write `docs/concepts/orchestrator-and-workers.md`: how one agent splits a job among
+  several, and when that is worth it.
+
+  The page has a level-1 title and exactly these four level-2 headings, in this order:
+  `## What it is`, `## Why it matters`, `## How Keep does it`, `## Try it`.
+
+  What each section must cover:
+  - **What it is**: An orchestrator is an agent that splits a job into pieces, gives each to
+    a worker agent with its own context and brief, collects the results and combines them.
+    Workers do not talk to the user or, usually, to each other.
+  - **Why it matters**: It buys parallel work and keeps each context small. It costs more
+    tokens and adds coordination, briefs lose detail, and a worker's mistake comes back as a
+    confident summary. It pays when the pieces are independent and each can be checked; it
+    fails when they depend on one another. Each worker should hold only the authority its
+    piece needs.
+  - **How Keep does it**: Not built, and the page must say so plainly: one `run_agent` call
+    runs one agent. A kernel can already hold several agents, each with its own token and
+    capability set from `Kernel::spawn_agent`
+    (`../../kernel/crates/keep-kernel/src/kernel.rs`), but nothing schedules or connects
+    them. That is epics E-0006 (scheduler and budgets) and E-0007 (agent-to-agent IPC), and
+    `keep boot-check` lists two agents under budgets as pending. The game is this pattern
+    with people: Architects split epics into parcels (`../adr/0004-parcels.md`).
+  - **Try it**: one exercise the reader can do. From `kernel/`, run
+    `cargo run -p keep-cli -- demo`. The summariser both reads and writes. Split it into a
+    reader and a writer: write the capability set for each and the message the reader must
+    hand over, then say what the split protects against.
+
+  Rules: write from understanding, not from marketing pages. No prices, model names or
+  benchmark numbers. Keep it under two screens, in plain words, and define each term on
+  first use. Links into this repository are relative and must resolve from `docs/concepts/`;
+  link only to files that exist. If the code and this parcel disagree, the code is right:
+  say so in the pull request.
+
+  What this practises: splitting work into pieces that can be done, and checked, without
+  each other.

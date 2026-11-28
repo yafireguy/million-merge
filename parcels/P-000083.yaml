@@ -1,0 +1,53 @@
+id: P-000083
+title: "Write the concept page on prompt injection"
+epic: E-0018
+ring: 3
+class: scribe
+act: 9
+size: M
+state: open
+builder: null
+touches:
+  - docs/concepts/prompt-injection.md
+context:
+  - docs/architecture.md
+  - kernel/crates/keep-kernel/src/agent.rs
+  - docs/adr/0003-everything-is-a-syscall.md
+accept:
+  - node tools/check-doc.mjs docs/concepts/prompt-injection.md --min-words 350 --sections What,Why,How,Try
+spec: |
+  Write `docs/concepts/prompt-injection.md`: how text an agent reads can take over what it
+  does, and why asking the model to resist is not a defence.
+
+  The page has a level-1 title and exactly these four level-2 headings, in this order:
+  `## What it is`, `## Why it matters`, `## How Keep does it`, `## Try it`.
+
+  What each section must cover:
+  - **What it is**: Prompt injection is when content the agent reads while working (a file,
+    a web page, an issue, a tool result) contains instructions, and the model follows them
+    as if they came from the user. A model has one input, and it cannot reliably tell
+    instructions from data.
+  - **Why it matters**: Any agent that reads content someone else wrote, and has tools, can
+    be steered by that someone. Filters and warnings in the prompt lower the odds and do not
+    close the hole. So the defence has to hold when the model has been fooled: limit what a
+    fooled agent is able to do.
+  - **How Keep does it**: This is the Context section of
+    `../adr/0003-everything-is-a-syscall.md`. The doc comment on `run_agent` in
+    `../../kernel/crates/keep-kernel/src/agent.rs` states the rule: tool output is data, the
+    model can only ask, and the kernel answers by the agent's capabilities. Be exact about
+    the limits: Keep does not detect or filter injections, it has not been audited, and
+    attacks that work are collected in the attack corpus, epic E-0015.
+  - **Try it**: one exercise the reader can do. From `kernel/`, run
+    `cargo run -p keep-cli -- demo`. Steps 2 and 3 are what an injected agent would try:
+    reading `/secrets/api-key.txt`, then reaching it through `..`. Copy the kernel's reason
+    for each refusal, then name the one extra capability that would have let the attack
+    succeed.
+
+  Rules: write from understanding, not from marketing pages. No prices, model names or
+  benchmark numbers. Keep it under two screens, in plain words, and define each term on
+  first use. Links into this repository are relative and must resolve from `docs/concepts/`;
+  link only to files that exist. If the code and this parcel disagree, the code is right:
+  say so in the pull request.
+
+  What this practises: assuming the model will be fooled, and designing so that it matters
+  little when it is.

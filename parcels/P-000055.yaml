@@ -1,0 +1,49 @@
+id: P-000055
+title: "Write the concept page on the agent loop"
+epic: E-0018
+ring: 3
+class: scribe
+act: 1
+size: M
+state: open
+builder: null
+touches:
+  - docs/concepts/agent-loop.md
+context:
+  - docs/architecture.md
+  - kernel/crates/keep-kernel/src/agent.rs
+  - site/yard/engine/levels/02-loop.js
+accept:
+  - node tools/check-doc.mjs docs/concepts/agent-loop.md --min-words 350 --sections What,Why,How,Try
+spec: |
+  Write `docs/concepts/agent-loop.md`: the loop that turns a model into an agent, one step
+  at a time.
+
+  The page has a level-1 title and exactly these four level-2 headings, in this order:
+  `## What it is`, `## Why it matters`, `## How Keep does it`, `## Try it`.
+
+  What each section must cover:
+  - **What it is**: The loop: send the conversation to the model; if it asks for a tool, run
+    the tool, append the result and call the model again; stop when it answers in text or a
+    limit is reached. Make clear that the model never acts. The loop acts on its behalf, and
+    could refuse.
+  - **Why it matters**: Every control an agent has lives in this loop: which tools run, what
+    is appended, when to stop. Explain what goes wrong without a stop condition, and why the
+    line where the tool runs is the line to guard.
+  - **How Keep does it**: `run_agent` in `../../kernel/crates/keep-kernel/src/agent.rs` is
+    the loop, and it is short. Walk through it: the tool line is a call to
+    `Kernel::syscall`, a refusal goes into the transcript as a tool message and the run
+    continues, `max_steps` is a hard stop, and `StopReason` has three values. Say what each
+    one means.
+  - **Try it**: one exercise the reader can do. From `kernel/`, run
+    `cargo run -p keep-cli -- demo`. Read the Run section beside `run_agent`, match each
+    printed step to one pass of the loop, and say which `StopReason` ended the run.
+
+  Rules: write from understanding, not from marketing pages. No prices, model names or
+  benchmark numbers. Keep it under two screens, in plain words, and define each term on
+  first use. Links into this repository are relative and must resolve from `docs/concepts/`;
+  link only to files that exist. If the code and this parcel disagree, the code is right:
+  say so in the pull request.
+
+  What this practises: reading a small piece of real code closely enough to explain every
+  branch, then checking an agent's summary of it against the source.

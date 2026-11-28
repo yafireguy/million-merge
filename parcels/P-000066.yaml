@@ -1,0 +1,52 @@
+id: P-000066
+title: "Write the concept page on context rot"
+epic: E-0018
+ring: 3
+class: scribe
+act: 4
+size: M
+state: open
+builder: null
+touches:
+  - docs/concepts/context-rot.md
+context:
+  - docs/architecture.md
+  - epics/E-0005-context-and-memory-manager.yaml
+  - site/yard/engine/levels/06-memory.js
+accept:
+  - node tools/check-doc.mjs docs/concepts/context-rot.md --min-words 350 --sections What,Why,How,Try
+spec: |
+  Write `docs/concepts/context-rot.md`: why an agent gets worse as its context fills up,
+  long before it reaches the limit.
+
+  The page has a level-1 title and exactly these four level-2 headings, in this order:
+  `## What it is`, `## Why it matters`, `## How Keep does it`, `## Try it`.
+
+  What each section must cover:
+  - **What it is**: Context rot is the drop in the quality of a model's work as its context
+    fills with stale, irrelevant or contradictory material. Early instructions lose force,
+    old tool output distracts, and abandoned attempts stay in view as if they still
+    mattered.
+  - **Why it matters**: A longer session is not a better-informed one. Describe the symptoms
+    a developer can spot (a rule from the first minute is forgotten, a fixed mistake comes
+    back, files are read a second time) and the remedies: a small focused context, a fresh
+    session per task, compaction, and handing bulky work to a sub-agent.
+  - **How Keep does it**: Keep does nothing about this yet, and the page must say so
+    plainly. `run_agent` in `../../kernel/crates/keep-kernel/src/agent.rs` appends every
+    message and passes the whole transcript to the model each turn. Budgets, pinning, paging
+    and compaction belong to epic E-0005
+    (`../../epics/E-0005-context-and-memory-manager.yaml`). The game's own answer is the
+    `context` list in every parcel: see step 3 of `../playing.md`.
+  - **Try it**: one exercise the reader can do. In the Yard
+    (https://themillionmerge.com/yard/), Level 6: run the starter and watch the Tokens tab
+    grow turn by turn. Say which messages make up most of the context, and which single
+    message the session cannot afford to lose.
+
+  Rules: write from understanding, not from marketing pages. No prices, model names or
+  benchmark numbers. Keep it under two screens, in plain words, and define each term on
+  first use. Links into this repository are relative and must resolve from `docs/concepts/`;
+  link only to files that exist. If the code and this parcel disagree, the code is right:
+  say so in the pull request.
+
+  What this practises: keeping a session small on purpose, and starting a new one when the
+  old one has gone stale.

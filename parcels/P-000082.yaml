@@ -1,0 +1,53 @@
+id: P-000082
+title: "Write the concept page on parallel agents and worktrees"
+epic: E-0018
+ring: 3
+class: scribe
+act: 8
+size: M
+state: open
+builder: null
+touches:
+  - docs/concepts/parallel-agents-and-worktrees.md
+context:
+  - docs/architecture.md
+  - docs/adr/0004-parcels.md
+  - kernel/crates/keep-kernel/src/capability.rs
+accept:
+  - node tools/check-doc.mjs docs/concepts/parallel-agents-and-worktrees.md --min-words 350 --sections What,Why,How,Try
+spec: |
+  Write `docs/concepts/parallel-agents-and-worktrees.md`: how to run several coding agents
+  on one repository without them overwriting each other.
+
+  The page has a level-1 title and exactly these four level-2 headings, in this order:
+  `## What it is`, `## Why it matters`, `## How Keep does it`, `## Try it`.
+
+  What each section must cover:
+  - **What it is**: Running agents in parallel means several sessions working on the same
+    repository at once. Each needs its own working copy. A git worktree is a second checkout
+    of the same repository, on its own branch, in another directory.
+  - **Why it matters**: Agents spend most of their time waiting on models and tests, so
+    running several multiplies output. Without isolation they overwrite each other's files,
+    mix their diffs and test against half of someone else's change. State the limits: review
+    becomes the bottleneck, tasks that touch the same files still conflict, and ports,
+    databases and caches are still shared.
+  - **How Keep does it**: The game is built for parallel work: a parcel declares its
+    `touches` up front so that two players rarely collide (`../adr/0004-parcels.md`, under
+    Consequences), and rule 1 of `../playing.md` limits open claims. Inside the kernel, two
+    agents are kept apart only by the prefixes in their grants: `Capability::FsWrite` and
+    `path_within` in `../../kernel/crates/keep-kernel/src/capability.rs`. Overlays and
+    snapshots belong to epic E-0009 and scheduling to epic E-0006; neither is built. Say so
+    plainly.
+  - **Try it**: one exercise the reader can do. From `kernel/`, run
+    `cargo run -p keep-cli -- demo`. Suppose two summarisers ran at once. Give each a write
+    prefix so that neither can overwrite the other's output, and name the check in
+    `capability.rs` that enforces it.
+
+  Rules: write from understanding, not from marketing pages. No prices, model names or
+  benchmark numbers. Keep it under two screens, in plain words, and define each term on
+  first use. Links into this repository are relative and must resolve from `docs/concepts/`;
+  link only to files that exist. If the code and this parcel disagree, the code is right:
+  say so in the pull request.
+
+  What this practises: giving each agent its own space to work in, and declaring up front
+  what it will touch.

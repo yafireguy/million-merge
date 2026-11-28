@@ -1,0 +1,50 @@
+id: P-000062
+title: "Write the concept page on project instruction files"
+epic: E-0018
+ring: 3
+class: scribe
+act: 3
+size: M
+state: open
+builder: null
+touches:
+  - docs/concepts/instruction-files.md
+context:
+  - docs/architecture.md
+  - AGENTS.md
+  - site/yard/engine/levels/05-rules.js
+accept:
+  - node tools/check-doc.mjs docs/concepts/instruction-files.md --min-words 350 --sections What,Why,How,Try
+spec: |
+  Write `docs/concepts/instruction-files.md`: what a project instruction file such as
+  `AGENTS.md` is, how a harness uses it and what belongs in it.
+
+  The page has a level-1 title and exactly these four level-2 headings, in this order:
+  `## What it is`, `## Why it matters`, `## How Keep does it`, `## Try it`.
+
+  What each section must cover:
+  - **What it is**: An instruction file lives in the repository and is loaded by the harness
+    into the system prompt at the start of every session. `AGENTS.md` is a common name; some
+    tools read a file with a name of their own. It holds what a capable newcomer could not
+    guess: commands, layout, conventions and what must not be touched.
+  - **Why it matters**: An agent starts every session knowing nothing about the project. The
+    file is paid for on every request, so it should be short and specific. It is
+    instruction, not enforcement: a rule that must hold also needs a test, a lint or a CI
+    check. A stale instruction is worse than none.
+  - **How Keep does it**: Use `../../AGENTS.md` as the worked example, and show that its
+    hard rules are also enforced by the Gate (the table in step 5 of `../playing.md`).
+    Inside Keep an instruction cannot grant anything: what an agent may do is fixed by its
+    capabilities, in `../../kernel/crates/keep-kernel/src/capability.rs`.
+  - **Try it**: one exercise the reader can do. In the Yard
+    (https://themillionmerge.com/yard/), Level 5: run the starter and list what the model
+    guesses wrong. Pass the level, then explain why your code also passes in the second
+    project without a change.
+
+  Rules: write from understanding, not from marketing pages. No prices, model names or
+  benchmark numbers. Keep it under two screens, in plain words, and define each term on
+  first use. Links into this repository are relative and must resolve from `docs/concepts/`;
+  link only to files that exist. If the code and this parcel disagree, the code is right:
+  say so in the pull request.
+
+  What this practises: writing down what you know about a project so that an agent, or a new
+  colleague, does not have to guess it.

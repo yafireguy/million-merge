@@ -1,0 +1,50 @@
+id: P-000074
+title: "Write the concept page on tracing cost and latency"
+epic: E-0018
+ring: 3
+class: scribe
+act: 5
+size: M
+state: open
+builder: null
+touches:
+  - docs/concepts/tracing-cost-and-latency.md
+context:
+  - docs/architecture.md
+  - kernel/crates/keep-kernel/src/audit.rs
+  - site/yard/engine/levels/08-observe.js
+accept:
+  - node tools/check-doc.mjs docs/concepts/tracing-cost-and-latency.md --min-words 350 --sections What,Why,How,Try
+spec: |
+  Write `docs/concepts/tracing-cost-and-latency.md`: how to find out where an agent's tokens
+  and seconds go.
+
+  The page has a level-1 title and exactly these four level-2 headings, in this order:
+  `## What it is`, `## Why it matters`, `## How Keep does it`, `## Try it`.
+
+  What each section must cover:
+  - **What it is**: A trace records, for every step of a run, what was sent, how many tokens
+    went in and came out, how long the step took and which tool ran. Cost is the sum over
+    steps of tokens sent and received; latency is model time plus tool time, step by step.
+  - **Why it matters**: Measure before changing anything. What a person typed is usually
+    tiny next to the system prompt, the tool schemas and the history, so guesses about cost
+    are usually wrong. Look for the biggest part, for loops, and for one slow tool. Budgets
+    on steps, tokens and time make a runaway run stop.
+  - **How Keep does it**: Keep records what was done, not what it cost, and the page must
+    say so plainly. An `AuditEntry` in `../../kernel/crates/keep-kernel/src/audit.rs` holds
+    a sequence number, the agent, the call, a summary and the outcome: no time, duration or
+    token count. `RunReport::steps` is the only measure and `max_steps` the only budget.
+    Budgets on steps, tokens, time and money belong to epic E-0006 (scheduler and budgets).
+  - **Try it**: one exercise the reader can do. In the Yard
+    (https://themillionmerge.com/yard/), Level 8: run the starter and write the four parts
+    of the request in order of size from the Tokens tab. Register the `onRequest` hook, trim
+    the tools, and record the total before and after.
+
+  Rules: write from understanding, not from marketing pages. No prices, model names or
+  benchmark numbers. Keep it under two screens, in plain words, and define each term on
+  first use. Links into this repository are relative and must resolve from `docs/concepts/`;
+  link only to files that exist. If the code and this parcel disagree, the code is right:
+  say so in the pull request.
+
+  What this practises: measuring an agent before tuning it, so that the change you make is
+  aimed at the largest cost.

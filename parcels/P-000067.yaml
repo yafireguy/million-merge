@@ -1,0 +1,49 @@
+id: P-000067
+title: "Write the concept page on compaction"
+epic: E-0018
+ring: 3
+class: scribe
+act: 4
+size: M
+state: open
+builder: null
+touches:
+  - docs/concepts/compaction.md
+context:
+  - docs/architecture.md
+  - epics/E-0005-context-and-memory-manager.yaml
+  - site/yard/engine/levels/06-memory.js
+accept:
+  - node tools/check-doc.mjs docs/concepts/compaction.md --min-words 350 --sections What,Why,How,Try
+spec: |
+  Write `docs/concepts/compaction.md`: how a long session is shortened so that it still
+  fits, and what is lost when it is.
+
+  The page has a level-1 title and exactly these four level-2 headings, in this order:
+  `## What it is`, `## Why it matters`, `## How Keep does it`, `## Try it`.
+
+  What each section must cover:
+  - **What it is**: Compaction replaces older parts of a conversation with something
+    shorter: a summary, a one-line note, or nothing. Name the three decisions in any scheme:
+    what is pinned and never touched, what is summarised, and what is dropped.
+  - **Why it matters**: Compaction is lossy by design, so the real decision is what the
+    agent forgets. Cover the common failures: losing the user's ground rules, separating a
+    tool call from its result, and a summary that records a guess as a fact. Say when to
+    compact: before the limit, and at the end of a task.
+  - **How Keep does it**: Keep has no compaction yet, and the page must say so plainly. It
+    belongs to epic E-0005 (`../../epics/E-0005-context-and-memory-manager.yaml`), and
+    `keep boot-check` lists context paging as pending. Describe only what the epic and
+    `../architecture.md` state. Do not invent a design.
+  - **Try it**: one exercise the reader can do. In the Yard
+    (https://themillionmerge.com/yard/), Level 6: write `compact` and pass the level. Then
+    change it to drop the pinned message, run again, and report which check fails and what
+    the agent did wrong at the end.
+
+  Rules: write from understanding, not from marketing pages. No prices, model names or
+  benchmark numbers. Keep it under two screens, in plain words, and define each term on
+  first use. Links into this repository are relative and must resolve from `docs/concepts/`;
+  link only to files that exist. If the code and this parcel disagree, the code is right:
+  say so in the pull request.
+
+  What this practises: choosing what an agent may forget, instead of letting a limit choose
+  for you.

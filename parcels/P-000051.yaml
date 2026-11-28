@@ -1,0 +1,50 @@
+id: P-000051
+title: "Write the concept page on tokens and context windows"
+epic: E-0018
+ring: 3
+class: scribe
+act: 1
+size: M
+state: open
+builder: null
+touches:
+  - docs/concepts/tokens-and-context-windows.md
+context:
+  - docs/architecture.md
+  - kernel/crates/keep-kernel/src/agent.rs
+  - site/yard/engine/levels/01-hello.js
+accept:
+  - node tools/check-doc.mjs docs/concepts/tokens-and-context-windows.md --min-words 350 --sections What,Why,How,Try
+spec: |
+  Write `docs/concepts/tokens-and-context-windows.md`: what a token is, what a context
+  window is, and why an agent pays for its whole conversation on every call.
+
+  The page has a level-1 title and exactly these four level-2 headings, in this order:
+  `## What it is`, `## Why it matters`, `## How Keep does it`, `## Try it`.
+
+  What each section must cover:
+  - **What it is**: A token is the unit a model reads and writes, roughly a piece of a word.
+    The context window is the most tokens one request and its reply may hold. Say what fills
+    it in an agent: the system prompt, the tool schemas, the whole history and every tool
+    result, all sent again on every call.
+  - **Why it matters**: Cost and waiting time grow with the tokens sent, a request over the
+    limit is refused outright, and the model keeps nothing between calls. Explain why a
+    ten-step run costs far more than ten times its first request.
+  - **How Keep does it**: Keep does not count tokens yet, and the page must say so plainly.
+    `run_agent` in `../../kernel/crates/keep-kernel/src/agent.rs` passes the whole
+    transcript to the model on every turn and limits a run only by `max_steps`. Token
+    budgets and context paging belong to epics E-0005 (context and memory manager) and
+    E-0006 (scheduler and budgets); `keep boot-check` lists context paging as pending.
+  - **Try it**: one exercise the reader can do. In the Yard
+    (https://themillionmerge.com/yard/), finish Level 1 and open the Tokens tab. Double the
+    length of your system message, run again, and work out from the two counts roughly how
+    many characters make one token.
+
+  Rules: write from understanding, not from marketing pages. No prices, model names or
+  benchmark numbers. Keep it under two screens, in plain words, and define each term on
+  first use. Links into this repository are relative and must resolve from `docs/concepts/`;
+  link only to files that exist. If the code and this parcel disagree, the code is right:
+  say so in the pull request.
+
+  What this practises: measuring what a request really contains instead of assuming, the
+  habit behind every later decision about context.

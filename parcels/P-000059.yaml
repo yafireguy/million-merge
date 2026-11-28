@@ -1,0 +1,52 @@
+id: P-000059
+title: "Write the concept page on code execution as a tool"
+epic: E-0018
+ring: 3
+class: scribe
+act: 2
+size: M
+state: open
+builder: null
+touches:
+  - docs/concepts/code-execution.md
+context:
+  - docs/architecture.md
+  - kernel/crates/keep-kernel/src/syscall.rs
+  - kernel/crates/keep-kernel/src/driver.rs
+accept:
+  - node tools/check-doc.mjs docs/concepts/code-execution.md --min-words 350 --sections What,Why,How,Try
+spec: |
+  Write `docs/concepts/code-execution.md`: what it means to give an agent a shell or an
+  interpreter, and what that costs.
+
+  The page has a level-1 title and exactly these four level-2 headings, in this order:
+  `## What it is`, `## Why it matters`, `## How Keep does it`, `## Try it`.
+
+  What each section must cover:
+  - **What it is**: A code execution tool lets the model write a command or a program and
+    run it, instead of having one narrow tool per job. Define sandbox: an isolated
+    environment that limits the files, network and time the code can use.
+  - **Why it matters**: It is the most useful tool and the hardest to control. It lets an
+    agent compute, run tests and combine programs. But a command string cannot be checked
+    reliably (`ls && rm -rf *` starts with `ls`), so safety has to come from where the code
+    runs, not from reading the command.
+  - **How Keep does it**: `Syscall::ProcSpawn` in
+    `../../kernel/crates/keep-kernel/src/syscall.rs` takes a program and a list of
+    arguments, never a shell string, and `Capability::ProcSpawn` grants exactly one program.
+    Nothing executes it yet: `../../kernel/crates/keep-kernel/src/driver.rs` explains that
+    there is deliberately no process driver until sandboxing exists, so a permitted
+    `proc.spawn` ends in `SyscallError::NoDriver`. Process drivers are epic E-0011 and
+    sandbox profiles are epic E-0013. Say so plainly.
+  - **Try it**: one exercise the reader can do. In the Yard
+    (https://themillionmerge.com/yard/), finish Level 4. Then work out what your
+    `checkPermission` returns for `ls && rm -rf *`, explain why, and say what a check would
+    need to know to get it right.
+
+  Rules: write from understanding, not from marketing pages. No prices, model names or
+  benchmark numbers. Keep it under two screens, in plain words, and define each term on
+  first use. Links into this repository are relative and must resolve from `docs/concepts/`;
+  link only to files that exist. If the code and this parcel disagree, the code is right:
+  say so in the pull request.
+
+  What this practises: judging a tool by the worst thing it can do, not by the task you had
+  in mind when you added it.

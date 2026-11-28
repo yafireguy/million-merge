@@ -1,0 +1,36 @@
+id: P-000095
+title: "Translate How to play into Italian"
+epic: E-0019
+ring: 3
+class: scribe
+act: 3
+size: M
+state: open
+builder: null
+touches:
+  - docs/i18n/it/playing.md
+context:
+  - docs/playing.md
+accept:
+  - node tools/check-doc.mjs docs/i18n/it/playing.md --mirrors docs/playing.md
+spec: |
+  Translate `docs/playing.md` into Italian as `docs/i18n/it/playing.md`.
+
+  You must read and write Italian fluently. A machine translation you cannot check yourself
+  is not acceptable, and the reviewers of this parcel must read Italian too. Using an agent
+  to draft is fine; you are the one who decides whether each sentence is right.
+
+  Rules:
+  - Keep the same headings, in the same order and at the same levels.
+  - Keep every code block exactly as it is. Commands, file names, parcel ids and YAML field
+    names (`state`, `builder`, `touches`, `context`, `accept`) are never translated.
+  - Keep every table, with the same number of rows.
+  - Project terms stay in English the first time, followed by your translation in brackets:
+    parcel, brick, the Gate, ring, the Yard. After that use whichever reads naturally,
+    consistently.
+  - Relative links must still work from the new location. `../SECURITY.md` in the source
+    becomes `../../../SECURITY.md` here.
+  - Translate meaning, not words. Plain, friendly, direct. No added marketing.
+
+  What this practises: giving an agent a bounded task with a mechanical check, then doing
+  the part the check cannot do, which is judging quality.

@@ -1,0 +1,51 @@
+id: P-000065
+title: "Write the concept page on verification loops"
+epic: E-0018
+ring: 3
+class: scribe
+act: 3
+size: M
+state: open
+builder: null
+touches:
+  - docs/concepts/verification-loops.md
+context:
+  - docs/architecture.md
+  - docs/playing.md
+  - site/yard/engine/levels/09-reflection.js
+accept:
+  - node tools/check-doc.mjs docs/concepts/verification-loops.md --min-words 350 --sections What,Why,How,Try
+spec: |
+  Write `docs/concepts/verification-loops.md`: why an agent needs a way to check its own
+  work, and why tests are the best one: they are the agent's eyes.
+
+  The page has a level-1 title and exactly these four level-2 headings, in this order:
+  `## What it is`, `## Why it matters`, `## How Keep does it`, `## Try it`.
+
+  What each section must cover:
+  - **What it is**: A verification loop gives the agent something real to run (tests, a
+    compiler, a linter, a parcel's `accept` command) and lets it read the result. Without
+    one, an agent can only predict that its code works. With one, it can see.
+  - **Why it matters**: 'Done' from a model is a guess until something has run. Fast,
+    specific failure output is the best feedback an agent gets. The hazard: an agent that
+    may edit the check will sometimes make it pass by weakening it, so the checks need
+    protecting.
+  - **How Keep does it**: In the game, every parcel carries `accept` commands, the Gate runs
+    them with the full suite, and the scope check stops a pull request from changing tests
+    outside its `touches`: see step 5 and rule 4 of `../playing.md`, and the hard rules in
+    `../../AGENTS.md`. `keep boot-check`, in
+    `../../kernel/crates/keep-cli/src/boot_check.rs`, is the same idea applied to Keep
+    itself.
+  - **Try it**: one exercise the reader can do. In the Yard
+    (https://themillionmerge.com/yard/), Level 9: read the model's first draft in the
+    Transcript and decide, by reading alone, whether it is correct. Then let the tests run
+    and compare what they found with what you predicted.
+
+  Rules: write from understanding, not from marketing pages. No prices, model names or
+  benchmark numbers. Keep it under two screens, in plain words, and define each term on
+  first use. Links into this repository are relative and must resolve from `docs/concepts/`;
+  link only to files that exist. If the code and this parcel disagree, the code is right:
+  say so in the pull request.
+
+  What this practises: refusing to accept 'it should work' from an agent, or from yourself,
+  when something can be run.
