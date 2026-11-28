@@ -1,0 +1,62 @@
+id: P-000185
+title: "Yard level 18: Pay once for the prefix"
+epic: E-0020
+ring: 3
+class: builder
+act: 4
+size: M
+state: open
+builder: null
+touches:
+  - site/yard/engine/levels/18-cache.js
+  - site/yard/engine/levels/index.js
+  - tools/yard/solutions/18.js
+context:
+  - tools/yard/README.md
+  - site/yard/engine/levels/02-loop.js
+  - site/yard/engine/levels/shared.js
+  - site/yard/engine/harness.js
+  - tools/yard/solutions/02.js
+accept:
+  - node --test tools/yard/
+spec: |
+  Add Level 18. The player learns how prompt caching works and why the order of a request
+  matters.
+
+  Model providers charge less for the start of a request when it is, byte for byte, the
+  start of the request before it. The level measures this itself. For each request after
+  the first it compares the messages and tools with the previous request and counts the
+  tokens of unchanged prefix. Report both numbers for every request, cached and new, in
+  the detail text of the first check. The Tokens tab draws only the size of each request,
+  and its code is outside this parcel.
+
+  The session is six questions about one long project file. The starter's `buildRequest({
+  turn, rules, tools, project, history, question })` puts the line "Request 3 of 6" at the
+  top of the system message, the project file after it, and the tools in the order they
+  arrive, which the level changes every turn from a fixed list of orders. Almost nothing
+  is ever cached. The player reorders the request: fixed rules first, then the tools in a
+  stable order, then the project file, then the history, with the turn counter and the new
+  question last.
+
+  Checks: from the second request on, at least 80% of each request's tokens are an
+  unchanged prefix; the system message is identical in all six requests; the tools are in
+  the same order every time; all six answers are still right, including the one that needs
+  the turn counter, so nothing was deleted to win; the history is still sent.
+
+  The debrief: a cache matches prefixes, so one changed byte near the top makes everything
+  after it new. Link to `agent.rs`: Keep's transcript only ever grows at the end, and that
+  is what makes it cacheable. In the module, `act` is `ACTS[3]`.
+
+  Rules for every Yard level:
+
+  - One module, `site/yard/engine/levels/18-cache.js`, shaped like the existing levels,
+    registered in `levels/index.js`. Keep it under 220 lines so the parcel stays size M.
+  - A reference solution in `tools/yard/solutions/18.js`, written the way a player
+    would write it in the editor.
+  - The model is a scripted policy function: the same code must always produce the same
+    run. No network, no randomness, no clock.
+  - The starter code is valid JavaScript with `TODO` marks, and fails at least one check.
+  - Every failed check tells the player what happened in their run, in plain words. It
+    never says only "wrong".
+  - Play it in the browser before you open the pull request: `site/` served by any
+    static file server.

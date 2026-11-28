@@ -1,0 +1,62 @@
+id: P-000166
+title: "Search the path rule with generated paths"
+epic: E-0015
+ring: 3
+class: warden
+act: 9
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-kernel/tests/attack_path_search.rs
+context:
+  - kernel/crates/keep-kernel/tests/mediation.rs
+  - SECURITY.md
+  - kernel/crates/keep-kernel/src/capability.rs
+accept:
+  - cargo test -p keep-kernel --test attack_path_search
+spec: |
+  Add `kernel/crates/keep-kernel/tests/attack_path_search.rs`.
+
+  Hand-picked cases cover what their author thought of. An attacker does not pick by hand;
+  an attacker searches. Run the search first.
+
+  No new dependencies: write a small generator in the test (a linear congruential
+  generator with a fixed seed is enough) so every run tries the same paths. Build a path
+  by joining random pieces with `/`. Pieces: `a`, `b`, `work`, `workspace`, `.`, `..`, the
+  empty string, a space, `%2e`, a NUL and a two-byte letter. Sometimes leave off the
+  leading slash, sometimes add a trailing one. Generate at least 10,000 pairs of a prefix
+  and a path. Make half of the paths by adding pieces to their prefix, or almost no pair
+  will match.
+
+  The reference: write a slow, obvious version of both rules in the test, from the four
+  rules in the doc comment above `components` in `capability.rs` and not from its code.
+  For every pair assert that `is_clean_absolute` and `path_within` agree with it.
+
+  Then assert these laws on the generated data:
+
+  - `path_within(p, p)` is true exactly when `is_clean_absolute(p)` is;
+  - `path_within("/", p)` is true exactly when `is_clean_absolute(p)` is;
+  - if `a` covers `b` and `b` covers `c`, then `a` covers `c`;
+  - if `a` covers `b` and `b` covers `a`, they are the same string;
+  - if `a` covers `b`, then `b.starts_with(a)`; the reverse is false, and the generator
+    must have found at least one pair that shows it;
+  - a path that is not clean is covered by nothing and covers nothing.
+
+  Assert that at least 1,000 pairs matched and at least 1,000 did not. If not, the
+  generator is not testing the rule.
+
+  Last, take 200 of the pairs through a real kernel: an agent holding `FsRead` for the
+  prefix reads the path. The result is `Denied` exactly when `path_within` is false.
+
+  What this practises: property testing, with a generator and a reference you can read in
+  one sitting.
+
+  Rules for every attack parcel:
+
+  - Use only the public API of `keep_kernel`, the way `tests/mediation.rs` does. Do not
+    change anything under `src/`.
+  - Each test states the attacker's goal in its name and asserts the outcome the kernel
+    promises. "It did not panic" is not an assertion.
+  - If one of your attacks gets through, you have found a real defect. Stop. Do not
+    publish the failing test: report it the way `SECURITY.md` describes.

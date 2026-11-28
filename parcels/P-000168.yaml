@@ -1,0 +1,59 @@
+id: P-000168
+title: "Check that a refused call never reaches a driver"
+epic: E-0015
+ring: 3
+class: warden
+act: 9
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-kernel/tests/attack_driver_reach.rs
+context:
+  - kernel/crates/keep-kernel/tests/mediation.rs
+  - SECURITY.md
+  - kernel/crates/keep-kernel/src/kernel.rs
+  - kernel/crates/keep-kernel/src/driver.rs
+accept:
+  - cargo test -p keep-kernel --test attack_driver_reach
+spec: |
+  Add `kernel/crates/keep-kernel/tests/attack_driver_reach.rs`.
+
+  The driver is where something really happens. An agent wants a refused call to have an
+  effect anyway, or wants its call to reach a different driver from the one the operator
+  meant.
+
+  Write a spy `Driver` that says it handles every call. It records each question put to
+  `handles` and each call given to `execute` in a list shared with the test, and returns a
+  fixed output of the matching kind.
+
+  Assert:
+
+  - For a call refused by a missing capability, by a path that is not clean, by a hook's
+    veto, by a policy's `Deny`, by an `Ask` that was refused, and for a call made with
+    another kernel's token: `execute` did not run, and `handles` was not asked either. A
+    driver cannot even observe a refused call.
+  - For an allowed write: `execute` ran exactly once, with a call equal to the agent's
+    (`==`, data included).
+  - Two spies that both handle everything: the one registered first gets every call and
+    the other gets none. Register them the other way round and it flips.
+  - A first driver that handles only paths under `/work/special`, with a `MemFs`
+    registered after it: each call goes to the right one. The outside `MemFs` handle shows
+    that the special writes never reached it.
+  - A driver that takes its copy of the call apart (it empties the data and changes the
+    path before it answers): the audit `summary` and the call the post-hooks see still
+    describe what the agent asked for.
+  - A driver that handles a call and returns an error: the caller gets that error, the
+    entry is `Failed`, and no later driver is tried.
+
+  What this practises: checking the order of the gate, so that the effect comes strictly
+  after the decision.
+
+  Rules for every attack parcel:
+
+  - Use only the public API of `keep_kernel`, the way `tests/mediation.rs` does. Do not
+    change anything under `src/`.
+  - Each test states the attacker's goal in its name and asserts the outcome the kernel
+    promises. "It did not panic" is not an assertion.
+  - If one of your attacks gets through, you have found a real defect. Stop. Do not
+    publish the failing test: report it the way `SECURITY.md` describes.

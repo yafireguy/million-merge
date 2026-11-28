@@ -1,0 +1,48 @@
+id: P-000173
+title: "Example: a dry-run mode built from one hook"
+epic: E-0017
+ring: 3
+class: builder
+act: 5
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-kernel/examples/dry_run_hook.rs
+context:
+  - docs/architecture.md
+  - kernel/crates/keep-kernel/src/lib.rs
+  - kernel/crates/keep-kernel/src/hooks.rs
+accept:
+  - cargo run -q -p keep-kernel --example dry_run_hook
+spec: |
+  Add `kernel/crates/keep-kernel/examples/dry_run_hook.rs`.
+
+  "Show me what you would do" is one hook. Write a `Hook` whose `pre_syscall` vetoes every
+  `FsWrite` with the reason `dry run` and records the path and the number of bytes that
+  would have been written. Keep the record in an `Rc<RefCell<Vec<_>>>` so `main` can read
+  it after the hook has moved into the kernel.
+
+  Run the same `ScriptedModel` script twice on two fresh kernels, each with its own seeded
+  `MemFs`: first with the hook, then without. The script reads two files and writes three.
+  After the dry run, print the plan from the hook's record. After the real run, print what
+  changed.
+
+  Assert that the dry run left its `MemFs` exactly as seeded (`paths()` and contents),
+  that the reads still worked, that the plan lists the paths the real run then wrote, in
+  the same order, and that the dry run's audit log shows the three writes as denied with a
+  reason that starts with `vetoed by hook`.
+
+  Say one more thing in the `//!` comment: a real model that is told "denied" may do
+  something else next, so a dry run is a preview, not a promise.
+
+  What this practises: using a veto as a feature, and knowing the limit of a preview.
+
+  Rules for every example:
+
+  - One file, public API only, no new dependencies. It must pass
+    `cargo clippy --workspace --all-targets -- -D warnings`.
+  - Start with a `//!` comment that says in plain words what the reader will learn and
+    how to run it.
+  - `main` ends with assertions about what happened, so the example fails loudly if the
+    kernel's behaviour ever changes.

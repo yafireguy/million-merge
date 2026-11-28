@@ -1,0 +1,59 @@
+id: P-000184
+title: "Yard level 17: Find the right page"
+epic: E-0020
+ring: 3
+class: builder
+act: 4
+size: M
+state: open
+builder: null
+touches:
+  - site/yard/engine/levels/17-retrieval.js
+  - site/yard/engine/levels/index.js
+  - tools/yard/solutions/17.js
+context:
+  - tools/yard/README.md
+  - site/yard/engine/levels/02-loop.js
+  - site/yard/engine/levels/shared.js
+  - site/yard/engine/harness.js
+  - tools/yard/solutions/02.js
+accept:
+  - node --test tools/yard/
+spec: |
+  Add Level 17. The player learns retrieval: choosing what goes into the context before
+  the model sees anything.
+
+  A handbook of 12 files holds the answer to a question, spread over two of them. All 12
+  do not fit in one request: it overflows, the way Level 6 taught. There is no tool loop
+  here. The scripted model answers from the passages in the request, and says it does not
+  know when they are missing.
+
+  The player writes `rank(question, files)`, which returns the paths of the three most
+  relevant files, and `buildRequest(question, files)`, which puts those three into the
+  prompt, each under its path. The obvious ranking counts shared words. One decoy file
+  repeats the question's common words ("the", "how", "do", "I") many times, and the
+  obvious ranking picks it. The player has to drop stop words and count each distinct word
+  once, or weigh a match in a heading above a match in the body.
+
+  Checks: the request fits the context limit; both files that hold the answer are in it;
+  the decoy is not; the answer is right; a second question, whose answer sits in two other
+  files, also works, so the paths were ranked and not typed in; every passage in the
+  request is labelled with its path.
+
+  The debrief: retrieval is a ranking problem before it is a model problem, and the model
+  cannot know what the ranking left out. Link to epic E-0005,
+  `epics/E-0005-context-and-memory-manager.yaml`. In the module, `act` is `ACTS[3]`.
+
+  Rules for every Yard level:
+
+  - One module, `site/yard/engine/levels/17-retrieval.js`, shaped like the existing levels,
+    registered in `levels/index.js`. Keep it under 220 lines so the parcel stays size M.
+  - A reference solution in `tools/yard/solutions/17.js`, written the way a player
+    would write it in the editor.
+  - The model is a scripted policy function: the same code must always produce the same
+    run. No network, no randomness, no clock.
+  - The starter code is valid JavaScript with `TODO` marks, and fails at least one check.
+  - Every failed check tells the player what happened in their run, in plain words. It
+    never says only "wrong".
+  - Play it in the browser before you open the pull request: `site/` served by any
+    static file server.

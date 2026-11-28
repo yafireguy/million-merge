@@ -1,0 +1,60 @@
+id: P-000160
+title: "Attack the digest parser"
+epic: E-0015
+ring: 3
+class: warden
+act: 9
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-kernel/tests/attack_digest_hex.rs
+context:
+  - kernel/crates/keep-kernel/tests/mediation.rs
+  - SECURITY.md
+  - kernel/crates/keep-kernel/src/audit.rs
+accept:
+  - cargo test -p keep-kernel --test attack_digest_hex
+spec: |
+  Add `kernel/crates/keep-kernel/tests/attack_digest_hex.rs`.
+
+  A digest is the one value an auditor compares, often by eye or as text. The attacker
+  wants something that is not a digest to be accepted as one, or two different strings to
+  pass for the same digest unnoticed.
+
+  There is no public way to build a `Digest` from bytes, so every case goes through
+  `Digest::from_hex`. Make test strings with a few lines of arithmetic and a fixed seed,
+  not with a new dependency.
+
+  Cover at least:
+
+  - 2,000 generated lower-case strings of 64 hex digits: each parses, and `to_hex()` gives
+    back the same string.
+  - The same strings in upper case and in mixed case parse to an equal `Digest`, and
+    `to_hex()` and `{}` formatting are always lower case. Say in a comment what follows:
+    compare parsed digests, never their text.
+  - Strings of the letter `a` in every length from 0 to 200 except 64 are refused.
+  - One bad character at each of the 64 positions, for each of `g`, `G`, a space, `+`,
+    `-`, `_`, `x`, a newline, a NUL, `/`, `:`, `@` and a backtick: refused. The `+` case
+    matters: a parser built on `from_str_radix` would accept `+f` as a byte.
+  - Strings that are 64 bytes or 64 characters but not 64 hex digits: 32 two-byte letters,
+    64 full-width digits (U+FF10 and up), `0x` followed by 62 digits, 62 digits with a
+    space at each end. All refused.
+  - Change one digit at each position of a valid string: the result differs from the
+    original, and `as_bytes()` differs in exactly one byte.
+  - `Digest::GENESIS` is 64 zeros in hex, equals the head of `AuditLog::new()`, and is not
+    the `hash` of any entry in a log of 100 entries.
+  - Through the importer: an exported line whose `hash` has a space added at the end, or a
+    `+` in place of its first digit, makes `from_json_lines` return an error.
+
+  What this practises: attacking a small parser completely, because a small parser can be
+  covered completely.
+
+  Rules for every attack parcel:
+
+  - Use only the public API of `keep_kernel`, the way `tests/mediation.rs` does. Do not
+    change anything under `src/`.
+  - Each test states the attacker's goal in its name and asserts the outcome the kernel
+    promises. "It did not panic" is not an assertion.
+  - If one of your attacks gets through, you have found a real defect. Stop. Do not
+    publish the failing test: report it the way `SECURITY.md` describes.

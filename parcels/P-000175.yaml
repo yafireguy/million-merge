@@ -1,0 +1,46 @@
+id: P-000175
+title: "Example: watch the context grow"
+epic: E-0017
+ring: 3
+class: builder
+act: 3
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-kernel/examples/context_growth_meter.rs
+context:
+  - docs/architecture.md
+  - kernel/crates/keep-kernel/src/lib.rs
+  - kernel/crates/keep-kernel/src/agent.rs
+accept:
+  - cargo run -q -p keep-kernel --example context_growth_meter
+spec: |
+  Add `kernel/crates/keep-kernel/examples/context_growth_meter.rs`.
+
+  Every request to a model carries the whole conversation so far. Make that visible. Write
+  `Metered<M: Model>`, a `Model` that wraps another one. On each call to `next` it records
+  the number of messages in the transcript, the total number of characters, and the role
+  and size of the largest message, and then hands the turn to the model inside.
+
+  Seed three files of 100, 2,000 and 20,000 characters. Wrap a `ScriptedModel` that reads
+  them in that order and then answers. After the run, print a table with one row per step:
+  step, messages, characters, largest message.
+
+  Assert that on step `n` the model was shown `1 + 2 * (n - 1)` messages, that the
+  character total never goes down, that it rose by at least the file's length after each
+  read, and that the largest message of the last step is a `Tool` message. End by printing
+  one sentence that says what the table shows: each later request pays again for every
+  earlier tool result.
+
+  What this practises: measuring the context from the harness side, before deciding how to
+  manage it.
+
+  Rules for every example:
+
+  - One file, public API only, no new dependencies. It must pass
+    `cargo clippy --workspace --all-targets -- -D warnings`.
+  - Start with a `//!` comment that says in plain words what the reader will learn and
+    how to run it.
+  - `main` ends with assertions about what happened, so the example fails loudly if the
+    kernel's behaviour ever changes.

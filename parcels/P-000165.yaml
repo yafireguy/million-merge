@@ -1,0 +1,66 @@
+id: P-000165
+title: "Find out what the audit head does and does not commit to"
+epic: E-0015
+ring: 3
+class: warden
+act: 9
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-kernel/tests/attack_audit_determinism.rs
+context:
+  - kernel/crates/keep-kernel/tests/mediation.rs
+  - SECURITY.md
+  - kernel/crates/keep-kernel/src/audit.rs
+  - kernel/crates/keep-kernel/src/kernel.rs
+accept:
+  - cargo test -p keep-kernel --test attack_audit_determinism
+spec: |
+  Add `kernel/crates/keep-kernel/tests/attack_audit_determinism.rs`.
+
+  An operator swears two runs were the same, or swaps one history for another and hopes
+  the head hash still matches. To judge either claim you must know exactly what the head
+  covers.
+
+  Write a helper that builds a fresh kernel with a `MemFs` and a `FixedClock`, spawns its
+  agents, makes about twelve fixed calls with mixed outcomes and returns a clone of the
+  audit log. Give it parameters for the things you will vary.
+
+  Same history, same head:
+
+  - Two runs with the same parameters give equal logs, equal heads and exports that are
+    byte for byte the same, although they came from two different `Kernel` values.
+  - The same holds for four runs made on four threads.
+
+  The head changes when the history changes. One test each:
+
+  - one character of one path is different
+  - two neighbouring calls are swapped
+  - an extra agent is spawned first, which shifts every id
+  - a grant is added, so one denied call is allowed
+  - one write is a byte longer
+
+  The head does not change when only something outside the log changes. One test each, and
+  for each a one-line comment saying what an investigator holding only the log could not
+  tell:
+
+  - the agents have other names
+  - a file that is read has other contents
+  - a write has other bytes of the same length
+  - the clock returns another time
+  - a spawn has other arguments, the same number of them
+  - a URL differs after the host
+  - a hook that only watches is installed
+
+  What this practises: reading a hash chain as a list of promises, and noticing the ones
+  it does not make.
+
+  Rules for every attack parcel:
+
+  - Use only the public API of `keep_kernel`, the way `tests/mediation.rs` does. Do not
+    change anything under `src/`.
+  - Each test states the attacker's goal in its name and asserts the outcome the kernel
+    promises. "It did not panic" is not an assertion.
+  - If one of your attacks gets through, you have found a real defect. Stop. Do not
+    publish the failing test: report it the way `SECURITY.md` describes.

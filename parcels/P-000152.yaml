@@ -1,0 +1,64 @@
+id: P-000152
+title: "Pin down what a hook is shown when a call is refused"
+epic: E-0015
+ring: 3
+class: warden
+act: 9
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-kernel/tests/attack_hook_view.rs
+context:
+  - kernel/crates/keep-kernel/tests/mediation.rs
+  - SECURITY.md
+  - kernel/crates/keep-kernel/src/kernel.rs
+  - kernel/crates/keep-kernel/src/hooks.rs
+accept:
+  - cargo test -p keep-kernel --test attack_hook_view
+spec: |
+  Add `kernel/crates/keep-kernel/tests/attack_hook_view.rs`.
+
+  A hook is trusted code, but it is often somebody else's code: a logger, a meter, a
+  plug-in. If a refused read could still hand the file to a hook, the refusal would
+  protect nothing. This parcel pins down what a hook is shown, so nobody learns it later
+  from a leaked log.
+
+  Seed `/secrets/key.txt` and `/work/private.txt` with the fake secret
+  `sk-test-CANARY-0002`. The agent may read `/work` and write `/work/out`. Add a spy hook
+  last. It keeps a clone of every call and every result it is given. Write a helper that
+  searches those clones for the canary: in the bytes of `data` fields and in every reason
+  string. Do not search `{:?}` output; a `Vec<u8>` prints as numbers.
+
+  Refuse a read of a canary file in each way the kernel can refuse one:
+
+  - no capability covers it (`/secrets/key.txt`)
+  - the path is not clean (`/work/../secrets/key.txt`)
+  - an earlier hook vetoes it (`/work/private.txt`)
+  - the policy returns `Deny`
+  - the policy returns `Ask` and the default approver says no
+
+  For each, assert that the result the spy was given contains no canary and equals the
+  result the caller got.
+
+  Then assert the other side, with a comment for each saying why it is so:
+
+  - an allowed read of `/work/private.txt`: the spy's copy of the result contains the
+    canary. A post-hook sees what the agent sees.
+  - a write whose data carries the canary, once allowed and once denied: the spy's copy of
+    the call contains it both times. Hooks are handed the whole call, and `pre_syscall`
+    runs before any check.
+  - the audit entries for those same writes do not contain it, and neither does
+    `to_json_lines()` for the whole run.
+
+  What this practises: drawing the line between what is recorded, what is observed and
+  what is returned.
+
+  Rules for every attack parcel:
+
+  - Use only the public API of `keep_kernel`, the way `tests/mediation.rs` does. Do not
+    change anything under `src/`.
+  - Each test states the attacker's goal in its name and asserts the outcome the kernel
+    promises. "It did not panic" is not an assertion.
+  - If one of your attacks gets through, you have found a real defect. Stop. Do not
+    publish the failing test: report it the way `SECURITY.md` describes.

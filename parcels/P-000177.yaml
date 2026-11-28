@@ -1,0 +1,49 @@
+id: P-000177
+title: "Example: no overwriting a file you have not read"
+epic: E-0017
+ring: 3
+class: builder
+act: 5
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-kernel/examples/read_before_write_hook.rs
+context:
+  - docs/architecture.md
+  - kernel/crates/keep-kernel/src/lib.rs
+  - kernel/crates/keep-kernel/src/hooks.rs
+accept:
+  - cargo run -q -p keep-kernel --example read_before_write_hook
+spec: |
+  Add `kernel/crates/keep-kernel/examples/read_before_write_hook.rs`.
+
+  Coding harnesses refuse to overwrite a file the agent has not looked at in this session.
+  It stops a model from replacing work it never saw. Build that rule as a `Hook`.
+
+  The hook holds a clone of the `MemFs` so it can tell whether a path exists, and a
+  `RefCell<BTreeSet<(AgentId, String)>>` of paths each agent has read. In `post_syscall`
+  it adds a path when an `FsRead` succeeded. In `pre_syscall` it vetoes an `FsWrite` to a
+  path that exists and that this agent has not read, with a reason that tells the model
+  what to do: read the file first. A write to a new path is not its business.
+
+  Agents A and B may read and write `/work`. Agent C may write `/work` and read nothing.
+  Show these calls and print each outcome: A overwrites a file with no read (vetoed), A
+  reads it and overwrites it (allowed), A writes a new file (allowed), B overwrites the
+  file only A has read (vetoed), and C tries to read a file, is denied, and then tries to
+  overwrite it (vetoed: a read that failed does not count).
+
+  Assert each outcome, and assert through an outside `MemFs` handle that the vetoed
+  overwrites left the old contents in place.
+
+  What this practises: keeping state in a hook, and writing a veto reason that works as an
+  instruction.
+
+  Rules for every example:
+
+  - One file, public API only, no new dependencies. It must pass
+    `cargo clippy --workspace --all-targets -- -D warnings`.
+  - Start with a `//!` comment that says in plain words what the reader will learn and
+    how to run it.
+  - `main` ends with assertions about what happened, so the example fails loudly if the
+    kernel's behaviour ever changes.

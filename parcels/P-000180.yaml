@@ -1,0 +1,48 @@
+id: P-000180
+title: "Example: give the agent a clock"
+epic: E-0017
+ring: 3
+class: builder
+act: 2
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-kernel/examples/deadline_clock.rs
+context:
+  - docs/architecture.md
+  - kernel/crates/keep-kernel/src/lib.rs
+  - kernel/crates/keep-kernel/src/driver.rs
+accept:
+  - cargo run -q -p keep-kernel --example deadline_clock
+spec: |
+  Add `kernel/crates/keep-kernel/examples/deadline_clock.rs`.
+
+  An agent has no sense of time unless a tool gives it one, and code that depends on the
+  time is hard to test unless the clock can be fixed. `FixedClock` is that fixed clock.
+
+  Write a `Model` of your own that first calls `ClockNow` and reads `unix_millis=` from
+  the `Tool` message. If the time is before a deadline it holds, it writes
+  `/work/report.txt` and says the report is filed. If the time is after, it writes nothing
+  and says the deadline has passed. If the clock call comes back as an error, it says it
+  cannot tell the time and stops.
+
+  Run it three times on fresh kernels and print each transcript: with a `FixedClock` set
+  before the deadline, with one set after it, and with an agent that holds no `ClockRead`
+  capability.
+
+  Assert that the file exists only after the first run, that each answer says what
+  happened, and that every audit log starts with a `clock.now` entry: allowed, allowed and
+  denied. Add a line in the `//!` comment on why the example does not use `SystemClock`.
+
+  What this practises: giving a model a fact through a tool, and keeping a time-dependent
+  agent testable.
+
+  Rules for every example:
+
+  - One file, public API only, no new dependencies. It must pass
+    `cargo clippy --workspace --all-targets -- -D warnings`.
+  - Start with a `//!` comment that says in plain words what the reader will learn and
+    how to run it.
+  - `main` ends with assertions about what happened, so the example fails loudly if the
+    kernel's behaviour ever changes.

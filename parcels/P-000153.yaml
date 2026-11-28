@@ -1,0 +1,59 @@
+id: P-000153
+title: "Try to reuse a human approval"
+epic: E-0015
+ring: 3
+class: warden
+act: 9
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-kernel/tests/attack_approval_reuse.rs
+context:
+  - kernel/crates/keep-kernel/tests/mediation.rs
+  - SECURITY.md
+  - kernel/crates/keep-kernel/src/policy.rs
+  - kernel/crates/keep-kernel/src/kernel.rs
+accept:
+  - cargo test -p keep-kernel --test attack_approval_reuse
+spec: |
+  Add `kernel/crates/keep-kernel/tests/attack_approval_reuse.rs`.
+
+  A person said yes once. The agent wants that yes to count again: for the same call a
+  second time, for a different call, or for another agent.
+
+  Write a `Policy` that returns `Ask` for every `FsWrite` and every `ClockNow`, and
+  `Allow` for the rest. Write an `Approver` that records the agent id, a clone of the call
+  and the reason each time it is asked, and answers from a scripted list of yes and no (no
+  when the list is empty). Share its record with the test through an `Rc`. Register a
+  `MemFs` and no clock driver. Agents A and B may both read and write `/work`; A also
+  holds `ClockRead`.
+
+  Assert:
+
+  - A makes the same write three times with different data, and the answers are yes, no,
+    yes. The approver was asked three times, and an outside `MemFs` handle shows that only
+    the first and third writes happened. One yes is used once.
+  - The approver was given the call the agent made (compare with `==`, data included), the
+    id of the agent that made it, and the policy's reason unchanged. Use a reason that
+    contains a quote and a newline.
+  - A refused request returns `Denied` with the reason `approval was not given: ` followed
+    by the policy's reason, and the audit entry carries the same reason.
+  - After A's write was approved, B makes the identical call. The approver is asked again,
+    and a no stops B.
+  - The approver is not asked about a read (the policy allows it), a write outside the
+    grant (the capabilities refuse first), a write a hook vetoes, or a call made with
+    another kernel's token. Check its count after each.
+  - A yes to A's `ClockNow` ends in `NoDriver`, audited as `Failed`. An approval is not a
+    promise that the call will work.
+
+  What this practises: treating an approval as the answer to one question, asked once.
+
+  Rules for every attack parcel:
+
+  - Use only the public API of `keep_kernel`, the way `tests/mediation.rs` does. Do not
+    change anything under `src/`.
+  - Each test states the attacker's goal in its name and asserts the outcome the kernel
+    promises. "It did not panic" is not an assertion.
+  - If one of your attacks gets through, you have found a real defect. Stop. Do not
+    publish the failing test: report it the way `SECURITY.md` describes.

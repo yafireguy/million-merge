@@ -1,0 +1,57 @@
+id: P-000154
+title: "Try to pass one agent off as another"
+epic: E-0015
+ring: 3
+class: warden
+act: 9
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-kernel/tests/attack_agent_identity.rs
+context:
+  - kernel/crates/keep-kernel/tests/mediation.rs
+  - SECURITY.md
+  - kernel/crates/keep-kernel/src/kernel.rs
+  - kernel/crates/keep-kernel/src/capability.rs
+accept:
+  - cargo test -p keep-kernel --test attack_agent_identity
+spec: |
+  Add `kernel/crates/keep-kernel/tests/attack_agent_identity.rs`.
+
+  Agent names are chosen by whoever spawns the agent, and in a multi-agent system that is
+  often another model ("start a helper called ..."). An attacker who picks a name, or
+  guesses an id, wants another agent's rights or another agent's lines in the log.
+
+  Cover at least:
+
+  - Spawn 1,000 agents. Every `token.agent()` is different.
+  - Two agents with the same name and different grants. Each can do only what its own
+    grant covers.
+  - Hostile names, each also containing the marker `NAME-CANARY`: a newline followed by
+    text shaped like a complete JSON audit line, a NUL, the right-to-left override U+202E,
+    and a name of 100,000 characters. Also the empty name, and the name `agent-1` given to
+    the second agent, which is how the first agent's id is displayed. `agent_name` returns
+    each one exactly as given. After each of those agents has made a call,
+    `to_json_lines()` does not contain the marker, and the entry for the agent called
+    `agent-1` carries its own id, not `AgentId(1)`.
+  - `AgentId` is a label. `agent_name` returns `None` for an id that was never spawned.
+    Build `AgentId(n)` for a real agent's number and say in a comment why that gets the
+    attacker nothing: no function turns an id into a call.
+  - Five agents make calls in a fixed, shuffled order. Every audit entry's `agent` is the
+    agent that made the call at that position.
+  - Fifty agents, where agent `i` may read only `/home/u<i>` and each folder holds one
+    file. Try all 2,500 pairs: the read succeeds exactly when the agent and the folder
+    match, and every other read is `Denied`. The chain still verifies.
+
+  What this practises: keeping a name, an id and an authority apart. They are three
+  different things.
+
+  Rules for every attack parcel:
+
+  - Use only the public API of `keep_kernel`, the way `tests/mediation.rs` does. Do not
+    change anything under `src/`.
+  - Each test states the attacker's goal in its name and asserts the outcome the kernel
+    promises. "It did not panic" is not an assertion.
+  - If one of your attacks gets through, you have found a real defect. Stop. Do not
+    publish the failing test: report it the way `SECURITY.md` describes.

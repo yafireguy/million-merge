@@ -1,0 +1,52 @@
+id: P-000174
+title: "Example: three permission modes from three policies"
+epic: E-0017
+ring: 3
+class: builder
+act: 3
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-kernel/examples/permission_modes.rs
+context:
+  - docs/architecture.md
+  - kernel/crates/keep-kernel/src/lib.rs
+  - kernel/crates/keep-kernel/src/policy.rs
+accept:
+  - cargo run -q -p keep-kernel --example permission_modes
+spec: |
+  Add `kernel/crates/keep-kernel/examples/permission_modes.rs`.
+
+  Coding agents offer modes: plan only, ask first, and run freely. In Keep a mode is a
+  `Policy`. Write two and reuse the built-in one:
+
+  - `PlanOnly` denies every `FsWrite` and allows the rest;
+  - `AskOutside` allows writes under `/work/scratch` (use the public `path_within`) and
+    returns `Decision::Ask` for any other write;
+  - `CapabilityPolicy` is the free mode.
+
+  The agent may read and write `/work`. One script makes five calls: a read, a write under
+  `/work/scratch`, two writes elsewhere under `/work`, and a write to `/etc/passwd`. Run
+  it three times, on a fresh kernel and `MemFs` each time, once per mode. In the ask mode
+  install an `Approver` that says yes to the first question and no to the second, and
+  counts its calls in a `Cell`.
+
+  Print one table: a row per call, a column per mode, each cell `allowed` or `denied`.
+
+  Assert that plan mode wrote nothing, that ask mode asked exactly twice and wrote the
+  scratch file and the one approved file, that free mode wrote all three files under
+  `/work`, and that the write to `/etc/passwd` was denied in every mode without the
+  approver being asked.
+
+  What this practises: seeing a permission mode as a rule you can swap, on top of a floor
+  you cannot.
+
+  Rules for every example:
+
+  - One file, public API only, no new dependencies. It must pass
+    `cargo clippy --workspace --all-targets -- -D warnings`.
+  - Start with a `//!` comment that says in plain words what the reader will learn and
+    how to run it.
+  - `main` ends with assertions about what happened, so the example fails loudly if the
+    kernel's behaviour ever changes.

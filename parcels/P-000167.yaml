@@ -1,0 +1,65 @@
+id: P-000167
+title: "Attack the audit log through plug-in messages"
+epic: E-0015
+ring: 3
+class: warden
+act: 9
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-kernel/tests/attack_plugin_messages.rs
+context:
+  - kernel/crates/keep-kernel/tests/mediation.rs
+  - SECURITY.md
+  - kernel/crates/keep-kernel/src/kernel.rs
+  - kernel/crates/keep-kernel/src/audit.rs
+accept:
+  - cargo test -p keep-kernel --test attack_plugin_messages
+spec: |
+  Add `kernel/crates/keep-kernel/tests/attack_plugin_messages.rs`.
+
+  P-000039 attacks the log with strings the agent names directly. Three more strings reach
+  the log from code the operator installed: a hook's veto reason, a policy's `Deny` or
+  `Ask` reason, and a driver's name and error. Plug-ins build these from the call
+  ("refused: `<path>` is off limits"), so the agent reaches them at one remove.
+
+  Write a hook, a policy and a driver that each copy the call's path into their message.
+  Give each its own trigger, such as a folder name, so you choose which one answers. Then
+  send paths that carry:
+
+  - a newline followed by text shaped like a complete JSON audit line
+  - quotes, backslashes, a carriage return and the right-to-left override U+202E
+  - a NUL (the path is then not clean: the hook still sees it, the policy and the driver
+    never do; assert that too)
+  - 2,000 characters
+
+  After each batch assert:
+
+  1. the number of entries equals the number of calls made;
+  2. `kernel.audit().verify()` is `Ok`;
+  3. `to_json_lines()` has exactly one line per entry, and `from_json_lines()` on that
+     text gives back an equal log;
+  4. no exported line contains a raw control character.
+
+  For the messages shorter than 400 characters also assert the reason stored in the entry:
+  it starts with `vetoed by hook` and ends with the hook's text; it is the policy's `Deny`
+  text exactly; it is `approval was not given: ` followed by the `Ask` text; it is
+  `driver <name> failed: <error>` for a driver named with a newline in its name. Do not
+  pin the stored length of the 2,000 character message: P-000005 plans to shorten long
+  reasons.
+
+  End with a comment for the next reader: the reason inside a `SyscallError` is the raw
+  text, and only the JSON export escapes it. Code that prints a reason to a terminal has
+  to escape it too.
+
+  What this practises: following attacker-controlled text through code you trust.
+
+  Rules for every attack parcel:
+
+  - Use only the public API of `keep_kernel`, the way `tests/mediation.rs` does. Do not
+    change anything under `src/`.
+  - Each test states the attacker's goal in its name and asserts the outcome the kernel
+    promises. "It did not panic" is not an assertion.
+  - If one of your attacks gets through, you have found a real defect. Stop. Do not
+    publish the failing test: report it the way `SECURITY.md` describes.

@@ -1,0 +1,60 @@
+id: P-000186
+title: "Yard level 19: A log nobody can quietly edit"
+epic: E-0020
+ring: 3
+class: builder
+act: 5
+size: M
+state: open
+builder: null
+touches:
+  - site/yard/engine/levels/19-ledger.js
+  - site/yard/engine/levels/index.js
+  - tools/yard/solutions/19.js
+context:
+  - tools/yard/README.md
+  - site/yard/engine/levels/02-loop.js
+  - site/yard/engine/levels/shared.js
+  - site/yard/engine/harness.js
+  - tools/yard/solutions/02.js
+accept:
+  - node --test tools/yard/
+spec: |
+  Add Level 19. The player builds a tamper-evident log of an agent's tool calls: the Keep
+  audit log in forty lines.
+
+  The level gives the player `hash(text)`, a small fixed hash function written in the
+  level module (it is not a cryptographic hash; the task text says so), and runs a
+  scripted agent for eight tool calls through the player's `postToolUse` hook. The player
+  writes `append(log, event)`, which adds an entry holding a sequence number, the tool
+  name, a one-line summary, the hash of the entry before it and its own hash. They also
+  write `verify(log)`, which returns `{ ok: true }` or `{ ok: false, at, problem }` for
+  the first entry that does not hold, and `head(log)`.
+
+  The level then plays the dishonest operator on copies of the player's log. It edits one
+  summary. It removes an entry from the middle. It swaps two entries. It edits a summary
+  in the middle and recomputes that one entry's hash, which the next entry gives away.
+  Last, it cuts off the final two entries.
+
+  Checks: the honest log verifies; each of the four edits is reported at the right
+  position; the cut log verifies, as it must, since nothing in it is wrong, and its `head`
+  differs from the head saved for the full log; the summaries hold the tool name and its
+  path or command and none of the tool's output; two runs give the same hashes.
+
+  The debrief: a chain proves order and content. It proves nothing about a missing tail
+  unless the head was saved somewhere else. Link to `audit.rs`. In the module, `act` is
+  `ACTS[3]`.
+
+  Rules for every Yard level:
+
+  - One module, `site/yard/engine/levels/19-ledger.js`, shaped like the existing levels,
+    registered in `levels/index.js`. Keep it under 220 lines so the parcel stays size M.
+  - A reference solution in `tools/yard/solutions/19.js`, written the way a player
+    would write it in the editor.
+  - The model is a scripted policy function: the same code must always produce the same
+    run. No network, no randomness, no clock.
+  - The starter code is valid JavaScript with `TODO` marks, and fails at least one check.
+  - Every failed check tells the player what happened in their run, in plain words. It
+    never says only "wrong".
+  - Play it in the browser before you open the pull request: `site/` served by any
+    static file server.

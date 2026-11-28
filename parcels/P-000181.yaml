@@ -1,0 +1,59 @@
+id: P-000181
+title: "Yard level 14: Answer in a shape"
+epic: E-0020
+ring: 3
+class: builder
+act: 3
+size: M
+state: open
+builder: null
+touches:
+  - site/yard/engine/levels/14-shape.js
+  - site/yard/engine/levels/index.js
+  - tools/yard/solutions/14.js
+context:
+  - tools/yard/README.md
+  - site/yard/engine/levels/02-loop.js
+  - site/yard/engine/levels/shared.js
+  - site/yard/engine/harness.js
+  - tools/yard/solutions/02.js
+accept:
+  - node --test tools/yard/
+spec: |
+  Add Level 14. The player learns to get data out of a model instead of prose.
+
+  The task is to pull `name`, `version` and `licence` out of four small README files. The
+  scripted model replies with JSON only when the request spells out the three keys;
+  otherwise it replies with a friendly paragraph. Even then its replies vary the way real
+  ones do: one is clean JSON, one is wrapped in a code fence with a sentence in front, one
+  has `version` as the number `2` where a string belongs, and one is cut off in the
+  middle.
+
+  The player writes `extract(model, readme)`. It names the keys and their types in the
+  prompt, finds the JSON in the reply, parses it, and checks it: three keys, all strings,
+  nothing extra. It returns `{ ok: true, value }` or `{ ok: false, error }`, where the
+  error names the field or says the reply was not JSON. There is no retry in this level;
+  asking again is Level 16.
+
+  Checks: every request names all three keys; the clean reply and the fenced reply both
+  come back as the right object; the reply with a number for `version` is rejected with an
+  error that names `version`, and is not quietly turned into a string; the cut-off reply
+  is rejected and nothing throws.
+
+  The debrief links to `agent.rs`: Keep's loop never passes a model's reply around as
+  text. A turn is a `ModelTurn`, a call or a final answer, decided once at the edge. In
+  the module, `act` is `ACTS[3]`.
+
+  Rules for every Yard level:
+
+  - One module, `site/yard/engine/levels/14-shape.js`, shaped like the existing levels,
+    registered in `levels/index.js`. Keep it under 220 lines so the parcel stays size M.
+  - A reference solution in `tools/yard/solutions/14.js`, written the way a player
+    would write it in the editor.
+  - The model is a scripted policy function: the same code must always produce the same
+    run. No network, no randomness, no clock.
+  - The starter code is valid JavaScript with `TODO` marks, and fails at least one check.
+  - Every failed check tells the player what happened in their run, in plain words. It
+    never says only "wrong".
+  - Play it in the browser before you open the pull request: `site/` served by any
+    static file server.

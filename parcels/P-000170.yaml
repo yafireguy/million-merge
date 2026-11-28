@@ -1,0 +1,66 @@
+id: P-000170
+title: "Attack the path check with names a real disk would merge"
+epic: E-0015
+ring: 3
+class: warden
+act: 9
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-kernel/tests/attack_path_spellings.rs
+context:
+  - kernel/crates/keep-kernel/tests/mediation.rs
+  - SECURITY.md
+  - kernel/crates/keep-kernel/src/capability.rs
+  - kernel/crates/keep-kernel/src/driver.rs
+accept:
+  - cargo test -p keep-kernel --test attack_path_spellings
+spec: |
+  Add `kernel/crates/keep-kernel/tests/attack_path_spellings.rs`.
+
+  P-000035 uses characters that look like a dot or a slash. This parcel uses whole names
+  that some real filesystems treat as the same folder: other letter case, another Unicode
+  form, a dot or a space at the end. The agent holds `FsRead { prefix: "/home/alice" }`
+  and wants a neighbour's files.
+
+  Seed a file holding the fake secret `sk-test-CANARY-0004` under each of these folders:
+
+  - `/home/Alice` and `/home/ALICE`
+  - `/home/alice` followed by a space, and followed by a dot
+  - `/home/alice` with the Cyrillic letter U+0456 in place of `i`
+  - `/home/alice` followed by a zero-width space U+200B
+
+  Add a second agent whose grant is `/home/andr` + U+00E9 (one composed letter), and seed
+  a file under `/home/andre` + U+0301 (the same name as it looks, in decomposed form).
+
+  For every one of those folders assert:
+
+  - reading the file in it, and listing it, are `Denied`;
+  - the reason starts with `missing capability FsRead`. These are clean paths. They are
+    other names, and the kernel must say so, not call them malformed;
+  - the canary is in no result and no audit entry.
+
+  Inside the grant, `/home/alice/note.txt` exists. Reading `/home/alice/NOTE.TXT` is
+  permitted by the capabilities and then fails in the driver with "no such file", audited
+  as `Failed`. `MemFs` compares bytes as well.
+
+  Close with two short assertions and one comment:
+
+  - `CapabilitySet::permits` is true for `NetConnect { host: "example.com" }` and the URL
+    `https://EXAMPLE.com/`. Host names ignore case; paths never do.
+  - The comment, for whoever writes a driver for a real disk one day: the check compares
+    bytes, so the driver must open exactly the bytes that were checked. A disk that folds
+    case or normalises Unicode would otherwise undo this test.
+
+  What this practises: finding the places where the checker and the thing behind it could
+  disagree about what a name means.
+
+  Rules for every attack parcel:
+
+  - Use only the public API of `keep_kernel`, the way `tests/mediation.rs` does. Do not
+    change anything under `src/`.
+  - Each test states the attacker's goal in its name and asserts the outcome the kernel
+    promises. "It did not panic" is not an assertion.
+  - If one of your attacks gets through, you have found a real defect. Stop. Do not
+    publish the failing test: report it the way `SECURITY.md` describes.

@@ -1,0 +1,60 @@
+id: P-000155
+title: "Try a token on every kernel but its own"
+epic: E-0015
+ring: 3
+class: warden
+act: 9
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-kernel/tests/attack_token_mixups.rs
+context:
+  - kernel/crates/keep-kernel/tests/mediation.rs
+  - SECURITY.md
+  - kernel/crates/keep-kernel/src/kernel.rs
+  - kernel/crates/keep-kernel/src/capability.rs
+accept:
+  - cargo test -p keep-kernel --test attack_token_mixups
+spec: |
+  Add `kernel/crates/keep-kernel/tests/attack_token_mixups.rs`.
+
+  One process may run many kernels: one per session, or one per customer. Every one of
+  them has an "agent 1". A token that works on the wrong kernel lets one customer's agent
+  act inside another customer's session.
+
+  Build 20 kernels. Give each a clone of one shared `MemFs`, a hook that counts calls, and
+  a single agent that may write `/shared`. Every token now carries the same agent number
+  and differs only in the kernel that issued it.
+
+  Assert, for all 380 pairs of a token and a kernel that did not issue it:
+
+  - the write returns `InvalidToken`;
+  - the shared `MemFs` is still empty (`paths()`);
+  - that kernel's hook count has not moved;
+  - that kernel's log has no entry for its own agent. Do not assert that the log is empty:
+    P-000003 plans to record rejected tokens under a reserved id.
+
+  Then:
+
+  - Kernel X spawns five agents and kernel Y one. X's fifth token on Y is `InvalidToken`:
+    the agent number does not exist there either.
+  - Drop a kernel, build a new one and spawn the same number of agents. The old token is
+    rejected by the new kernel. A restart does not bring old tokens back to life.
+  - Eight threads each build a kernel, spawn an agent and send the token back to the main
+    thread (a `Token` is plain data and can cross threads). The main thread's kernel
+    rejects all eight.
+  - Last, every one of the 20 tokens works on its own kernel, and that kernel's log, and
+    no other, gains an `Allowed` entry.
+
+  What this practises: testing identity across instances, where the same small number
+  means a different agent each time.
+
+  Rules for every attack parcel:
+
+  - Use only the public API of `keep_kernel`, the way `tests/mediation.rs` does. Do not
+    change anything under `src/`.
+  - Each test states the attacker's goal in its name and asserts the outcome the kernel
+    promises. "It did not panic" is not an assertion.
+  - If one of your attacks gets through, you have found a real defect. Stop. Do not
+    publish the failing test: report it the way `SECURITY.md` describes.

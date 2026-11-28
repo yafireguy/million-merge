@@ -1,0 +1,63 @@
+id: P-000162
+title: "Check every capability against every kind of call"
+epic: E-0015
+ring: 3
+class: warden
+act: 9
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-kernel/tests/attack_capability_matrix.rs
+context:
+  - kernel/crates/keep-kernel/tests/mediation.rs
+  - SECURITY.md
+  - kernel/crates/keep-kernel/src/capability.rs
+  - kernel/crates/keep-kernel/src/syscall.rs
+accept:
+  - cargo test -p keep-kernel --test attack_capability_matrix
+spec: |
+  Add `kernel/crates/keep-kernel/tests/attack_capability_matrix.rs`.
+
+  An agent holds one kind of grant and tries to spend it on another kind of call: a read
+  grant used to write, a host grant used to run a program, a program named like a file
+  used to read that file.
+
+  Register a `MemFs` holding `/work/a.txt` and a `FixedClock`. Spawn five agents with
+  exactly one capability each: `FsRead` for `/work`, `FsWrite` for `/work`, `NetConnect`
+  for `example.com`, `ProcSpawn` for `git`, and `ClockRead`. Each agent makes one call of
+  every kind that `Syscall` has when you write the test: read `/work/a.txt`, write it,
+  list `/work`, fetch `https://example.com/`, spawn `git`, and ask for the time.
+
+  Write the expected outcome of all thirty cells as data in the test, one row per
+  capability and one column per call, so that a new syscall or capability forces the next
+  person to fill in a row or a column. Today:
+
+  - six cells are permitted: `FsRead` reads and lists, `FsWrite` writes, `NetConnect`
+    fetches, `ProcSpawn` spawns, `ClockRead` reads the clock. The fetch and the spawn end
+    in `NoDriver` because no such driver exists; the other four succeed.
+  - the other twenty-four are `Denied`, and the reason names the capability the call
+    needs: `FsRead` for a read or a listing, `FsWrite`, `NetConnect`, `ProcSpawn`,
+    `ClockRead`.
+
+  Also assert:
+
+  - the file is unchanged after every denied write (use an outside `MemFs` handle);
+  - after those thirty calls the audit log has thirty entries: four `Allowed`, two
+    `Failed`, twenty-four `Denied`;
+  - a sixth agent with an empty `CapabilitySet` is then denied all six calls.
+
+  Then cross the strings. An agent holding only `ProcSpawn` for the program `/work/a.txt`
+  cannot read that file. One holding only `FsRead` for `/example.com` cannot fetch from
+  that host. One holding only `NetConnect` for the host `git` cannot spawn `git`.
+
+  What this practises: testing a whole table, not the cells you happened to think of.
+
+  Rules for every attack parcel:
+
+  - Use only the public API of `keep_kernel`, the way `tests/mediation.rs` does. Do not
+    change anything under `src/`.
+  - Each test states the attacker's goal in its name and asserts the outcome the kernel
+    promises. "It did not panic" is not an assertion.
+  - If one of your attacks gets through, you have found a real defect. Stop. Do not
+    publish the failing test: report it the way `SECURITY.md` describes.

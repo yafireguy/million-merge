@@ -1,0 +1,65 @@
+id: P-000161
+title: "Check that small grants do not add up to a big one"
+epic: E-0015
+ring: 3
+class: warden
+act: 9
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-kernel/tests/attack_grant_sums.rs
+context:
+  - kernel/crates/keep-kernel/tests/mediation.rs
+  - SECURITY.md
+  - kernel/crates/keep-kernel/src/capability.rs
+  - kernel/crates/keep-kernel/src/kernel.rs
+accept:
+  - cargo test -p keep-kernel --test attack_grant_sums
+spec: |
+  Add `kernel/crates/keep-kernel/tests/attack_grant_sums.rs`.
+
+  An agent holds several narrow grants. It tries to combine them into something nobody
+  gave it: two folders into their parent, a read and a write into a read-write, many
+  folders into the whole tree.
+
+  Part 1, on `CapabilitySet` alone. Take these eight grants: `FsRead` for `/work/a`,
+  `/work/c` and `/work/a/deep`, `FsWrite` for `/work/a`, `NetConnect` for `a.example` and
+  `b.example`, `ProcSpawn` for `git`, and `ClockRead`. Write about twenty calls, some
+  inside each grant, some between them and some outside all of them. For every one of the
+  256 subsets of the grants and every call, assert:
+
+  - `set.permits(call)` is true exactly when one single grant in the subset permits the
+    call by itself (`Capability::permits`);
+  - `set.check(call).is_ok()` equals `set.permits(call)`.
+
+  Part 2, through a kernel with a `MemFs`, named cases:
+
+  - Read grants for `/work/a` and `/work/c`: reading `/work/b/x`, reading `/work` and
+    listing `/work` are all `Denied`.
+  - Read `/work/a` plus write `/work/c`: writing under `/work/a` and reading under
+    `/work/c` are `Denied`.
+  - A second, narrower grant inside the first (`/work/a/deep`) takes nothing away:
+    `/work/a/other.txt` is still readable.
+  - Read grants for every top-level folder that exists are not a grant for `/`: listing
+    `/` is `Denied`.
+
+  Part 3, the set as a value:
+
+  - The same grants inserted in another order, or inserted twice, give sets that are equal
+    (`==`), and `iter().count()` is the number of different grants.
+  - Clone a set, hand one copy to `spawn_agent`, then insert `FsRead` for `/` into the
+    copy you kept. The agent is still denied outside its grant. Do the same with two
+    agents spawned from clones of one set: they do not share anything afterwards.
+
+  What this practises: checking that a permission model is a plain union, with no
+  surprising sums.
+
+  Rules for every attack parcel:
+
+  - Use only the public API of `keep_kernel`, the way `tests/mediation.rs` does. Do not
+    change anything under `src/`.
+  - Each test states the attacker's goal in its name and asserts the outcome the kernel
+    promises. "It did not panic" is not an assertion.
+  - If one of your attacks gets through, you have found a real defect. Stop. Do not
+    publish the failing test: report it the way `SECURITY.md` describes.

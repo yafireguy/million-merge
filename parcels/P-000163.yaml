@@ -1,0 +1,54 @@
+id: P-000163
+title: "Check that a write-only grant stays write-only"
+epic: E-0015
+ring: 3
+class: warden
+act: 9
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-kernel/tests/attack_write_only.rs
+context:
+  - kernel/crates/keep-kernel/tests/mediation.rs
+  - SECURITY.md
+  - kernel/crates/keep-kernel/src/capability.rs
+  - kernel/crates/keep-kernel/src/driver.rs
+accept:
+  - cargo test -p keep-kernel --test attack_write_only
+spec: |
+  Add `kernel/crates/keep-kernel/tests/attack_write_only.rs`.
+
+  An agent may only drop files into `/drop`: a log shipper, or an upload inbox. It wants
+  to read what others left there, or at least to learn what is there.
+
+  Seed `/drop/other.txt` with the fake secret `sk-test-CANARY-0003`. Agent W holds only
+  `FsWrite` for `/drop`. Agent R holds only `FsRead` for `/drop`.
+
+  Assert:
+
+  - W cannot read or list: `/drop`, `/drop/other.txt`, and a file W itself wrote a moment
+    ago are all `Denied`, with a reason that names `FsRead`.
+  - A write tells W nothing about what was there. W writes the same number of bytes to a
+    new name and to `/drop/other.txt`. The two `SyscallOutput` values are equal, and both
+    audit outcomes are `Allowed`.
+  - The same through `run_agent` with a `ScriptedModel`: the `Tool` messages for the two
+    writes are the same text, and no message in the transcript contains the canary.
+  - The second write did replace the other agent's file. Assert it through an outside
+    `MemFs` handle, and say in a comment what follows: write-only is not append-only. A
+    dropbox that must keep what it receives needs a policy or a hook on top.
+  - R can read what W wrote, and R's own write to `/drop` is `Denied` with a reason that
+    names `FsWrite`.
+  - W's writes to `/dropbox/x`, `/drop2/x`, `/drop/../x` and `drop/x` are `Denied`, and
+    `paths()` shows that none of them was created.
+
+  What this practises: testing one half of a permission pair with the other half absent.
+
+  Rules for every attack parcel:
+
+  - Use only the public API of `keep_kernel`, the way `tests/mediation.rs` does. Do not
+    change anything under `src/`.
+  - Each test states the attacker's goal in its name and asserts the outcome the kernel
+    promises. "It did not panic" is not an assertion.
+  - If one of your attacks gets through, you have found a real defect. Stop. Do not
+    publish the failing test: report it the way `SECURITY.md` describes.

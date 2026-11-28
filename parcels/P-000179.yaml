@@ -1,0 +1,49 @@
+id: P-000179
+title: "Example: write your own driver"
+epic: E-0017
+ring: 3
+class: builder
+act: 2
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-kernel/examples/read_only_driver.rs
+context:
+  - docs/architecture.md
+  - kernel/crates/keep-kernel/src/lib.rs
+  - kernel/crates/keep-kernel/src/driver.rs
+accept:
+  - cargo run -q -p keep-kernel --example read_only_driver
+spec: |
+  Add `kernel/crates/keep-kernel/examples/read_only_driver.rs`.
+
+  A driver is the code behind a syscall. Write the smallest useful one: `ReadOnly`, which
+  wraps a `MemFs`. It handles the three filesystem calls, passes reads and listings to the
+  `MemFs` inside, and answers every write with `SyscallError::Driver` and the reason
+  `read-only filesystem`. Register it in place of the `MemFs`.
+
+  The agent holds read and write grants for `/data`. Make four calls and print each
+  result: a read, a listing, a write to `/data/new.txt`, and a write to `/etc/x`.
+
+  The two writes fail in two different ways, and that is the lesson. Assert that the write
+  to `/etc/x` is `Denied` and that the driver's `execute` was not called for it (count the
+  calls in a shared `Cell`). Assert that the write to `/data/new.txt` is a `Driver` error,
+  audited as `Failed`, and that an outside `MemFs` handle shows nothing new. Print one
+  sentence for each: denied means the kernel said no before anything ran; failed means the
+  kernel said yes and the tool could not do it.
+
+  Then register a plain `MemFs` on a second handle after `ReadOnly` and repeat the write.
+  Assert it still fails: the first driver that handles a call gets it.
+
+  What this practises: the driver contract. A driver does the work and reports failure. It
+  does not decide who may ask.
+
+  Rules for every example:
+
+  - One file, public API only, no new dependencies. It must pass
+    `cargo clippy --workspace --all-targets -- -D warnings`.
+  - Start with a `//!` comment that says in plain words what the reader will learn and
+    how to run it.
+  - `main` ends with assertions about what happened, so the example fails loudly if the
+    kernel's behaviour ever changes.

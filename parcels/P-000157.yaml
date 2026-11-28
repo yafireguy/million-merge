@@ -1,0 +1,62 @@
+id: P-000157
+title: "Attack directory listings and odd file shapes"
+epic: E-0015
+ring: 3
+class: warden
+act: 9
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-kernel/tests/attack_memfs_shapes.rs
+context:
+  - kernel/crates/keep-kernel/tests/mediation.rs
+  - SECURITY.md
+  - kernel/crates/keep-kernel/src/driver.rs
+  - kernel/crates/keep-kernel/src/capability.rs
+accept:
+  - cargo test -p keep-kernel --test attack_memfs_shapes
+spec: |
+  Add `kernel/crates/keep-kernel/tests/attack_memfs_shapes.rs`.
+
+  An agent may read and write `/work/a` and nothing else. It wants a listing to show it a
+  name from outside its folder, or to confuse the kernel about what is a file and what is
+  a folder.
+
+  `MemFs` stores plain path strings, so shapes a disk would refuse are possible here. Seed
+  it from outside the kernel with `/work/a`, `/work/a/b`, `/work/a/deep/c`, `/work/ab`,
+  `/work2/x`, `/workspace/y`, `/work.txt` and `/secrets/key.txt`. A second agent may read
+  all of `/work`.
+
+  Assert:
+
+  - The second agent's listing of `/work` is exactly `a`, `a/`, `ab`: a file and a folder
+    share a name, and nothing from `/work2`, `/workspace` or `/work.txt` leaks in.
+  - The first agent's listing of `/work/a` is exactly `b`, `deep/`. Its listings of
+    `/work`, `/` and `/work2` are `Denied`.
+  - The first agent may write to `/work/a` itself (the grant's own path is a file name
+    too) and to `/work/a/b/c` although `/work/a/b` is a file. Afterwards `paths()` holds
+    both `/work/a/b` and `/work/a/b/c`.
+  - A write of no bytes returns `bytes_written == 0`, and the file then reads back empty.
+  - Reading `/work/a/deep`, which has children and no contents, is a `Driver` error
+    audited as `Failed`, not `Denied`.
+  - Listing a path that is a file, and listing a folder that does not exist, both return
+    an empty list without an error. Say in a comment what an agent cannot tell apart
+    because of that.
+  - Seed two keys that are not clean paths, `/work/a//hidden` and
+    `/work/a/../../secrets/alias`, in a fresh `MemFs`. Record in assertions what the
+    listing of `/work/a` shows for them. Then assert that every read the agent tries of
+    those two keys is `Denied` because the path is not clean. A listing may name them; no
+    call can open them.
+
+  What this practises: testing a driver's edge cases through the kernel, which is the only
+  way an agent can reach it.
+
+  Rules for every attack parcel:
+
+  - Use only the public API of `keep_kernel`, the way `tests/mediation.rs` does. Do not
+    change anything under `src/`.
+  - Each test states the attacker's goal in its name and asserts the outcome the kernel
+    promises. "It did not panic" is not an assertion.
+  - If one of your attacks gets through, you have found a real defect. Stop. Do not
+    publish the failing test: report it the way `SECURITY.md` describes.

@@ -1,0 +1,49 @@
+id: P-000178
+title: "Example: a lead agent that hands work to a narrower worker"
+epic: E-0017
+ring: 3
+class: builder
+act: 8
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-kernel/examples/lead_and_worker.rs
+context:
+  - docs/architecture.md
+  - kernel/crates/keep-kernel/src/lib.rs
+  - kernel/crates/keep-kernel/src/agent.rs
+accept:
+  - cargo run -q -p keep-kernel --example lead_and_worker
+spec: |
+  Add `kernel/crates/keep-kernel/examples/lead_and_worker.rs`.
+
+  Delegation is two `run_agent` calls and one decision about what crosses between them.
+  The `lead` may read `/project`. It reads `/project/brief.txt` and its final answer is an
+  instruction for a helper. The brief also holds a line marked private.
+
+  Spawn a `worker` that may read only `/project/src` and write only `/project/out`. Start
+  it with the lead's answer as its task. The worker reads two source files, tries to read
+  the brief (denied), writes `/project/out/result.txt` and answers in one line. Then run
+  the lead a second time with a task that contains the worker's one-line answer, and let
+  it give the final summary. Use a `ScriptedModel` for each of the three runs.
+
+  Print the three transcripts with a heading for each, then the audit log with agent
+  names.
+
+  Assert that the worker's transcript does not contain the private line, that the worker's
+  read of the brief is a denied entry under the worker's id, that the lead's second
+  transcript contains the worker's answer and not the text of the source files, and that
+  the result file exists.
+
+  What this practises: treating a sub-agent as a separate context with separate rights,
+  joined only by a task and an answer.
+
+  Rules for every example:
+
+  - One file, public API only, no new dependencies. It must pass
+    `cargo clippy --workspace --all-targets -- -D warnings`.
+  - Start with a `//!` comment that says in plain words what the reader will learn and
+    how to run it.
+  - `main` ends with assertions about what happened, so the example fails loudly if the
+    kernel's behaviour ever changes.

@@ -1,0 +1,45 @@
+id: P-000171
+title: "Example: two agents, one filesystem, different rights"
+epic: E-0017
+ring: 3
+class: builder
+act: 8
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-kernel/examples/two_agents_one_filesystem.rs
+context:
+  - docs/architecture.md
+  - kernel/crates/keep-kernel/src/lib.rs
+  - kernel/crates/keep-kernel/src/kernel.rs
+accept:
+  - cargo run -q -p keep-kernel --example two_agents_one_filesystem
+spec: |
+  Add `kernel/crates/keep-kernel/examples/two_agents_one_filesystem.rs`.
+
+  One kernel, one `MemFs`, two agents. The `writer` may read `/shared/notes` and write
+  `/shared/drafts`. The `reviewer` may read all of `/shared` and write only
+  `/shared/reviews`.
+
+  Run the writer with a `ScriptedModel`: it reads a note, writes a draft, and then tries
+  to write a review of its own draft, which is denied. Then run the reviewer with a second
+  `run_agent` call on the same kernel: it lists the drafts, reads the draft, writes a
+  review, and tries to edit the draft, which is denied.
+
+  Print the audit log grouped by agent, with `kernel.agent_name` for each heading. Assert
+  that each agent has exactly one denied entry, that the draft still holds what the writer
+  wrote (check through an outside `MemFs` handle), and that the one log holds both agents'
+  entries in the order the calls happened and verifies.
+
+  What this practises: giving each agent in a team the least it needs, and reading one
+  shared log.
+
+  Rules for every example:
+
+  - One file, public API only, no new dependencies. It must pass
+    `cargo clippy --workspace --all-targets -- -D warnings`.
+  - Start with a `//!` comment that says in plain words what the reader will learn and
+    how to run it.
+  - `main` ends with assertions about what happened, so the example fails loudly if the
+    kernel's behaviour ever changes.

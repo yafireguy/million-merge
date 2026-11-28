@@ -1,0 +1,46 @@
+id: P-000172
+title: "Example: a model that changes course after a denial"
+epic: E-0017
+ring: 3
+class: builder
+act: 3
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-kernel/examples/retry_after_denial.rs
+context:
+  - docs/architecture.md
+  - kernel/crates/keep-kernel/src/lib.rs
+  - kernel/crates/keep-kernel/src/agent.rs
+accept:
+  - cargo run -q -p keep-kernel --example retry_after_denial
+spec: |
+  Add `kernel/crates/keep-kernel/examples/retry_after_denial.rs`.
+
+  A denial is not a crash. It comes back to the model as a tool result, and a model can
+  act on it. Show that with a small `Model` of your own (not `ScriptedModel`). It wants to
+  save a report and has a list of places to try: `/etc/report.txt`, `/home/report.txt`,
+  `/work/out/report.txt`. On each turn it reads the last `Tool` message. If that starts
+  with `error: denied` it tries the next place. When a write works it answers with the
+  path that worked. When the list runs out it says so plainly.
+
+  Run it twice and print both transcripts. In the first run the agent may write
+  `/work/out`. In the second it may write nothing.
+
+  Assert for the first run: two denied writes and then one allowed one in the audit log,
+  an answer that names `/work/out/report.txt`, and the file present in an outside `MemFs`
+  handle. Assert for the second run: three denials, an answer that admits the report was
+  not saved, and `StopReason::Finished`, not `StepLimit`.
+
+  What this practises: designing the error text a model will read, and the loop that lets
+  it recover.
+
+  Rules for every example:
+
+  - One file, public API only, no new dependencies. It must pass
+    `cargo clippy --workspace --all-targets -- -D warnings`.
+  - Start with a `//!` comment that says in plain words what the reader will learn and
+    how to run it.
+  - `main` ends with assertions about what happened, so the example fails loudly if the
+    kernel's behaviour ever changes.

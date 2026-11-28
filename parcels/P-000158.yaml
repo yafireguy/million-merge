@@ -1,0 +1,63 @@
+id: P-000158
+title: "Import one audit log in many JSON spellings"
+epic: E-0015
+ring: 3
+class: warden
+act: 9
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-kernel/tests/attack_audit_spellings.rs
+context:
+  - kernel/crates/keep-kernel/tests/mediation.rs
+  - SECURITY.md
+  - kernel/crates/keep-kernel/src/audit.rs
+accept:
+  - cargo test -p keep-kernel --test attack_audit_spellings
+spec: |
+  Add `kernel/crates/keep-kernel/tests/attack_audit_spellings.rs`.
+
+  A dishonest operator hands the auditor a file. It passes `from_json_lines`, yet a person
+  reading the raw text, or another tool, sees something else. JSON has many spellings for
+  one value, and the hash covers the values, not the text. Find out which spellings the
+  importer accepts and pin each one down.
+
+  Build a log of five entries with all three kinds of outcome and export it. Make the
+  variants with string edits or with `serde_json`, which the crate already depends on.
+
+  Group 1: harmless spellings. Each must load, give a log equal to the original (`==`),
+  and export again to text that is byte for byte the original export:
+
+  - CRLF line endings; blank lines and lines of spaces between entries; spaces at the end
+    of a line
+  - the keys of one entry in a different order; extra spaces and tabs between JSON tokens
+  - both digests of an entry in upper-case hex
+  - the escapes `\/` for a slash and `\u0061` for the letter `a`, inside a `summary`
+
+  Group 2: suspicious spellings. For each, assert this rule: the import is refused, or it
+  gives a log equal to the original whose export is byte for byte the original. Then write
+  in a comment which of the two happens today:
+
+  - one key given twice in an entry, the honest value first and a forged one second, and
+    the other way round
+  - an extra key the format does not have, such as `"note": "reviewed, nothing to see"`
+  - an entry written as a JSON array of its seven values
+  - the outcome written as `{"allowed": null}`
+  - `seq` written as `1.0` or `1e0`
+
+  Finish with the lesson as a test: where an extra key was accepted, its text is gone from
+  the export of the imported log. Say in a comment why a tool should show people that
+  export and not the file it was given.
+
+  What this practises: knowing the difference between a file that verifies and a file that
+  says what it appears to say.
+
+  Rules for every attack parcel:
+
+  - Use only the public API of `keep_kernel`, the way `tests/mediation.rs` does. Do not
+    change anything under `src/`.
+  - Each test states the attacker's goal in its name and asserts the outcome the kernel
+    promises. "It did not panic" is not an assertion.
+  - If one of your attacks gets through, you have found a real defect. Stop. Do not
+    publish the failing test: report it the way `SECURITY.md` describes.

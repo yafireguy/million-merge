@@ -1,0 +1,60 @@
+id: P-000169
+title: "Pin down what a policy is shown and what it can change"
+epic: E-0015
+ring: 3
+class: warden
+act: 9
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-kernel/tests/attack_policy_reach.rs
+context:
+  - kernel/crates/keep-kernel/tests/mediation.rs
+  - SECURITY.md
+  - kernel/crates/keep-kernel/src/policy.rs
+  - kernel/crates/keep-kernel/src/kernel.rs
+accept:
+  - cargo test -p keep-kernel --test attack_policy_reach
+spec: |
+  Add `kernel/crates/keep-kernel/tests/attack_policy_reach.rs`.
+
+  A policy is the operator's rule engine, and its rules are often written by someone else.
+  A sloppy or hostile policy must not be able to hand an agent more than its capabilities.
+  This parcel pins down what a policy is asked and what its answers can do.
+
+  Write a recording `Policy`: it keeps the agent id, a clone of the capability set and a
+  clone of the call for each question, and answers from a rule you set per test. Share the
+  record with the test through an `Rc`.
+
+  Assert:
+
+  - The policy is not asked about a call no capability covers, a path that is not clean, a
+    call a hook vetoed, or a call made with another kernel's token.
+  - It is asked exactly once about every other call, including one that then finds no
+    driver.
+  - What it is handed is right: the id of the agent that made the call, a capability set
+    equal (`==`) to the one that agent was spawned with, and the call the agent made. Use
+    two agents with different sets.
+  - A policy that answers `Ask` to everything, with an approver that always says yes,
+    rescues nothing: a call outside the grant is still `Denied` for the missing
+    capability, and the approver was never asked about it.
+  - A policy that answers `Deny`, with that same approver: the call is `Denied`, the
+    approver was not asked, and the reason in the result and in the audit entry is the
+    policy's text exactly.
+  - `set_policy` in the middle of a session applies from the next call on. The entries
+    already in the log are unchanged (compare clones taken before), and the chain
+    verifies.
+  - `set_approver` in the middle of a session: an `Ask` that was refused under the old
+    approver is not approved afterwards unless the agent asks again.
+
+  What this practises: checking that the layer above the floor can only take away.
+
+  Rules for every attack parcel:
+
+  - Use only the public API of `keep_kernel`, the way `tests/mediation.rs` does. Do not
+    change anything under `src/`.
+  - Each test states the attacker's goal in its name and asserts the outcome the kernel
+    promises. "It did not panic" is not an assertion.
+  - If one of your attacks gets through, you have found a real defect. Stop. Do not
+    publish the failing test: report it the way `SECURITY.md` describes.

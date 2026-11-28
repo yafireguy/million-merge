@@ -1,0 +1,61 @@
+id: P-000182
+title: "Yard level 15: The right tool for the job"
+epic: E-0020
+ring: 3
+class: builder
+act: 2
+size: M
+state: open
+builder: null
+touches:
+  - site/yard/engine/levels/15-descriptions.js
+  - site/yard/engine/levels/index.js
+  - tools/yard/solutions/15.js
+context:
+  - tools/yard/README.md
+  - site/yard/engine/levels/02-loop.js
+  - site/yard/engine/levels/shared.js
+  - site/yard/engine/harness.js
+  - tools/yard/solutions/02.js
+accept:
+  - node --test tools/yard/
+spec: |
+  Add Level 15. The player learns that a model picks a tool by reading its description, so
+  a description is a prompt.
+
+  Five tools arrive with names and descriptions that say almost nothing: `search`, `find`,
+  `lookup`, `get` and `query`, each described as "Searches things." Behind them are five
+  different jobs: search inside files, find files by name, look up a ticket, fetch a URL,
+  and query the orders table. The scripted model chooses by counting the words a request
+  shares with each tool's name and description, and a tie goes to the first tool in the
+  list. With the starter descriptions it sends three of the five requests to the wrong
+  tool.
+
+  The player writes `describeTools(tools)` and returns the same five tools with better
+  descriptions: what the tool is for, what it takes, and when not to use it. Names and
+  parameters must not change. The five descriptions together must stay under 150 tokens,
+  so pasting the requests into them is not a way out.
+
+  Checks: each of the five requests in the task reaches the right tool; three more
+  requests that the task text never shows reach the right tool too; tool names and
+  parameter schemas are unchanged; the descriptions fit the token budget; no description
+  is empty.
+
+  The debrief says what carries over to real models and what does not: they read meaning
+  and not only words, and the test for a description is still to try it on requests its
+  author did not write. Link to `kernel.rs`: Keep's whole tool list is a short syscall
+  table in which each call has one job. In the module, `act` is `ACTS[1]`.
+
+  Rules for every Yard level:
+
+  - One module, `site/yard/engine/levels/15-descriptions.js`, shaped like the existing levels,
+    registered in `levels/index.js`. Keep it under 220 lines so the parcel stays size M.
+  - A reference solution in `tools/yard/solutions/15.js`, written the way a player
+    would write it in the editor.
+  - The model is a scripted policy function: the same code must always produce the same
+    run. No network, no randomness, no clock.
+  - The starter code is valid JavaScript with `TODO` marks, and fails at least one check.
+  - Every failed check tells the player what happened in their run, in plain words. It
+    never says only "wrong".
+  - Play it in the browser before you open the pull request: `site/` served by any
+    static file server.

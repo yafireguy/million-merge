@@ -1,0 +1,66 @@
+id: P-000159
+title: "Feed the audit importer broken files"
+epic: E-0015
+ring: 3
+class: warden
+act: 9
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-kernel/tests/attack_audit_malformed.rs
+context:
+  - kernel/crates/keep-kernel/tests/mediation.rs
+  - SECURITY.md
+  - kernel/crates/keep-kernel/src/audit.rs
+accept:
+  - cargo test -p keep-kernel --test attack_audit_malformed
+spec: |
+  Add `kernel/crates/keep-kernel/tests/attack_audit_malformed.rs`.
+
+  An operator wants a damaged or doctored export to load anyway, or wants the importer to
+  blame the wrong line so the real edit is overlooked.
+
+  Build a log of six entries and export it. Put each of these into an otherwise honest
+  export, in most cases with a blank line somewhere above it, and assert
+  `AuditError::Json` whose `line` is the line's number in the file, counted from 1 and
+  counting blank lines:
+
+  - a line cut off in the middle; two entries on one line; one entry spread over several
+    lines (the first of those lines is the one reported)
+  - a missing field; `seq` given as `"0"`, `-1`, `0.5` and `18446744073709551616`
+  - `agent` given as `"agent-1"` and as `null`; `call` given as a number
+  - an outcome spelled `"Allowed"`, `"approved"`, `"denied"` with no reason, and
+    `{"denied":{}}`
+  - a digest of 63 or 65 characters, one containing `g`, an empty one, a number, `null`
+  - a real tab character inside a string, and the lone surrogate escape `\ud800`
+  - a UTF-8 byte-order mark at the start of the file
+
+  Then move whole lines around without editing them, and assert `AuditError::Broken` with
+  the right `seq`:
+
+  - the second and third lines swapped: 1
+  - all lines in reverse order: 0
+  - the fourth line repeated straight after itself: 4
+  - the whole export pasted twice: 6
+  - the first line removed: 0
+
+  One mixed case: line 2 edited into valid JSON with a changed summary, and line 5 made
+  unreadable. Assert it is refused, and note in a comment which of the two problems is
+  reported.
+
+  Last, an empty file and a file of blank lines both load as an empty log whose head is
+  `Digest::GENESIS`. Assert it and say why in a comment: an empty file is a valid log, and
+  only a head saved elsewhere can show that entries are missing.
+
+  What this practises: testing a parser as an attack surface. Every refusal must happen,
+  and must point at the right place.
+
+  Rules for every attack parcel:
+
+  - Use only the public API of `keep_kernel`, the way `tests/mediation.rs` does. Do not
+    change anything under `src/`.
+  - Each test states the attacker's goal in its name and asserts the outcome the kernel
+    promises. "It did not panic" is not an assertion.
+  - If one of your attacks gets through, you have found a real defect. Stop. Do not
+    publish the failing test: report it the way `SECURITY.md` describes.

@@ -1,0 +1,61 @@
+id: P-000183
+title: "Yard level 16: Wrong arguments"
+epic: E-0020
+ring: 3
+class: builder
+act: 3
+size: M
+state: open
+builder: null
+touches:
+  - site/yard/engine/levels/16-arguments.js
+  - site/yard/engine/levels/index.js
+  - tools/yard/solutions/16.js
+context:
+  - tools/yard/README.md
+  - site/yard/engine/levels/02-loop.js
+  - site/yard/engine/levels/shared.js
+  - site/yard/engine/harness.js
+  - tools/yard/solutions/02.js
+accept:
+  - node --test tools/yard/
+spec: |
+  Add Level 16. The player learns what to do when the model calls a real tool with
+  arguments that do not fit.
+
+  The tool is `book_room({ room, date, seats })`, and the task is "Book the Tower room for
+  four people on Friday 6 March 2026." The scripted model's first call has
+  `date: "Friday 6 March"` and `seats: "four"`. It corrects one argument per attempt, and
+  only when the tool result names that argument and says what was expected. Given a bare
+  `Error: invalid arguments` it sends the same call again.
+
+  The player writes `validateArgs(schema, args)`, which returns a list of problems in
+  plain words, one per bad argument: missing, wrong type, or wrong format (the schema
+  marks `date` as `YYYY-MM-DD`). They change their loop from Level 2 in two places. A call
+  with problems is not run, and its tool result is the list of problems. After three
+  rejected attempts at the same tool the loop stops and returns a message that says what
+  could not be done.
+
+  Checks: `book_room` never ran with invalid arguments; the room was booked once, with the
+  date `2026-03-06` and the number 4; each rejection in the transcript names the argument
+  and the expected form; in a second scenario, where the model never corrects itself, the
+  run ends after three rejections with the player's message and not with a
+  `RunawayLoopError`.
+
+  The debrief: the error text of a tool is the prompt for the next turn. Link to
+  `capability.rs`: Keep refuses a path it does not accept and says which rule it broke; it
+  never repairs the path. In the module, `act` is `ACTS[3]`.
+
+  Rules for every Yard level:
+
+  - One module, `site/yard/engine/levels/16-arguments.js`, shaped like the existing levels,
+    registered in `levels/index.js`. Keep it under 220 lines so the parcel stays size M.
+  - A reference solution in `tools/yard/solutions/16.js`, written the way a player
+    would write it in the editor.
+  - The model is a scripted policy function: the same code must always produce the same
+    run. No network, no randomness, no clock.
+  - The starter code is valid JavaScript with `TODO` marks, and fails at least one check.
+  - Every failed check tells the player what happened in their run, in plain words. It
+    never says only "wrong".
+  - Play it in the browser before you open the pull request: `site/` served by any
+    static file server.

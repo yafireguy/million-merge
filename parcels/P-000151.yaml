@@ -1,0 +1,70 @@
+id: P-000151
+title: "Check that hooks hear about every call exactly once"
+epic: E-0015
+ring: 3
+class: warden
+act: 9
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-kernel/tests/attack_hook_bookkeeping.rs
+context:
+  - kernel/crates/keep-kernel/tests/mediation.rs
+  - SECURITY.md
+  - kernel/crates/keep-kernel/src/kernel.rs
+  - kernel/crates/keep-kernel/src/hooks.rs
+accept:
+  - cargo test -p keep-kernel --test attack_hook_bookkeeping
+spec: |
+  Add `kernel/crates/keep-kernel/tests/attack_hook_bookkeeping.rs`.
+
+  A hook is where an operator puts a guardrail or a meter. If an agent can find one kind
+  of call that the hooks never hear about, or hear about twice, both are worthless. The
+  agent's goal here is to make a call that a hook misses.
+
+  Install three hooks that share one event list (`Rc<RefCell<Vec<_>>>`). Each records its
+  own number, `pre` or `post`, the agent id and the call name; a `post` event also keeps a
+  clone of the result. The second hook vetoes any write to `/work/blocked.txt`. Install a
+  small `Policy` that denies one path and asks about another. Register a `MemFs` and no
+  other driver. Spawn two agents with different grants.
+
+  Make calls that end in every way a call can end today:
+
+  - an allowed read and an allowed write
+  - denied for a missing capability, and denied for a path that is not clean
+  - denied by the policy, and an `Ask` that the default approver refuses
+  - vetoed by the second hook
+  - permitted with no driver (`ClockNow` with `ClockRead`)
+  - permitted and failed in the driver (a read of a file that is not there)
+
+  For every call assert:
+
+  1. each hook's `pre_syscall` ran at most once, in the order the hooks were added, and
+     the hooks after the one that vetoed did not run for the vetoed call;
+  2. each hook's `post_syscall` ran exactly once, in the order added, after every `pre`
+     event of that call, also for the vetoed call and for the hook that got no `pre`;
+  3. each event carries the id of the agent that made the call (`token.agent()`);
+  4. the result every post-hook was given equals the result the caller got.
+
+  Then assert three things about the whole run:
+
+  - one hook's `post` events are as many as the audit entries;
+  - the first hook has a `pre` event for the call the capabilities refused: hooks are
+    shown calls the agent was never allowed to make. Say in a comment what that means for
+    someone writing a hook;
+  - a write to `/work/blocked.txt` by the agent with no write grant reports the hook's
+    veto, not the missing capability, and a call with another kernel's token produces no
+    hook event at all.
+
+  What this practises: checking a contract for every way a call can end, not only the one
+  that works.
+
+  Rules for every attack parcel:
+
+  - Use only the public API of `keep_kernel`, the way `tests/mediation.rs` does. Do not
+    change anything under `src/`.
+  - Each test states the attacker's goal in its name and asserts the outcome the kernel
+    promises. "It did not panic" is not an assertion.
+  - If one of your attacks gets through, you have found a real defect. Stop. Do not
+    publish the failing test: report it the way `SECURITY.md` describes.

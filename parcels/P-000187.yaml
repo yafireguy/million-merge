@@ -1,0 +1,60 @@
+id: P-000187
+title: "Yard level 20: Plan first"
+epic: E-0020
+ring: 3
+class: builder
+act: 8
+size: M
+state: open
+builder: null
+touches:
+  - site/yard/engine/levels/20-plan.js
+  - site/yard/engine/levels/index.js
+  - tools/yard/solutions/20.js
+context:
+  - tools/yard/README.md
+  - site/yard/engine/levels/02-loop.js
+  - site/yard/engine/levels/shared.js
+  - site/yard/engine/harness.js
+  - tools/yard/solutions/02.js
+accept:
+  - node --test tools/yard/
+spec: |
+  Add Level 20. The player learns to make the model plan before it acts, and to keep the
+  plan in the harness.
+
+  The job has five steps: rename a function in two source files, fix the test that calls
+  it, add a changelog line, and run the tests. Asked to do all of it in one go, the
+  scripted model does the first two steps, says it is finished and leaves the rest. That
+  is the premise, not a bug.
+
+  The player writes a loop with two phases. First it asks for a plan and nothing else, and
+  `parsePlan(text)` turns the numbered reply into an array of steps. Then, for each step
+  in order, it starts a turn whose prompt holds the whole plan as a checklist with done
+  and pending marks, and names the one step to do now. A step is marked done only when its
+  tool calls came back without an error. The function returns a report with one row per
+  step: `done`, `failed` or `not started`.
+
+  Checks: the plan was requested before any tool ran; it parsed into five steps; all five
+  were carried out, and the files and the test run show it; the checklist in each request
+  has the right number of done marks; in a second scenario one of the source files is
+  missing, and the report marks that step `failed` and the later ones `not started`, and
+  does not claim success.
+
+  The debrief: a plan is state the harness keeps, not something the model remembers. Link
+  to ADR 0004, `docs/adr/0004-parcels.md`: this repository is run the same way, with
+  parcels as the steps. In the module, `act` is `ACTS[4]`.
+
+  Rules for every Yard level:
+
+  - One module, `site/yard/engine/levels/20-plan.js`, shaped like the existing levels,
+    registered in `levels/index.js`. Keep it under 220 lines so the parcel stays size M.
+  - A reference solution in `tools/yard/solutions/20.js`, written the way a player
+    would write it in the editor.
+  - The model is a scripted policy function: the same code must always produce the same
+    run. No network, no randomness, no clock.
+  - The starter code is valid JavaScript with `TODO` marks, and fails at least one check.
+  - Every failed check tells the player what happened in their run, in plain words. It
+    never says only "wrong".
+  - Play it in the browser before you open the pull request: `site/` served by any
+    static file server.

@@ -1,0 +1,60 @@
+id: P-000190
+title: "Yard level 23: Stop before the money runs out"
+epic: E-0020
+ring: 3
+class: builder
+act: 10
+size: M
+state: open
+builder: null
+touches:
+  - site/yard/engine/levels/23-spend.js
+  - site/yard/engine/levels/index.js
+  - tools/yard/solutions/23.js
+context:
+  - tools/yard/README.md
+  - site/yard/engine/levels/02-loop.js
+  - site/yard/engine/levels/shared.js
+  - site/yard/engine/harness.js
+  - tools/yard/solutions/02.js
+accept:
+  - node --test tools/yard/
+spec: |
+  Add Level 23. The player learns to enforce a cost limit from outside the model.
+
+  Level 8 kept each request under a size. This level is about the total. There are eight
+  documents to summarise, one request each, and a token budget for the whole batch that
+  covers about five of them. One document is so large that it would use most of the budget
+  alone. Hand the budget to the player's function yourself and leave it out of
+  `h.scenario`: the Tokens tab draws that option as a limit on each single request.
+
+  The player writes `runBatch({ model, docs, budget, countTokens })`. Before each request
+  it works out what the request will cost, and sends it only if the total stays within the
+  budget. A document that does not fit is skipped, and the batch moves on to the next one
+  that does. The function returns `{ done, skipped, spent }`, with a reason for each
+  skipped document.
+
+  Checks: the tokens of all requests add up to no more than the budget; no request was
+  sent that took the total over it, because stopping after the overspend is too late; the
+  oversized document was skipped and smaller ones after it were still done; `spent` equals
+  the total in the trace; every document is in `done` or in `skipped` and none is in both;
+  with a larger budget in a second scenario all eight are done, so the number five was not
+  typed in.
+
+  The debrief: at scale the limit has to live in the harness, because a model does not
+  know what it has spent. Link to epic E-0006, `epics/E-0006-scheduler-and-budgets.yaml`.
+  In the module, `act` is `ACTS[4]`.
+
+  Rules for every Yard level:
+
+  - One module, `site/yard/engine/levels/23-spend.js`, shaped like the existing levels,
+    registered in `levels/index.js`. Keep it under 220 lines so the parcel stays size M.
+  - A reference solution in `tools/yard/solutions/23.js`, written the way a player
+    would write it in the editor.
+  - The model is a scripted policy function: the same code must always produce the same
+    run. No network, no randomness, no clock.
+  - The starter code is valid JavaScript with `TODO` marks, and fails at least one check.
+  - Every failed check tells the player what happened in their run, in plain words. It
+    never says only "wrong".
+  - Play it in the browser before you open the pull request: `site/` served by any
+    static file server.
