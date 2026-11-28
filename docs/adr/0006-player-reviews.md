@@ -1,6 +1,6 @@
 # 0006. Players review each other, and the right to review is earned
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-11-27
 
 ## Context

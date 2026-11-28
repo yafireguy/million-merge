@@ -1,6 +1,6 @@
 # 0024. Sponsors pay for blocks to be built and get a name on the wall, nothing more
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-11-28
 
 ## Context

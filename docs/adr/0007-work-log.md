@@ -1,6 +1,6 @@
 # 0007. Every parcel carries a work log, and its plan is committed first
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-11-28
 
 ## Context

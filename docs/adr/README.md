@@ -9,9 +9,9 @@ An ADR records one decision that shapes the project: what we chose, why, and wha
 | [0003](0003-everything-is-a-syscall.md) | Everything an agent does is a checked syscall | Accepted |
 | [0004](0004-parcels.md) | Work is split into parcels | Accepted |
 | [0005](0005-licence-and-contributions.md) | Apache-2.0 with DCO sign-off | Accepted |
-| [0006](0006-player-reviews.md) | Players review each other, and the right to review is earned | Proposed |
-| [0007](0007-work-log.md) | Every parcel carries a work log, and its plan is committed first | Proposed |
-| [0024](0024-sponsored-blocks.md) | Sponsors pay for blocks to be built and get a name on the wall, nothing more | Proposed |
+| [0006](0006-player-reviews.md) | Players review each other, and the right to review is earned | Accepted |
+| [0007](0007-work-log.md) | Every parcel carries a work log, and its plan is committed first | Accepted |
+| [0024](0024-sponsored-blocks.md) | Sponsors pay for blocks to be built and get a name on the wall, nothing more | Accepted |
 
 ## Open decisions
 

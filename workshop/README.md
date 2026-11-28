@@ -11,7 +11,7 @@ in plain words what happened.
 The course is also on the site, with every briefing to read before you start:
 [themillionmerge.com/workshop](https://themillionmerge.com/workshop/).
 
-**Status:** the work log is built and required by the Gate (ADR 0007, proposed). All twelve
+**Status:** the work log is built and required by the Gate (ADR 0007). All twelve
 drills are built and tested against their reference solutions. None has been play-tested by
 anyone outside the project yet, and none has been run with a real coding agent, so expect
 rough edges and [say what you hit](https://github.com/yafireguy/million-merge/issues).
