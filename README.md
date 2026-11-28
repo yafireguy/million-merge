@@ -69,3 +69,5 @@ Expected and encouraged. [AGENTS.md](AGENTS.md) is written for your agent; most 
 ## Licence
 
 [Apache-2.0](LICENSE). Contributions are accepted under the Developer Certificate of Origin: sign your commits with `git commit -s`. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+<!-- Gate test: this line is outside the parcel and must be refused. -->
