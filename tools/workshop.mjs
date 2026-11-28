@@ -7,7 +7,7 @@
 //   node tools/workshop.mjs check P-000042   check your branch the way the Gate will
 //   node tools/workshop.mjs tests P-000042   run the accept commands: failing before the work, passing after
 //
-// Warm-up drills, in a small practice project:
+// The drills, in a small practice project:
 //   node tools/workshop.mjs               list the drills and which you have passed
 //   node tools/workshop.mjs start 01      make a fresh work folder for a drill and show its briefing
 //   node tools/workshop.mjs brief 01      show the briefing again
@@ -21,15 +21,16 @@ import { existsSync } from "node:fs";
 import { relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  WorkshopError, REPO_ROOT, loadDrills, findDrill, briefing, defaultWork, startDrill, isWorkFolder, readProgress, recordPass, workshopHome,
+  WorkshopError, REPO_ROOT, loadDrills, findDrill, briefing, toolNotes, defaultWork, startDrill, isWorkFolder, readProgress, recordPass, workshopHome,
 } from "./workshop/lib.mjs";
+import { PARTS, TOOLS } from "./workshop/course.mjs";
 
 const USAGE = `usage:
   node tools/workshop.mjs context <parcel>      the parcel's reading list and its size, for example P-000042
   node tools/workshop.mjs log <parcel>          make the work log for a parcel
   node tools/workshop.mjs check <parcel> [--base <branch>]
   node tools/workshop.mjs tests <parcel> [--base <branch>]
-  node tools/workshop.mjs                       list the warm-up drills
+  node tools/workshop.mjs                       list the drills
   node tools/workshop.mjs start <drill> [--dir <folder>] [--force]
   node tools/workshop.mjs brief <drill>
   node tools/workshop.mjs check <drill> [--dir <folder>]`;
@@ -56,6 +57,14 @@ export function commandFrom(cwd = process.cwd()) {
 }
 
 const WRITTEN_AS = "node tools/workshop.mjs";
+
+/** Where this drill's step-by-step notes for each tool are, as paths from the folder the player is in. */
+export function notesLine(drill, cwd = process.cwd()) {
+  const notes = toolNotes(drill, TOOLS);
+  const names = TOOLS.map((t) => t.name).join(" and ");
+  if (notes.length === 0) return `\nStep-by-step notes for ${names} are not written for this drill yet. The briefing above is all you need.`;
+  return `\nStep by step, for the tool you use:\n${notes.map((n) => `  ${n.name}: ${relative(cwd, n.path) || n.path}`).join("\n")}`;
+}
 
 function parse(argv) {
   const opts = { command: argv[0] ?? "list", id: null, dir: null, force: false, base: null };
@@ -104,9 +113,22 @@ export async function main(argv = process.argv.slice(2), { env = process.env, lo
     const opts = parse(argv);
     if (opts.command === "list" || opts.command === "status") {
       const progress = readProgress(env);
-      log("The Workshop: drills you do with your own coding agent.\n");
-      for (const d of await loadDrills()) log(`  ${progress[d.id] ? "done" : "    "}  ${d.id}  ${d.title.padEnd(24)} ${d.habit} (about ${d.minutes} min)`);
-      log(`\nStart one with: ${WRITTEN_AS} start <drill>\nWork folders go in ${workshopHome(env)}`);
+      const drills = await loadDrills();
+      const line = (d) => log(`  ${progress[d.id] ? "done" : "    "}  ${d.id}  ${d.title.padEnd(24)} ${d.habit} (about ${d.minutes} min)`);
+      log("The Workshop: drills you do with your own coding agent.");
+      // The course's parts, in order. A drill that is in no part yet is still listed, at the end.
+      const placed = new Set();
+      PARTS.forEach((part, at) => {
+        const mine = drills.filter((d) => part.drills.includes(d.id));
+        if (!mine.length) return;
+        log(`\nPart ${at + 1}: ${part.title}`);
+        for (const d of mine) { placed.add(d.id); line(d); }
+      });
+      const rest = drills.filter((d) => !placed.has(d.id));
+      if (rest.length) { log(""); rest.forEach(line); }
+      const passed = drills.filter((d) => progress[d.id]).length;
+      log(`\n${passed} of ${drills.length} passed. Start one with: ${WRITTEN_AS} start <drill>\nWork folders go in ${workshopHome(env)}`);
+      log("The same course, to read in a browser: https://themillionmerge.com/workshop/");
       log(`\nOn a real parcel: ${WRITTEN_AS} context P-000042, then log, check and tests with the same id`);
       return 0;
     }
@@ -130,10 +152,11 @@ export async function main(argv = process.argv.slice(2), { env = process.env, lo
     const drill = await findDrill(opts.id);
     const work = opts.dir ?? defaultWork(drill, env);
 
-    if (opts.command === "brief") { log(briefing(drill)); return 0; }
+    if (opts.command === "brief") { log(briefing(drill)); log(notesLine(drill, cwd)); return 0; }
     if (opts.command === "start") {
       startDrill(drill, work, { force: opts.force });
       log(briefing(drill));
+      log(notesLine(drill, cwd));
       log(`\nYour work folder: ${work}\nOpen that folder in your coding tool. When you are done: ${WRITTEN_AS} check ${drill.id}`);
       return 0;
     }

@@ -5,4 +5,5 @@ internal/
 kernel/target/
 node_modules/
 site/data/map.json
+site/data/workshop.json
 .DS_Store

@@ -1,0 +1,10 @@
+{
+  "name": "logbook",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Reads an agent audit log and answers questions about it.",
+  "bin": { "logbook": "bin/logbook.mjs" },
+  "scripts": { "test": "node --test" },
+  "dependencies": { "minimist": "^1.2.8" }
+}

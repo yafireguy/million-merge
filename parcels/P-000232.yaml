@@ -1,0 +1,56 @@
+id: P-000232
+title: "Write the Claude Code guide to permissions and the sandbox"
+epic: E-0023
+ring: 3
+class: scribe
+act: 9
+size: M
+state: open
+builder: null
+touches:
+  - docs/agents/claude-code/permissions.md
+context:
+  - docs/playing.md
+  - AGENTS.md
+  - workshop/drills/06-build-the-fence/briefing.md
+accept:
+  - node tools/check-doc.mjs docs/agents/claude-code/permissions.md --min-words 300 --max-words 900 --sections What,Set,On,Check,Limits
+spec: |
+  Write `docs/agents/claude-code/permissions.md`: permissions and the sandbox in Claude
+  Code, for a player doing a parcel.
+
+  Write only from your own use of Claude Code on this repository, and say which version you
+  used. Link to the official documentation for anything that may change. Do not copy it.
+
+  The page has a level-1 title and exactly these five level-2 headings, in this order:
+
+  - `## What it is`: A limit set in the tool holds whatever the model decides. A limit
+    written in a prompt does not. In Claude Code this is permission rules (allow, ask, deny)
+    in a settings file, and permission modes.
+  - `## Set it up`: the exact file, command or key, as you used it. If a file is involved,
+    show a small working example and say whether it belongs in a repository or stays on your
+    machine.
+  - `## On a parcel`: the settings you use for a parcel: what the tool may do without
+    asking, what it must ask for, and what it may never do. A parcel's `touches` list is the
+    natural edge.
+  - `## Check it`: ask the tool to do something your settings forbid, and quote what it
+    showed. A limit you have not tested is a hope.
+  - `## Limits`: what your settings do not cover, for example what a script the tool runs
+    can do, and why the Gate checks scope again on the pull request.
+
+  Rules:
+
+  - No prices, model names or benchmark claims. Plain words, each term explained on first
+    use, under two screens.
+  - Links into this repository are relative and must resolve from
+    `docs/agents/claude-code/`. Link only to files that exist.
+  - The page shows an example. It does not add a settings file to this repository: the
+    reader makes their own.
+  - If the tool cannot do what a section asks for, say so in that section. Do not leave the
+    section out.
+
+  The same page is written for Codex in another parcel. Keep to the headings, so a reader
+  can lay the two side by side.
+
+  What this practises: putting a rule where the agent cannot argue with it, and proving it
+  holds.

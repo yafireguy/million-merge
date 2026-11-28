@@ -1,0 +1,54 @@
+id: P-000239
+title: "Write the Codex guide to ending, resuming and handing off a session"
+epic: E-0023
+ring: 3
+class: scribe
+act: 4
+size: M
+state: open
+builder: null
+touches:
+  - docs/agents/codex/sessions.md
+context:
+  - docs/playing.md
+  - AGENTS.md
+  - docs/context.md
+accept:
+  - node tools/check-doc.mjs docs/agents/codex/sessions.md --min-words 300 --max-words 900 --sections What,Set,On,Check,Limits
+spec: |
+  Write `docs/agents/codex/sessions.md`: ending, resuming and handing off a session in
+  Codex, for a player doing a parcel.
+
+  Write only from your own use of Codex on this repository, and say which version you used.
+  Link to the official documentation for anything that may change. Do not copy it.
+
+  The page has a level-1 title and exactly these five level-2 headings, in this order:
+
+  - `## What it is`: A session is disposable. What must outlive it has to be written down.
+    In Codex this is how to resume an earlier session, how to start a clean one, and where
+    Codex keeps sessions on your machine.
+  - `## Set it up`: the exact file, command or key, as you used it. If a file is involved,
+    show a small working example and say whether it belongs in a repository or stays on your
+    machine.
+  - `## On a parcel`: how you start a fresh session from the Handoff part of a work log, and
+    exactly what you give it.
+  - `## Check it`: start a clean session from a handoff and ask it what it knows about the
+    work. Quote what it could and could not say.
+  - `## Limits`: what resuming brings back and what it does not, and when a handoff you
+    wrote beats a session you resumed.
+
+  Rules:
+
+  - No prices, model names or benchmark claims. Plain words, each term explained on first
+    use, under two screens.
+  - Links into this repository are relative and must resolve from `docs/agents/codex/`. Link
+    only to files that exist.
+  - The page shows an example. It does not add a settings file to this repository: the
+    reader makes their own.
+  - If the tool cannot do what a section asks for, say so in that section. Do not leave the
+    section out.
+
+  The same page is written for Claude Code in another parcel. Keep to the headings, so a
+  reader can lay the two side by side.
+
+  What this practises: ending a session on purpose instead of when it stops being useful.

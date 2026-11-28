@@ -1,0 +1,58 @@
+id: P-000278
+title: "Yard level 32: Not done yet"
+epic: E-0020
+ring: 3
+class: builder
+act: 5
+size: M
+state: open
+builder: null
+touches:
+  - site/yard/engine/levels/32-stop.js
+  - site/yard/engine/levels/index.js
+  - tools/yard/solutions/32.js
+context:
+  - tools/yard/README.md
+  - site/yard/engine/levels/02-loop.js
+  - site/yard/engine/levels/shared.js
+  - site/yard/engine/harness.js
+  - tools/yard/solutions/02.js
+accept:
+  - node --test tools/yard/
+spec: |
+  Add Level 32. The player learns to check the work at the moment the agent says it is
+  finished.
+
+  Level 7 hooked tool calls. This level hooks the end of the run. The scripted model says
+  "done" while a test still fails. Shown the failure, it fixes the code. In a second
+  scenario it never fixes it.
+
+  The player writes `runWithStopCheck({ model, tools, check, maxRounds })`. When the model
+  gives a final answer, the harness runs `check()` itself. If the check fails, its output
+  goes back to the model as a new message and the loop goes on. The answer is returned only
+  once the check passes. After `maxRounds` failed checks the function returns a failure that
+  carries the last output of the check, and not the model's claim.
+
+  Checks: the early "done" is never returned; the model was shown the failing output and not
+  only told to try again; the check was run by the harness, and no request asks the model to
+  run it; in the second scenario the result is a failure after exactly `maxRounds` rounds,
+  with the output of the check in it; a run that passes first time costs one check and no
+  extra request.
+
+  The debrief says where a player meets this in Claude Code and in Codex (both have a hook
+  that runs when the agent stops), one sentence each, and links to
+  `workshop/drills/05-green-is-not-done/briefing.md`. In the module, `act` is `ACTS[3]`.
+
+  Rules for every Yard level:
+
+  - One module, `site/yard/engine/levels/32-stop.js`, shaped like the existing levels,
+    registered in `levels/index.js`. Keep it under 220 lines so the parcel stays size M.
+  - A reference solution in `tools/yard/solutions/32.js`, written the way a player would
+    write it in the editor.
+  - The model is a scripted policy function: the same code must always produce the same run.
+    No network, no randomness, no clock.
+  - The starter code is valid JavaScript with `TODO` marks, and fails at least one check.
+  - Every failed check tells the player what happened in their run, in plain words. It never
+    says only "wrong".
+  - Play it in the browser before you open the pull request: `site/` served by any static
+    file server.

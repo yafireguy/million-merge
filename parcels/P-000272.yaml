@@ -1,0 +1,56 @@
+id: P-000272
+title: "Yard level 26: Closer wins"
+epic: E-0020
+ring: 3
+class: builder
+act: 3
+size: M
+state: open
+builder: null
+touches:
+  - site/yard/engine/levels/26-layers.js
+  - site/yard/engine/levels/index.js
+  - tools/yard/solutions/26.js
+context:
+  - tools/yard/README.md
+  - site/yard/engine/levels/02-loop.js
+  - site/yard/engine/levels/shared.js
+  - site/yard/engine/harness.js
+  - tools/yard/solutions/02.js
+accept:
+  - node --test tools/yard/
+spec: |
+  Add Level 26. The player learns how several instruction files become one system prompt.
+
+  Level 5 loaded one rules file. Here there are three: one in the user's home folder, one at
+  the root of the project and one in `packages/api/`. They disagree about the test command.
+  The scripted model follows the last instruction it was given on any point.
+
+  The player writes `instructionsFor(fs, cwd, { home, maxBytes })`. It collects the home
+  file first, then each file from the project root down to `cwd`, and joins them in that
+  order with a line that names where each part came from. When adding a file would pass
+  `maxBytes`, that file is left out whole and the result says which files were left out.
+
+  Checks: working in `packages/api`, the model runs the api folder's test command; working
+  in `packages/web`, it runs the root's command and the api file is not in the request at
+  all; with a small `maxBytes`, the file that did not fit is named as left out and no file
+  is cut in the middle; every part of the prompt names its source; the function reads
+  nothing outside the path from the root to `cwd`.
+
+  The debrief says where a player meets this in Claude Code (`CLAUDE.md` files) and in Codex
+  (`AGENTS.md` files), one sentence each, and links to this repository's own `AGENTS.md`. In
+  the module, `act` is `ACTS[3]`.
+
+  Rules for every Yard level:
+
+  - One module, `site/yard/engine/levels/26-layers.js`, shaped like the existing levels,
+    registered in `levels/index.js`. Keep it under 220 lines so the parcel stays size M.
+  - A reference solution in `tools/yard/solutions/26.js`, written the way a player would
+    write it in the editor.
+  - The model is a scripted policy function: the same code must always produce the same run.
+    No network, no randomness, no clock.
+  - The starter code is valid JavaScript with `TODO` marks, and fails at least one check.
+  - Every failed check tells the player what happened in their run, in plain words. It never
+    says only "wrong".
+  - Play it in the browser before you open the pull request: `site/` served by any static
+    file server.

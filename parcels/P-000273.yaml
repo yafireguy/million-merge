@@ -1,0 +1,55 @@
+id: P-000273
+title: "Yard level 27: Shorten it"
+epic: E-0020
+ring: 3
+class: builder
+act: 4
+size: M
+state: open
+builder: null
+touches:
+  - site/yard/engine/levels/27-compact.js
+  - site/yard/engine/levels/index.js
+  - tools/yard/solutions/27.js
+context:
+  - tools/yard/README.md
+  - site/yard/engine/levels/02-loop.js
+  - site/yard/engine/levels/shared.js
+  - site/yard/engine/harness.js
+  - tools/yard/solutions/02.js
+accept:
+  - node --test tools/yard/
+spec: |
+  Add Level 27. The player learns to shorten a long session, and what a summary loses.
+
+  The task has three stages. A port number read from a file in stage one is needed in stage
+  three, and the transcript passes the context limit in stage two. The scripted model writes
+  a fair summary when asked, and its summary leaves the port number out.
+
+  The player writes `compact(messages, { model, keepLast, pinned })`. When the transcript is
+  over a threshold it asks the model to summarise the older part and puts the summary in its
+  place. It keeps the system prompt, the last `keepLast` turns and everything in `pinned`,
+  and it never separates a tool call from its result. The player also decides what to pin.
+
+  Checks: no request is over the limit, the summary request included; no tool result is left
+  without its call; the final answer has the right port, so the fact was pinned and not left
+  to the summary; the system prompt is the first message of every request; compacting a
+  short transcript changes nothing.
+
+  The debrief says where a player meets this in Claude Code and in Codex (both can compact a
+  session on command), one sentence each, and links to `docs/context.md`. In the module,
+  `act` is `ACTS[3]`.
+
+  Rules for every Yard level:
+
+  - One module, `site/yard/engine/levels/27-compact.js`, shaped like the existing levels,
+    registered in `levels/index.js`. Keep it under 220 lines so the parcel stays size M.
+  - A reference solution in `tools/yard/solutions/27.js`, written the way a player would
+    write it in the editor.
+  - The model is a scripted policy function: the same code must always produce the same run.
+    No network, no randomness, no clock.
+  - The starter code is valid JavaScript with `TODO` marks, and fails at least one check.
+  - Every failed check tells the player what happened in their run, in plain words. It never
+    says only "wrong".
+  - Play it in the browser before you open the pull request: `site/` served by any static
+    file server.

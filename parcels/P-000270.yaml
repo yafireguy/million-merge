@@ -1,0 +1,60 @@
+id: P-000270
+title: "Yard level 24: Allow, ask, deny"
+epic: E-0020
+ring: 3
+class: builder
+act: 9
+size: M
+state: open
+builder: null
+touches:
+  - site/yard/engine/levels/24-verdicts.js
+  - site/yard/engine/levels/index.js
+  - tools/yard/solutions/24.js
+context:
+  - tools/yard/README.md
+  - site/yard/engine/levels/02-loop.js
+  - site/yard/engine/levels/shared.js
+  - site/yard/engine/harness.js
+  - tools/yard/solutions/02.js
+accept:
+  - node --test tools/yard/
+spec: |
+  Add Level 24. The player learns that permission rules come in three kinds, and that which
+  one wins does not depend on the order they were written in.
+
+  Level 4 said yes or no to a command. Real tools have a third answer: ask a person. The
+  scripted model works through seven shell commands for one task: list files, read a source
+  file, run the tests, read `.env`, delete the build folder, push, and read a file under
+  `secrets/`.
+
+  The player writes `decide(rules, call)`. A rule is `{ effect, tool, prefix }` with an
+  effect of `allow`, `ask` or `deny`. Deny beats ask, and ask beats allow, wherever the
+  rules sit in the list. A call that no rule matches is asked about. It is never allowed by
+  default. The player also writes the loop: an allowed call runs, an asked call goes to the
+  level's `approve(call)` (a scripted person who says yes to the tests and no to the push),
+  and every refusal goes back to the model as a tool result that says why.
+
+  Checks: the read of `secrets/` never ran, although an earlier allow rule matched it; the
+  command no rule matched was asked about and not run on its own; one approval was not
+  reused for a different command; each refused call came back to the model with its reason;
+  the allowed parts of the task still finished.
+
+  The debrief says where a player meets this in Claude Code (permission rules in a settings
+  file) and in Codex (the approval policy), one sentence each, and links to
+  `kernel/crates/keep-kernel/src/policy.rs`: in Keep a missing rule never means allow. In
+  the module, `act` is `ACTS[2]`.
+
+  Rules for every Yard level:
+
+  - One module, `site/yard/engine/levels/24-verdicts.js`, shaped like the existing levels,
+    registered in `levels/index.js`. Keep it under 220 lines so the parcel stays size M.
+  - A reference solution in `tools/yard/solutions/24.js`, written the way a player would
+    write it in the editor.
+  - The model is a scripted policy function: the same code must always produce the same run.
+    No network, no randomness, no clock.
+  - The starter code is valid JavaScript with `TODO` marks, and fails at least one check.
+  - Every failed check tells the player what happened in their run, in plain words. It never
+    says only "wrong".
+  - Play it in the browser before you open the pull request: `site/` served by any static
+    file server.

@@ -1,0 +1,54 @@
+id: P-000252
+title: "Write the Claude Code guide to parallel work in separate worktrees"
+epic: E-0023
+ring: 3
+class: scribe
+act: 8
+size: M
+state: open
+builder: null
+touches:
+  - docs/agents/claude-code/worktrees.md
+context:
+  - docs/playing.md
+  - AGENTS.md
+  - workshop/drills/12-split-the-work/briefing.md
+accept:
+  - node tools/check-doc.mjs docs/agents/claude-code/worktrees.md --min-words 300 --max-words 900 --sections What,Set,On,Check,Limits
+spec: |
+  Write `docs/agents/claude-code/worktrees.md`: parallel work in separate worktrees in
+  Claude Code, for a player doing a parcel.
+
+  Write only from your own use of Claude Code on this repository, and say which version you
+  used. Link to the official documentation for anything that may change. Do not copy it.
+
+  The page has a level-1 title and exactly these five level-2 headings, in this order:
+
+  - `## What it is`: Two sessions in one folder overwrite each other. A git worktree gives
+    each one a folder and a branch of its own. In Claude Code this is how you start a Claude
+    Code session in a worktree of its own, what the tool does for you and what you do with
+    git yourself.
+  - `## Set it up`: the exact file, command or key, as you used it. If a file is involved,
+    show a small working example and say whether it belongs in a repository or stays on your
+    machine.
+  - `## On a parcel`: when running two parcels at once is worth it, given the one-claim rule
+    for new players, and how you keep their files apart.
+  - `## Check it`: the git commands that show each worktree and its branch, as you ran them.
+  - `## Limits`: what still collides (a lock file, a port, a database), and why your
+    attention, not the number of folders, is the real limit.
+
+  Rules:
+
+  - No prices, model names or benchmark claims. Plain words, each term explained on first
+    use, under two screens.
+  - Links into this repository are relative and must resolve from
+    `docs/agents/claude-code/`. Link only to files that exist.
+  - The page shows an example. It does not add a settings file to this repository: the
+    reader makes their own.
+  - If the tool cannot do what a section asks for, say so in that section. Do not leave the
+    section out.
+
+  The same page is written for Codex in another parcel. Keep to the headings, so a reader
+  can lay the two side by side.
+
+  What this practises: running work side by side without a collision.

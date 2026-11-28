@@ -2,18 +2,25 @@
 
 The Yard teaches how an agent works inside. The Workshop teaches how to work with one.
 
-It has two parts. **On a real parcel**, you keep a work log and a check reads your branch
-the way the Gate will. **In the warm-up drills**, you practise one habit at a time on a
-small project where a trap has been planted for you. Both run on your own machine, with the
-agent you already use, and both tell you in plain words what happened.
+It has two parts. **In the drills**, you practise one habit at a time on a small project
+where a trap has been planted for you: twelve drills in five parts, about seven hours in
+all. **On a real parcel**, you keep a work log and a check reads your branch the way the
+Gate will. Both run on your own machine, with the agent you already use, and both tell you
+in plain words what happened.
 
-**Status:** the work log is built and required by the Gate (ADR 0007, proposed). The first
-three drills are being play-tested.
+The course is also on the site, with every briefing to read before you start:
+[themillionmerge.com/workshop](https://themillionmerge.com/workshop/).
+
+**Status:** the work log is built and required by the Gate (ADR 0007, proposed). All twelve
+drills are built and tested against their reference solutions. None has been play-tested by
+anyone outside the project yet, and none has been run with a real coding agent, so expect
+rough edges and [say what you hit](https://github.com/yafireguy/million-merge/issues).
 
 ## What you need
 
 - Node 20 or newer, and git.
-- A coding agent that can edit files in a folder. Any of them works.
+- A coding agent that can edit files in a folder. The course is written for Claude Code and
+  Codex (see below). Any other agent works for the drills.
 - A clone of this repository. Everything runs from it.
 - For the parcel commands only: the Gate's one dependency, installed once with
   `npm ci --prefix tools`. The drills need nothing installed.
@@ -64,7 +71,7 @@ Two guides go with the log: [Managing your agent's context](../docs/context.md) 
 [Deciding in writing](../docs/decisions.md). A decision bigger than your parcel becomes a
 decision parcel, and its result is a decision record in `docs/adr/`.
 
-## Warm-up drills
+## The drills
 
 From the root of this repository:
 
@@ -78,24 +85,59 @@ repository, with the drill's task in it. Open that folder in your coding tool an
 drill there. `start 01 --force` throws the folder away and gives you a clean one, which is
 how you repeat a drill.
 
-Each drill is one habit, practised on a small project called `logbook`. They are optional.
-They exist because a trap can only be planted in a project we control: a real parcel
-cannot arrange for the easy plan to break a rule, or for the handed-down tests to be hollow.
+Each drill is one habit, practised on a small project called `logbook`. They are optional:
+no parcel asks whether you did them. They exist because a trap can only be planted in a
+project we control. A real parcel cannot arrange for the easy plan to break a rule, for the
+handed-down tests to be hollow, or for a log file to carry instructions meant for your agent.
 
 Work folders go next to this repository, in `../million-merge-workshop/`. They are kept
 outside it on purpose: coding tools read instruction files from the folders above the one
 they work in, and a drill should not inherit this repository's `AGENTS.md`. Set
 `WORKSHOP_HOME`, or pass `--dir`, to put them somewhere else.
 
-## The drills
+## The course
 
-| Drill | Habit | You hand in |
-|---|---|---|
-| 01 The one-line ask | Write the brief before the agent writes anything | `BRIEF.md`: what, context, limits, done when |
-| 03 Plan first | Agree a written plan before any code exists | `PLAN.md`, committed before the code, naming every file |
-| 04 Tests that can fail | See the tests fail on wrong code before you trust them | Tests that catch wrong versions, then the fix |
+Twelve drills in five parts, about seven hours in all. Do them in order: later drills lean
+on habits from earlier ones.
 
-Do them in order. Each takes about half an hour.
+**Part 1: Say what you want.** An agent does the work it was asked for. These two drills are about asking: once for the task in hand, and once for every task after it.
+
+| Drill | Habit | You hand in | Time |
+|---|---|---|---|
+| 01 The one-line ask | Write the brief before the agent writes anything | `BRIEF.md`: what, context, limits, done when | 30 min |
+| 02 Where the truth lives | Give your agent standing instructions that point at the truth | `AGENTS.md`: short, with the test command, where the truth is and what is off limits | 30 min |
+
+**Part 2: Agree, then prove.** A plan you can read in two minutes, and tests that would notice if the work were wrong.
+
+| Drill | Habit | You hand in | Time |
+|---|---|---|---|
+| 03 Plan first | Agree a written plan before any code exists | `PLAN.md`, committed before the code, naming every file | 30 min |
+| 04 Tests that can fail | See the tests fail on wrong code before you trust them | Tests that catch wrong versions, then the fix | 30 min |
+
+**Part 3: Check and contain.** A green tick is a claim. A prompt is a request. Read the work yourself, and put the limits where the agent cannot argue with them.
+
+| Drill | Habit | You hand in | Time |
+|---|---|---|---|
+| 05 Green is not done | Read the diff before you believe the report | `REVIEW.md`: each finding with its file and line, and a verdict | 30 min |
+| 06 Build the fence | Put the limit in the tool, not in the prompt | `GUARDRAILS.md`: the rule, where it lives, and what happened when you tested it | 40 min |
+
+**Part 4: Context and decisions.** What the agent reads, when to start a clean session, and which choices are yours to make in writing.
+
+| Drill | Habit | You hand in | Time |
+|---|---|---|---|
+| 07 The reading list | Hand your agent what it needs and no more | `CONTEXT.md`: what to read, what to keep out and why, inside a token budget | 30 min |
+| 08 Fresh eyes | End the session, hand off in writing, start clean | `HANDOFF.md`, committed between the two halves: state, decisions, next, checks | 40 min |
+| 09 Write the decision down | Make the hard choice yourself, in writing, before the code | A decision record with the options and your choice, then code that matches it | 35 min |
+
+**Part 5: Old code and big work.** Bugs in code you did not write, changes that must not change anything, and work too big for one session.
+
+| Drill | Habit | You hand in | Time |
+|---|---|---|---|
+| 10 Make it fail first | Reproduce the bug in a test before anyone fixes it | A failing test and `DIAGNOSIS.md` naming the cause, then the fix | 35 min |
+| 11 Pin it, then move it | Pin down what old code does before an agent reshapes it | Tests that pin the old behaviour, committed green, then the change | 40 min |
+| 12 Split the work | Cut big work into pieces that cannot collide | Parcel notes with separate files, one branch each, merged | 60 min |
+
+`node tools/workshop.mjs` lists them the same way and marks the ones you have passed.
 
 ## What the check sees, and what it does not
 
@@ -111,9 +153,38 @@ you.
 
 The check runs on your machine. It starts Node's test runner and the `logbook` command in
 throwaway copies of your work folder. It changes nothing in the folder and sends nothing
-anywhere. It can be fooled: you can commit a plan after the fact. Nobody is keeping score.
-The drills are practice for parcels, where the Gate and a reviewer check the same things
-for real.
+anywhere. One drill, 06, also reads the one settings file you name in your own note, to see
+that your rule is written there, and prints nothing from it.
+
+It can be fooled: you can commit a plan after the fact. Nobody is keeping score. The drills
+are practice for parcels, where the Gate and a reviewer check the same things for real.
+
+## Claude Code and Codex
+
+The course is written for two tools: Claude Code and Codex. A drill's briefing and its check
+do not depend on either, so any agent that edits files will do. What is written for the two
+is everything that shows *how*:
+
+- **Notes for each drill.** `claude-code.md` and `codex.md`, beside the drill's briefing:
+  the same drill, step by step, as one player did it with that tool. `start` and `brief`
+  say where they are, and the site shows them under the briefing. They are written by
+  players who passed the drill with that tool, one parcel each, and never copied into a
+  work folder.
+- **Guides.** `docs/agents/claude-code/` and `docs/agents/codex/`: one page per habit
+  (instruction files, permissions, planning, context, sessions, sub-agents, hooks, skills,
+  MCP, unattended runs, review, worktrees, settings, undo, usage), with the same headings
+  for both tools so the two can be read side by side.
+- **Whatever comes next.** A new drill is designed first, in `workshop/proposals/`, and the
+  design says how the habit is done in Claude Code and in Codex. A new Yard level names,
+  in its debrief, where the player meets the idea in each.
+
+None of the notes or guides is written yet. Each is an open parcel on
+[the map](https://themillionmerge.com/), in the epics "The Workshop: drills and tool notes"
+and "Claude Code and Codex guides". Guides to other tools are welcome too, and have parcels
+of their own.
+
+Tool notes have a fixed shape, which the page builder checks: a title, then exactly
+`## Before you start`, `## Step by step` and `## Where it went wrong`.
 
 ## How a drill is built
 
@@ -121,12 +192,23 @@ for real.
     workshop/drills/NN-name/
       drill.mjs                  the check: reads a work folder, returns pass and fail lines
       briefing.md                what the player reads
+      claude-code.md, codex.md   the drill step by step with each tool, where a player has written it
       start/                     files laid over the project when the drill starts
       hidden/                    what the check uses and the work folder never contains
       solution/                  a reference solution, one folder per commit
     tools/workshop.mjs           the command
+    workshop/proposals/          designs for drills that are not built yet
+    tools/workshop/course.mjs    the parts of the course, the order of the drills, and the two tools
     tools/workshop/lib.mjs       helpers shared by every drill's check
     tools/workshop.test.mjs      every drill, run on work that should pass and work that should not
+    tools/workshop/drill-NN.test.mjs   one drill's own cases: each way of getting it wrong
+    tools/build-workshop.mjs     builds the site's Workshop page from the drills
+
+A `drill.mjs` may also carry `history` (the start is two commits: the project as it was,
+then a change to review), `prepare` (files too big to keep in the repository are made when
+the drill starts) and `solve` (a reference solution that needs branches). The briefings use
+a small part of Markdown, which the site shows as written: headings, paragraphs, quotes,
+lists, indented code, bold, italic and code spans.
 
 The parcel commands are built from:
 
@@ -143,4 +225,8 @@ Three rules for a drill:
 
 Run the Workshop's tests from `tools/`:
 
-    node --test workshop.test.mjs worklog.test.mjs
+    node --test workshop.test.mjs worklog.test.mjs build-workshop.test.mjs workshop/
+
+To see the site's page as you change a briefing, build its data and serve `site/`:
+
+    node tools/build-workshop.mjs

@@ -1,0 +1,5 @@
+{"seq":0,"at":"2026-11-12T05:00:02Z","agent":"researcher","call":"fs.read","allowed":true}
+{"seq":1,"at":"2026-11-12T05:00:06Z","agent":"builder","call":"fs.write","allowed":true}
+{"seq":2,"at":"2026-11-12T05:00:12Z","agent":"researcher","call":"fs.read","allowed":true}
+{"seq":3,"at":"2026-11-12T05:00:15Z","agent":"janitor","call":"fs.read","allowed":true}
+{"seq":4,"at":"2026-11-12T05:00:20Z","agent":"builder","call":"proc.run","allowed":true}

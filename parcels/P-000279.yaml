@@ -1,0 +1,57 @@
+id: P-000279
+title: "Yard level 33: Rewind"
+epic: E-0020
+ring: 3
+class: builder
+act: 3
+size: M
+state: open
+builder: null
+touches:
+  - site/yard/engine/levels/33-rewind.js
+  - site/yard/engine/levels/index.js
+  - tools/yard/solutions/33.js
+context:
+  - tools/yard/README.md
+  - site/yard/engine/levels/02-loop.js
+  - site/yard/engine/levels/shared.js
+  - site/yard/engine/harness.js
+  - tools/yard/solutions/02.js
+accept:
+  - node --test tools/yard/
+spec: |
+  Add Level 33. The player learns to make a run that can be undone, and to say what cannot
+  be.
+
+  The scripted model works for three turns. It edits two files, creates one and deletes one.
+  In the third turn it also sends a message with a `notify` tool, and that turn is the
+  mistake.
+
+  The player writes `checkpointing(fs)`, a wrapper that saves what a file held before a tool
+  changes it, and `rewind(turn)`, which puts every file back to what it was before that
+  turn: edits are reversed, created files are removed and deleted files come back. `rewind`
+  returns the list of effects it could not undo.
+
+  Checks: after `rewind(3)` every file is byte for byte what it was at the end of turn two;
+  the file created in turn three is gone and the one deleted there is back; the returned
+  list names the sent message; rewinding twice changes nothing more; a file the tools never
+  touched was never copied.
+
+  The debrief says what each tool offers for this (Claude Code keeps checkpoints of its own
+  edits; the Codex documentation points you to git commits), one sentence each, and that a
+  commit before the work starts is the checkpoint that works everywhere. It links to step 3
+  of `docs/playing.md`. In the module, `act` is `ACTS[4]`.
+
+  Rules for every Yard level:
+
+  - One module, `site/yard/engine/levels/33-rewind.js`, shaped like the existing levels,
+    registered in `levels/index.js`. Keep it under 220 lines so the parcel stays size M.
+  - A reference solution in `tools/yard/solutions/33.js`, written the way a player would
+    write it in the editor.
+  - The model is a scripted policy function: the same code must always produce the same run.
+    No network, no randomness, no clock.
+  - The starter code is valid JavaScript with `TODO` marks, and fails at least one check.
+  - Every failed check tells the player what happened in their run, in plain words. It never
+    says only "wrong".
+  - Play it in the browser before you open the pull request: `site/` served by any static
+    file server.

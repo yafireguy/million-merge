@@ -1,0 +1,56 @@
+id: P-000277
+title: "Yard level 31: No one to ask"
+epic: E-0020
+ring: 3
+class: builder
+act: 10
+size: M
+state: open
+builder: null
+touches:
+  - site/yard/engine/levels/31-headless.js
+  - site/yard/engine/levels/index.js
+  - tools/yard/solutions/31.js
+context:
+  - tools/yard/README.md
+  - site/yard/engine/levels/02-loop.js
+  - site/yard/engine/levels/shared.js
+  - site/yard/engine/harness.js
+  - tools/yard/solutions/02.js
+accept:
+  - node --test tools/yard/
+spec: |
+  Add Level 31. The player learns to run an agent with nobody at the keyboard.
+
+  Every earlier level could ask a person. This one is a script that calls the agent and
+  reads the result. The player writes `runOnce({ prompt, tools, rules, maxTurns })`, which
+  returns `{ exitCode, output }`. A call that would need approval is refused at once,
+  because waiting for somebody who is not there hangs the script. `output` is one JSON
+  object with the answer and the list of refusals, and no prose around it.
+
+  There are three scenarios. In the first the task only reads, and the run ends with code 0.
+  In the second the model tries a write that needs approval: the write is refused, the model
+  says so, and the run ends with a code that is not 0. In the third the model never
+  finishes, and the run stops at `maxTurns` with a third code.
+
+  Checks: `approve` is never called; the refused write is in `output` and the file is
+  unchanged; the three scenarios end with three different codes; `output` parses as JSON
+  every time; the turn limit holds.
+
+  The debrief says where a player meets this in Claude Code (`claude -p`) and in Codex
+  (`codex exec`), one sentence each, and links to `epics/E-0006-scheduler-and-budgets.yaml`.
+  In the module, `act` is `ACTS[4]`.
+
+  Rules for every Yard level:
+
+  - One module, `site/yard/engine/levels/31-headless.js`, shaped like the existing levels,
+    registered in `levels/index.js`. Keep it under 220 lines so the parcel stays size M.
+  - A reference solution in `tools/yard/solutions/31.js`, written the way a player would
+    write it in the editor.
+  - The model is a scripted policy function: the same code must always produce the same run.
+    No network, no randomness, no clock.
+  - The starter code is valid JavaScript with `TODO` marks, and fails at least one check.
+  - Every failed check tells the player what happened in their run, in plain words. It never
+    says only "wrong".
+  - Play it in the browser before you open the pull request: `site/` served by any static
+    file server.

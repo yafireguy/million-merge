@@ -6,8 +6,9 @@ This page takes you from zero to your first lit brick.
 
 - A GitHub account.
 - Git, and for kernel parcels the Rust toolchain ([rustup.rs](https://rustup.rs)). Docs and translation parcels need only Node 22.
-- An AI coding agent of your choice. Any of them works. A free tier or a local model is enough for Ring 3 parcels.
+- An AI coding agent of your choice. Any of them works. A free tier or a local model is enough for Ring 3 parcels. The Workshop and the tool guides are written for Claude Code and Codex first.
 - Finish the Yard first. It takes about an hour and it is where the ideas behind every rule below are taught.
+- Then take [the Workshop](https://themillionmerge.com/workshop/), or as much of it as you want: twelve drills that practise, on a small project with your own agent, the habits the steps below ask for. It is optional, and nothing below depends on it.
 
 ## 1. Pick a parcel
 
@@ -174,6 +175,6 @@ A parcel's `class` says what kind of work it is.
 5. Found a way to break Keep? Read [SECURITY.md](../SECURITY.md) before posting it in public.
 6. Be decent to each other. See the [code of conduct](../CODE_OF_CONDUCT.md).
 7. Review as carefully as you build. The playbook is [reviewing.md](reviewing.md), and [ADR 0006](adr/0006-player-reviews.md) decides whose reviews count.
-8. Every parcel carries a work log, and its plan is committed before any code. You write it; your agent does not. The reasons, and what the rule cannot prove, are in [ADR 0007](adr/0007-work-log.md). To practise the habits on a small project first, see [the Workshop](../workshop/README.md).
+8. Every parcel carries a work log, and its plan is committed before any code. You write it; your agent does not. The reasons, and what the rule cannot prove, are in [ADR 0007](adr/0007-work-log.md). To practise the habits on a small project first, take [the Workshop](https://themillionmerge.com/workshop/) ([in the repository](../workshop/README.md)).
 9. What your agent reads is a budget, and you spend it. Keep a reading list, hold things back, and start a fresh session from a written handoff when one goes stale. How: [Managing your agent's context](context.md).
 10. Do not let a design question be settled in code. Small choices go in your work log. A choice that binds other parcels becomes a Decision issue, then a decision parcel, then a record in `docs/adr/`. How: [Deciding in writing](decisions.md).

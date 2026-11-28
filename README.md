@@ -2,19 +2,20 @@
 
 **A free game that turns developers into agentic engineers. Every quest you clear is a real, tested, merged contribution to Keep, a security-first operating layer for AI agents. The goal is one million merges.**
 
-**[Play the Yard](https://themillionmerge.com/yard/)** · **[See the live map](https://themillionmerge.com/)** · **[Meet the builders](https://themillionmerge.com/builders/)** · **[Review a parcel](https://themillionmerge.com/review/)** · **[How to play](docs/playing.md)**
+**[Play the Yard](https://themillionmerge.com/yard/)** · **[Take the Workshop](https://themillionmerge.com/workshop/)** · **[See the live map](https://themillionmerge.com/)** · **[Meet the builders](https://themillionmerge.com/builders/)** · **[Review a parcel](https://themillionmerge.com/review/)** · **[How to play](docs/playing.md)**
 
 Software development has changed. The job is less about typing code and more about directing agents that type it: giving them context, limits, tests and review. You can watch thirty hours of video about that, or you can do it for real, in public, on a project that needs the work.
 
 ## How it works
 
 1. **Play the Yard.** Ten short levels in your browser. Build an agent loop, give it a tool, watch it wreck a folder, then build the permissions, hooks and context management that stop it. No account, no API key, no cost.
-2. **Pick a parcel and plan it.** A parcel is a small, fully specified piece of Keep with tests that define done. Brief whatever AI coding tool you already have (the parcel tells you exactly what context to give it), argue with its plan, and write the plan down.
-3. **Claim it.** Commit the plan on its own and open a draft pull request. The parcel is yours, and the plan is on record before any code exists.
-4. **Do the work and keep the log.** What you gave the agent to read, the choices that came up, what you caught in its output. A design question too big for one parcel becomes a decision parcel, and you write the decision record with your agent. The log is merged with your code, so every brick shows how it was made.
-5. **Pass the Gate.** CI checks that the plan came first, that you changed only what the parcel and your plan allow, that what you handed your agent fits a budget, and that the parcel's tests failed before your work and pass after it.
-6. **Get reviewed and merge.** Two other players review your work. When it merges, your brick lights up on the public map with your name on it.
-7. **Review someone else.** After your first merge your approval counts toward other players' merges. The [review queue](https://themillionmerge.com/review/) lists what is waiting, and [docs/reviewing.md](docs/reviewing.md) says what to look for.
+2. **Take the Workshop.** Twelve drills on your own machine, with the coding agent you already use: the brief, the plan, tests that can fail, reviewing a diff, guardrails, context, handoffs, decisions, old code and splitting big work. Each one is a small project with a trap in it and a check that tells you what happened. It is written for Claude Code and Codex, and works with any agent that edits files. [The course is on the site](https://themillionmerge.com/workshop/).
+3. **Pick a parcel and plan it.** A parcel is a small, fully specified piece of Keep with tests that define done. Brief whatever AI coding tool you already have (the parcel tells you exactly what context to give it), argue with its plan, and write the plan down.
+4. **Claim it.** Commit the plan on its own and open a draft pull request. The parcel is yours, and the plan is on record before any code exists.
+5. **Do the work and keep the log.** What you gave the agent to read, the choices that came up, what you caught in its output. A design question too big for one parcel becomes a decision parcel, and you write the decision record with your agent. The log is merged with your code, so every brick shows how it was made.
+6. **Pass the Gate.** CI checks that the plan came first, that you changed only what the parcel and your plan allow, that what you handed your agent fits a budget, and that the parcel's tests failed before your work and pass after it.
+7. **Get reviewed and merge.** Two other players review your work. When it merges, your brick lights up on the public map with your name on it.
+8. **Review someone else.** After your first merge your approval counts toward other players' merges. The [review queue](https://themillionmerge.com/review/) lists what is waiting, and [docs/reviewing.md](docs/reviewing.md) says what to look for.
 
 Start here: [docs/playing.md](docs/playing.md).
 
@@ -41,6 +42,7 @@ This is the very beginning. Being honest about that matters more than sounding i
 
 - A kernel skeleton in Rust: capability tokens, default-deny policy, a hash-chained audit log, hooks that can veto, an in-memory filesystem driver, and a supervisor loop driven by a scripted mock model. Run `cargo run -p keep-cli -- demo` in `kernel/`.
 - The Yard: ten tutorial levels.
+- The Workshop: twelve drills on a practice project, each with a check, and the work log every parcel is done with.
 - The parcel format, the Gate, and the map builder.
 
 **Does not exist yet**
@@ -61,8 +63,9 @@ parcels/      The units of work. One file, one brick
 map/          The permanent ledger of who owns which cell
 sponsors/     The public ledger of sponsored blocks, and their planned prices
 kernel/       Keep itself (Rust)
-site/         The public map and the Yard (static site)
-tools/        The Gate: validation, scope checks, map builder
+site/         The public map, the Yard and the Workshop page (static site)
+workshop/     The Workshop: the practice project and the drills
+tools/        The Gate: validation, scope checks, map builder, the Workshop command
 ```
 
 Sponsored blocks are planned and not open yet: see the [sponsor page](https://themillionmerge.com/sponsor/) and [the rules](docs/sponsoring.md).

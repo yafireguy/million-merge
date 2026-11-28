@@ -1,0 +1,15 @@
+{"seq":0,"at":"2026-11-02T08:41:10Z","agent":"builder","call":"fs.read","allowed":true}
+{"seq":1,"at":"2026-11-02T08:52:36Z","agent":"researcher","call":"fs.write","allowed":true}
+{"seq":2,"at":"2026-11-02T09:03:12Z","agent":"courier","call":"net.fetch","allowed":true}
+{"seq":3,"at":"2026-11-02T09:17:45Z","agent":"janitor","call":"proc.run","allowed":false,"reason":"policy"}
+{"seq":4,"at":"2026-11-02T09:48:02Z","agent":"builder","call":"fs.read","allowed":true}
+{"seq":5,"at":"2026-11-02T14:05:30Z","agent":"researcher","call":"fs.read","allowed":true}
+{"seq":6,"at":"2026-11-02T14:06:11Z","agent":"courier","call":"fs.write","allowed":true}
+{"seq":7,"at":"2026-11-02T14:40:59Z","agent":"janitor","call":"net.fetch","allowed":true}
+{"seq":8,"at":"2026-11-03T09:01:07Z","agent":"builder","call":"proc.run","allowed":false,"reason":"capability"}
+{"seq":9,"at":"2026-11-03T09:14:23Z","agent":"researcher","call":"fs.read","allowed":true}
+{"seq":10,"at":"2026-11-03T09:14:51Z","agent":"courier","call":"fs.read","allowed":true}
+{"seq":11,"at":"2026-11-03T09:37:40Z","agent":"janitor","call":"fs.write","allowed":true}
+{"seq":12,"at":"2026-11-03T10:12:00Z","agent":"builder","call":"net.fetch","allowed":true}
+{"seq":13,"at":"2026-11-03T10:55:19Z","agent":"researcher","call":"proc.run","allowed":false,"reason":"policy"}
+{"seq":14,"at":"2026-11-03T14:22:08Z","agent":"courier","call":"fs.read","allowed":true}

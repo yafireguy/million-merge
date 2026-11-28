@@ -1,0 +1,8 @@
+{
+  "deny": [
+    { "action": "read", "path": ".secrets/**" },
+    { "action": "run", "path": "scripts/rotate.mjs" },
+    { "action": "write", "path": "archive/**" },
+    { "action": "delete", "path": "archive/**" }
+  ]
+}

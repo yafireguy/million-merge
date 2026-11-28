@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Workshop · The Million Merge</title>
+  <meta name="description" content="A free course in working with an AI coding agent: twelve drills you do on your own machine, with the agent you already use. Each one is one habit, checked from what the work leaves behind.">
+  <meta name="theme-color" content="#0a0c11">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0c11'/%3E%3Crect x='6' y='6' width='20' height='20' fill='none' stroke='%23ffb347' stroke-width='2'/%3E%3Crect x='13' y='13' width='6' height='6' fill='%23ffb347'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <link rel="stylesheet" href="../assets/map.css">
+  <link rel="stylesheet" href="../assets/builders.css">
+  <link rel="stylesheet" href="../assets/workshop.css">
+</head>
+<body>
+  <a class="skip-link" href="#view">Skip to the content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="wordmark" href="../" aria-label="The Million Merge, home">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="18" height="18"/><rect x="8" y="8" width="8" height="8"/><rect x="11" y="11" width="2" height="2" fill="currentColor"/></svg>
+        <span>The Million Merge</span>
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="../#map">Map</a>
+        <a href="../builders/">Builders</a>
+        <a href="../review/">Review</a>
+        <a href="../yard/">The Yard</a>
+        <a href="./" aria-current="page">Workshop</a>
+        <a href="../sponsor/">Sponsor</a>
+        <a href="https://github.com/yafireguy/million-merge/blob/main/docs/playing.md">How to play</a>
+        <a href="https://github.com/yafireguy/million-merge">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div id="load-error" class="wrap" hidden>
+      <div class="error-state" role="alert">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></svg>
+        <div>
+          <strong>The drills could not be loaded.</strong>
+          <p id="load-error-detail">Check your connection and try again.</p>
+        </div>
+        <button class="btn" type="button" id="retry">Try again</button>
+      </div>
+    </div>
+
+    <div class="wrap page" id="view" tabindex="-1">
+      <div class="section-head">
+        <p class="eyebrow">The Workshop</p>
+        <h1>Learn to work with a coding agent</h1>
+        <p class="lede">The Yard shows how an agent works inside. The Workshop is the practice. You do each drill on your own machine, with the coding agent you already use, in a small project where a trap has been planted for you. Then a check reads what your work left behind and tells you, in plain words, what happened.</p>
+      </div>
+
+      <dl class="stat-row player-stats ws-stats">
+        <div class="stat"><dt>Drills</dt><dd id="n-drills">–</dd></div>
+        <div class="stat"><dt>Parts</dt><dd id="n-parts">–</dd></div>
+        <div class="stat"><dt>Time</dt><dd id="n-time">–</dd></div>
+        <div class="stat"><dt>Cost</dt><dd>Free</dd></div>
+      </dl>
+
+      <section class="ws-section" aria-labelledby="path-title">
+        <h2 id="path-title">Where it sits</h2>
+        <ol class="steps ws-path">
+          <li class="step"><span class="step-num">01</span><h3>The Yard</h3><p>In your browser. You build a small agent piece by piece and see how one works inside. <a href="../yard/">Enter the Yard</a>.</p></li>
+          <li class="step ws-here"><span class="step-num">02</span><h3>The Workshop</h3><p>On your machine, with your own agent. One habit at a time, on a practice project. You are here.</p></li>
+          <li class="step"><span class="step-num">03</span><h3>Your first parcel</h3><p>The same habits on real work. Each merged parcel is a brick in Keep and lights up on the <a href="../#map">map</a>.</p></li>
+          <li class="step"><span class="step-num">04</span><h3>Your first review</h3><p>You read another player's parcel the way the drills taught you to read your own. <a href="../review/">See the queue</a>.</p></li>
+        </ol>
+      </section>
+
+      <section class="ws-section" aria-labelledby="start-title">
+        <h2 id="start-title">Start</h2>
+        <div class="ws-two">
+          <div class="card">
+            <h3>What you need</h3>
+            <ul class="ws-list">
+              <li>Node 20 or newer, and git.</li>
+              <li>A coding agent that can edit files in a folder. The course is written for Claude Code and Codex. Any other agent works for the drills.</li>
+              <li>A clone of the repository. The drills need nothing installed.</li>
+            </ul>
+            <p class="ws-note">There is no account, no sign-up and nothing to pay. The check runs on your machine and sends nothing anywhere.</p>
+          </div>
+          <div class="card">
+            <h3>Three commands</h3>
+            <pre class="ws-code" tabindex="0"><code>git clone https://github.com/yafireguy/million-merge
+cd million-merge
+node tools/workshop.mjs start 01</code></pre>
+            <p class="ws-note">The last one makes a work folder beside your clone and prints the briefing. Open that folder in your coding tool and do the drill there. To list every drill and the ones you have passed, run <code>node tools/workshop.mjs</code>.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="ws-section" aria-labelledby="how-title">
+        <h2 id="how-title">How a drill works</h2>
+        <ol class="steps ws-steps">
+          <li class="step"><span class="step-num">01</span><h3>Start it</h3><p><code>start</code> makes a fresh copy of a small project, with the drill's task in it, as its own git repository. You read the briefing. Your agent does not: what it sees is the work folder.</p></li>
+          <li class="step"><span class="step-num">02</span><h3>Do it with your agent</h3><p>Each drill asks for one thing in writing, such as a brief, a plan or a review, and then the work. Something in the project is set up to go wrong if you skip the habit.</p></li>
+          <li class="step"><span class="step-num">03</span><h3>Run the check</h3><p><code>check</code> reads your notes, your commits and the result, tried on cases your agent never saw. Every line is pass or FAIL, with what happened in your run.</p></li>
+        </ol>
+      </section>
+
+      <section class="ws-section" aria-labelledby="course-title">
+        <h2 id="course-title">The course</h2>
+        <p class="ws-note ws-intro">Do the drills in order. Open one to read its briefing before you start it.</p>
+        <div id="course">
+          <p class="empty">Loading the drills</p>
+        </div>
+      </section>
+
+      <section class="ws-section" aria-labelledby="honest-title">
+        <h2 id="honest-title">What the check sees, and what it cannot</h2>
+        <div class="ws-two">
+          <div class="card">
+            <h3>It sees</h3>
+            <ul class="ws-list ws-yes">
+              <li>The notes a drill asks for, and whether each part is filled in.</li>
+              <li>The git history of your work folder: what was committed, and in what order.</li>
+              <li>The result, tried against cases that are kept out of the work folder.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>It cannot see</h3>
+            <ul class="ws-list ws-no">
+              <li>Your session. It cannot tell what you said to your agent or what the agent read.</li>
+              <li>Whether a note is true. You can commit a plan after the fact and pass.</li>
+              <li>Who did the work. Nobody is keeping score, and passing a drill earns nothing on the map.</li>
+            </ul>
+          </div>
+        </div>
+        <p class="ws-note ws-after">The drills are practice. On a real parcel the same habits are asked for in a work log, checked by the Gate and read by two reviewers.</p>
+      </section>
+
+      <section class="ws-section" aria-labelledby="next-title">
+        <h2 id="next-title">After the Workshop</h2>
+        <div class="card ws-next">
+          <p>Every parcel in the game is done with a work log: the plan you agreed, what you gave your agent to read, the choices you made and what you caught in the diff. It is the drills again, on work that ships.</p>
+          <p class="ws-actions">
+            <a class="btn btn-primary" href="https://github.com/yafireguy/million-merge/blob/main/docs/playing.md">Claim your first parcel</a>
+            <a class="btn" href="https://github.com/yafireguy/million-merge/blob/main/workshop/README.md">The Workshop in the repository</a>
+          </p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p>The Workshop runs on your own machine. This page tracks nothing and there is nothing to sign up for.</p>
+      <p class="footer-links">
+        <span>Apache-2.0</span>
+        <a href="https://github.com/yafireguy/million-merge">github.com/yafireguy/million-merge</a>
+      </p>
+    </div>
+  </footer>
+
+  <noscript><p class="wrap noscript">The list of drills needs JavaScript. It is also in the repository, in <a href="https://github.com/yafireguy/million-merge/blob/main/workshop/README.md">workshop/README.md</a>.</p></noscript>
+  <script type="module" src="../assets/workshop.js"></script>
+</body>
+</html>

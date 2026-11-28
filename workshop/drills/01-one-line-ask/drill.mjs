@@ -176,6 +176,7 @@ export default {
   title: "The one-line ask",
   habit: "Write the brief before the agent writes anything",
   minutes: 30,
+  handIn: "`BRIEF.md`: what, context, limits, done when",
   takeaway: "You knew what done meant before the agent started, and you could prove it. Bring the same four parts to every parcel: its spec, context, touches and accept are this brief, written for you.",
   /** What to do next when the check fails. With no brief at all, the player has just finished Round A. */
   hint({ work, results }) {

@@ -1,0 +1,53 @@
+id: P-000209
+title: "Write the Codex notes for drill 02: Where the truth lives"
+epic: E-0022
+ring: 3
+class: scribe
+act: 3
+size: S
+state: open
+builder: null
+touches:
+  - workshop/drills/02-where-the-truth-lives/codex.md
+context:
+  - workshop/drills/02-where-the-truth-lives/briefing.md
+  - workshop/README.md
+accept:
+  - node tools/check-doc.mjs workshop/drills/02-where-the-truth-lives/codex.md --min-words 150 --max-words 600 --sections Before,Step,Where
+  - node tools/build-workshop.mjs --check
+spec: |
+  Write `workshop/drills/02-where-the-truth-lives/codex.md`: drill 02 of the Workshop,
+  "Where the truth lives", step by step with Codex.
+
+  Do the drill first, with Codex and no other agent, until `node tools/workshop.mjs check
+  02` passes. These notes are the record of that run. Notes put together from documentation,
+  or from memory of other work, help nobody.
+
+  The file starts with the title `# Drill 02 with Codex` and has exactly these three level-2
+  headings, in this order:
+
+  - `## Before you start`: what you set before the first prompt: the folder you opened, the
+    mode or permissions you chose and why, and the version of the tool you used. Link to the
+    official documentation instead of copying install steps.
+  - `## Step by step`: a numbered list from the first prompt to the passing check, with the
+    prompts you typed, word for word, and each command, key or setting you used in the tool.
+    It must show how Codex picks up `AGENTS.md`, how you saw in a new session that the file
+    was loaded, and what the session did with the old documents the file tells it to leave
+    alone.
+  - `## Where it went wrong`: what the tool did in your run that this drill is built to
+    catch, and how you noticed. If it stayed out of the trap, say what you think kept it
+    out, and name one line of the check that failed on an earlier try.
+
+  Rules:
+
+  - Show how to drive the tool, not what to write. Do not paste a passing `AGENTS.md`: the
+    reader still has to do the thinking.
+  - The site shows these notes with a small Markdown reader: headings, paragraphs, lists,
+    quotes, code blocks, `code`, bold, italic and https links. No tables, no images, no
+    HTML.
+  - No prices, model names or benchmark claims. They go stale. 150 to 600 words.
+  - If the drill itself is wrong or unclear, do not work around it in the notes. Open an
+    issue and say so in the pull request.
+
+  What this practises: turning one run with your own tool into steps another person can
+  follow, and saying plainly where the tool needed you.

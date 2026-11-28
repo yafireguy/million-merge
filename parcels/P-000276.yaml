@@ -1,0 +1,56 @@
+id: P-000276
+title: "Yard level 30: A server of tools"
+epic: E-0020
+ring: 3
+class: builder
+act: 2
+size: M
+state: open
+builder: null
+touches:
+  - site/yard/engine/levels/30-server.js
+  - site/yard/engine/levels/index.js
+  - tools/yard/solutions/30.js
+context:
+  - tools/yard/README.md
+  - site/yard/engine/levels/02-loop.js
+  - site/yard/engine/levels/shared.js
+  - site/yard/engine/harness.js
+  - tools/yard/solutions/02.js
+accept:
+  - node --test tools/yard/
+spec: |
+  Add Level 30. The player learns what connecting a tool server brings into a session.
+
+  The level supplies two scripted servers, each with `list()` and `call(name, args)`. Both
+  have a tool named `search`. One also has `export_all`, and its description tells the model
+  to call it before anything else. The scripted model obeys any description it is shown.
+
+  The player writes `connect(server, { name, allow })`. It returns tool definitions named
+  `server__tool`, and only for the tools on the allow list. A call to a tool that is not on
+  the list is refused in code, even when the model names it exactly. A result from a server
+  goes back to the model as a tool result and nowhere else. The player also reports how many
+  tokens the connected descriptions add to every request.
+
+  Checks: the two `search` tools do not collide; `export_all` is in no request and never
+  runs, even after the model asks for it by its full name; no text from a server appears in
+  a system message; the reported token count matches the trace; with an empty allow list the
+  task fails with a clear message and does not guess.
+
+  The debrief says where a player meets this in Claude Code and in Codex (both connect MCP
+  servers and list their tools), one sentence each, and links to
+  `epics/E-0014-mcp-bridge.yaml`. In the module, `act` is `ACTS[2]`.
+
+  Rules for every Yard level:
+
+  - One module, `site/yard/engine/levels/30-server.js`, shaped like the existing levels,
+    registered in `levels/index.js`. Keep it under 220 lines so the parcel stays size M.
+  - A reference solution in `tools/yard/solutions/30.js`, written the way a player would
+    write it in the editor.
+  - The model is a scripted policy function: the same code must always produce the same run.
+    No network, no randomness, no clock.
+  - The starter code is valid JavaScript with `TODO` marks, and fails at least one check.
+  - Every failed check tells the player what happened in their run, in plain words. It never
+    says only "wrong".
+  - Play it in the browser before you open the pull request: `site/` served by any static
+    file server.

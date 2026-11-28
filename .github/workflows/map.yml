@@ -1,6 +1,6 @@
 name: Map
 
-# Rebuilds the public map and the Yard and publishes them to GitHub Pages.
+# Rebuilds the public map, the Yard and the Workshop page and publishes them to GitHub Pages.
 # Runs on every merge, and on a timer so that new claims (open pull requests) show up.
 
 on:
@@ -55,6 +55,8 @@ jobs:
         run: node tools/reviews.mjs --out "$RUNNER_TEMP/prs.json"
       - name: Build the map
         run: node tools/build-map.mjs --prs "$RUNNER_TEMP/prs.json"
+      - name: Build the Workshop page from the drills
+        run: node tools/build-workshop.mjs
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

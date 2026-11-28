@@ -1,0 +1,94 @@
+/* The Workshop page. Colours and fonts come from tokens.css only. */
+
+.ws-section { margin-top: var(--space-7); }
+.ws-section > h2 { font-size: var(--text-xl); margin: 0 0 var(--space-4); }
+.ws-note { max-width: 46em; margin: var(--space-3) 0 0; color: var(--text-muted); font-size: var(--text-sm); }
+.ws-intro { margin: calc(var(--space-2) * -1) 0 var(--space-5); }
+.ws-after { margin-top: var(--space-4); }
+.ws-note code, .ws-list code, .step code { font-size: 0.92em; color: var(--text); }
+.ws-stats { margin-top: var(--space-5); }
+
+/* Where it sits: four step cards, the Workshop marked. */
+@media (min-width: 1000px) { .ws-path { grid-template-columns: repeat(4, 1fr); } .ws-steps { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 640px) and (max-width: 999px) { .ws-path { grid-template-columns: repeat(2, 1fr); } }
+.ws-here { border-color: color-mix(in srgb, var(--ember) 55%, transparent); box-shadow: 0 0 0 1px var(--ember-glow), 0 0 28px var(--ember-glow); }
+
+/* Two cards side by side. */
+.ws-two { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+@media (min-width: 800px) { .ws-two { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.ws-two h3 { font-size: var(--text-lg); margin: 0 0 var(--space-3); }
+.ws-list { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-3); font-size: var(--text-sm); }
+.ws-list li { position: relative; padding-left: var(--space-5); }
+.ws-list li::before { content: ""; position: absolute; left: 0; top: 0.5em; width: 10px; height: 10px; border-radius: 2px; background: var(--text-faint); }
+.ws-yes li::before { background: var(--ember); }
+.ws-no li::before { background: none; border: 1.5px solid var(--text-faint); }
+
+/* Code a player copies. */
+.ws-code, .ws-briefing pre { margin: 0; padding: var(--space-4); overflow-x: auto; background: var(--bg-sunken); border: 1px solid var(--line-soft); border-radius: var(--radius); font-size: var(--text-sm); line-height: 1.6; color: var(--text); }
+.ws-code code, .ws-briefing pre code { font-size: inherit; white-space: pre; }
+
+/* The course: parts, and one fold-out card per drill. */
+.ws-part { margin-top: var(--space-6); }
+.ws-part:first-child { margin-top: 0; }
+.ws-part > h3 { font-size: var(--text-lg); margin: var(--space-1) 0 var(--space-2); }
+.ws-about { max-width: 46em; margin: 0 0 var(--space-4); color: var(--text-muted); font-size: var(--text-sm); }
+.ws-drills { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+
+.ws-drill { min-width: 0; background: var(--bg-raised); border: 1px solid var(--line-soft); border-radius: var(--radius-lg); scroll-margin-top: var(--space-5); }
+/* The menu wraps to two or three rows on a narrow screen, and it stays on top. */
+@media (max-width: 900px) { .ws-drill { scroll-margin-top: 96px; } }
+.ws-drill[open] { border-color: var(--line); }
+.ws-drill > summary { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-4) var(--space-5); cursor: pointer; list-style: none; border-radius: var(--radius-lg); }
+.ws-drill > summary::-webkit-details-marker { display: none; }
+.ws-drill > summary::after { content: ""; flex: none; width: 9px; height: 9px; margin-left: var(--space-2); border-right: 1.5px solid var(--text-muted); border-bottom: 1.5px solid var(--text-muted); transform: rotate(45deg) translateY(-3px); transition: transform 0.15s ease; }
+.ws-drill[open] > summary::after { transform: rotate(225deg) translateY(-3px); }
+.ws-drill > summary:hover .ws-head h4 { color: var(--ember); }
+.ws-num { flex: none; width: 2.6em; font-family: var(--font-mono); font-size: var(--text-lg); font-weight: 500; color: var(--ember); font-variant-numeric: tabular-nums; }
+.ws-head { flex: 1 1 auto; min-width: 0; display: grid; gap: 2px; }
+.ws-head h4 { font-size: var(--text-md); }
+.ws-habit { color: var(--text-muted); font-size: var(--text-sm); }
+.ws-time { flex: none; color: var(--text-faint); font-family: var(--font-mono); font-size: var(--text-xs); white-space: nowrap; }
+
+.ws-body { padding: 0 var(--space-5) var(--space-5); border-top: 1px solid var(--line-soft); }
+.ws-facts { display: grid; gap: var(--space-3) var(--space-6); margin: var(--space-4) 0 0; }
+@media (min-width: 800px) { .ws-facts { grid-template-columns: 1fr 1fr; } }
+.ws-facts dt { font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); }
+.ws-facts dd { margin: var(--space-1) 0 0; font-size: var(--text-sm); overflow-wrap: anywhere; }
+.ws-facts code { color: var(--ember); font-size: 0.95em; }
+
+/* A briefing, as the player reads it in the terminal. */
+.ws-briefing { max-width: 46em; margin-top: var(--space-5); font-size: var(--text-sm); }
+.ws-briefing > :first-child { margin-top: 0; }
+.ws-briefing h4, .ws-briefing h5, .ws-briefing h6 { font-size: var(--text-md); margin: var(--space-5) 0 var(--space-2); }
+.ws-briefing p { margin: var(--space-3) 0; }
+.ws-briefing ol, .ws-briefing ul { margin: var(--space-3) 0; padding-left: 1.6em; }
+.ws-briefing li { margin: var(--space-2) 0; }
+.ws-briefing li > p { margin: var(--space-2) 0; }
+.ws-briefing li::marker { color: var(--text-muted); }
+.ws-briefing pre { margin: var(--space-3) 0; }
+.ws-briefing code { font-size: 0.92em; }
+.ws-briefing :not(pre) > code { padding: 1px 5px; background: var(--bg-sunken); border: 1px solid var(--line-soft); border-radius: 4px; overflow-wrap: anywhere; }
+.ws-briefing blockquote { margin: var(--space-3) 0; padding: var(--space-1) var(--space-4); border-left: 2px solid var(--ember); color: var(--text-muted); }
+.ws-briefing strong { color: var(--text); font-weight: 600; }
+.ws-source { margin: var(--space-5) 0 0; font-size: var(--text-sm); }
+
+/* Step-by-step notes for each tool, under the briefing. */
+.ws-nonotes { max-width: 46em; margin: var(--space-5) 0 0; padding-top: var(--space-4); border-top: 1px solid var(--line-soft); color: var(--text-muted); font-size: var(--text-sm); }
+.ws-notes { max-width: 46em; margin-top: var(--space-5); display: grid; gap: var(--space-2); }
+.ws-note-tool { border: 1px solid var(--line-soft); border-radius: var(--radius); background: var(--bg-sunken); }
+.ws-note-tool > summary { padding: var(--space-3) var(--space-4); cursor: pointer; font-family: var(--font-display, inherit); font-size: var(--text-sm); font-weight: 600; }
+.ws-note-tool > summary:hover { color: var(--ember); }
+.ws-note-tool > .ws-briefing { margin: 0; padding: 0 var(--space-4) var(--space-4); }
+
+/* After the Workshop */
+.ws-next p { max-width: 46em; margin: 0; }
+.ws-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-4) !important; }
+
+@media (max-width: 560px) {
+  .ws-drill > summary { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "num head fold" "num time fold"; gap: var(--space-1) var(--space-3); padding: var(--space-4); }
+  .ws-drill > summary::after { grid-area: fold; margin: 0 var(--space-1); }
+  .ws-num { grid-area: num; width: auto; align-self: start; }
+  .ws-head { grid-area: head; }
+  .ws-time { grid-area: time; }
+  .ws-body { padding: 0 var(--space-4) var(--space-4); }
+}

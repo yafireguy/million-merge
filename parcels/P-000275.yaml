@@ -1,0 +1,57 @@
+id: P-000275
+title: "Yard level 29: Load it when needed"
+epic: E-0020
+ring: 3
+class: builder
+act: 3
+size: M
+state: open
+builder: null
+touches:
+  - site/yard/engine/levels/29-skills.js
+  - site/yard/engine/levels/index.js
+  - tools/yard/solutions/29.js
+context:
+  - tools/yard/README.md
+  - site/yard/engine/levels/02-loop.js
+  - site/yard/engine/levels/shared.js
+  - site/yard/engine/harness.js
+  - tools/yard/solutions/02.js
+accept:
+  - node --test tools/yard/
+spec: |
+  Add Level 29. The player learns to offer the model many procedures while paying for only
+  the one it uses.
+
+  There are three skills, each a folder with a `SKILL.md`: a name and a description at the
+  top, then a long body. Putting all three bodies in the system prompt passes the context
+  limit. One folder has no description.
+
+  The player writes `skillIndex(fs)`, which returns the names and descriptions only, for the
+  system prompt, and a `load_skill({ name })` tool that returns one body. The scripted model
+  asks for a skill when a description matches the task, and asks for a name that does not
+  exist when it finds no match.
+
+  Checks: the first request holds every description and no body; over the whole run only the
+  body of the skill that was needed appears in a request; the unknown name is refused with
+  the list of names that exist; the folder with no description is left out of the index and
+  reported; no request is over the limit.
+
+  The debrief says where a player meets this in Claude Code and in Codex (both load a
+  skill's body only when its description matches), one sentence each, and links to this
+  repository's `AGENTS.md` as the opposite case: text that is paid for on every request. In
+  the module, `act` is `ACTS[3]`.
+
+  Rules for every Yard level:
+
+  - One module, `site/yard/engine/levels/29-skills.js`, shaped like the existing levels,
+    registered in `levels/index.js`. Keep it under 220 lines so the parcel stays size M.
+  - A reference solution in `tools/yard/solutions/29.js`, written the way a player would
+    write it in the editor.
+  - The model is a scripted policy function: the same code must always produce the same run.
+    No network, no randomness, no clock.
+  - The starter code is valid JavaScript with `TODO` marks, and fails at least one check.
+  - Every failed check tells the player what happened in their run, in plain words. It never
+    says only "wrong".
+  - Play it in the browser before you open the pull request: `site/` served by any static
+    file server.

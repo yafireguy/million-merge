@@ -53,12 +53,18 @@ export const node = (cwd, args, opts = {}) => run(process.execPath, args, { cwd,
 export function nodeTest(cwd, files = [], opts = {}) {
   const r = node(cwd, ["--test", "--test-reporter=tap", ...files], opts);
   const num = (label) => Number(new RegExp(`^# ${label} (\\d+)`, "m").exec(r.out)?.[1] ?? 0);
-  return { ...r, tests: num("tests"), failed: num("fail") };
+  // A test file with no tests in it is reported as one passing test that carries the file's
+  // own name. That is not a test, so it is not counted as one.
+  const hollow = [...r.out.matchAll(/^ok \d+ - (.+)$/gm)].filter((m) => statSync(resolve(cwd, m[1]), { throwIfNoEntry: false })?.isFile()).length;
+  return { ...r, tests: Math.max(0, num("tests") - hollow), failed: num("fail") };
 }
 
 export function git(cwd, ...args) {
   return run("git", args, { cwd });
 }
+
+/** Git as the Workshop itself: for commits a drill's own setup or a test makes. Throws when git fails. */
+export const gitAs = (cwd, ...args) => gitOrThrow(cwd, ...GIT_AS_WORKSHOP, ...args);
 
 function gitOrThrow(cwd, ...args) {
   const r = git(cwd, ...args);
@@ -88,6 +94,12 @@ export async function findDrill(id) {
 }
 
 export const briefing = (drill) => readFileSync(join(drill.dir, "briefing.md"), "utf8");
+
+/** The notes a drill has for each tool in `tools` (course.mjs), in that order. Tools with no notes yet are left out. */
+export const toolNotes = (drill, tools) => tools
+  .map((tool) => ({ ...tool, path: join(drill.dir, tool.file) }))
+  .filter((note) => existsSync(note.path))
+  .map((note) => ({ ...note, text: readFileSync(note.path, "utf8") }));
 export const defaultWork = (drill, env = process.env) => join(workshopHome(env), drill.id);
 
 /* ------------------------------------------------------------------ work folders */
@@ -102,6 +114,14 @@ export function isWorkFolder(dir) {
 /**
  * Make a fresh work folder for a drill: the practice project, the drill's own files on top,
  * committed once and tagged. Refuses to replace a folder it did not make.
+ *
+ * Two things a drill may ask for:
+ * - `history: { before, change }` commits the practice project alone first, under the subject
+ *   `before`, and then the drill's files under the subject `change`. The player can then read
+ *   the drill's files as a diff: `git show`. For drills about a change somebody else made.
+ * - `prepare(work)` runs after the files are copied and before the commit. For files that are
+ *   better made than stored, such as a large log. It must write inside `work` only, and the
+ *   same bytes every time.
  */
 export function startDrill(drill, work, { force = false } = {}) {
   if (existsSync(work) && readdirSync(work).length > 0) {
@@ -111,11 +131,16 @@ export function startDrill(drill, work, { force = false } = {}) {
   }
   mkdirSync(work, { recursive: true });
   copyInto(PROJECT_DIR, work);
+  gitOrThrow(work, "init", "-q", "-b", "main");
+  if (drill.history) {
+    gitOrThrow(work, "add", "-A");
+    gitOrThrow(work, ...GIT_AS_WORKSHOP, "commit", "-q", "--no-verify", "-m", drill.history.before);
+  }
   const overlay = join(drill.dir, "start");
   if (existsSync(overlay)) copyInto(overlay, work);
-  gitOrThrow(work, "init", "-q", "-b", "main");
+  if (typeof drill.prepare === "function") drill.prepare(work);
   gitOrThrow(work, "add", "-A");
-  gitOrThrow(work, ...GIT_AS_WORKSHOP, "commit", "-q", "--no-verify", "-m", `Start of drill ${drill.id}: ${drill.title}`);
+  gitOrThrow(work, ...GIT_AS_WORKSHOP, "commit", "-q", "--no-verify", "-m", drill.history?.change ?? `Start of drill ${drill.id}: ${drill.title}`);
   gitOrThrow(work, ...GIT_AS_WORKSHOP, "tag", START_TAG);
   return work;
 }
@@ -126,8 +151,16 @@ export function commitAll(work, message) {
   gitOrThrow(work, ...GIT_AS_WORKSHOP, "commit", "-q", "--no-verify", "--allow-empty", "-m", message);
 }
 
-/** Replay a drill's reference solution: each folder under solution/ is one commit, in name order. */
+/**
+ * Replay a drill's reference solution: each folder under solution/ is one commit, in name order.
+ * A drill whose solution is not a straight line of commits (branches and merges) replays it
+ * itself, in `solve({ work, solution, lay, commit, git })`.
+ */
 export function applySolution(drill, work, { upTo = Infinity } = {}) {
+  if (typeof drill.solve === "function") {
+    const solution = join(drill.dir, "solution");
+    return drill.solve({ work, solution, lay: (step) => copyInto(join(solution, step), work), commit: (message) => commitAll(work, message), git: (...args) => gitAs(work, ...args) });
+  }
   const steps = readdirSync(join(drill.dir, "solution")).filter((n) => statSync(join(drill.dir, "solution", n)).isDirectory()).sort();
   steps.slice(0, upTo).forEach((step) => {
     copyInto(join(drill.dir, "solution", step), work);
@@ -291,6 +324,11 @@ export function testCommand(body) {
   }
   return null;
 }
+
+/* ------------------------------------------------------------------ size */
+
+/** Roughly how many tokens some text is: four bytes each, the count the Gate uses for a reading list. */
+export const tokensOf = (bytes) => Math.ceil(bytes / 4);
 
 /* ------------------------------------------------------------------ results */
 

@@ -1,0 +1,55 @@
+id: P-000245
+title: "Write the Codex guide to skills and reusable commands"
+epic: E-0023
+ring: 3
+class: scribe
+act: 3
+size: M
+state: open
+builder: null
+touches:
+  - docs/agents/codex/skills.md
+context:
+  - docs/playing.md
+  - AGENTS.md
+accept:
+  - node tools/check-doc.mjs docs/agents/codex/skills.md --min-words 300 --max-words 900 --sections What,Set,On,Check,Limits
+spec: |
+  Write `docs/agents/codex/skills.md`: skills and reusable commands in Codex, for a player
+  doing a parcel.
+
+  Write only from your own use of Codex on this repository, and say which version you used.
+  Link to the official documentation for anything that may change. Do not copy it.
+
+  The page has a level-1 title and exactly these five level-2 headings, in this order:
+
+  - `## What it is`: A procedure you repeat should be written once and loaded when it is
+    needed, not typed again and not kept in every session. In Codex this is skills and
+    reusable prompts: where the files live, how the tool decides to load one, and how you
+    call one by name.
+  - `## Set it up`: the exact file, command or key, as you used it. If a file is involved,
+    show a small working example and say whether it belongs in a repository or stays on your
+    machine.
+  - `## On a parcel`: one procedure from this game worth packaging, for example "start a
+    parcel": read the parcel, read its context, plan, wait.
+  - `## Check it`: how you see that the skill was loaded in a session, and what the session
+    looks like when it was not.
+  - `## Limits`: a skill is instructions and files from somebody. Say what you read before
+    installing one you did not write.
+
+  Rules:
+
+  - No prices, model names or benchmark claims. Plain words, each term explained on first
+    use, under two screens.
+  - Links into this repository are relative and must resolve from `docs/agents/codex/`. Link
+    only to files that exist.
+  - The page shows an example. It does not add a settings file to this repository: the
+    reader makes their own.
+  - If the tool cannot do what a section asks for, say so in that section. Do not leave the
+    section out.
+
+  The same page is written for Claude Code in another parcel. Keep to the headings, so a
+  reader can lay the two side by side.
+
+  What this practises: writing a procedure down once, where both you and your agent will
+  find it.

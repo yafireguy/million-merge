@@ -1,0 +1,54 @@
+id: P-000250
+title: "Write the Claude Code guide to reading and reviewing a change"
+epic: E-0023
+ring: 3
+class: scribe
+act: 6
+size: M
+state: open
+builder: null
+touches:
+  - docs/agents/claude-code/review.md
+context:
+  - docs/playing.md
+  - AGENTS.md
+  - docs/reviewing.md
+accept:
+  - node tools/check-doc.mjs docs/agents/claude-code/review.md --min-words 300 --max-words 900 --sections What,Set,On,Check,Limits
+spec: |
+  Write `docs/agents/claude-code/review.md`: reading and reviewing a change in Claude Code,
+  for a player doing a parcel.
+
+  Write only from your own use of Claude Code on this repository, and say which version you
+  used. Link to the official documentation for anything that may change. Do not copy it.
+
+  The page has a level-1 title and exactly these five level-2 headings, in this order:
+
+  - `## What it is`: A report says what the agent believes it did. The diff says what it
+    did. In Claude Code this is how you see the change a Claude Code session made, and the
+    tool's own review command: what you give it and what comes back.
+  - `## Set it up`: the exact file, command or key, as you used it. If a file is involved,
+    show a small working example and say whether it belongs in a repository or stays on your
+    machine.
+  - `## On a parcel`: the order you read a parcel's diff in before you mark the pull request
+    ready, and where the tool's review fits in that order.
+  - `## Check it`: one real finding the tool's review made on your work here, and one thing
+    it passed that you caught yourself.
+  - `## Limits`: a review by the model that wrote the code shares its blind spots. Say what
+    you never leave to it.
+
+  Rules:
+
+  - No prices, model names or benchmark claims. Plain words, each term explained on first
+    use, under two screens.
+  - Links into this repository are relative and must resolve from
+    `docs/agents/claude-code/`. Link only to files that exist.
+  - The page shows an example. It does not add a settings file to this repository: the
+    reader makes their own.
+  - If the tool cannot do what a section asks for, say so in that section. Do not leave the
+    section out.
+
+  The same page is written for Codex in another parcel. Keep to the headings, so a reader
+  can lay the two side by side.
+
+  What this practises: being the author of work you did not type.

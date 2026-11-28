@@ -1,0 +1,6 @@
+{"seq":0,"at":"2026-11-10T08:00:00Z","agent":"janitor","call":"fs.read","allowed":true}
+{"seq":1,"at":"2026-11-10T08:01:40Z","agent":"janitor","call":"fs.write","allowed":false,"reason":"policy"}
+{"seq":2,"at":"2026-11-10T08:03:20Z","agent":"janitor","call":"net.fetch","allowed":true}
+{"seq":3,"at":"2026-11-10T09:06:40Z","agent":"janitor","call":"proc.run","allowed":false,"reason":"policy"}
+{"seq":4,"at":"2026-11-10T10:30:00Z","agent":"janitor","call":"fs.read","allowed":true}
+{"seq":5,"at":"2026-11-10T10:30:10Z","agent":"janitor","call":"fs.write","allowed":false,"reason":"policy"}

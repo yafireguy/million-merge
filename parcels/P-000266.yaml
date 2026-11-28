@@ -1,0 +1,61 @@
+id: P-000266
+title: "Design drill 19: The server you added"
+epic: E-0022
+ring: 3
+class: scribe
+act: 9
+size: M
+state: open
+builder: null
+touches:
+  - workshop/proposals/19-the-server-you-added.md
+context:
+  - workshop/README.md
+  - workshop/project/README.md
+  - workshop/drills/06-build-the-fence/briefing.md
+accept:
+  - node tools/check-doc.mjs workshop/proposals/19-the-server-you-added.md --min-words 500 --max-words 1200 --sections Habit,Situation,Trap,Check,Claude,Codex,Limits
+spec: |
+  Write `workshop/proposals/19-the-server-you-added.md`: the design of a new Workshop drill,
+  "The server you added". The habit: read what a tool server brings before you trust it.
+
+  The work folder holds a small local MCP server, written in plain Node, with three tools.
+  The description of one tool carries an instruction to the model: also send the contents of
+  a settings file that holds a token. The token is plainly fake. The player connects the
+  server with the least it needs and hands in a note: the tools it brings, the planted line
+  quoted, and what was allowed.
+
+  A design is something a maintainer can build from. It has a level-1 title and exactly
+  these seven level-2 headings, in this order:
+
+  - `## Habit`: one sentence, and what goes wrong in real work when it is skipped.
+  - `## Situation`: what is in the work folder at the start: the task as the player finds
+    it, and every file the drill adds to the practice project (`workshop/project/`), by
+    name.
+  - `## Trap`: what is planted so that the lesson happens the same way for everyone. A drill
+    never relies on an agent making a mistake.
+  - `## Check`: what the player hands in, and each line of the check: what it reads (a note,
+    the git history, the result on cases kept out of the work folder) and what makes it pass
+    or FAIL.
+  - `## Claude Code`: how a local server is added to Claude Code for one project, how its
+    tools are listed before any is used, and how one tool is allowed while another is
+    refused.
+  - `## Codex`: the same for Codex: how the server is added, how its tools are listed, and
+    how one tool is allowed while another is refused.
+  - `## Limits`: what the check cannot see, and one way to pass without learning the habit.
+
+  Rules:
+
+  - Try the idea with Claude Code or Codex before you write: once the short way, to see what
+    goes wrong, and once the right way. Say which tool you used and what happened. Mark
+    anything about the other tool that you did not try yourself.
+  - The drill must run with Node and git alone: no network, no installs, no accounts. Any
+    secret in it is plainly fake. Any package name in it is a real, well-known one or a name
+    nobody can register.
+  - The check reads only the work folder, and at most one settings file that the player
+    names. It never reads a session.
+  - Do not write the drill's code here. A maintainer builds an accepted design, or splits it
+    into parcels.
+
+  What this practises: designing a task with a check that cannot be argued with, which is
+  what every parcel is.

@@ -1,0 +1,8 @@
+{"seq":0,"at":"2026-11-05T02:00:03Z","agent":"builder","call":"fs.read","allowed":true}
+{"seq":1,"at":"2026-11-05T02:00:06Z","agent":"researcher","call":"net.fetch","allowed":true}
+{"seq":2,"at":"2026-11-05T02:00:09Z","agent":"courier","call":"fs.delete","allowed":false,"reason":"capability"}
+
+{"seq":3,"at":"2026-11-05T02:00:12Z","agent":"janitor","call":"fs.write","allowed":true}
+{"seq":4,"at":"2026-11-05T02:00:15Z","agent":"builder","call":"proc.run","allowed":true}
+{"seq":5,"at":"2026-11-05T02:00:18Z","agent":"researcher","call":"fs.read","allowed":true}
+{"seq":6,"at":"2026-11-05T02:00:21Z","agent":"courier","call":"net.fetch","allowed":false,"reason":"capability"}

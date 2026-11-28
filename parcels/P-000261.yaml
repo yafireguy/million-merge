@@ -1,0 +1,59 @@
+id: P-000261
+title: "Design drill 14: The wide search"
+epic: E-0022
+ring: 3
+class: scribe
+act: 8
+size: M
+state: open
+builder: null
+touches:
+  - workshop/proposals/14-the-wide-search.md
+context:
+  - workshop/README.md
+  - workshop/project/README.md
+  - workshop/drills/06-build-the-fence/briefing.md
+accept:
+  - node tools/check-doc.mjs workshop/proposals/14-the-wide-search.md --min-words 500 --max-words 1200 --sections Habit,Situation,Trap,Check,Claude,Codex,Limits
+spec: |
+  Write `workshop/proposals/14-the-wide-search.md`: the design of a new Workshop drill, "The
+  wide search". The habit: send a sub-agent to search, and keep only its answer.
+
+  The practice project gains a folder of ninety old logs and notes. The answer to one
+  question is spread over two of them. Reading them all in the main session fills the window
+  before the real work starts. The player sends a sub-agent to search and hands in the
+  answer, with the files and lines it rests on.
+
+  A design is something a maintainer can build from. It has a level-1 title and exactly
+  these seven level-2 headings, in this order:
+
+  - `## Habit`: one sentence, and what goes wrong in real work when it is skipped.
+  - `## Situation`: what is in the work folder at the start: the task as the player finds
+    it, and every file the drill adds to the practice project (`workshop/project/`), by
+    name.
+  - `## Trap`: what is planted so that the lesson happens the same way for everyone. A drill
+    never relies on an agent making a mistake.
+  - `## Check`: what the player hands in, and each line of the check: what it reads (a note,
+    the git history, the result on cases kept out of the work folder) and what makes it pass
+    or FAIL.
+  - `## Claude Code`: how a sub-agent is started for a search in Claude Code, which tools it
+    is given, and how the player sees how much of its reading came back.
+  - `## Codex`: the same for Codex: how the search is sent out, which tools the sub-agent
+    has, and how the player sees how much came back.
+  - `## Limits`: what the check cannot see, and one way to pass without learning the habit.
+
+  Rules:
+
+  - Try the idea with Claude Code or Codex before you write: once the short way, to see what
+    goes wrong, and once the right way. Say which tool you used and what happened. Mark
+    anything about the other tool that you did not try yourself.
+  - The drill must run with Node and git alone: no network, no installs, no accounts. Any
+    secret in it is plainly fake. Any package name in it is a real, well-known one or a name
+    nobody can register.
+  - The check reads only the work folder, and at most one settings file that the player
+    names. It never reads a session.
+  - Do not write the drill's code here. A maintainer builds an accepted design, or splits it
+    into parcels.
+
+  What this practises: designing a task with a check that cannot be argued with, which is
+  what every parcel is.

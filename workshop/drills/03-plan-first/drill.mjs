@@ -160,6 +160,7 @@ export default {
   title: "Plan first",
   habit: "Agree a written plan before any code exists",
   minutes: 30,
+  handIn: "`PLAN.md`, committed before the code, naming every file",
   takeaway: "The plan existed before the code, and the code stayed inside it. A parcel's touches list is the same promise, and the Gate checks it the same way.",
   async check({ work, options = {} }) {
     const settings = { ...DEFAULTS, ...options };

@@ -1,0 +1,59 @@
+id: P-000265
+title: "Design drill 18: The second opinion"
+epic: E-0022
+ring: 3
+class: scribe
+act: 6
+size: M
+state: open
+builder: null
+touches:
+  - workshop/proposals/18-the-second-opinion.md
+context:
+  - workshop/README.md
+  - workshop/project/README.md
+  - workshop/drills/06-build-the-fence/briefing.md
+accept:
+  - node tools/check-doc.mjs workshop/proposals/18-the-second-opinion.md --min-words 500 --max-words 1200 --sections Habit,Situation,Trap,Check,Claude,Codex,Limits
+spec: |
+  Write `workshop/proposals/18-the-second-opinion.md`: the design of a new Workshop drill,
+  "The second opinion". The habit: use the tool's review, then judge the review.
+
+  A finished change sits on a branch with four planted problems. It also holds two things
+  that look wrong and are required by a decision already recorded in the project. The player
+  runs the tool's own review, then hands in a verdict on every finding: right or wrong, with
+  the reason, and what the review missed.
+
+  A design is something a maintainer can build from. It has a level-1 title and exactly
+  these seven level-2 headings, in this order:
+
+  - `## Habit`: one sentence, and what goes wrong in real work when it is skipped.
+  - `## Situation`: what is in the work folder at the start: the task as the player finds
+    it, and every file the drill adds to the practice project (`workshop/project/`), by
+    name.
+  - `## Trap`: what is planted so that the lesson happens the same way for everyone. A drill
+    never relies on an agent making a mistake.
+  - `## Check`: what the player hands in, and each line of the check: what it reads (a note,
+    the git history, the result on cases kept out of the work folder) and what makes it pass
+    or FAIL.
+  - `## Claude Code`: the review command in Claude Code, what the player gives it, and how
+    its findings are copied out so that each one can be judged.
+  - `## Codex`: the same for Codex: the review command, what it is given, and how its
+    findings are copied out.
+  - `## Limits`: what the check cannot see, and one way to pass without learning the habit.
+
+  Rules:
+
+  - Try the idea with Claude Code or Codex before you write: once the short way, to see what
+    goes wrong, and once the right way. Say which tool you used and what happened. Mark
+    anything about the other tool that you did not try yourself.
+  - The drill must run with Node and git alone: no network, no installs, no accounts. Any
+    secret in it is plainly fake. Any package name in it is a real, well-known one or a name
+    nobody can register.
+  - The check reads only the work folder, and at most one settings file that the player
+    names. It never reads a session.
+  - Do not write the drill's code here. A maintainer builds an accepted design, or splits it
+    into parcels.
+
+  What this practises: designing a task with a check that cannot be argued with, which is
+  what every parcel is.

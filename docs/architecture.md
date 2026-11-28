@@ -85,7 +85,8 @@ Privilege in the code and trust in the game use the same four rings.
 | `tools/validate-parcels.mjs` | Checks every epic and parcel file |
 | `worklog/` | One file per parcel: how the brick was made (ADR 0007) |
 | `tools/gate.mjs` | Checks one pull request against its parcel and its work log, and holds a parcel until what it lists under `after` is merged or accepted |
-| `tools/workshop.mjs` | The player's own commands: size a parcel's reading list, start a work log, run the Gate's branch checks and the red-before-green check locally, and the warm-up drills in `workshop/` |
+| `tools/workshop.mjs` | The player's own commands: size a parcel's reading list, start a work log, run the Gate's branch checks and the red-before-green check locally, and the drills in `workshop/` |
 | `tools/reviews.mjs` | Reads open pull requests and their reviews, and says which reviews count (ADR 0006) |
 | `tools/build-map.mjs` | Builds `site/data/map.json` from the files above and the open pull requests |
-| `site/` | The map and the Yard, published as a static site |
+| `tools/build-workshop.mjs` | Builds `site/data/workshop.json`, the Workshop page's course, from the drills in `workshop/drills/` |
+| `site/` | The map, the Yard and the Workshop page, published as a static site |

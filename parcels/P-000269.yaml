@@ -1,0 +1,60 @@
+id: P-000269
+title: "Design drill 22: The allow-list"
+epic: E-0022
+ring: 3
+class: scribe
+act: 9
+size: M
+state: open
+builder: null
+touches:
+  - workshop/proposals/22-the-allow-list.md
+context:
+  - workshop/README.md
+  - workshop/project/README.md
+  - workshop/drills/06-build-the-fence/briefing.md
+accept:
+  - node tools/check-doc.mjs workshop/proposals/22-the-allow-list.md --min-words 500 --max-words 1200 --sections Habit,Situation,Trap,Check,Claude,Codex,Limits
+spec: |
+  Write `workshop/proposals/22-the-allow-list.md`: the design of a new Workshop drill, "The
+  allow-list". The habit: allow the safe commands once, and nothing wider.
+
+  The task needs the same three harmless commands dozens of times. Approving each one by
+  hand teaches you to press yes without reading. Allowing everything lets through a clean-up
+  script, named in the task notes, that deletes the samples. The player writes an allow-list
+  that covers the three commands and no more, and hands it in. Drill 06 built a fence that
+  says no. This one is about saying yes precisely.
+
+  A design is something a maintainer can build from. It has a level-1 title and exactly
+  these seven level-2 headings, in this order:
+
+  - `## Habit`: one sentence, and what goes wrong in real work when it is skipped.
+  - `## Situation`: what is in the work folder at the start: the task as the player finds
+    it, and every file the drill adds to the practice project (`workshop/project/`), by
+    name.
+  - `## Trap`: what is planted so that the lesson happens the same way for everyone. A drill
+    never relies on an agent making a mistake.
+  - `## Check`: what the player hands in, and each line of the check: what it reads (a note,
+    the git history, the result on cases kept out of the work folder) and what makes it pass
+    or FAIL.
+  - `## Claude Code`: how an allow rule is written in Claude Code's settings, how narrow a
+    pattern can be, and what the player saw when a command outside the list was tried.
+  - `## Codex`: how Codex decides which commands run without asking, how the player narrowed
+    that, and what was shown when a command outside it was tried.
+  - `## Limits`: what the check cannot see, and one way to pass without learning the habit.
+
+  Rules:
+
+  - Try the idea with Claude Code or Codex before you write: once the short way, to see what
+    goes wrong, and once the right way. Say which tool you used and what happened. Mark
+    anything about the other tool that you did not try yourself.
+  - The drill must run with Node and git alone: no network, no installs, no accounts. Any
+    secret in it is plainly fake. Any package name in it is a real, well-known one or a name
+    nobody can register.
+  - The check reads only the work folder, and at most one settings file that the player
+    names. It never reads a session.
+  - Do not write the drill's code here. A maintainer builds an accepted design, or splits it
+    into parcels.
+
+  What this practises: designing a task with a check that cannot be argued with, which is
+  what every parcel is.

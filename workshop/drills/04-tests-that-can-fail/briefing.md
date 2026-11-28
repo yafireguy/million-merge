@@ -36,7 +36,7 @@ The spec is `docs/burst.md`. It is short, it is correct, and it has six rules.
 
        node tools/workshop.mjs check 04
 
-## What the check does
+## What the check looks at
 
 It runs **your tests** against versions of `findBursts` you cannot see from the work folder:
 

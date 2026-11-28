@@ -1,0 +1,54 @@
+id: P-000247
+title: "Write the Codex guide to connecting tools with MCP"
+epic: E-0023
+ring: 3
+class: scribe
+act: 2
+size: M
+state: open
+builder: null
+touches:
+  - docs/agents/codex/mcp.md
+context:
+  - docs/playing.md
+  - AGENTS.md
+accept:
+  - node tools/check-doc.mjs docs/agents/codex/mcp.md --min-words 300 --max-words 900 --sections What,Set,On,Check,Limits
+spec: |
+  Write `docs/agents/codex/mcp.md`: connecting tools with MCP in Codex, for a player doing a
+  parcel.
+
+  Write only from your own use of Codex on this repository, and say which version you used.
+  Link to the official documentation for anything that may change. Do not copy it.
+
+  The page has a level-1 title and exactly these five level-2 headings, in this order:
+
+  - `## What it is`: The Model Context Protocol (MCP) lets a session use tools from a
+    separate program, called a server. In Codex this is how a server is added in Codex,
+    where that is recorded, how you list the tools it brings, and how you remove it.
+  - `## Set it up`: the exact file, command or key, as you used it. If a file is involved,
+    show a small working example and say whether it belongs in a repository or stays on your
+    machine.
+  - `## On a parcel`: whether a parcel in this game needs any server at all, and what each
+    connected server takes from the context window before it is used once.
+  - `## Check it`: the command that lists connected servers and their tools, as you ran it,
+    with the output trimmed.
+  - `## Limits`: a server's tool descriptions and results are text from outside: they can
+    carry instructions, and the server runs with the rights you gave it. Say how you decide
+    to trust one.
+
+  Rules:
+
+  - No prices, model names or benchmark claims. Plain words, each term explained on first
+    use, under two screens.
+  - Links into this repository are relative and must resolve from `docs/agents/codex/`. Link
+    only to files that exist.
+  - The page shows an example. It does not add a settings file to this repository: the
+    reader makes their own.
+  - If the tool cannot do what a section asks for, say so in that section. Do not leave the
+    section out.
+
+  The same page is written for Claude Code in another parcel. Keep to the headings, so a
+  reader can lay the two side by side.
+
+  What this practises: adding a capability on purpose, knowing what comes with it.

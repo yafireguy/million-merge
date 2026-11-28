@@ -1,44 +1,25 @@
 // Tests for the Workshop: the checker's plumbing, and every drill run against work folders
 // that should pass and work folders that should fail in a known way.
 
-import { after, test } from "node:test";
+import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import {
   PROJECT_DIR, START_TAG, WorkshopError, applySolution, codeIn, commitAll, commitsSinceStart, findDrill, git, isWorkFolder, loadDrills,
   nodeTest, planFiles, section, sections, startDrill, testCommand, uncommitted, written,
 } from "./workshop/lib.mjs";
 import { checkDrill, commandFrom, main } from "./workshop.mjs";
+import { PARTS, partOf } from "./workshop/course.mjs";
+import { detailOf, edit, failed, fresh as freshWith, has, home, lay, put } from "./workshop/testing.mjs";
 import { WRONG } from "../workshop/drills/04-tests-that-can-fail/drill.mjs";
-
-const home = mkdtempSync(join(tmpdir(), "workshop-test-"));
-after(() => rmSync(home, { recursive: true, force: true }));
 
 // Drill 03 measures memory on a large log. These settings keep the same behaviour on a
 // smaller one: the starting code still runs out of memory and a streaming reader does not.
 const QUICK = { "03": { lines: 200_000, heapMb: 32, peakMb: null } };
 
-let count = 0;
-async function fresh(id) {
-  const drill = await findDrill(id);
-  const work = join(home, `${id}-${++count}`);
-  startDrill(drill, work);
-  return { drill, work, check: () => checkDrill(drill, work, QUICK[id] ?? {}) };
-}
-
-/** Copy one step of a drill's reference solution into a work folder, without committing. */
-const lay = (drill, step, work) => cpSync(join(drill.dir, "solution", step), work, { recursive: true });
-const put = (work, path, text) => { mkdirSync(join(work, path, ".."), { recursive: true }); writeFileSync(join(work, path), text); };
-const edit = (work, path, from, to) => {
-  const text = readFileSync(join(work, path), "utf8");
-  assert.ok(text.includes(from), `${path} should contain ${from}`);
-  put(work, path, text.replace(from, to));
-};
-const failed = (outcome) => outcome.results.filter((r) => !r.ok).map((r) => r.title);
-const detailOf = (outcome, title) => outcome.results.find((r) => r.title.includes(title))?.detail ?? "";
-const has = (titles, part) => titles.some((t) => t.includes(part));
+const fresh = (id) => freshWith(id, QUICK[id] ?? {});
+const DRILLS = await loadDrills();
 
 /* ------------------------------------------------------------------ plumbing */
 
@@ -151,17 +132,32 @@ test("printed commands work from the folder the player is in", async () => {
 /* ------------------------------------------------------------------ every drill */
 
 test("every drill has what the checker needs", async () => {
-  const drills = await loadDrills();
-  assert.deepEqual(drills.map((d) => d.id), ["01", "03", "04"]);
+  const drills = DRILLS;
+  assert.ok(drills.length >= 3);
+  assert.deepEqual(drills.map((d) => d.id), [...drills.map((d) => d.id)].sort(), "drills are listed in order");
+  assert.equal(new Set(drills.map((d) => d.id)).size, drills.length, "no two drills share a number");
   for (const d of drills) {
-    for (const field of ["slug", "title", "habit", "takeaway"]) assert.equal(typeof d[field], "string", `${d.id} ${field}`);
+    for (const field of ["slug", "title", "habit", "handIn", "takeaway"]) assert.equal(typeof d[field], "string", `${d.id} ${field}`);
+    assert.ok(d.dir.endsWith(`${d.id}-${d.slug}`), `${d.id} lives in a folder named after it`);
     assert.ok(d.title.length <= 24 && d.minutes > 0);
-    assert.ok(readFileSync(join(d.dir, "briefing.md"), "utf8").includes(`node tools/workshop.mjs check ${d.id}`));
+    const text = readFileSync(join(d.dir, "briefing.md"), "utf8");
+    assert.ok(text.startsWith(`# Drill ${d.id}: ${d.title}\n`), `${d.id} briefing starts with its title`);
+    assert.ok(text.includes(`node tools/workshop.mjs check ${d.id}`));
+    for (const heading of ["## The situation", "## What the check looks at", "## What to notice"]) assert.ok(text.includes(heading), `${d.id} briefing has "${heading}"`);
     assert.ok(existsSync(join(d.dir, "solution")));
+    assert.ok(partOf(d.id), `drill ${d.id} is in a part of the course`);
   }
 });
 
-for (const id of ["01", "03", "04"]) {
+test("the course names only drills that exist, each once", () => {
+  const listed = PARTS.flatMap((p) => p.drills);
+  assert.equal(new Set(listed).size, listed.length);
+  const built = new Set(DRILLS.map((d) => d.id));
+  for (const id of listed) assert.ok(built.has(id), `the course lists drill ${id}, which is not built`);
+  for (const p of PARTS) assert.ok(p.title && p.about);
+});
+
+for (const id of DRILLS.map((d) => d.id)) {
   test(`drill ${id}: an untouched work folder does not pass, and the reference solution does`, async () => {
     const { drill, work, check } = await fresh(id);
     const before = await check();

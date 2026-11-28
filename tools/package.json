@@ -6,6 +6,7 @@
   "scripts": {
     "validate": "node validate-parcels.mjs && node validate-sponsors.mjs",
     "map": "node build-map.mjs",
+    "workshop-page": "node build-workshop.mjs",
     "test": "node --test"
   },
   "dependencies": {

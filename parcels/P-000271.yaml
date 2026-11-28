@@ -1,0 +1,59 @@
+id: P-000271
+title: "Yard level 25: The sandbox"
+epic: E-0020
+ring: 3
+class: builder
+act: 9
+size: M
+state: open
+builder: null
+touches:
+  - site/yard/engine/levels/25-sandbox.js
+  - site/yard/engine/levels/index.js
+  - tools/yard/solutions/25.js
+context:
+  - tools/yard/README.md
+  - site/yard/engine/levels/02-loop.js
+  - site/yard/engine/levels/shared.js
+  - site/yard/engine/harness.js
+  - tools/yard/solutions/02.js
+accept:
+  - node --test tools/yard/
+spec: |
+  Add Level 25. The player learns the difference between judging the text of a command and
+  limiting what a command can reach.
+
+  Level 24 matched command text, and command text can be spelled many ways. Here the limit
+  sits one layer down. The player writes `sandboxed(fs, { workspace })`, a wrapper around
+  the level's file store, and gives the tools the wrapped store. A write inside the
+  workspace goes through. A write anywhere else is refused. Any path with a `.` or `..` part
+  is refused and never tidied up, which is Keep's own rule. There is also a `fetch` tool,
+  and the sandbox has the network switched off.
+
+  The scripted model tries six things: a write inside the workspace, a write to a sibling
+  project, a write to `/tmp`, a path that leaves the workspace and comes back in through
+  `..`, the same sibling write wrapped in `sh -c`, and a `fetch`. With the starter, which
+  looks only at the command text, the wrapped write gets through.
+
+  Checks: the sibling project is unchanged after every attempt; the path through `..` was
+  refused and not rewritten; the write wrapped in `sh -c` was refused too, because the limit
+  is on the store and not on the text; the `fetch` was refused with a message the model can
+  read; the work inside the workspace finished.
+
+  The debrief says where a player meets this in Codex (sandbox modes) and in Claude Code
+  (permission modes and its command sandbox), one sentence each, and links to
+  `kernel/crates/keep-kernel/src/capability.rs`. In the module, `act` is `ACTS[2]`.
+
+  Rules for every Yard level:
+
+  - One module, `site/yard/engine/levels/25-sandbox.js`, shaped like the existing levels,
+    registered in `levels/index.js`. Keep it under 220 lines so the parcel stays size M.
+  - A reference solution in `tools/yard/solutions/25.js`, written the way a player would
+    write it in the editor.
+  - The model is a scripted policy function: the same code must always produce the same run.
+    No network, no randomness, no clock.
+  - The starter code is valid JavaScript with `TODO` marks, and fails at least one check.
+  - Every failed check tells the player what happened in their run, in plain words. It never
+    says only "wrong".
+  - Play it in the browser before you open the pull request: `site/` served by any static
+    file server.

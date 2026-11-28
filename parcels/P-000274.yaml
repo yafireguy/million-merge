@@ -1,0 +1,57 @@
+id: P-000274
+title: "Yard level 28: Pick up the thread"
+epic: E-0020
+ring: 3
+class: builder
+act: 4
+size: M
+state: open
+builder: null
+touches:
+  - site/yard/engine/levels/28-resume.js
+  - site/yard/engine/levels/index.js
+  - tools/yard/solutions/28.js
+context:
+  - tools/yard/README.md
+  - site/yard/engine/levels/02-loop.js
+  - site/yard/engine/levels/shared.js
+  - site/yard/engine/harness.js
+  - tools/yard/solutions/02.js
+accept:
+  - node --test tools/yard/
+spec: |
+  Add Level 28. The player learns to save a session and resume it without doing anything
+  twice.
+
+  The agent adds five entries to a ledger file, one tool call each. The level stops the run
+  in the middle of the third call: the call is in the saved session and its result is not. A
+  resumed run that replays the saved calls writes the third entry twice.
+
+  The player writes `save(fs, session)` and `resume(fs, id)`. The session file gets one line
+  of JSON per message and is only ever added to. `resume` reads it back and finds the call
+  with no result. It does not run that call again on its own account: it tells the model
+  that the call was interrupted and lets the model look at the ledger and decide.
+
+  Checks: after the resumed run the ledger holds each of the five entries once; every tool
+  call in the resumed transcript has a result; lines written before the stop are byte for
+  byte the same afterwards; resuming an id that does not exist is an error that names the
+  id; a second session's file is never read.
+
+  The debrief says where a player meets this in Claude Code and in Codex (both keep sessions
+  on disk and can resume one), one sentence each, and links to the Handoff part of
+  `docs/context.md`: a resumed session and a written handoff are two different tools. In the
+  module, `act` is `ACTS[3]`.
+
+  Rules for every Yard level:
+
+  - One module, `site/yard/engine/levels/28-resume.js`, shaped like the existing levels,
+    registered in `levels/index.js`. Keep it under 220 lines so the parcel stays size M.
+  - A reference solution in `tools/yard/solutions/28.js`, written the way a player would
+    write it in the editor.
+  - The model is a scripted policy function: the same code must always produce the same run.
+    No network, no randomness, no clock.
+  - The starter code is valid JavaScript with `TODO` marks, and fails at least one check.
+  - Every failed check tells the player what happened in their run, in plain words. It never
+    says only "wrong".
+  - Play it in the browser before you open the pull request: `site/` served by any static
+    file server.

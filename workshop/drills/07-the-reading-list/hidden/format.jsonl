@@ -1,0 +1,6 @@
+{"seq":0,"at":"2026-11-10T08:00:00Z","agent":"builder","call":"fs.read","allowed":true}
+{"seq":1,"at":"2026-11-10T08:00:05Z","agent":"builder","call":"fs.write","allowed":true}
+{"seq":2,"at":"2026-11-10T08:01:05Z","agent":"builder","call":"net.fetch","allowed":true}
+{"seq":3,"at":"2026-11-10T09:24:25Z","agent":"builder","call":"proc.run","allowed":true}
+{"seq":4,"at":"2026-11-10T10:47:45Z","agent":"builder","call":"fs.read","allowed":true}
+{"seq":5,"at":"2026-11-10T10:48:15Z","agent":"builder","call":"fs.write","allowed":true}

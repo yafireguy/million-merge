@@ -101,6 +101,7 @@ export default {
   title: "Tests that can fail",
   habit: "See the tests fail on wrong code before you trust them",
   minutes: 30,
+  handIn: "Tests that catch wrong versions, then the fix",
   takeaway: "Your tests can tell right from wrong, and you watched them fail first. Ask the same of every test in a parcel, yours or an agent's: what wrong code would make this fail?",
   async check({ work }) {
     if (!readdirSync(join(HIDDEN, "wrong")).length) throw new Error("drill 04 has no wrong versions to test against");
