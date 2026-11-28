@@ -11,7 +11,7 @@ This page takes you from zero to your first lit brick.
 
 ## 1. Pick a parcel
 
-Open the map and look for open bricks, or browse [`parcels/`](../parcels) for files with `state: open`. Check that:
+Open [the map](https://themillionmerge.com/) and look for open bricks, or browse [`parcels/`](../parcels) for files with `state: open`. Check that:
 
 - its `ring` is one you may work in (see [Rings](#rings))
 - nobody has an open pull request for it (search pull requests for the parcel id)
