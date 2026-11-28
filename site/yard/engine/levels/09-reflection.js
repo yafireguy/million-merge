@@ -202,7 +202,7 @@ async function solve({ model, runTests, task, maxAttempts }) {
 
   debrief: {
     built: `You wrote a reflection loop: draft, check with something outside the model, feed back the specific failures, try again, and stop at a limit. The second draft was better because the feedback was real and precise. You also made the loop give up, which matters as much: a test that cannot pass should cost you three calls, not three hundred.`,
-    real: `Keep's agent loop bounds its own retries the same way, and the project holds itself to the rule you applied to the model here: every parcel you will build comes with tests, and the Gate runs them before anything merges.`,
+    real: `Keep OS's agent loop bounds its own retries the same way, and the project holds itself to the rule you applied to the model here: every parcel you will build comes with tests, and the Gate runs them before anything merges.`,
     link: { label: "agent.rs, the loop", href: KEEP.agent },
   },
 };

@@ -1,6 +1,6 @@
 [package]
 name = "keep-cli"
-description = "The `keep` command: a narrated demo and boot self-checks for the Keep kernel."
+description = "The `keep` command: a narrated demo and boot self-checks for the Keep OS kernel."
 version.workspace = true
 edition.workspace = true
 license.workspace = true

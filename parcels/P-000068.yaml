@@ -20,7 +20,7 @@ spec: |
   with a fresh context, and what the handoff costs.
 
   The page has a level-1 title and exactly these four level-2 headings, in this order:
-  `## What it is`, `## Why it matters`, `## How Keep does it`, `## Try it`.
+  `## What it is`, `## Why it matters`, `## How Keep OS does it`, `## Try it`.
 
   What each section must cover:
   - **What it is**: A sub-agent is a second agent loop with its own empty context, started
@@ -30,7 +30,7 @@ spec: |
     parent's context. The price: the sub-agent knows only what its brief says, the parent
     sees only the summary, both handoffs lose detail, mistakes come back sounding as
     confident as findings, and the total token count goes up.
-  - **How Keep does it**: Nothing in Keep starts a sub-agent yet; say so plainly. The pieces
+  - **How Keep OS does it**: Nothing in Keep OS starts a sub-agent yet; say so plainly. The pieces
     that exist: `Kernel::spawn_agent` in `../../kernel/crates/keep-kernel/src/kernel.rs`
     gives every agent its own token and capability set, so a sub-agent could hold fewer
     grants than its parent, and each `run_agent` call in

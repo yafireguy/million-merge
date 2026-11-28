@@ -20,7 +20,7 @@ spec: |
   is, and how to tell whether a decision deserves one.
 
   The page has a level-1 title and exactly these four level-2 headings, in this order:
-  `## What it is`, `## Why it matters`, `## How Keep does it`, `## Try it`.
+  `## What it is`, `## Why it matters`, `## How Keep OS does it`, `## Try it`.
 
   What each section must cover:
   - **What it is**: An ADR is a short document that records one decision: the situation,
@@ -30,7 +30,7 @@ spec: |
     the way it is, and so does a newcomer. Code shows what was decided, rarely what was
     turned down. Say just as clearly when not to write one: when a type, a lint or a test
     can enforce the rule, or when the choice is local and easy to change.
-  - **How Keep does it**: Use the four criteria and the cold-start test in
+  - **How Keep OS does it**: Use the four criteria and the cold-start test in
     `../adr/README.md`, with `../adr/0003-everything-is-a-syscall.md` as the worked example:
     pick one of its rules and show the place in
     `../../kernel/crates/keep-kernel/src/kernel.rs` that carries it out. Explain why a

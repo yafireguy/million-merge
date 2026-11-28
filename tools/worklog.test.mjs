@@ -1,10 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { checkRed, checkScope, checkSize, redCandidates, runPr, runRed, sizeAt } from "./gate.mjs";
+import { CannotRunError, branchCommits, checkRed, checkScope, checkSignoff, checkSize, failingAcceptAt, redCandidates, requirePrograms, runPr, runRed, signoffsIn, sizeAt } from "./gate.mjs";
 import {
   BUDGET, HANDOFF_WORDS, MAX_CHARS, checkWorklog, decisionProblems, isTestPath, needsHandoff, readingList, subsections, testsFirst,
   tokensOf, worklogPath, worklogTemplate,
@@ -350,7 +350,7 @@ function write(repo, files) {
 function commit(repo, files, message) {
   write(repo, files);
   sh(repo, "add", "-A");
-  sh(repo, "commit", "-q", "-m", message);
+  sh(repo, "commit", "-q", "-s", "-m", message);
   return sh(repo, "rev-parse", "HEAD");
 }
 
@@ -557,6 +557,108 @@ test("gate: accept commands that pass without the work are not proof of anything
   assert.equal(ci.code, 1, ci.text);
   assert.match(ci.text, /error: The accept commands pass before the work and at its first commit/);
   assert.equal((await workshop(repo, "tests", ID)).code, 1);
+});
+
+/* ------------------------------------------------------------ a program that is not installed */
+
+test("accept commands: a program that is not installed is named in plain words, before anything runs", () => {
+  const none = () => false;
+  assert.doesNotThrow(() => requirePrograms(["node ok.mjs", "cargo test"], { probe: () => true }));
+  assert.throws(() => requirePrograms(["node ok.mjs", "cargo test --workspace"], { probe: (p) => p !== "cargo" }), (err) => {
+    assert.ok(err instanceof CannotRunError);
+    assert.match(err.message, /^"cargo" is not installed here, or is not on your PATH, so the accept command "cargo test --workspace" cannot run\. Install Rust from https:\/\/rustup\.rs/);
+    return true;
+  });
+  assert.throws(() => requirePrograms(["npm test"], { probe: none }), /comes with Node/);
+  // It is refused before a throwaway checkout is made: the commit is never looked at.
+  assert.throws(() => failingAcceptAt("not-a-commit", ["cargo test"], ".", { probe: none }), CannotRunError);
+});
+
+test("local and gate: without cargo, the tests command says what to install and prints no stack trace", async (t) => {
+  const { repo, base } = repoWithParcel(t, { accept: "cargo test" });
+  commit(repo, { [LOG]: EARLY }, `${ID}: plan`);
+  // A PATH that has git and node on it and nothing else.
+  const bin = mkdtempSync(join(tmpdir(), "worklog-bin-"));
+  const before = process.env.PATH;
+  t.after(() => { process.env.PATH = before; rmSync(bin, { recursive: true, force: true }); });
+  const find = process.platform === "win32" ? "where" : "which";
+  symlinkSync(execFileSync(find, ["git"], { encoding: "utf8" }).split("\n")[0].trim(), join(bin, "git"));
+  symlinkSync(process.execPath, join(bin, "node"));
+  process.env.PATH = bin;
+
+  const local = await workshop(repo, "tests", ID);
+  assert.equal(local.code, 2, local.text);
+  assert.match(local.text, /^workshop: "cargo" is not installed here, or is not on your PATH, so the accept command "cargo test" cannot run\. Install Rust from https:\/\/rustup\.rs, open a new terminal, and run this again\.$/);
+  assert.equal(sh(repo, "worktree", "list").split("\n").length, 1);
+  assert.throws(() => runRed(repo, envFor(repo, base)), CannotRunError);
+});
+
+/* ------------------------------------------------------------ sign-off */
+
+test("sign-off: which lines count, and what each kind of problem says", () => {
+  assert.deepEqual(signoffsIn("Count\n\nSigned-off-by: Alice Example <Alice@Example.invalid>\nsigned-off-by: Bob <bob@example.invalid>  \n"), ["alice@example.invalid", "bob@example.invalid"]);
+  for (const not of ["", "Count\n\nSigned-off-by: Alice", "Count\n\nSigned-off-by: <a@b.invalid>", "See Signed-off-by: A <a@b.invalid>", "Signed-off-by: A <a b@c.invalid>"]) {
+    assert.deepEqual(signoffsIn(not), [], JSON.stringify(not));
+  }
+  const by = (signoffs, more = {}) => ({ sha: "abcdef0123456", subject: "count", author: "alice@example.invalid", committer: "alice@example.invalid", signoffs, ...more });
+  assert.deepEqual(checkSignoff({ commits: [] }), []);
+  assert.deepEqual(checkSignoff({ commits: [by(["alice@example.invalid"])] }), []);
+  // Signed by the committer of a commit someone else wrote, and by the author of one made on the website.
+  assert.deepEqual(checkSignoff({ commits: [by(["alice@example.invalid"], { author: "agent@example.invalid" })] }), []);
+  assert.deepEqual(checkSignoff({ commits: [by(["alice@example.invalid"], { committer: "noreply@github.invalid" })] }), []);
+  assert.deepEqual(checkSignoff({ commits: [by(["Bob@example.invalid".toLowerCase(), "alice@example.invalid"])] }), []);
+
+  const [missing] = checkSignoff({ commits: [by(["alice@example.invalid"]), by([]), by([], { sha: "1234567890abc", subject: "more" })], main: "origin/main" });
+  assert.match(missing, /^2 commits are not signed off:\n {2}abcdef012 "count"\n {2}123456789 "more"\n/);
+  assert.match(missing, /git commit -s/);
+  assert.match(missing, /git rebase --signoff origin\/main\n/);
+  assert.match(missing, /git push --force-with-lease$/);
+  const [other] = checkSignoff({ commits: [by(["bob@example.invalid"])] });
+  assert.match(other, /^This commit is signed off by someone other than the person who made it:\n {2}abcdef012 "count": signed off by bob@example\.invalid, made by alice@example\.invalid\n/);
+  assert.match(other, /git rebase --signoff main\n/);
+});
+
+test("gate and local check: a commit without a sign-off is refused by both, and named", async (t) => {
+  const { repo, base } = repoWithParcel(t);
+  commit(repo, { [LOG]: EARLY }, `${ID}: plan`);
+  write(repo, { "src/count.txt": "3\n", [CHECK]: CHECK_SOURCE, [LOG]: DONE, [OWN]: parcelYaml("merged", "alice") });
+  sh(repo, "add", "-A");
+  sh(repo, "commit", "-q", "-m", "count the lines");
+  assert.deepEqual(branchCommits(base, "HEAD", repo).map((c) => c.signoffs), [["test@example.invalid"], []]);
+
+  const ci = gate(t, repo, base);
+  assert.equal(ci.code, 1);
+  assert.match(ci.text, /error: This commit is not signed off:\n {2}[0-9a-f]{9} "count the lines"\n/);
+  const local = await workshop(repo, "check", ID);
+  assert.equal(local.code, 1);
+  assert.match(local.text, /FAIL {2}Every commit is signed off\n\s+This commit is not signed off:/);
+  assert.match(local.text, /git rebase --signoff main/);
+  assert.equal(local.text.match(/FAIL/g).length, 1, local.text);
+
+  // Signed by someone who did not make the commit: the line is there, and it is not theirs to give.
+  sh(repo, "commit", "-q", "--amend", "-m", "count the lines\n\nSigned-off-by: Someone Else <else@example.invalid>");
+  assert.match(gate(t, repo, base).text, /signed off by else@example\.invalid, made by test@example\.invalid/);
+
+  sh(repo, "commit", "-q", "--amend", "-s", "-m", "count the lines");
+  assert.equal(gate(t, repo, base).code, 0);
+  const signed = await workshop(repo, "check", ID);
+  assert.equal(signed.code, 0, signed.text);
+  assert.match(signed.text, /pass {2}Every commit is signed off/);
+});
+
+test("gate: a pull request that is not a parcel needs the sign-off too", (t) => {
+  const { repo, base } = repoWithParcel(t);
+  write(repo, { "docs/notes.md": "Better notes.\n" });
+  sh(repo, "add", "-A");
+  sh(repo, "commit", "-q", "-m", "better notes");
+  const env = { ...envFor(repo, base), PR_TITLE: "Better notes", PR_AUTHOR: "maintainer" };
+  const unsigned = captured(t, () => runPr(repo, env));
+  assert.equal(unsigned.code, 1);
+  assert.match(unsigned.text, /error: This commit is not signed off:/);
+  sh(repo, "commit", "-q", "--amend", "-s", "-m", "better notes");
+  const signed = captured(t, () => runPr(repo, { ...env, HEAD_SHA: sh(repo, "rev-parse", "HEAD") }));
+  assert.equal(signed.code, 0, signed.text);
+  assert.match(signed.text, /Not a parcel pull request/);
 });
 
 test("local: plain errors for an unknown parcel, a drill command on a parcel, and a wrong base", async (t) => {

@@ -20,7 +20,7 @@ spec: |
   it changes anything, and what approving a plan does and does not buy.
 
   The page has a level-1 title and exactly these four level-2 headings, in this order:
-  `## What it is`, `## Why it matters`, `## How Keep does it`, `## Try it`.
+  `## What it is`, `## Why it matters`, `## How Keep OS does it`, `## Try it`.
 
   What each section must cover:
   - **What it is**: In plan mode the agent may read and think but not change anything, and
@@ -30,7 +30,7 @@ spec: |
     on a wrong idea, and a misunderstanding caught in the plan costs nothing to fix. The
     plan is also something to check the diff against. Its limits: an approved plan is not a
     guarantee, and an agent can drift from it.
-  - **How Keep does it**: The game asks for a plan: step 3 of `../playing.md` and the first
+  - **How Keep OS does it**: The game asks for a plan: step 3 of `../playing.md` and the first
     section of `../../AGENTS.md`. The kernel has no plan mode. Its nearest pieces are an
     agent spawned with read-only capabilities, which cannot write whatever it decides, and
     `Decision::Ask` with an `Approver` in `../../kernel/crates/keep-kernel/src/policy.rs`.

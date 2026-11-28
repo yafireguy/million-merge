@@ -9,7 +9,7 @@ The game is free and stays free. The project still has costs: maintainers' time,
 
 The map gives a natural unit to sell. It is a grid of 10,000 blocks, each 10 by 10 cells, and `map/allocations.json` records which blocks each epic has reserved. A block is 100 bricks of real, tested work.
 
-Two things make this delicate. Keep is security-first, so money must never reach a merge decision, a review or a security decision. And a sponsor's name and link are text from outside the project, shown on a public site.
+Two things make this delicate. Keep OS is security-first, so money must never reach a merge decision, a review or a security decision. And a sponsor's name and link are text from outside the project, shown on a public site.
 
 No payment account, legal entity or sponsor terms exist yet. This record sets the rules before the first offer is made.
 

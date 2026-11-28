@@ -1,7 +1,7 @@
 //! Syscalls: the complete list of things an agent can ask the kernel to do.
 //!
 //! An operating system process cannot touch a disk or a network card; it can
-//! only *ask* the kernel, through a system call. Keep gives agents the same
+//! only *ask* the kernel, through a system call. Keep OS gives agents the same
 //! deal. A [`Syscall`] is a plain value describing a request. It does nothing
 //! by itself: only [`Kernel::syscall`](crate::Kernel::syscall) can turn it
 //! into an effect, and it checks and records the request first.

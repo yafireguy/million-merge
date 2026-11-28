@@ -20,7 +20,7 @@ spec: |
   window is, and why an agent pays for its whole conversation on every call.
 
   The page has a level-1 title and exactly these four level-2 headings, in this order:
-  `## What it is`, `## Why it matters`, `## How Keep does it`, `## Try it`.
+  `## What it is`, `## Why it matters`, `## How Keep OS does it`, `## Try it`.
 
   What each section must cover:
   - **What it is**: A token is the unit a model reads and writes, roughly a piece of a word.
@@ -30,7 +30,7 @@ spec: |
   - **Why it matters**: Cost and waiting time grow with the tokens sent, a request over the
     limit is refused outright, and the model keeps nothing between calls. Explain why a
     ten-step run costs far more than ten times its first request.
-  - **How Keep does it**: Keep does not count tokens yet, and the page must say so plainly.
+  - **How Keep OS does it**: Keep OS does not count tokens yet, and the page must say so plainly.
     `run_agent` in `../../kernel/crates/keep-kernel/src/agent.rs` passes the whole
     transcript to the model on every turn and limits a run only by `max_steps`. Token
     budgets and context paging belong to epics E-0005 (context and memory manager) and

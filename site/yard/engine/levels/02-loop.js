@@ -184,7 +184,7 @@ async function agent({ model, tools, runTool, task }) {
 
   debrief: {
     built: `You wrote an agent: a loop that asks a model what to do, runs the tool it asks for, shows it the result, and stops when it answers in text. The model never touched a file. Your loop did, on its behalf, and it could have refused.`,
-    real: `Keep's loop has the same shape. The difference is the line where the tool runs: in Keep that line is a system call into the kernel, which decides whether the action is allowed before anything happens.`,
+    real: `Keep OS's loop has the same shape. The difference is the line where the tool runs: in Keep OS that line is a system call into the kernel, which decides whether the action is allowed before anything happens.`,
     link: { label: "agent.rs, the loop", href: KEEP.agent },
   },
 };

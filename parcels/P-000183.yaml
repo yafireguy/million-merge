@@ -18,6 +18,7 @@ context:
   - site/yard/engine/harness.js
   - tools/yard/solutions/02.js
 accept:
+  - node tools/yard/level.mjs 16
   - node --test tools/yard/
 spec: |
   Add Level 16. The player learns what to do when the model calls a real tool with
@@ -43,7 +44,7 @@ spec: |
   `RunawayLoopError`.
 
   The debrief: the error text of a tool is the prompt for the next turn. Link to
-  `capability.rs`: Keep refuses a path it does not accept and says which rule it broke; it
+  `capability.rs`: Keep OS refuses a path it does not accept and says which rule it broke; it
   never repairs the path. In the module, `act` is `ACTS[3]`.
 
   Rules for every Yard level:

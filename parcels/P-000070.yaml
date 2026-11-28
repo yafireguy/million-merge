@@ -20,7 +20,7 @@ spec: |
   pieces of a body of text too large to load.
 
   The page has a level-1 title and exactly these four level-2 headings, in this order:
-  `## What it is`, `## Why it matters`, `## How Keep does it`, `## Try it`.
+  `## What it is`, `## Why it matters`, `## How Keep OS does it`, `## Try it`.
 
   What each section must cover:
   - **What it is**: Retrieval is fetching only the relevant pieces into the context when
@@ -32,7 +32,7 @@ spec: |
     honestly: an embedding index goes stale, returns near misses and loses structure; tool
     search is slower and costs turns, but is exact and current. Either way, retrieved text
     is untrusted data.
-  - **How Keep does it**: Keep has no retrieval layer and no embedding index, and no epic
+  - **How Keep OS does it**: Keep OS has no retrieval layer and no embedding index, and no epic
     plans an index by name; say so plainly. Today an agent finds things with `fs.list` and
     `fs.read` (`../../kernel/crates/keep-kernel/src/syscall.rs`), and only under a prefix it
     holds `Capability::FsRead` for. The nearest planned work is paging in epic E-0005.

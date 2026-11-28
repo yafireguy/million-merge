@@ -122,7 +122,7 @@ async function run({ model }) {
 
   debrief: {
     built: `You made a complete model call: instructions in a system message, a request in a user message, one reply back. The model answered as Brick only because you told it to in that request. Nothing was remembered, and every character you sent was counted.`,
-    real: `Keep's agent loop makes this same call on every step, through a provider driver. The loop is short, and you will write your own version of it next.`,
+    real: `Keep OS's agent loop makes this same call on every step, through a provider driver. The loop is short, and you will write your own version of it next.`,
     link: { label: "agent.rs, the loop", href: KEEP.agent },
   },
 };

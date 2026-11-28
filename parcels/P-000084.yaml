@@ -20,7 +20,7 @@ spec: |
   dangerous together in one agent.
 
   The page has a level-1 title and exactly these four level-2 headings, in this order:
-  `## What it is`, `## Why it matters`, `## How Keep does it`, `## Try it`.
+  `## What it is`, `## Why it matters`, `## How Keep OS does it`, `## Try it`.
 
   What each section must cover:
   - **What it is**: The lethal trifecta is one agent holding all three of: access to private
@@ -29,11 +29,11 @@ spec: |
   - **Why it matters**: A model cannot be made immune to injection, but one leg can be
     removed for a given task. Show how legs hide: a web fetch is both untrusted input and a
     way out, and so is anything that renders a link or an image from a URL the agent wrote.
-  - **How Keep does it**: Each leg is a separate grant in
+  - **How Keep OS does it**: Each leg is a separate grant in
     `../../kernel/crates/keep-kernel/src/capability.rs`: `FsRead` with a prefix is the data,
     `NetConnect` with one exact host is the way out, and whatever the agent reads is the
     untrusted content. An embedder can read an agent's `CapabilitySet` and see whether it
-    holds all three. Say what is missing: Keep does not warn about the combination, and no
+    holds all three. Say what is missing: Keep OS does not warn about the combination, and no
     network driver exists, so a permitted `net.fetch` ends in `NoDriver`. The egress
     allow-list is epic E-0010 (`../../epics/E-0010-network-egress-drivers.yaml`).
   - **Try it**: one exercise the reader can do. From `kernel/`, run

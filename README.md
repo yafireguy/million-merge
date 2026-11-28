@@ -1,8 +1,8 @@
 # The Million Merge
 
-**A free game that turns developers into agentic engineers. Every quest you clear is a real, tested, merged contribution to Keep, a security-first operating layer for AI agents. The goal is one million merges.**
+**A free game that turns developers into agentic engineers. Every quest you clear is a real, tested, merged contribution to Keep OS, a security-first operating system for AI agents. The goal is one million merges.**
 
-**[Play the Yard](https://themillionmerge.com/yard/)** · **[Take the Workshop](https://themillionmerge.com/workshop/)** · **[See the live map](https://themillionmerge.com/)** · **[Meet the builders](https://themillionmerge.com/builders/)** · **[Review a parcel](https://themillionmerge.com/review/)** · **[How to play](docs/playing.md)**
+**[Watch the film](https://themillionmerge.com/#film)** · **[Play the Yard](https://themillionmerge.com/yard/)** · **[Take the Workshop](https://themillionmerge.com/workshop/)** · **[See the live map](https://themillionmerge.com/)** · **[Meet the builders](https://themillionmerge.com/builders/)** · **[Review a parcel](https://themillionmerge.com/review/)** · **[How to play](docs/playing.md)**
 
 Software development has changed. The job is less about typing code and more about directing agents that type it: giving them context, limits, tests and review. You can watch thirty hours of video about that, or you can do it for real, in public, on a project that needs the work.
 
@@ -10,7 +10,7 @@ Software development has changed. The job is less about typing code and more abo
 
 1. **Play the Yard.** Ten short levels in your browser. Build an agent loop, give it a tool, watch it wreck a folder, then build the permissions, hooks and context management that stop it. No account, no API key, no cost.
 2. **Take the Workshop.** Twelve drills on your own machine, with the coding agent you already use: the brief, the plan, tests that can fail, reviewing a diff, guardrails, context, handoffs, decisions, old code and splitting big work. Each one is a small project with a trap in it and a check that tells you what happened. It is written for Claude Code and Codex, and works with any agent that edits files. [The course is on the site](https://themillionmerge.com/workshop/).
-3. **Pick a parcel and plan it.** A parcel is a small, fully specified piece of Keep with tests that define done. Brief whatever AI coding tool you already have (the parcel tells you exactly what context to give it), argue with its plan, and write the plan down.
+3. **Pick a parcel and plan it.** A parcel is a small, fully specified piece of Keep OS with tests that define done. Brief whatever AI coding tool you already have (the parcel tells you exactly what context to give it), argue with its plan, and write the plan down.
 4. **Claim it.** Commit the plan on its own and open a draft pull request. The parcel is yours, and the plan is on record before any code exists.
 5. **Do the work and keep the log.** What you gave the agent to read, the choices that came up, what you caught in its output. A design question too big for one parcel becomes a decision parcel, and you write the decision record with your agent. The log is merged with your code, so every brick shows how it was made.
 6. **Pass the Gate.** CI checks that the plan came first, that you changed only what the parcel and your plan allow, that what you handed your agent fits a budget, and that the parcel's tests failed before your work and pass after it.
@@ -21,7 +21,7 @@ Start here: [docs/playing.md](docs/playing.md).
 
 ## What you are building
 
-**Keep** is an operating layer that stands between AI agents and everything they can damage. Every action an agent takes is a checked call: it carries an unforgeable capability token, is decided by policy, is executed by a sandboxed driver, and is written to a tamper-evident log.
+**Keep OS** is an operating system for AI agents. It stands between AI agents and everything they can damage. Every action an agent takes is a checked call: it carries an unforgeable capability token, is decided by policy, is executed by a sandboxed driver, and is written to a tamper-evident log.
 
 The castle has four rings. Your record decides how far in you may work.
 
@@ -51,7 +51,7 @@ This is the very beginning. Being honest about that matters more than sounding i
 - The WASM driver host, operating-system sandboxing, multi-agent scheduling, context paging.
 - A connection to a real model. Everything runs against mocks.
 
-**Keep is not secure.** It is security-first and will be attacked in public every week, with the results kept in this repository. It has not been independently audited. Do not use it to protect anything real.
+**Keep OS is not secure.** It is security-first and will be attacked in public every week, with the results kept in this repository. It has not been independently audited. Do not use it to protect anything real.
 
 ## Repository map
 
@@ -62,7 +62,7 @@ epics/        Areas of work, each reserving bricks on the map
 parcels/      The units of work. One file, one brick
 map/          The permanent ledger of who owns which cell
 sponsors/     The public ledger of sponsored blocks, and their planned prices
-kernel/       Keep itself (Rust)
+kernel/       Keep OS itself (Rust)
 site/         The public map, the Yard and the Workshop page (static site)
 workshop/     The Workshop: the practice project and the drills
 tools/        The Gate: validation, scope checks, map builder, the Workshop command

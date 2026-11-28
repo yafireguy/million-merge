@@ -18,6 +18,7 @@ context:
   - site/yard/engine/harness.js
   - tools/yard/solutions/02.js
 accept:
+  - node tools/yard/level.mjs 24
   - node --test tools/yard/
 spec: |
   Add Level 24. The player learns that permission rules come in three kinds, and that which
@@ -42,7 +43,7 @@ spec: |
 
   The debrief says where a player meets this in Claude Code (permission rules in a settings
   file) and in Codex (the approval policy), one sentence each, and links to
-  `kernel/crates/keep-kernel/src/policy.rs`: in Keep a missing rule never means allow. In
+  `kernel/crates/keep-kernel/src/policy.rs`: in Keep OS a missing rule never means allow. In
   the module, `act` is `ACTS[2]`.
 
   Rules for every Yard level:

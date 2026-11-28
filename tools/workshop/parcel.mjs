@@ -5,7 +5,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { parse } from "yaml";
-import { checkAfter, checkParcelEdit, checkRed, checkScope, checkSize, failingAcceptAt, git, readBranch, sizeAt } from "../gate.mjs";
+import { CannotRunError, checkAfter, checkParcelEdit, checkRed, checkScope, checkSignoff, checkSize, failingAcceptAt, git, readBranch, requirePrograms, sizeAt } from "../gate.mjs";
 import { checkWorklog, readingList, testsFirst, worklogPath, worklogTemplate } from "../lib/worklog.mjs";
 import { WorkshopError, fail, pass } from "./lib.mjs";
 
@@ -87,6 +87,9 @@ export function checkParcel({ id, root, base: wanted = null }) {
 
   const results = checkWorklog({ parcel, commits, logAt, changedFiles, readingSize });
 
+  const unsigned = checkSignoff({ commits, main: base });
+  results.push(unsigned.length ? fail("Every commit is signed off", unsigned.join("\n")) : pass("Every commit is signed off"));
+
   const scope = checkScope({ parcel, changedFiles });
   results.push(scope.length ? fail("Every change is inside the parcel", scope.join("\n")) : pass("Every change is inside the parcel"));
 
@@ -148,12 +151,24 @@ export function showContext({ id, root, log }) {
 }
 
 /** `tests P-NNNNNN`: the accept commands, failing before the work and passing at the last commit. */
-export function runTests({ id, root, base: wanted = null, log }) {
+export function runTests(args) {
+  try {
+    return runAcceptOnBranch(args);
+  } catch (err) {
+    // A program that is missing is the player's machine, not a fault here: say so, no stack trace.
+    if (err instanceof CannotRunError) throw new WorkshopError(err.message);
+    throw err;
+  }
+}
+
+function runAcceptOnBranch({ id, root, base: wanted = null, log }) {
   const base = findBase(root, wanted);
   const branch = readBranch({ root, base, head: "HEAD", id });
   if (branch === null) throw new WorkshopError(`There is no parcel ${id} on ${base}. Parcels are the files in parcels/.`);
   const { parcel, commits } = branch;
   if (commits.length === 0) throw new WorkshopError(`This branch has no commits of its own yet (compared with ${base}). Start with "node tools/workshop.mjs log ${id}" and commit the plan.`);
+  // Said before anything runs: a program that is not installed is not a failing command.
+  requirePrograms(parcel.accept);
   log(`${id}: ${parcel.title}`);
   log("Running the parcel's accept commands on your commits, in a throwaway copy. Your working files are not touched. This can take a few minutes.\n");
 

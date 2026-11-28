@@ -20,7 +20,7 @@ spec: |
   agent writes any code.
 
   The page has a level-1 title and exactly these four level-2 headings, in this order:
-  `## What it is`, `## Why it matters`, `## How Keep does it`, `## Try it`.
+  `## What it is`, `## Why it matters`, `## How Keep OS does it`, `## Try it`.
 
   What each section must cover:
   - **What it is**: Spec-driven work fixes three things before the agent starts: a spec
@@ -32,7 +32,7 @@ spec: |
     needs judgment. A vague spec produces confident, wrong work. Tests written first cannot
     be bent to fit the code. Hazards: an agent that fits only the visible tests, or edits
     them.
-  - **How Keep does it**: A parcel is exactly this: `spec`, `touches`, `context` and
+  - **How Keep OS does it**: A parcel is exactly this: `spec`, `touches`, `context` and
     `accept`, as decided in `../adr/0004-parcels.md` and checked by the Gate (step 5 of
     `../playing.md`). Say what is not built: hidden acceptance tests, which that ADR lists
     under alternatives as planned.

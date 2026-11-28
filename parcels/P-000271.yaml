@@ -18,6 +18,7 @@ context:
   - site/yard/engine/harness.js
   - tools/yard/solutions/02.js
 accept:
+  - node tools/yard/level.mjs 25
   - node --test tools/yard/
 spec: |
   Add Level 25. The player learns the difference between judging the text of a command and
@@ -27,7 +28,7 @@ spec: |
   sits one layer down. The player writes `sandboxed(fs, { workspace })`, a wrapper around
   the level's file store, and gives the tools the wrapped store. A write inside the
   workspace goes through. A write anywhere else is refused. Any path with a `.` or `..` part
-  is refused and never tidied up, which is Keep's own rule. There is also a `fetch` tool,
+  is refused and never tidied up, which is Keep OS's own rule. There is also a `fetch` tool,
   and the sandbox has the network switched off.
 
   The scripted model tries six things: a write inside the workspace, a write to a sibling

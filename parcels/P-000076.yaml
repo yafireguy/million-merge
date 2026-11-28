@@ -20,7 +20,7 @@ spec: |
   an agent.
 
   The page has a level-1 title and exactly these four level-2 headings, in this order:
-  `## What it is`, `## Why it matters`, `## How Keep does it`, `## Try it`.
+  `## What it is`, `## Why it matters`, `## How Keep OS does it`, `## Try it`.
 
   What each section must cover:
   - **What it is**: A test checks code: the same input gives the same output, and it passes
@@ -31,9 +31,9 @@ spec: |
     layer has a second reason: one that blocks everything is safe and useless, and only an
     eval shows that agents still get work done. Pitfalls: too few cases, scoring the path
     instead of the outcome, tuning to the visible cases.
-  - **How Keep does it**: Keep has tests (`cargo test`, run by the Gate) and no evals yet;
+  - **How Keep OS does it**: Keep OS has tests (`cargo test`, run by the Gate) and no evals yet;
     say so plainly. Epic E-0016 (`../../epics/E-0016-eval-suite.yaml`) will hold cases that
-    measure whether agents under Keep still get real work done, written by the Judge class
+    measure whether agents under Keep OS still get real work done, written by the Judge class
     described in `../playing.md`. Until a real model is connected (epic E-0012) there is
     little to measure: `ScriptedModel` plays the same turns every time by design.
   - **Try it**: one exercise the reader can do. From `kernel/`, run

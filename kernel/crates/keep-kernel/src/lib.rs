@@ -1,6 +1,6 @@
 //! # keep-kernel
 //!
-//! Keep is an operating layer for AI agents. It treats an agent the way an
+//! Keep OS is an operating system for AI agents. It treats an agent the way an
 //! operating system treats a program: as something that can *ask* for
 //! things, never something that can just do them. Four ideas carry that:
 //!

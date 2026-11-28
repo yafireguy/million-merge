@@ -20,7 +20,7 @@ spec: |
   long before it reaches the limit.
 
   The page has a level-1 title and exactly these four level-2 headings, in this order:
-  `## What it is`, `## Why it matters`, `## How Keep does it`, `## Try it`.
+  `## What it is`, `## Why it matters`, `## How Keep OS does it`, `## Try it`.
 
   What each section must cover:
   - **What it is**: Context rot is the drop in the quality of a model's work as its context
@@ -31,7 +31,7 @@ spec: |
     a developer can spot (a rule from the first minute is forgotten, a fixed mistake comes
     back, files are read a second time) and the remedies: a small focused context, a fresh
     session per task, compaction, and handing bulky work to a sub-agent.
-  - **How Keep does it**: Keep does nothing about this yet, and the page must say so
+  - **How Keep OS does it**: Keep OS does nothing about this yet, and the page must say so
     plainly. `run_agent` in `../../kernel/crates/keep-kernel/src/agent.rs` appends every
     message and passes the whole transcript to the model each turn. Budgets, pinning, paging
     and compaction belong to epic E-0005

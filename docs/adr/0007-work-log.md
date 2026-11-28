@@ -65,7 +65,7 @@ Further rules:
 ## Alternatives considered
 
 - **Sections in the pull request description.** Easy to add, but the text is not in the repository, cannot be checked by the job that reads the pull request only as git data, has no history, and is lost to anyone reading the code later.
-- **Practice drills only.** Drills in a small practice project can plant traps a real parcel cannot, and they stay as optional warm-ups in the Workshop. As the main path they produce nothing for Keep and are easy to skip.
+- **Practice drills only.** Drills in a small practice project can plant traps a real parcel cannot, and they stay as optional warm-ups in the Workshop. As the main path they produce nothing for Keep OS and are easy to skip.
 - **Ask for the log but do not check it.** A request the Gate does not enforce is skipped by exactly the players who most need it.
 - **Record the agent session.** Tools differ, transcripts are huge and can hold secrets, and a transcript shows what happened without showing that the player understood it.
 - **Check the plan with a model.** Would judge quality, which the script cannot. It adds a cost and a second thing to trust, and it moves the judgment away from the reviewers the game is training.

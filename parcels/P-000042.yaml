@@ -13,12 +13,14 @@ context:
   - docs/architecture.md
   - kernel/crates/keep-kernel/src/lib.rs
   - kernel/crates/keep-kernel/src/agent.rs
+  - kernel/crates/keep-kernel/src/syscall.rs
+  - kernel/crates/keep-kernel/src/audit.rs
 accept:
   - cargo run -q -p keep-kernel --example read_only_researcher
 spec: |
   Add `kernel/crates/keep-kernel/examples/read_only_researcher.rs`.
 
-  The smallest complete Keep program. Seed a `MemFs` with three short text files under
+  The smallest complete Keep OS program. Seed a `MemFs` with three short text files under
   `/library`. Spawn an agent that may read `/library` and nothing else. Drive it with a
   `ScriptedModel` that lists the directory, reads two files, tries to write a summary
   (which is denied) and then gives its answer.

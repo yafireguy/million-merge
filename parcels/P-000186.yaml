@@ -18,9 +18,10 @@ context:
   - site/yard/engine/harness.js
   - tools/yard/solutions/02.js
 accept:
+  - node tools/yard/level.mjs 19
   - node --test tools/yard/
 spec: |
-  Add Level 19. The player builds a tamper-evident log of an agent's tool calls: the Keep
+  Add Level 19. The player builds a tamper-evident log of an agent's tool calls: the Keep OS
   audit log in forty lines.
 
   The level gives the player `hash(text)`, a small fixed hash function written in the

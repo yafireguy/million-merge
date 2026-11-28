@@ -8,7 +8,7 @@
 //!    conversation,
 //! 3. repeat until it gives a final answer, or a limit is reached.
 //!
-//! [`run_agent`] is that loop, and it is short. What makes Keep different
+//! [`run_agent`] is that loop, and it is short. What makes Keep OS different
 //! from a bare harness is step 2: the tool is not run directly, it is
 //! submitted to [`Kernel::syscall`], and the model gets back whatever the
 //! kernel decided, including "denied".

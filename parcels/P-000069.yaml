@@ -20,7 +20,7 @@ spec: |
   sessions can still pick up where it left off.
 
   The page has a level-1 title and exactly these four level-2 headings, in this order:
-  `## What it is`, `## Why it matters`, `## How Keep does it`, `## Try it`.
+  `## What it is`, `## Why it matters`, `## How Keep OS does it`, `## Try it`.
 
   What each section must cover:
   - **What it is**: A memory file is a note written to disk, by the agent or by a person,
@@ -32,11 +32,11 @@ spec: |
     wrong note is trusted as fact, a note written from untrusted input carries an injection
     into every later session, and everything loaded costs tokens on every request. Memory
     needs pruning like any other document.
-  - **How Keep does it**: Keep has no memory manager yet; it belongs to epic E-0005, and the
+  - **How Keep OS does it**: Keep OS has no memory manager yet; it belongs to epic E-0005, and the
     page must say so plainly. Today the only things that outlive a run are the files an
     agent writes with `fs.write` under a `Capability::FsWrite` prefix
     (`../../kernel/crates/keep-kernel/src/capability.rs`) and the audit log, which the agent
-    cannot write to. So in Keep a grant decides where an agent's memory may live.
+    cannot write to. So in Keep OS a grant decides where an agent's memory may live.
   - **Try it**: one exercise the reader can do. In the Yard
     (https://themillionmerge.com/yard/), Level 6: the pinned ground rule is a memory in
     miniature. After passing, write the three-line note you would save so that a brand-new

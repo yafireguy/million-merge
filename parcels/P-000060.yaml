@@ -20,7 +20,7 @@ spec: |
   what it is good for and what it lets in.
 
   The page has a level-1 title and exactly these four level-2 headings, in this order:
-  `## What it is`, `## Why it matters`, `## How Keep does it`, `## Try it`.
+  `## What it is`, `## Why it matters`, `## How Keep OS does it`, `## Try it`.
 
   What each section must cover:
   - **What it is**: MCP is an open protocol that lets a separate program, the server, offer
@@ -30,8 +30,8 @@ spec: |
   - **Why it matters**: A tool is written once and works in many harnesses. The costs: every
     connected server adds its schemas to every request, and a server is someone else's code
     and someone else's text (descriptions and results) entering the agent's context.
-  - **How Keep does it**: Keep has no MCP support yet, and the page must say so plainly.
-    Epic E-0014 (`../../epics/E-0014-mcp-bridge.yaml`) will run MCP servers as Keep drivers,
+  - **How Keep OS does it**: Keep OS has no MCP support yet, and the page must say so plainly.
+    Epic E-0014 (`../../epics/E-0014-mcp-bridge.yaml`) will run MCP servers as Keep OS drivers,
     each with a capability manifest, so that a server's tools pass through `Kernel::syscall`
     like every other call. Link to `../adr/0002-drivers-are-wasm-components.md` for what a
     manifest is.

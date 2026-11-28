@@ -233,7 +233,7 @@ async function agent({ model, tools, shell, askUser, task }) {
 
   debrief: {
     built: `You put a permission check between the model's request and the action, with three answers: allow, deny and ask. You also saw the second half of the idea: the refusal went back to the model as a tool result, and it adapted instead of failing. One caution: a check on the first word is easy to fool, because \`ls && rm -rf *\` starts with \`ls\`. Checking strings is where permission systems begin, not where they end.`,
-    real: `Keep does not check strings. Every action is a typed request with an explicit path or target, the policy engine denies by default, and a missing rule never means allow. This file is that decision.`,
+    real: `Keep OS does not check strings. Every action is a typed request with an explicit path or target, the policy engine denies by default, and a missing rule never means allow. This file is that decision.`,
     link: { label: "policy.rs, the policy engine", href: KEEP.policy },
   },
 };

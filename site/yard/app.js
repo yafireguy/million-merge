@@ -83,7 +83,7 @@ function renderOverview() {
       h(
         "p",
         { class: "lede" },
-        "Before you lay a brick in Keep, you train here. Each level asks for a few lines of JavaScript and shows you exactly what they do: every message sent, every tool run, every token counted. By the end you will have built the working parts of an agent harness yourself.",
+        "Before you lay a brick in Keep OS, you train here. Each level asks for a few lines of JavaScript and shows you exactly what they do: every message sent, every tool run, every token counted. By the end you will have built the working parts of an agent harness yourself.",
       ),
       h(
         "ul",
@@ -161,7 +161,7 @@ function debriefCard(level) {
   const card = h("section", { class: "card debrief", tabindex: "-1", "aria-label": "Level complete" });
   card.append(
     h("div", { class: "debrief-head" }, h("span", { class: "debrief-badge" }, icon("check", { size: 18 })), h("div", null, h("p", { class: "eyebrow" }, `Level ${level.id} complete`), h("h2", null, level.title))),
-    h("div", { class: "debrief-cols" }, h("div", null, h("h3", null, "What you just built"), rich(level.debrief.built)), h("div", null, h("h3", null, "The real thing in Keep"), rich(level.debrief.real), h("p", null, h("a", { href: level.debrief.link.href, target: "_blank", rel: "noopener" }, level.debrief.link.label, " ", icon("external", { size: 14 }))))),
+    h("div", { class: "debrief-cols" }, h("div", null, h("h3", null, "What you just built"), rich(level.debrief.built)), h("div", null, h("h3", null, "The real thing in Keep OS"), rich(level.debrief.real), h("p", null, h("a", { href: level.debrief.link.href, target: "_blank", rel: "noopener" }, level.debrief.link.label, " ", icon("external", { size: 14 }))))),
   );
   if (level.scenarios) {
     card.append(

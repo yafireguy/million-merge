@@ -17,7 +17,7 @@ accept:
   - cargo test -p keep-kernel --test tool_call_format
   - cargo test --workspace
 spec: |
-  A real model answers with JSON, not with a Rust enum. Define the one JSON shape Keep
+  A real model answers with JSON, not with a Rust enum. Define the one JSON shape Keep OS
   accepts for a tool call, so every model adapter parses the same thing.
 
   Add `Syscall::from_tool_call(json: &str) -> Result<Syscall, ToolCallError>` and

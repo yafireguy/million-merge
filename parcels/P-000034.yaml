@@ -27,7 +27,7 @@ spec: |
   For each term:
   - Say what it is in general, as a developer who has never used an AI agent would need
     to hear it.
-  - Then say what it means in Keep or in the game, with a relative link to the file or
+  - Then say what it means in Keep OS or in the game, with a relative link to the file or
     document where the reader can see it.
   - No circular definitions, and no term used before it is defined unless it links to
     its own entry.

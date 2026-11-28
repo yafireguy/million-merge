@@ -20,7 +20,7 @@ spec: |
   it can and cannot guarantee.
 
   The page has a level-1 title and exactly these four level-2 headings, in this order:
-  `## What it is`, `## Why it matters`, `## How Keep does it`, `## Try it`.
+  `## What it is`, `## Why it matters`, `## How Keep OS does it`, `## Try it`.
 
   What each section must cover:
   - **What it is**: The system prompt is the first message of every request, written by the
@@ -31,7 +31,7 @@ spec: |
     guidance, not enforcement: a model can misread it, lose track of it in a long session,
     or be talked out of it by text it reads later. Anything that must always hold needs a
     check outside the model.
-  - **How Keep does it**: No prompt decides what an agent may do in Keep. Authority comes
+  - **How Keep OS does it**: No prompt decides what an agent may do in Keep OS. Authority comes
     only from the `CapabilitySet` passed to `Kernel::spawn_agent`; link to
     `../../kernel/crates/keep-kernel/src/capability.rs`. `run_agent` in
     `../../kernel/crates/keep-kernel/src/agent.rs` builds no system prompt today, and the

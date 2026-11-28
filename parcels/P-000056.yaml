@@ -20,7 +20,7 @@ spec: |
   suggests and an agent that runs unattended, and how to choose a point on it.
 
   The page has a level-1 title and exactly these four level-2 headings, in this order:
-  `## What it is`, `## Why it matters`, `## How Keep does it`, `## Try it`.
+  `## What it is`, `## Why it matters`, `## How Keep OS does it`, `## Try it`.
 
   What each section must cover:
   - **What it is**: Autonomy is a dial, not a switch. Describe four settings: suggest only,
@@ -30,7 +30,7 @@ spec: |
     right setting depends on how reversible the actions are and how well the result can be
     checked. Explain approval fatigue: a person asked about everything stops reading the
     questions, so asking about everything is not the safe end of the dial.
-  - **How Keep does it**: The dial is `Decision` in
+  - **How Keep OS does it**: The dial is `Decision` in
     `../../kernel/crates/keep-kernel/src/policy.rs`: `Allow`, `Deny` or `Ask`. An `Ask` goes
     to an `Approver`, and the default approver is `DenyAll`, so with nobody at the keyboard
     an unanswered question is a refusal. An interactive approval flow is not built:

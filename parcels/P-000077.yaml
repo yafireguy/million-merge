@@ -20,7 +20,7 @@ spec: |
   grouping them and counting.
 
   The page has a level-1 title and exactly these four level-2 headings, in this order:
-  `## What it is`, `## Why it matters`, `## How Keep does it`, `## Try it`.
+  `## What it is`, `## Why it matters`, `## How Keep OS does it`, `## Try it`.
 
   What each section must cover:
   - **What it is**: Error analysis is reading a sample of failed runs one at a time, writing
@@ -30,7 +30,7 @@ spec: |
     causes: missing context, a poor tool description, a wrong assumption, an ignored error.
     Fix the largest group, run again, repeat. Do this before writing more evals or changing
     the model.
-  - **How Keep does it**: The raw material exists: `RunReport` in
+  - **How Keep OS does it**: The raw material exists: `RunReport` in
     `../../kernel/crates/keep-kernel/src/agent.rs` (transcript, steps, `StopReason`) and the
     reasons in `Outcome::Denied` and `Outcome::Failed` in
     `../../kernel/crates/keep-kernel/src/audit.rs`. Nothing collects or groups failures yet;

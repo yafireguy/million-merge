@@ -20,7 +20,7 @@ spec: |
   that makes it an agent.
 
   The page has a level-1 title and exactly these four level-2 headings, in this order:
-  `## What it is`, `## Why it matters`, `## How Keep does it`, `## Try it`.
+  `## What it is`, `## Why it matters`, `## How Keep OS does it`, `## Try it`.
 
   What each section must cover:
   - **What it is**: A model only produces text. The harness is the program that does
@@ -31,15 +31,15 @@ spec: |
     what gets blamed on the model is a harness decision: what context was loaded, which
     tools were offered, what feedback came back. Knowing the parts lets a developer
     configure any tool instead of memorising one.
-  - **How Keep does it**: Use the table under 'How this maps to a harness you already use'
-    in `../architecture.md`. Keep splits the harness in two: the loop in
+  - **How Keep OS does it**: Use the table under 'How this maps to a harness you already use'
+    in `../architecture.md`. Keep OS splits the harness in two: the loop in
     `../../kernel/crates/keep-kernel/src/agent.rs` is untrusted and holds only a token, and
     the kernel in `../../kernel/crates/keep-kernel/src/kernel.rs` checks, executes and
     records every call. Say which parts do not exist yet: context management (epic E-0005)
     and a connection to a real model (epic E-0012).
   - **Try it**: one exercise the reader can do. In the Yard
     (https://themillionmerge.com/yard/), go down the list of ten levels and write, for each,
-    the part of a harness it builds and the Keep file or epic that matches it, using the
+    the part of a harness it builds and the Keep OS file or epic that matches it, using the
     table in `../architecture.md`.
 
   Rules: write from understanding, not from marketing pages. No prices, model names or

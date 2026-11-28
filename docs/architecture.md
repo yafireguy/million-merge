@@ -1,4 +1,4 @@
-# How Keep fits together
+# How Keep OS fits together
 
 This is the map of the code for someone about to work on a parcel. The decisions behind it are in the [ADRs](adr/README.md); this page only shows where things are.
 
@@ -49,7 +49,7 @@ Around them:
 
 If you have used an AI coding tool, you have used these ideas under other names.
 
-| In a coding agent | In Keep |
+| In a coding agent | In Keep OS |
 |---|---|
 | The agent loop | The supervisor loop in `agent.rs` |
 | Tools | Syscalls, performed by drivers |
@@ -73,7 +73,7 @@ Privilege in the code and trust in the game use the same four rings.
 
 ## Can it boot yet?
 
-`keep boot-check` runs a fixed list of checks against the real kernel. Each is either passing, failing, or pending because the feature does not exist. The public map shows this list, and it is the honest measure of progress: a brick count says how much work was done, the boot checks say what Keep can do.
+`keep boot-check` runs a fixed list of checks against the real kernel. Each is either passing, failing, or pending because the feature does not exist. The public map shows this list, and it is the honest measure of progress: a brick count says how much work was done, the boot checks say what Keep OS can do.
 
 ## The project's own machinery
 

@@ -20,7 +20,7 @@ spec: |
   action runs: allow, deny or ask.
 
   The page has a level-1 title and exactly these four level-2 headings, in this order:
-  `## What it is`, `## Why it matters`, `## How Keep does it`, `## Try it`.
+  `## What it is`, `## Why it matters`, `## How Keep OS does it`, `## Try it`.
 
   What each section must cover:
   - **What it is**: Every action gets one of three answers: allow, deny, or ask a person. An
@@ -29,7 +29,7 @@ spec: |
   - **Why it matters**: The default matters more than the rules: a system that allows
     whatever no rule mentions fails open. Matching on the text of a command is easy to fool.
     And too many prompts teach people to approve without reading.
-  - **How Keep does it**: Two layers. Capabilities in
+  - **How Keep OS does it**: Two layers. Capabilities in
     `../../kernel/crates/keep-kernel/src/capability.rs` are grants, checked first, and the
     absence of a grant is the denial. A `Policy` in
     `../../kernel/crates/keep-kernel/src/policy.rs` then answers `Allow`, `Deny` or `Ask`

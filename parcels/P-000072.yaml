@@ -20,7 +20,7 @@ spec: |
   and what it may do there.
 
   The page has a level-1 title and exactly these four level-2 headings, in this order:
-  `## What it is`, `## Why it matters`, `## How Keep does it`, `## Try it`.
+  `## What it is`, `## Why it matters`, `## How Keep OS does it`, `## Try it`.
 
   What each section must cover:
   - **What it is**: A hook is a function the harness calls at a named point in its
@@ -31,9 +31,9 @@ spec: |
     sentence in the prompt. Give the main uses: logging, vetoes, redaction, running a
     formatter or the tests after an edit. A hook is trusted code that runs with your
     privileges, so it should be small and fast.
-  - **How Keep does it**: The `Hook` trait in `../../kernel/crates/keep-kernel/src/hooks.rs`
+  - **How Keep OS does it**: The `Hook` trait in `../../kernel/crates/keep-kernel/src/hooks.rs`
     has `pre_syscall` and `post_syscall`. A pre-hook returns `Continue` or `Veto`; there is
-    no allow, so hooks can only make Keep stricter, and the first veto wins. Post-hooks run
+    no allow, so hooks can only make Keep OS stricter, and the first veto wins. Post-hooks run
     after the audit entry is written, for denied calls too, and only observe: unlike
     `postToolUse` in the Yard they cannot change a result. Show where both sit in
     `Kernel::syscall` (`../../kernel/crates/keep-kernel/src/kernel.rs`). More events belong

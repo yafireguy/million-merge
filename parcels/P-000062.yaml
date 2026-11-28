@@ -20,7 +20,7 @@ spec: |
   `AGENTS.md` is, how a harness uses it and what belongs in it.
 
   The page has a level-1 title and exactly these four level-2 headings, in this order:
-  `## What it is`, `## Why it matters`, `## How Keep does it`, `## Try it`.
+  `## What it is`, `## Why it matters`, `## How Keep OS does it`, `## Try it`.
 
   What each section must cover:
   - **What it is**: An instruction file lives in the repository and is loaded by the harness
@@ -31,9 +31,9 @@ spec: |
     file is paid for on every request, so it should be short and specific. It is
     instruction, not enforcement: a rule that must hold also needs a test, a lint or a CI
     check. A stale instruction is worse than none.
-  - **How Keep does it**: Use `../../AGENTS.md` as the worked example, and show that its
+  - **How Keep OS does it**: Use `../../AGENTS.md` as the worked example, and show that its
     hard rules are also enforced by the Gate (the table in step 5 of `../playing.md`).
-    Inside Keep an instruction cannot grant anything: what an agent may do is fixed by its
+    Inside Keep OS an instruction cannot grant anything: what an agent may do is fixed by its
     capabilities, in `../../kernel/crates/keep-kernel/src/capability.rs`.
   - **Try it**: one exercise the reader can do. In the Yard
     (https://themillionmerge.com/yard/), Level 5: run the starter and list what the model

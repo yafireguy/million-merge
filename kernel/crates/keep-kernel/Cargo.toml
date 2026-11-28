@@ -1,6 +1,6 @@
 [package]
 name = "keep-kernel"
-description = "The Keep kernel: every agent action is a checked, recorded syscall."
+description = "The Keep OS kernel: every agent action is a checked, recorded syscall."
 version.workspace = true
 edition.workspace = true
 license.workspace = true

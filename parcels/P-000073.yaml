@@ -20,7 +20,7 @@ spec: |
   and find where it went wrong.
 
   The page has a level-1 title and exactly these four level-2 headings, in this order:
-  `## What it is`, `## Why it matters`, `## How Keep does it`, `## Try it`.
+  `## What it is`, `## Why it matters`, `## How Keep OS does it`, `## Try it`.
 
   What each section must cover:
   - **What it is**: A transcript is the full, ordered record of a session: every message,
@@ -30,7 +30,7 @@ spec: |
     really sent, the first wrong assumption, a tool error the model ignored, the same call
     repeated, an instruction that arrived inside a tool result. Distinguish a transcript
     (what the model saw) from an audit log (what was done).
-  - **How Keep does it**: `RunReport::transcript` in
+  - **How Keep OS does it**: `RunReport::transcript` in
     `../../kernel/crates/keep-kernel/src/agent.rs` is the whole conversation, with tool
     results and denials; requests are recorded with the redacted `Syscall::summary`. The
     audit log in `../../kernel/crates/keep-kernel/src/audit.rs` is a second, independent

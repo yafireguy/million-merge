@@ -20,7 +20,7 @@ spec: |
   work, and why tests are the best one: they are the agent's eyes.
 
   The page has a level-1 title and exactly these four level-2 headings, in this order:
-  `## What it is`, `## Why it matters`, `## How Keep does it`, `## Try it`.
+  `## What it is`, `## Why it matters`, `## How Keep OS does it`, `## Try it`.
 
   What each section must cover:
   - **What it is**: A verification loop gives the agent something real to run (tests, a
@@ -30,11 +30,11 @@ spec: |
     specific failure output is the best feedback an agent gets. The hazard: an agent that
     may edit the check will sometimes make it pass by weakening it, so the checks need
     protecting.
-  - **How Keep does it**: In the game, every parcel carries `accept` commands, the Gate runs
+  - **How Keep OS does it**: In the game, every parcel carries `accept` commands, the Gate runs
     them with the full suite, and the scope check stops a pull request from changing tests
     outside its `touches`: see step 5 and rule 4 of `../playing.md`, and the hard rules in
     `../../AGENTS.md`. `keep boot-check`, in
-    `../../kernel/crates/keep-cli/src/boot_check.rs`, is the same idea applied to Keep
+    `../../kernel/crates/keep-cli/src/boot_check.rs`, is the same idea applied to Keep OS
     itself.
   - **Try it**: one exercise the reader can do. In the Yard
     (https://themillionmerge.com/yard/), Level 9: read the model's first draft in the

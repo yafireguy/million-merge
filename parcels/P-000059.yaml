@@ -20,7 +20,7 @@ spec: |
   interpreter, and what that costs.
 
   The page has a level-1 title and exactly these four level-2 headings, in this order:
-  `## What it is`, `## Why it matters`, `## How Keep does it`, `## Try it`.
+  `## What it is`, `## Why it matters`, `## How Keep OS does it`, `## Try it`.
 
   What each section must cover:
   - **What it is**: A code execution tool lets the model write a command or a program and
@@ -30,7 +30,7 @@ spec: |
     agent compute, run tests and combine programs. But a command string cannot be checked
     reliably (`ls && rm -rf *` starts with `ls`), so safety has to come from where the code
     runs, not from reading the command.
-  - **How Keep does it**: `Syscall::ProcSpawn` in
+  - **How Keep OS does it**: `Syscall::ProcSpawn` in
     `../../kernel/crates/keep-kernel/src/syscall.rs` takes a program and a list of
     arguments, never a shell string, and `Capability::ProcSpawn` grants exactly one program.
     Nothing executes it yet: `../../kernel/crates/keep-kernel/src/driver.rs` explains that

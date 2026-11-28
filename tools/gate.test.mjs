@@ -136,6 +136,18 @@ test("validateParcel accepts a good parcel and names each problem in a bad one",
   assert.ok(validateParcel({ ...parcel(), context: ["missing.md"] }, "P-000001.yaml", { ...ctx, fileExists: () => false }).some((e) => e.includes("does not exist")));
 });
 
+test("validateParcel: a parcel that adds a Yard level names the command that fails until it exists", () => {
+  const level = "site/yard/engine/levels/11-injection.js";
+  const notYet = { ...ctx, fileExists: (p) => p !== level };
+  const errs = (accept, c = notYet, more = {}) => validateParcel(parcel({ touches: [level, "tools/yard/solutions/11.js"], accept, ...more }), "P-000001.yaml", c);
+  assert.match(errs(["node --test tools/yard/"]).join("\n"), /adds Yard level 11 must list "node tools\/yard\/level\.mjs 11"/);
+  assert.match(errs(["node tools/yard/level.mjs 12", "node --test tools/yard/"]).join("\n"), /adds Yard level 11/);
+  assert.deepEqual(errs(["node tools/yard/level.mjs 11", "node --test tools/yard/"]), []);
+  // A parcel that changes a level that is already there, or one that is merged, needs nothing more.
+  assert.deepEqual(errs(["node --test tools/yard/"], ctx), []);
+  assert.deepEqual(errs(["node --test tools/yard/"], notYet, { state: "merged", builder: "alice" }), []);
+});
+
 test("after: a parcel may wait for other parcels and for decision records, and for nothing else", () => {
   const errs = (after) => validateParcel(parcel({ after }), "P-000001.yaml", ctx);
   assert.deepEqual(errs(["P-000002", "docs/adr/0017-budgets.md"]), []);

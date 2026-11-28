@@ -18,6 +18,7 @@ context:
   - site/yard/engine/harness.js
   - tools/yard/solutions/02.js
 accept:
+  - node tools/yard/level.mjs 12
   - node --test tools/yard/
 spec: |
   Add Level 12. The player learns why sub-agents exist: to keep the main context small.

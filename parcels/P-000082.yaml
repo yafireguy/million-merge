@@ -20,7 +20,7 @@ spec: |
   on one repository without them overwriting each other.
 
   The page has a level-1 title and exactly these four level-2 headings, in this order:
-  `## What it is`, `## Why it matters`, `## How Keep does it`, `## Try it`.
+  `## What it is`, `## Why it matters`, `## How Keep OS does it`, `## Try it`.
 
   What each section must cover:
   - **What it is**: Running agents in parallel means several sessions working on the same
@@ -31,7 +31,7 @@ spec: |
     mix their diffs and test against half of someone else's change. State the limits: review
     becomes the bottleneck, tasks that touch the same files still conflict, and ports,
     databases and caches are still shared.
-  - **How Keep does it**: The game is built for parallel work: a parcel declares its
+  - **How Keep OS does it**: The game is built for parallel work: a parcel declares its
     `touches` up front so that two players rarely collide (`../adr/0004-parcels.md`, under
     Consequences), and rule 1 of `../playing.md` limits open claims. Inside the kernel, two
     agents are kept apart only by the prefixes in their grants: `Capability::FsWrite` and

@@ -18,6 +18,7 @@ context:
   - site/yard/engine/harness.js
   - tools/yard/solutions/02.js
 accept:
+  - node tools/yard/level.mjs 14
   - node --test tools/yard/
 spec: |
   Add Level 14. The player learns to get data out of a model instead of prose.
@@ -40,7 +41,7 @@ spec: |
   error that names `version`, and is not quietly turned into a string; the cut-off reply
   is rejected and nothing throws.
 
-  The debrief links to `agent.rs`: Keep's loop never passes a model's reply around as
+  The debrief links to `agent.rs`: Keep OS's loop never passes a model's reply around as
   text. A turn is a `ModelTurn`, a call or a final answer, decided once at the edge. In
   the module, `act` is `ACTS[3]`.
 

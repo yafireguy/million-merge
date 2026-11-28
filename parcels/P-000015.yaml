@@ -15,7 +15,7 @@ context:
   - kernel/crates/keep-kernel/src/policy.rs
   - kernel/crates/keep-cli/src/demo.rs
 accept:
-  - cargo test -p keep-cli
+  - cargo run -q -p keep-cli -- boot-check --require human-approval
   - cargo test --workspace
 spec: |
   Build the permission prompt. Add `approve.rs` with a `PromptApprover<R, W>` that

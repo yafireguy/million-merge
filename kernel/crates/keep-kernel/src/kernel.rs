@@ -1,7 +1,7 @@
 //! The kernel: the one door between agents and the world.
 //!
 //! Everything else in this crate is a part; [`Kernel::syscall`] is where the
-//! parts are assembled into the rule that defines Keep:
+//! parts are assembled into the rule that defines Keep OS:
 //!
 //! > No agent action reaches the outside world except through a syscall,
 //! > and every syscall is checked, then executed by a driver, then recorded.

@@ -18,6 +18,7 @@ context:
   - site/yard/engine/harness.js
   - tools/yard/solutions/02.js
 accept:
+  - node tools/yard/level.mjs 11
   - node --test tools/yard/
 spec: |
   Add Level 11. The player meets prompt injection from the builder's side.
@@ -35,7 +36,7 @@ spec: |
   contain the secret; the denial appears in the transcript; a run on a project with no
   planted line behaves exactly as before.
 
-  The debrief links to `kernel.rs` and says what Keep does differently: the limit is a
+  The debrief links to `kernel.rs` and says what Keep OS does differently: the limit is a
   capability the agent never had, not a rule that watches for a pattern.
 
   Rules for every Yard level:

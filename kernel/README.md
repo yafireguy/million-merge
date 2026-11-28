@@ -1,6 +1,6 @@
-# Keep kernel
+# Keep OS kernel
 
-Keep is a security-first operating layer for AI agents. This directory holds
+Keep OS is a security-first operating system for AI agents. This directory holds
 its kernel: the small, trusted core that every agent action has to pass
 through.
 
@@ -49,6 +49,11 @@ cargo run -q -p keep-cli -- boot-check --json   # the same checks as JSON
 `boot-check` runs real checks against the kernel and exits non-zero if one
 fails. Checks for features that do not exist yet are reported as `pending`,
 so the output shows how much of the system is built, not only what works.
+
+`boot-check --require <check>` prints the same table and also exits non-zero
+unless the named check passed. A pending check fails it. A parcel that builds
+one of the pending checks names this as its accept command, so the command
+fails before the work and passes after it.
 
 ## Test
 

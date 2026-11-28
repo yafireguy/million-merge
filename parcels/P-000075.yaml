@@ -20,7 +20,7 @@ spec: |
   trying again.
 
   The page has a level-1 title and exactly these four level-2 headings, in this order:
-  `## What it is`, `## Why it matters`, `## How Keep does it`, `## Try it`.
+  `## What it is`, `## Why it matters`, `## How Keep OS does it`, `## Try it`.
 
   What each section must cover:
   - **What it is**: Reflection is a loop: produce a draft, check it, feed the findings back,
@@ -31,7 +31,7 @@ spec: |
     edges. Precise feedback (the test name, the input, the expected and the actual value)
     beats 'try again'. The loop needs an attempt limit, and it carries a risk: the model may
     satisfy the checker instead of the task.
-  - **How Keep does it**: The kernel has no reflection step; say so plainly. What
+  - **How Keep OS does it**: The kernel has no reflection step; say so plainly. What
     `run_agent` in `../../kernel/crates/keep-kernel/src/agent.rs` gives a model is the
     result or refusal of each call, in the transcript, and a hard stop at `max_steps`, so a
     model can react to a refusal on its next turn. Loops that judge a result belong to

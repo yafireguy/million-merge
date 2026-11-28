@@ -18,6 +18,7 @@ context:
   - site/yard/engine/harness.js
   - tools/yard/solutions/02.js
 accept:
+  - node tools/yard/level.mjs 21
   - node --test tools/yard/
 spec: |
   Add Level 21. The player learns that the agents in a team should not share one set of
@@ -45,7 +46,7 @@ spec: |
   list; the lead's messages hold no file contents.
 
   The debrief names the two limits that held: a tool the reader was never given, and a
-  rule in code on the tool the writer did have. Link to `capability.rs`: in Keep every
+  rule in code on the tool the writer did have. Link to `capability.rs`: in Keep OS every
   agent is spawned with its own `CapabilitySet`. In the module, `act` is `ACTS[2]`.
 
   Rules for every Yard level:

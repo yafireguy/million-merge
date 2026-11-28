@@ -20,7 +20,7 @@ spec: |
   back in the conversation, and why it must be treated as data.
 
   The page has a level-1 title and exactly these four level-2 headings, in this order:
-  `## What it is`, `## Why it matters`, `## How Keep does it`, `## Try it`.
+  `## What it is`, `## Why it matters`, `## How Keep OS does it`, `## Try it`.
 
   What each section must cover:
   - **What it is**: Whatever a tool returns (file contents, a web page, command output, an
@@ -30,7 +30,7 @@ spec: |
     what failed and why. A result comes from the outside world and may contain text that
     looks like instructions; the model cannot reliably tell, so the harness must not depend
     on it telling. And a large result fills the context, so bound it.
-  - **How Keep does it**: Read the doc comment on `run_agent` in
+  - **How Keep OS does it**: Read the doc comment on `run_agent` in
     `../../kernel/crates/keep-kernel/src/agent.rs`: a denial is information, not a crash,
     and tool output is data, not instructions. A refused call becomes a tool message that
     starts with `error:` and the run goes on. The kernel in

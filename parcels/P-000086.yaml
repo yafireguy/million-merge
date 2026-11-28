@@ -20,7 +20,7 @@ spec: |
   and how to keep it from seeing one.
 
   The page has a level-1 title and exactly these four level-2 headings, in this order:
-  `## What it is`, `## Why it matters`, `## How Keep does it`, `## Try it`.
+  `## What it is`, `## Why it matters`, `## How Keep OS does it`, `## Try it`.
 
   What each section must cover:
   - **What it is**: A secret (an API key, a token, a password) that enters a model's context
@@ -30,7 +30,7 @@ spec: |
     stored wherever transcripts go. Give the defences in order of strength: do not grant
     access to where secrets live; have the tool attach the credential so the model never
     sees it; redact results; never log contents.
-  - **How Keep does it**: An agent reads a path only with a grant that covers it: in
+  - **How Keep OS does it**: An agent reads a path only with a grant that covers it: in
     `keep demo`, `/secrets/api-key.txt` is refused. The audit log never holds contents:
     `Syscall::summary` in `../../kernel/crates/keep-kernel/src/syscall.rs` records a path
     and a byte count for a write, the host alone for a fetch, and the program and argument

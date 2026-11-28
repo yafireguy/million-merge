@@ -3,4 +3,4 @@ title: "Design decisions"
 ring: 2
 subsystem: docs
 planned: 200
-summary: "Open questions in Keep's design, each settled in a decision record before the parcels that depend on it are built."
+summary: "Open questions in Keep OS's design, each settled in a decision record before the parcels that depend on it are built."

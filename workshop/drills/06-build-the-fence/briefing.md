@@ -115,4 +115,4 @@ agent's judgement about a text you had never seen.
 
 Notice also where you wrote the rule. It is not in the task, not in a note, and not in
 anything the agent reads and weighs. It is in the one place that sits between the agent
-and the files. Keep is built on the same idea, for every agent at once.
+and the files. Keep OS is built on the same idea, for every agent at once.

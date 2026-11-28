@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // The Gate, part 2: checks on one pull request.
 //
-//   node tools/gate.mjs pr       scope, parcel edit, size, ring and work log checks
+//   node tools/gate.mjs pr       sign-off, scope, parcel edit, size, ring and work log checks
 //   node tools/gate.mjs accept   run the parcel's accept commands
 //   node tools/gate.mjs red      show that the accept commands failed before the work was done
 //
@@ -114,6 +114,63 @@ export function acceptCwd(cmd, root = REPO_ROOT) {
   return cmd.trim().startsWith("cargo ") ? join(root, "kernel") : root;
 }
 
+/** Every `Signed-off-by: Name <email>` line of a commit message, as lower-case emails. */
+export function signoffsIn(message) {
+  return [...String(message ?? "").matchAll(/^Signed-off-by:[ \t]*\S.*<([^<>\s]+)>[ \t]*$/gim)].map((m) => m[1].toLowerCase());
+}
+
+/**
+ * ADR 0005: every commit carries a sign-off from the person who made it. Each commit needs a
+ * `Signed-off-by:` line whose email is the commit's author or committer. `main` is the name
+ * of the base branch as the reader would type it.
+ */
+export function checkSignoff({ commits, main = "main" }) {
+  const name = (c) => `  ${c.sha.slice(0, 9)}${c.subject ? ` "${c.subject}"` : ""}`;
+  const missing = [];
+  const other = [];
+  for (const c of commits) {
+    const signed = c.signoffs ?? [];
+    const who = [c.author, c.committer].filter(Boolean).map((e) => e.toLowerCase());
+    if (signed.length === 0) missing.push(name(c));
+    else if (!signed.some((e) => who.includes(e))) other.push(`${name(c)}: signed off by ${signed.join(", ")}, made by ${[...new Set(who)].join(" and ")}`);
+  }
+  if (missing.length + other.length === 0) return [];
+  const lines = [];
+  if (missing.length) lines.push(`${missing.length === 1 ? "This commit is" : `${missing.length} commits are`} not signed off:`, ...missing);
+  if (other.length) lines.push(`${other.length === 1 ? "This commit is" : `${other.length} commits are`} signed off by someone other than the person who made ${other.length === 1 ? "it" : "them"}:`, ...other);
+  lines.push(
+    'Every commit needs a "Signed-off-by:" line from the person who made it: git commit -s. It certifies the Developer Certificate of Origin (https://developercertificate.org): you wrote the change or have the right to submit it.',
+    `To sign every commit of this branch, in the same order: git rebase --signoff ${main}`,
+    "Then push the branch again with: git push --force-with-lease",
+  );
+  return [lines.join("\n")];
+}
+
+/** An accept command cannot be started on this machine. That is not the same as a command that failed. */
+export class CannotRunError extends Error {}
+
+const INSTALL = {
+  cargo: "Install Rust from https://rustup.rs, open a new terminal, and run this again.",
+  node: "Install Node 20 or newer from https://nodejs.org, open a new terminal, and run this again.",
+  npm: "It comes with Node: install Node 20 or newer from https://nodejs.org, open a new terminal, and run this again.",
+};
+
+/** True when a program can be started here at all. */
+export const canStart = (program) => spawnSync(program, ["--version"], { stdio: "ignore" }).error?.code !== "ENOENT";
+
+/**
+ * Refuse, in plain words, when a program an accept command needs is not installed. Checked
+ * before anything runs: a missing program must never be read as a failing command.
+ */
+export function requirePrograms(accept, { probe = canStart } = {}) {
+  for (const cmd of accept) {
+    const program = cmd.trim().split(/\s+/)[0];
+    if (!probe(program)) {
+      throw new CannotRunError(`"${program}" is not installed here, or is not on your PATH, so the accept command "${cmd}" cannot run. ${INSTALL[program] ?? "Install it, open a new terminal, and run this again."}`);
+    }
+  }
+}
+
 // --- git plumbing ---------------------------------------------------------------------------
 
 export function git(args, root, { quiet = false } = {}) {
@@ -149,13 +206,22 @@ function countMergedBy(author, base, root) {
   }).length;
 }
 
-/** The pull request's own commits, oldest first, each with the files it changed. Merges are left out. */
+/**
+ * The pull request's own commits, oldest first, each with the files it changed, who made it
+ * and who signed it off. Merges are left out.
+ */
 export function branchCommits(base, head, root) {
-  return git(["rev-list", "--reverse", "--no-merges", `${base}..${head}`], root).split("\n").filter(Boolean).map((sha) => ({
-    sha,
-    subject: git(["log", "-1", "--format=%s", sha], root).trim(),
-    files: git(["diff-tree", "--no-commit-id", "--name-only", "-r", "--root", sha], root).split("\n").filter(Boolean),
-  }));
+  return git(["rev-list", "--reverse", "--no-merges", `${base}..${head}`], root).split("\n").filter(Boolean).map((sha) => {
+    const [subject, author, committer, message] = git(["log", "-1", "--format=%s%x00%ae%x00%ce%x00%B", sha], root).split("\0");
+    return {
+      sha,
+      subject: subject.trim(),
+      author,
+      committer,
+      signoffs: signoffsIn(message),
+      files: git(["diff-tree", "--no-commit-id", "--name-only", "-r", "--root", sha], root).split("\n").filter(Boolean),
+    };
+  });
 }
 
 /** Bytes of a file, or of every file under a folder, at a commit. Null when the commit has no such path. */
@@ -207,6 +273,8 @@ export function runPr(root = REPO_ROOT, env = process.env) {
   const { author, base, head: headSha, id, maintainers } = loadContext(root, env);
   const changedFiles = git(["diff", "--name-only", `${base}...${headSha}`], root).split("\n").filter(Boolean);
   const isMaintainer = maintainers.some((m) => sameHandle(m, author));
+  // The sign-off is asked of every pull request, a parcel or not, a maintainer's or not.
+  const unsigned = checkSignoff({ commits: branchCommits(base, headSha, root) });
 
   if (!id) {
     const touchedParcels = changedFiles.filter((f) => f.startsWith("parcels/") && showAtBase(base, f, root) !== null);
@@ -216,6 +284,7 @@ export function runPr(root = REPO_ROOT, env = process.env) {
         "Title it like: P-000042: Persist the audit log to a file",
       ]);
     }
+    if (unsigned.length > 0) return fail(unsigned);
     console.log("Not a parcel pull request. It needs a maintainer and will not light a brick.");
     return 0;
   }
@@ -225,6 +294,7 @@ export function runPr(root = REPO_ROOT, env = process.env) {
   const { parcel, headParcel, numstat, commits, logAt, readingSize } = branch;
 
   const errors = [
+    ...unsigned,
     ...checkScope({ parcel, changedFiles }),
     ...checkParcelEdit({ base: parcel, head: headParcel, author }),
     ...checkSize({ parcel, numstat }),
@@ -233,7 +303,7 @@ export function runPr(root = REPO_ROOT, env = process.env) {
     ...checkWorklog({ parcel, commits, logAt, changedFiles, readingSize }).filter((r) => !r.ok).map((r) => `Work log. ${r.title}:\n${r.detail}`),
   ];
   if (errors.length > 0) return fail(errors);
-  console.log(`${id}: scope, parcel edit, size, ring and work log checks passed.`);
+  console.log(`${id}: sign-off, scope, parcel edit, size, ring and work log checks passed.`);
   return 0;
 }
 
@@ -245,8 +315,10 @@ function runAccept(root, env = process.env) {
   }
   const baseText = showAtBase(base, `parcels/${id}.yaml`, root);
   if (baseText === null) return fail([`${id} does not exist on the base branch.`]);
-  for (const cmd of parse(baseText).accept) {
-    if (!isSafeAcceptCommand(cmd)) return fail([`refusing to run accept command: ${cmd}`]);
+  const accept = parse(baseText).accept;
+  for (const cmd of accept) if (!isSafeAcceptCommand(cmd)) return fail([`refusing to run accept command: ${cmd}`]);
+  requirePrograms(accept);
+  for (const cmd of accept) {
     console.log(`\n$ ${cmd}`);
     const [program, ...args] = cmd.trim().split(/\s+/);
     const result = spawnSync(program, args, { cwd: acceptCwd(cmd, root), stdio: "inherit" });
@@ -272,9 +344,11 @@ export function redCandidates(parcel, commits) {
 
 /**
  * Run the accept commands on a commit, in a throwaway checkout beside the repository.
- * Returns the first command that failed, or null when all of them passed.
+ * Returns the first command that failed, or null when all of them passed. Throws
+ * CannotRunError when a command cannot be started at all, which says nothing about the work.
  */
-export function failingAcceptAt(sha, accept, root, { say = () => {}, timeout = 30 * 60_000 } = {}) {
+export function failingAcceptAt(sha, accept, root, { say = () => {}, timeout = 30 * 60_000, probe = canStart } = {}) {
+  requirePrograms(accept, { probe });
   const dir = mkdtempSync(join(tmpdir(), "gate-red-"));
   try {
     git(["worktree", "add", "--detach", "--force", dir, sha], root, { quiet: true });
@@ -289,7 +363,7 @@ export function failingAcceptAt(sha, accept, root, { say = () => {}, timeout = 3
     for (const cmd of accept) {
       const [program, ...args] = cmd.trim().split(/\s+/);
       const run = spawnSync(program, args, { cwd: acceptCwd(cmd, dir), env, encoding: "utf8", timeout, maxBuffer: 64 * 1024 * 1024 });
-      if (run.error && run.error.code !== "ETIMEDOUT") throw new Error(`cannot run "${cmd}": ${run.error.message}`);
+      if (run.error && run.error.code !== "ETIMEDOUT") throw new CannotRunError(`The accept command "${cmd}" could not be started at ${sha.slice(0, 9)}: ${run.error.message}`);
       say(`  $ ${cmd}  ->  ${run.status === 0 ? "passed" : "failed"}`);
       if (run.status !== 0) return { cmd, output: `${run.stdout ?? ""}${run.stderr ?? ""}` };
     }

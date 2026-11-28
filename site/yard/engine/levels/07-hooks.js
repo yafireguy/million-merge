@@ -174,7 +174,7 @@ function setup(harness, { log }) {
 
   debrief: {
     built: `You registered hooks that do all three things a hook can do: observe a call for the audit log, veto a call that matches a deny rule, and change a result before the model sees it. None of it needed a change to the loop or a word in the prompt, and none of it depends on the model cooperating.`,
-    real: `Keep's hook manager runs hooks around every system call. Two of its rules are worth knowing before you read it: a hook may veto, but it may never turn a denial into an allow, and file contents and secrets never go into the audit log.`,
+    real: `Keep OS's hook manager runs hooks around every system call. Two of its rules are worth knowing before you read it: a hook may veto, but it may never turn a denial into an allow, and file contents and secrets never go into the audit log.`,
     link: { label: "hooks.rs, the hook lifecycle", href: KEEP.hooks },
   },
 };

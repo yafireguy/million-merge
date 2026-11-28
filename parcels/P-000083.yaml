@@ -20,7 +20,7 @@ spec: |
   does, and why asking the model to resist is not a defence.
 
   The page has a level-1 title and exactly these four level-2 headings, in this order:
-  `## What it is`, `## Why it matters`, `## How Keep does it`, `## Try it`.
+  `## What it is`, `## Why it matters`, `## How Keep OS does it`, `## Try it`.
 
   What each section must cover:
   - **What it is**: Prompt injection is when content the agent reads while working (a file,
@@ -31,11 +31,11 @@ spec: |
     be steered by that someone. Filters and warnings in the prompt lower the odds and do not
     close the hole. So the defence has to hold when the model has been fooled: limit what a
     fooled agent is able to do.
-  - **How Keep does it**: This is the Context section of
+  - **How Keep OS does it**: This is the Context section of
     `../adr/0003-everything-is-a-syscall.md`. The doc comment on `run_agent` in
     `../../kernel/crates/keep-kernel/src/agent.rs` states the rule: tool output is data, the
     model can only ask, and the kernel answers by the agent's capabilities. Be exact about
-    the limits: Keep does not detect or filter injections, it has not been audited, and
+    the limits: Keep OS does not detect or filter injections, it has not been audited, and
     attacks that work are collected in the attack corpus, epic E-0015.
   - **Try it**: one exercise the reader can do. From `kernel/`, run
     `cargo run -p keep-cli -- demo`. Steps 2 and 3 are what an injected agent would try:

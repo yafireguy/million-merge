@@ -238,7 +238,7 @@ function setup(harness, { budget, report }) {
 
   debrief: {
     built: `You instrumented the harness and found that tool definitions and the instruction file were almost the whole request, while the prompt you typed was a rounding error. Then you cut the request by more than half without changing the result. Measure first is the habit; trimming tools was only what the measurement pointed at this time.`,
-    real: `Keep records every system call an agent makes in an append-only audit log, so questions like "what did it send, and what did it do" have an answer you can read instead of a guess.`,
+    real: `Keep OS records every system call an agent makes in an append-only audit log, so questions like "what did it send, and what did it do" have an answer you can read instead of a guess.`,
     link: { label: "audit.rs, the audit log", href: KEEP.audit },
   },
 };

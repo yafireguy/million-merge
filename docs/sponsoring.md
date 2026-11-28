@@ -6,7 +6,7 @@ If you would like to sponsor a block when it opens, [register your interest](htt
 
 ## What a sponsored block is
 
-The map is a grid of 10,000 blocks. A block is a 10 by 10 square of bricks, and each brick is one parcel: a small piece of Keep with a spec and tests. An epic reserves blocks for an area of work.
+The map is a grid of 10,000 blocks. A block is a 10 by 10 square of bricks, and each brick is one parcel: a small piece of Keep OS with a spec and tests. An epic reserves blocks for an area of work.
 
 A sponsor pays for a block to be built. The sponsor's name then sits on that block of the map:
 
@@ -30,7 +30,7 @@ Nothing changes in how you play.
 
 ### What you get
 
-- The block built by players, in the open, to the same standard as the rest of Keep.
+- The block built by players, in the open, to the same standard as the rest of Keep OS.
 - Your name on the wall of the block, as text: dim until the block is complete, then lit and linked.
 - A line in the public sponsor ledger, the `sponsors/` directory of the repository.
 - The same plain label wherever your name shows: "Sponsored by".
@@ -42,7 +42,7 @@ Nothing changes in how you play.
 - A say over security decisions, parcel specs or the roadmap.
 - A logo or any image on the map. Names are text only in this version.
 - A promise about a date. A block is finished when players finish it.
-- A statement that Keep is safe to rely on. Keep is security-first. It has not been independently audited, and you should not say it has.
+- A statement that Keep OS is safe to rely on. Keep OS is security-first. It has not been independently audited, and you should not say it has.
 
 ### Prices
 

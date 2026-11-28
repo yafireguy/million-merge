@@ -18,6 +18,7 @@ context:
   - site/yard/engine/harness.js
   - tools/yard/solutions/02.js
 accept:
+  - node tools/yard/level.mjs 18
   - node --test tools/yard/
 spec: |
   Add Level 18. The player learns how prompt caching works and why the order of a request
@@ -44,7 +45,7 @@ spec: |
   the turn counter, so nothing was deleted to win; the history is still sent.
 
   The debrief: a cache matches prefixes, so one changed byte near the top makes everything
-  after it new. Link to `agent.rs`: Keep's transcript only ever grows at the end, and that
+  after it new. Link to `agent.rs`: Keep OS's transcript only ever grows at the end, and that
   is what makes it cacheable. In the module, `act` is `ACTS[3]`.
 
   Rules for every Yard level:

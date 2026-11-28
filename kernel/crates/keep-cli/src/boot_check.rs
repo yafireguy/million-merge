@@ -141,8 +141,36 @@ pub fn run(out: &mut impl Write, format: Format) -> io::Result<ExitCode> {
     })
 }
 
+/// Run the checks, print the table, and fail unless the named check passed.
+///
+/// A pending check does not fail an ordinary run, so `keep boot-check` cannot
+/// tell "built" from "not built yet". This can: it is the command a parcel
+/// names when its work is to turn one pending promise into a real check, and
+/// it fails until that check exists and holds.
+pub fn require(out: &mut impl Write, id: &str) -> io::Result<ExitCode> {
+    let results = results();
+    print_table(out, &results)?;
+    writeln!(out)?;
+    let wanted = results.iter().find(|r| r.id == id).map(|r| r.status);
+    match wanted {
+        Some(Status::Pass) => writeln!(out, "Required check `{id}`: passed.")?,
+        Some(Status::Fail) => writeln!(out, "Required check `{id}`: failed.")?,
+        Some(Status::Pending) => writeln!(
+            out,
+            "Required check `{id}` is still pending: it is not built yet."
+        )?,
+        None => writeln!(out, "There is no check named `{id}`.")?,
+    }
+    let failed = results.iter().any(|r| r.status == Status::Fail);
+    Ok(if wanted == Some(Status::Pass) && !failed {
+        ExitCode::SUCCESS
+    } else {
+        ExitCode::FAILURE
+    })
+}
+
 fn print_table(out: &mut impl Write, results: &[CheckResult]) -> io::Result<()> {
-    writeln!(out, "Keep boot check")?;
+    writeln!(out, "Keep OS boot check")?;
     writeln!(out)?;
     for result in results {
         let status = match result.status {
@@ -446,5 +474,30 @@ mod tests {
         let text = String::from_utf8(out).unwrap();
         assert_eq!(text.lines().filter(|l| l.starts_with("  P")).count(), 12);
         assert!(text.ends_with("6 passed, 0 failed, 6 pending (not built yet)\n"));
+    }
+
+    #[test]
+    fn requiring_a_check_fails_until_that_check_is_built_and_passes() {
+        let outcome = |id: &str| {
+            let mut out = Vec::new();
+            let exit = require(&mut out, id).unwrap();
+            (exit, String::from_utf8(out).unwrap())
+        };
+
+        let (exit, text) = outcome("first-mediated-call");
+        assert_eq!(exit, ExitCode::SUCCESS);
+        assert!(text.ends_with("Required check `first-mediated-call`: passed.\n"));
+        assert_eq!(text.lines().filter(|l| l.starts_with("  P")).count(), 12);
+
+        // Read from the list, so this test does not go stale when a pending check is built.
+        if let Some(pending) = results().iter().find(|r| r.status == Status::Pending) {
+            let (exit, text) = outcome(pending.id);
+            assert_eq!(exit, ExitCode::FAILURE);
+            assert!(text.ends_with("is still pending: it is not built yet.\n"));
+        }
+
+        let (exit, text) = outcome("no-such-check");
+        assert_eq!(exit, ExitCode::FAILURE);
+        assert!(text.ends_with("There is no check named `no-such-check`.\n"));
     }
 }

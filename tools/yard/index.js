@@ -6,3 +6,4 @@
 
 import "./engine.test.mjs";
 import "./levels.test.mjs";
+import "./level.test.mjs";

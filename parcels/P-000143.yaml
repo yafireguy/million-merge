@@ -26,14 +26,14 @@ spec: |
     compares it byte for byte, so it stays in English. Commands such as
     `cargo run -p keep-cli -- demo`, file names and paths are never translated.
   - Keep every table, with the same number of rows.
-  - The names Keep and The Million Merge are never translated. Project terms stay in English
+  - The names Keep OS and The Million Merge are never translated. Project terms stay in English
     the first time, followed by your translation in brackets: parcel, brick, the Gate, ring,
     the Yard. After that use whichever reads naturally, consistently.
   - Relative links must still work from the new location. `docs/playing.md` in the source
     becomes `../../playing.md` here, and `AGENTS.md` becomes `../../../AGENTS.md`. Link to a
     translated page only if it is already on `main`; otherwise link to the English original.
   - Translate meaning, not words. Plain, friendly, direct. No added marketing, and no
-    softening: 'Keep is not secure' must be as blunt in your language as it is in English.
+    softening: 'Keep OS is not secure' must be as blunt in your language as it is in English.
 
   What this practises: giving an agent a bounded task with a mechanical check, then doing
   the part the check cannot do, which is judging quality.

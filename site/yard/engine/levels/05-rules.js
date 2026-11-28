@@ -211,7 +211,7 @@ function buildSystemPrompt({ fs, cwd }) {
 
   debrief: {
     built: `You wrote the part of a harness that assembles the system prompt: who the agent is, where it is, and the project's own rules loaded from a file. The model followed conventions it could not have guessed, in two projects, with no change to your code. An instruction file is context that a harness chooses to load, nothing more.`,
-    real: `This repository has an AGENTS.md at its root, and it is what your own coding agent will read when you work on a parcel. Inside Keep, what an agent is allowed to do is not left to instructions: each agent holds capability tokens issued by the kernel, and an instruction cannot grant one.`,
+    real: `This repository has an AGENTS.md at its root, and it is what your own coding agent will read when you work on a parcel. Inside Keep OS, what an agent is allowed to do is not left to instructions: each agent holds capability tokens issued by the kernel, and an instruction cannot grant one.`,
     link: { label: "capability.rs, capability tokens", href: KEEP.capability },
   },
 };

@@ -18,7 +18,7 @@ const SUMMARY: &str = "Summary: ship the kernel skeleton, then write the docs.\n
 
 /// Run the demo, writing the narration to `out`.
 pub fn run(out: &mut impl Write) -> io::Result<()> {
-    writeln!(out, "Keep kernel demo\n================\n")?;
+    writeln!(out, "Keep OS kernel demo\n===================\n")?;
     writeln!(
         out,
         "An agent is about to work on a task. It cannot touch anything directly.\n\

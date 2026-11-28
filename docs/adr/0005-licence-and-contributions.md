@@ -5,7 +5,7 @@
 
 ## Context
 
-Keep is meant to be embedded in other people's products, including commercial ones, and to be built by a very large number of contributors. The licence must be permissive, widely understood, and explicit about patents. The contribution process must record that each contributor had the right to submit their work without adding a legal step that stops beginners at the door.
+Keep OS is meant to be embedded in other people's products, including commercial ones, and to be built by a very large number of contributors. The licence must be permissive, widely understood, and explicit about patents. The contribution process must record that each contributor had the right to submit their work without adding a legal step that stops beginners at the door.
 
 Most contributions will be written with the help of AI coding agents. The project needs a clear position on who is responsible for such work.
 
@@ -18,7 +18,7 @@ Most contributions will be written with the help of AI coding agents. The projec
 
 ## Consequences
 
-- Companies can adopt and extend Keep without legal friction, which is what makes sponsorship and a hosted offering possible.
+- Companies can adopt and extend Keep OS without legal friction, which is what makes sponsorship and a hosted offering possible.
 - A competitor can also take the code and build a closed product. We accept that; the project's advantage is the community and the map, not the licence.
 - DCO is a lighter record than a signed agreement. If the project ever wanted to relicense, it would need contributors' consent.
 

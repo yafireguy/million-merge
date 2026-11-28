@@ -5,7 +5,7 @@
 
 ## Context
 
-Keep stands between AI agents and everything they can damage. Its kernel (Ring 0 and Ring 1) will be written by a very large number of contributors of mixed experience, most of them directing AI coding agents rather than typing every line. The language has to make whole classes of mistake impossible rather than rely on every reviewer catching them.
+Keep OS stands between AI agents and everything they can damage. Its kernel (Ring 0 and Ring 1) will be written by a very large number of contributors of mixed experience, most of them directing AI coding agents rather than typing every line. The language has to make whole classes of mistake impossible rather than rely on every reviewer catching them.
 
 Two things used to argue against a systems language for a project that welcomes beginners: it is slow to write and slow to learn. Both arguments are weaker when an agent does the typing and the compiler gives the agent precise feedback.
 

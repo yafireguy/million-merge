@@ -20,7 +20,7 @@ spec: |
   several, and when that is worth it.
 
   The page has a level-1 title and exactly these four level-2 headings, in this order:
-  `## What it is`, `## Why it matters`, `## How Keep does it`, `## Try it`.
+  `## What it is`, `## Why it matters`, `## How Keep OS does it`, `## Try it`.
 
   What each section must cover:
   - **What it is**: An orchestrator is an agent that splits a job into pieces, gives each to
@@ -31,7 +31,7 @@ spec: |
     confident summary. It pays when the pieces are independent and each can be checked; it
     fails when they depend on one another. Each worker should hold only the authority its
     piece needs.
-  - **How Keep does it**: Not built, and the page must say so plainly: one `run_agent` call
+  - **How Keep OS does it**: Not built, and the page must say so plainly: one `run_agent` call
     runs one agent. A kernel can already hold several agents, each with its own token and
     capability set from `Kernel::spawn_agent`
     (`../../kernel/crates/keep-kernel/src/kernel.rs`), but nothing schedules or connects

@@ -154,12 +154,12 @@ TODO
 
   debrief: {
     built: `You sorted decisions into those that need a record and those a tool or a commit message can carry, and you wrote a record of your own: situation, choice, consequences, status. That short document is what lets the next person, or the next agent, build on a decision instead of rediscovering it.`,
-    real: `Keep's design is written down this way. Each rule the kernel enforces, including default deny and the hook veto you met in the Yard, traces back to a numbered ADR. Read two or three before your first parcel; they are short.`,
+    real: `Keep OS's design is written down this way. Each rule the kernel enforces, including default deny and the hook veto you met in the Yard, traces back to a numbered ADR. Read two or three before your first parcel; they are short.`,
     link: { label: "docs/adr, the decision records", href: KEEP.adr },
   },
   finale: {
     title: "You are ready for the Yard gate",
-    text: `You have built every part of an agent harness in miniature: the model call, the loop, a tool, permissions, instructions, compaction, hooks, measurement, reflection, and a record of why. The real work starts on the other side of the gate: small, tested parcels merged into Keep, each one a brick on the map.`,
+    text: `You have built every part of an agent harness in miniature: the model call, the loop, a tool, permissions, instructions, compaction, hooks, measurement, reflection, and a record of why. The real work starts on the other side of the gate: small, tested parcels merged into Keep OS, each one a brick on the map.`,
     primary: { label: "Claim your first brick", href: KEEP.playing },
     secondary: { label: "See the map", href: "../" },
   },

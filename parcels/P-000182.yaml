@@ -18,6 +18,7 @@ context:
   - site/yard/engine/harness.js
   - tools/yard/solutions/02.js
 accept:
+  - node tools/yard/level.mjs 15
   - node --test tools/yard/
 spec: |
   Add Level 15. The player learns that a model picks a tool by reading its description, so
@@ -43,7 +44,7 @@ spec: |
 
   The debrief says what carries over to real models and what does not: they read meaning
   and not only words, and the test for a description is still to try it on requests its
-  author did not write. Link to `kernel.rs`: Keep's whole tool list is a short syscall
+  author did not write. Link to `kernel.rs`: Keep OS's whole tool list is a short syscall
   table in which each call has one job. In the module, `act` is `ACTS[1]`.
 
   Rules for every Yard level:

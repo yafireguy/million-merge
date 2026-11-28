@@ -109,7 +109,7 @@ If the work needs a file the plan did not name, change the plan first, then the 
   builder: your-github-handle
   ```
 
-- Sign your commits: `git commit -s`.
+- Sign your commits: `git commit -s`. The Gate refuses a commit without a sign-off. To sign a branch you forgot to sign, in the same order: `git rebase --signoff main`.
 - Read the diff yourself, line by line, before you ask anyone else to. You are the author.
 - Check your branch the way the Gate will, before you push:
 
@@ -123,6 +123,7 @@ Mark the pull request ready for review. The brick turns amber. The Gate checks:
 
 | Check | What it means |
 |---|---|
+| Sign-off | Every commit carries a `Signed-off-by:` line from the person who made it (`git commit -s`) |
 | Scope | You changed only paths in `touches`, plus the two fields of your parcel file and your work log |
 | Work log | The plan was committed first and alone, it stays inside `touches`, the work stays inside the plan, and every part of the log is filled in |
 | Context | The reading list names real files and fits the budget, and a size M code parcel has a written handoff |
@@ -161,8 +162,8 @@ A parcel's `class` says what kind of work it is.
 | Class | Work |
 |---|---|
 | Builder | Implements a parcel |
-| Warden | Attacks Keep and turns each successful attack into a regression test |
-| Judge | Writes eval cases that measure whether agents under Keep still get work done |
+| Warden | Attacks Keep OS and turns each successful attack into a regression test |
+| Judge | Writes eval cases that measure whether agents under Keep OS still get work done |
 | Scribe | Writes documentation, translations and ADRs |
 | Architect | Splits an epic into new parcels for others to build |
 
@@ -172,7 +173,7 @@ A parcel's `class` says what kind of work it is.
 2. Do not touch files outside your parcel. If the parcel cannot be done within its `touches`, say so in the pull request; the parcel will be fixed.
 3. No new dependencies unless the parcel says so.
 4. Never weaken or delete a test, a lint, or a security check to get through the Gate.
-5. Found a way to break Keep? Read [SECURITY.md](../SECURITY.md) before posting it in public.
+5. Found a way to break Keep OS? Read [SECURITY.md](../SECURITY.md) before posting it in public.
 6. Be decent to each other. See the [code of conduct](../CODE_OF_CONDUCT.md).
 7. Review as carefully as you build. The playbook is [reviewing.md](reviewing.md), and [ADR 0006](adr/0006-player-reviews.md) decides whose reviews count.
 8. Every parcel carries a work log, and its plan is committed before any code. You write it; your agent does not. The reasons, and what the rule cannot prove, are in [ADR 0007](adr/0007-work-log.md). To practise the habits on a small project first, take [the Workshop](https://themillionmerge.com/workshop/) ([in the repository](../workshop/README.md)).

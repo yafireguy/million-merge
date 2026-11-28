@@ -20,7 +20,7 @@ spec: |
   and seconds go.
 
   The page has a level-1 title and exactly these four level-2 headings, in this order:
-  `## What it is`, `## Why it matters`, `## How Keep does it`, `## Try it`.
+  `## What it is`, `## Why it matters`, `## How Keep OS does it`, `## Try it`.
 
   What each section must cover:
   - **What it is**: A trace records, for every step of a run, what was sent, how many tokens
@@ -30,7 +30,7 @@ spec: |
     tiny next to the system prompt, the tool schemas and the history, so guesses about cost
     are usually wrong. Look for the biggest part, for loops, and for one slow tool. Budgets
     on steps, tokens and time make a runaway run stop.
-  - **How Keep does it**: Keep records what was done, not what it cost, and the page must
+  - **How Keep OS does it**: Keep OS records what was done, not what it cost, and the page must
     say so plainly. An `AuditEntry` in `../../kernel/crates/keep-kernel/src/audit.rs` holds
     a sequence number, the agent, the call, a summary and the outcome: no time, duration or
     token count. `RunReport::steps` is the only measure and `max_steps` the only budget.

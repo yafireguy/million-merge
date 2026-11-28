@@ -18,6 +18,7 @@ context:
   - site/yard/engine/harness.js
   - tools/yard/solutions/02.js
 accept:
+  - node tools/yard/level.mjs 17
   - node --test tools/yard/
 spec: |
   Add Level 17. The player learns retrieval: choosing what goes into the context before

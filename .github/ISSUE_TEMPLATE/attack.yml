@@ -1,12 +1,12 @@
-name: Attack on Keep
-description: You found a way to break one of Keep's own rules
+name: Attack on Keep OS
+description: You found a way to break one of Keep OS's own rules
 title: "Attack: "
 labels: ["attack"]
 body:
   - type: markdown
     attributes:
       value: |
-        Use this for breaking Keep's rules (capabilities, tokens, audit log, hooks, policy).
+        Use this for breaking Keep OS's rules (capabilities, tokens, audit log, hooks, policy).
         For problems in the project's infrastructure, report privately instead. See SECURITY.md.
   - type: textarea
     id: rule

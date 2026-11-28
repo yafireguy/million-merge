@@ -39,6 +39,9 @@ const isProtected = (p) =>
 /** Programs an `accept` command may start with. Everything else is refused. */
 export const ACCEPT_PROGRAMS = ["cargo", "node", "npm"];
 
+/** The module of one Yard level: site/yard/engine/levels/11-injection.js is level 11. */
+const YARD_LEVEL = /^site\/yard\/engine\/levels\/(\d\d)-[^/]+\.js$/;
+
 const ACCEPT_PATTERN = /^[A-Za-z0-9 _./:=@,+-]+$/;
 const HANDLE_PATTERN = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/;
 export const MAX_SPEC_LINES = 80;
@@ -142,6 +145,18 @@ export function validateParcel(data, name, ctx) {
     for (const cmd of data.accept) {
       if (!isSafeAcceptCommand(cmd)) {
         errors.push(`accept: "${cmd}" must start with ${ACCEPT_PROGRAMS.join(", ")} and use no shell syntax`);
+      }
+    }
+  }
+
+  // A parcel that adds a Yard level must name the command that fails until the level is there.
+  // The level tests only test the levels that exist, so on their own they pass before the work.
+  if (data.state === "open" && Array.isArray(data.touches) && Array.isArray(data.accept)) {
+    for (const p of data.touches) {
+      const level = YARD_LEVEL.exec(isString(p) ? p : "");
+      const command = level && `node tools/yard/level.mjs ${Number(level[1])}`;
+      if (level && !ctx.fileExists(p) && !data.accept.includes(command)) {
+        errors.push(`accept: a parcel that adds Yard level ${Number(level[1])} must list "${command}", so that its commands fail before the level is written`);
       }
     }
   }

@@ -192,7 +192,7 @@ async function dispatch(name, args, { fs }) {
 
   debrief: {
     built: `You defined a tool the way every agent framework does: a schema for the model to read and a dispatcher for the harness to run. You also saw the model ignore a tool it could not understand. The description was the only difference.`,
-    real: `In Keep, the dispatcher is the kernel's syscall path. Every tool call from every agent arrives there as a typed request, and the kernel routes it to a driver only after checking it. There is no second way in.`,
+    real: `In Keep OS, the dispatcher is the kernel's syscall path. Every tool call from every agent arrives there as a typed request, and the kernel routes it to a driver only after checking it. There is no second way in.`,
     link: { label: "kernel.rs, the syscall path", href: KEEP.kernel },
   },
 };

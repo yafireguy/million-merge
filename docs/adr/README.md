@@ -28,9 +28,9 @@ These questions are open. Each has a decision parcel and a number reserved for i
 | 0014 | How are audit entries versioned, and does an entry carry a time and the identity of the kernel or session that wrote it? | P-000196 |
 | 0015 | May an agent start another agent or send it a message through a syscall, and what limits the authority handed over? | P-000197 |
 | 0016 | Is a model adapter trusted code outside the syscall path, or a driver whose network use, key and cost go through `Kernel::syscall`? | P-000198 |
-| 0017 | Which part of Keep counts steps, calls, tokens, time and money, and how is a spent budget reported and recorded? | P-000199 |
+| 0017 | Which part of Keep OS counts steps, calls, tokens, time and money, and how is a spent budget reported and recorded? | P-000199 |
 | 0018 | May any hook rewrite a call or remove data from a result, and which events does the hook bus offer beyond before and after a syscall? | P-000200 |
-| 0019 | What does an operating-system sandbox profile wrap: each program an agent spawns, the whole Keep process, an agent moved into its own process, or helper processes such as MCP servers? | P-000201 |
+| 0019 | What does an operating-system sandbox profile wrap: each program an agent spawns, the whole Keep OS process, an agent moved into its own process, or helper processes such as MCP servers? | P-000201 |
 | 0020 | How is the audit log made durable, where is its newest hash kept out of an attacker's reach, and does a call go ahead if its entry cannot be stored? | P-000202 |
 | 0021 | Where do credentials live, how are they named in grants and manifests, and how do they stay out of transcripts and logs? | P-000203 |
 | 0022 | Is managing the context part of the supervisor loop or a separate part behind an interface, and are compaction and memory recorded like other actions? | P-000204 |

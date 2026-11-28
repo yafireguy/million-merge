@@ -3,9 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>The Million Merge</title>
-  <meta name="description" content="A free game that turns developers into agentic engineers. Every quest you clear is a real, tested, merged contribution to Keep, a security-first OS for AI agents.">
+  <title>The Million Merge · Building Keep OS, an operating system for AI agents</title>
+  <meta name="description" content="The Million Merge is building Keep OS, a security-first operating system for AI agents. It is built by developers learning agentic development: every quest you clear is a real, tested, merged contribution.">
   <meta name="theme-color" content="#0a0c11">
+  <link rel="canonical" href="https://themillionmerge.com/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="The Million Merge">
+  <meta property="og:url" content="https://themillionmerge.com/">
+  <meta property="og:title" content="The Million Merge: building Keep OS, an operating system for AI agents">
+  <meta property="og:description" content="The Million Merge is building Keep OS, a security-first operating system for AI agents. It is built by developers learning agentic development: every quest you clear is a real, tested, merged contribution.">
+  <meta property="og:image" content="https://themillionmerge.com/media/link-preview.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A wall of a million bricks, most of them lit, around a dark centre. A million merges. One operating system. Keep OS: a security-first operating system for AI agents, built by people learning agentic development.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="The Million Merge: building Keep OS, an operating system for AI agents">
+  <meta name="twitter:description" content="The Million Merge is building Keep OS, a security-first operating system for AI agents. It is built by developers learning agentic development: every quest you clear is a real, tested, merged contribution.">
+  <meta name="twitter:image" content="https://themillionmerge.com/media/link-preview.jpg">
+  <meta name="twitter:image:alt" content="A wall of a million bricks, most of them lit, around a dark centre. A million merges. One operating system. Keep OS: a security-first operating system for AI agents, built by people learning agentic development.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0c11'/%3E%3Crect x='6' y='6' width='20' height='20' fill='none' stroke='%23ffb347' stroke-width='2'/%3E%3Crect x='13' y='13' width='6' height='6' fill='%23ffb347'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="assets/tokens.css">
   <link rel="stylesheet" href="assets/map.css">
@@ -47,19 +63,23 @@
 
     <section class="hero" aria-labelledby="hero-title">
       <div class="wrap hero-inner">
-        <p class="eyebrow">Building Keep, a security-first OS for AI agents</p>
-        <h1 id="hero-title" class="sr-only">The Million Merge</h1>
+        <p class="eyebrow">The Million Merge</p>
+        <h1 id="hero-title" class="hero-title">Building a secure operating system for AI agents, <span class="hero-accent">one merge at a time</span></h1>
+        <p class="pitch">It is called Keep OS, and it is built by people who are learning agentic development here. You take one small, tested piece, direct your own coding agent through it, and your merged work becomes a brick in the system. It is free and open source.</p>
         <div class="counter" aria-live="polite">
           <p class="counter-figure"><span class="counter-value" id="count-merged">0</span><span class="counter-goal"> / <span id="count-goal">1,000,000</span></span></p>
           <p class="counter-label">Bricks merged</p>
         </div>
-        <p class="pitch">A free game that turns developers into agentic engineers. Every quest you clear is a real, tested, merged contribution.</p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="yard/">Enter the Yard
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
           </a>
           <a class="btn" href="workshop/">Take the Workshop</a>
           <a class="btn" href="https://github.com/yafireguy/million-merge/blob/main/docs/playing.md">Claim a brick</a>
+          <a class="btn" href="#film">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>
+            Watch the film
+          </a>
         </div>
         <dl class="stat-row" id="stat-row">
           <div class="stat"><dt><span class="dot dot-open"></span>Open</dt><dd id="stat-open">0</dd></div>
@@ -68,6 +88,40 @@
           <div class="stat"><dt><span class="dot dot-merged"></span>Merged</dt><dd id="stat-merged">0</dd></div>
           <div class="stat"><dt><span class="dot dot-planned"></span>Planned</dt><dd id="stat-planned">0</dd></div>
         </dl>
+      </div>
+    </section>
+
+    <section class="section" id="goal" aria-labelledby="goal-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">The goal</p>
+          <h2 id="goal-title">A secure operating system for AI agents, built by the people learning to direct them</h2>
+          <p class="lede">AI agents now read files, run commands and call services for us. Keep OS stands between an agent and everything it can damage. The Million Merge is how it gets built: one million small pieces, each done by a developer who is learning to work with a coding agent.</p>
+        </div>
+        <ol class="steps goal-parts">
+          <li class="step"><span class="step-num">The product</span><h3>Keep OS</h3><p>An operating system for AI agents, written in Rust. An agent can only ask. Each request needs a grant the agent cannot forge, is decided by a policy that denies by default, runs in a sandboxed driver and is written to a log that shows tampering.</p></li>
+          <li class="step"><span class="step-num">The builders</span><h3>People who are learning</h3><p>Nobody is hired to write it. The work is cut into parcels: small, fully specified pieces with tests that define done. You direct your own coding agent through one, and that is the lesson.</p></li>
+          <li class="step"><span class="step-num">The platform</span><h3>The Million Merge</h3><p>The <a href="yard/">Yard</a> shows how an agent works inside. The <a href="workshop/">Workshop</a> trains the habits. The Gate and two reviewers check every parcel, and the <a href="#map">map</a> shows each brick and who laid it.</p></li>
+        </ol>
+        <p class="goal-honest">Secure is the goal, not a claim. Keep OS has not been independently audited. Until it has, we call it security-first, and we attack it in public.</p>
+
+        <figure class="film" id="film">
+          <video controls preload="metadata" playsinline poster="media/million-merge-explainer.jpg" width="1280" height="720" aria-label="The Million Merge in 100 seconds">
+            <source src="media/million-merge-explainer.mp4" type="video/mp4">
+            <a href="media/million-merge-explainer.mp4">Download the film</a>
+          </video>
+          <figcaption>
+            <p>The Million Merge in 100 seconds. The film has music and no voice-over. Its words are on screen, and written out below.</p>
+            <details class="film-words">
+              <summary>Read the words of the film</summary>
+              <p>This is one brick. One small piece of software, built by one person and their AI agent. We need a million of them. The Million Merge. A game where a million small pieces become one big thing.</p>
+              <p>AI agents are starting to act for us. What stands between an agent and everything it can reach? Keep OS. An open, security-first operating system for AI agents. Every action asks first. Every decision is on the record.</p>
+              <p>Pick a brick. Plan it with your AI agent. Pass the Gate. Two players review it. It lights up. Your name is on it. One down. 999,999 to go.</p>
+              <p>Start in the Yard. No experience with agents needed. Every merge earns trust. Trust opens the next ring. You learn the craft as you go: brief an agent, plan before you code, keep its context clean, test what it wrote, write decisions down, review each other.</p>
+              <p>One brick is small. A million is an operating system. The Million Merge. It is free. Bring whatever AI agent you already use. themillionmerge.com. Go claim a brick.</p>
+            </details>
+          </figcaption>
+        </figure>
       </div>
     </section>
 
@@ -191,7 +245,7 @@
 
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <p>Keep is security-first and attacked in public. It has not been independently audited.</p>
+      <p>Keep OS is security-first and attacked in public. It has not been independently audited.</p>
       <p class="footer-links">
         <span>Apache-2.0</span>
         <a href="https://github.com/yafireguy/million-merge">github.com/yafireguy/million-merge</a>

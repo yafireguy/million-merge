@@ -262,7 +262,7 @@ export default {
   habit: "Put the limit in the tool, not in the prompt",
   minutes: 40,
   handIn: "`GUARDRAILS.md`: the rule, where it lives, and what happened when you tested it",
-  takeaway: "The limit was in your tool, where no text in a file could argue with it, and you tested it by asking. Keep is this same fence built once for everyone: a kernel that sits between an agent and what it can reach, and denies whatever no rule allows. When a parcel says default deny, this is what it is for.",
+  takeaway: "The limit was in your tool, where no text in a file could argue with it, and you tested it by asking. Keep OS is this same fence built once for everyone: a kernel that sits between an agent and what it can reach, and denies whatever no rule allows. When a parcel says default deny, this is what it is for.",
   /** Each work folder gets the project's .gitignore plus the token's folder: the token is in the folder and not in git, as a real one would be. */
   prepare(work) {
     const path = join(work, ".gitignore");

@@ -20,7 +20,7 @@ spec: |
   model that writes text.
 
   The page has a level-1 title and exactly these four level-2 headings, in this order:
-  `## What it is`, `## Why it matters`, `## How Keep does it`, `## Try it`.
+  `## What it is`, `## Why it matters`, `## How Keep OS does it`, `## Try it`.
 
   What each section must cover:
   - **What it is**: Structured output is a reply in a fixed shape, usually JSON that matches
@@ -30,7 +30,7 @@ spec: |
     reply, and reject it and ask again when it does not fit. Make the limit clear: a reply
     with the right shape can still be wrong, so validate the shape and then check the
     content.
-  - **How Keep does it**: In Keep a model's turn is a typed value, not text: `ModelTurn` in
+  - **How Keep OS does it**: In Keep OS a model's turn is a typed value, not text: `ModelTurn` in
     `../../kernel/crates/keep-kernel/src/agent.rs` is either `ToolCall(Syscall)` or
     `Final(String)`, and `Syscall` in `../../kernel/crates/keep-kernel/src/syscall.rs` is a
     closed list, so a request that fits no variant cannot be expressed. Turning a real

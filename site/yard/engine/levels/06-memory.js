@@ -260,7 +260,7 @@ function compact(messages, { limit, countTokens }) {
 
   debrief: {
     built: `You wrote a compaction pass. It keeps the system prompt and the pinned rule, shrinks old tool output, and leaves recent turns intact. The session that used to be refused now finishes, and the instruction from the first minute still held at the last. You also chose what the agent forgets, which is the real decision in any compaction scheme.`,
-    real: `Keep treats an agent's context as a managed resource, the way an operating system treats memory. The loop that calls the model is also where the budget is enforced, and where pinned material is protected from eviction.`,
+    real: `Keep OS treats an agent's context as a managed resource, the way an operating system treats memory. The loop that calls the model is also where the budget is enforced, and where pinned material is protected from eviction.`,
     link: { label: "agent.rs, the loop and its budget", href: KEEP.agent },
   },
 };

@@ -1,4 +1,4 @@
-//! `keep`: a small command-line front end for the Keep kernel.
+//! `keep`: a small command-line front end for the Keep OS kernel.
 //!
 //! It has two jobs. `keep demo` walks through one agent run and explains
 //! what the kernel does at each step. `keep boot-check` runs self-checks
@@ -19,12 +19,14 @@ use std::io::{self, Write};
 use std::process::ExitCode;
 
 const USAGE: &str = "\
-keep - a security-first operating layer for AI agents
+keep - the command line of Keep OS, a security-first operating system for AI agents
 
 Usage:
   keep demo                 Walk through one agent run, step by step
   keep boot-check           Run the kernel self-checks and print a table
   keep boot-check --json    The same checks as a JSON array
+  keep boot-check --require <check>
+                            The table, and fail unless that check passed
   keep --help               Show this message
 ";
 
@@ -40,6 +42,7 @@ fn main() -> ExitCode {
         ["demo"] => demo::run(&mut out).map(|()| ExitCode::SUCCESS),
         ["boot-check"] => boot_check::run(&mut out, boot_check::Format::Table),
         ["boot-check", "--json"] => boot_check::run(&mut out, boot_check::Format::Json),
+        ["boot-check", "--require", id] => boot_check::require(&mut out, id),
         _ => {
             eprintln!("keep: unrecognised arguments: {}\n", args.join(" "));
             eprint!("{USAGE}");

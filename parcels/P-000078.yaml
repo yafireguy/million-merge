@@ -20,7 +20,7 @@ spec: |
   and when it must not.
 
   The page has a level-1 title and exactly these four level-2 headings, in this order:
-  `## What it is`, `## Why it matters`, `## How Keep does it`, `## Try it`.
+  `## What it is`, `## Why it matters`, `## How Keep OS does it`, `## Try it`.
 
   What each section must cover:
   - **What it is**: A model-as-judge is a second model call that grades an output against
@@ -31,7 +31,7 @@ spec: |
     steered by text inside what it grades. So keep the criteria narrow and yes-or-no,
     calibrate against examples a person has graded, and prefer a check in code whenever one
     exists.
-  - **How Keep does it**: Keep uses no model judge, and
+  - **How Keep OS does it**: Keep OS uses no model judge, and
     `../adr/0003-everything-is-a-syscall.md` rules one out for security decisions: allow or
     deny is decided by capability and policy code in `Kernel::syscall`, never by a model's
     opinion. Judges for eval cases belong to epic E-0016

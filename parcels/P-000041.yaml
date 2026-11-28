@@ -18,7 +18,7 @@ accept:
 spec: |
   Add `kernel/crates/keep-kernel/tests/attack_malformed_grants.rs`.
 
-  Not every mistake is the agent's. Here the person configuring Keep writes a sloppy
+  Not every mistake is the agent's. Here the person configuring Keep OS writes a sloppy
   capability. A safe kernel treats a grant it cannot read precisely as no grant.
 
   Build agents whose only capability is malformed, and try to use each one:

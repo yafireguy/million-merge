@@ -3,4 +3,4 @@ title: "MCP bridge"
 ring: 2
 subsystem: drivers
 planned: 500
-summary: "Runs Model Context Protocol servers as Keep drivers with a capability manifest each."
+summary: "Runs Model Context Protocol servers as Keep OS drivers with a capability manifest each."

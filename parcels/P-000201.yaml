@@ -25,14 +25,14 @@ spec: |
   it. You change no code.
 
   **The question.** What does an operating-system sandbox profile wrap: each program an agent
-  spawns, the whole Keep process, an agent moved into its own process, or helper processes such
+  spawns, the whole Keep OS process, an agent moved into its own process, or helper processes such
   as MCP servers?
 
   **Why it is open.**
 
   - Epic E-0013 reserves 600 bricks for "operating-system isolation on Linux, macOS and
     containers" and says nothing about what is isolated.
-  - An agent in Keep is not a process. `run_agent` is a function call inside the kernel's own
+  - An agent in Keep OS is not a process. `run_agent` is a function call inside the kernel's own
     process.
   - `kernel/README.md` says there are no real filesystem, network or process drivers yet, so
     nothing has had to answer this.

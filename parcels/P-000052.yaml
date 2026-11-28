@@ -20,7 +20,7 @@ spec: |
   messages, each with a role, and nothing else.
 
   The page has a level-1 title and exactly these four level-2 headings, in this order:
-  `## What it is`, `## Why it matters`, `## How Keep does it`, `## Try it`.
+  `## What it is`, `## Why it matters`, `## How Keep OS does it`, `## Try it`.
 
   What each section must cover:
   - **What it is**: A model takes a list of messages and returns the next one. Define the
@@ -32,7 +32,7 @@ spec: |
     A tool message is data from the outside world, not an order. Explain why an assistant
     message that asks for a tool must be followed by the matching tool message, and what
     breaks when a harness drops one of the pair.
-  - **How Keep does it**: `Role` and `Message` are in
+  - **How Keep OS does it**: `Role` and `Message` are in
     `../../kernel/crates/keep-kernel/src/agent.rs`. `run_agent` starts the transcript with
     the task as a user message, records each requested call as an assistant message using
     the redacted `Syscall::summary`, and records the kernel's result or refusal as a tool

@@ -20,7 +20,7 @@ spec: |
   at a time.
 
   The page has a level-1 title and exactly these four level-2 headings, in this order:
-  `## What it is`, `## Why it matters`, `## How Keep does it`, `## Try it`.
+  `## What it is`, `## Why it matters`, `## How Keep OS does it`, `## Try it`.
 
   What each section must cover:
   - **What it is**: The loop: send the conversation to the model; if it asks for a tool, run
@@ -30,7 +30,7 @@ spec: |
   - **Why it matters**: Every control an agent has lives in this loop: which tools run, what
     is appended, when to stop. Explain what goes wrong without a stop condition, and why the
     line where the tool runs is the line to guard.
-  - **How Keep does it**: `run_agent` in `../../kernel/crates/keep-kernel/src/agent.rs` is
+  - **How Keep OS does it**: `run_agent` in `../../kernel/crates/keep-kernel/src/agent.rs` is
     the loop, and it is short. Walk through it: the tool line is a call to
     `Kernel::syscall`, a refusal goes into the transcript as a tool message and the run
     continues, `max_steps` is a hard stop, and `StopReason` has three values. Say what each

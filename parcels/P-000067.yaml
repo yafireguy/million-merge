@@ -20,7 +20,7 @@ spec: |
   fits, and what is lost when it is.
 
   The page has a level-1 title and exactly these four level-2 headings, in this order:
-  `## What it is`, `## Why it matters`, `## How Keep does it`, `## Try it`.
+  `## What it is`, `## Why it matters`, `## How Keep OS does it`, `## Try it`.
 
   What each section must cover:
   - **What it is**: Compaction replaces older parts of a conversation with something
@@ -30,7 +30,7 @@ spec: |
     agent forgets. Cover the common failures: losing the user's ground rules, separating a
     tool call from its result, and a summary that records a guess as a fact. Say when to
     compact: before the limit, and at the end of a task.
-  - **How Keep does it**: Keep has no compaction yet, and the page must say so plainly. It
+  - **How Keep OS does it**: Keep OS has no compaction yet, and the page must say so plainly. It
     belongs to epic E-0005 (`../../epics/E-0005-context-and-memory-manager.yaml`), and
     `keep boot-check` lists context paging as pending. Describe only what the epic and
     `../architecture.md` state. Do not invent a design.

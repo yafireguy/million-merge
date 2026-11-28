@@ -20,7 +20,7 @@ spec: |
   and how a stable beginning is reused.
 
   The page has a level-1 title and exactly these four level-2 headings, in this order:
-  `## What it is`, `## Why it matters`, `## How Keep does it`, `## Try it`.
+  `## What it is`, `## Why it matters`, `## How Keep OS does it`, `## Try it`.
 
   What each section must cover:
   - **What it is**: A provider can keep the processed form of the beginning of a request,
@@ -32,7 +32,7 @@ spec: |
     single calls. Hence the rule: stable material first, changing material last. List what
     breaks it: a timestamp in the system prompt, tools in a different order, compaction that
     rewrites history.
-  - **How Keep does it**: Keep does not implement prompt caching, and the page must say so
+  - **How Keep OS does it**: Keep OS does not implement prompt caching, and the page must say so
     plainly: it calls no real model, so there is nothing to cache. That work belongs to
     model adapters, epic E-0012 (`../../epics/E-0012-model-adapters.yaml`). One thing
     already fits: the transcript in `run_agent`

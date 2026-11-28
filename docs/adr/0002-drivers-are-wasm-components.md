@@ -5,7 +5,7 @@
 
 ## Context
 
-A driver is the code that actually performs a syscall: reads the file, opens the connection, spawns the process, calls the MCP server. Keep will need thousands of them, one per tool, and they are where most contributors will work. That makes drivers both the largest body of code and the least trusted.
+A driver is the code that actually performs a syscall: reads the file, opens the connection, spawns the process, calls the MCP server. Keep OS will need thousands of them, one per tool, and they are where most contributors will work. That makes drivers both the largest body of code and the least trusted.
 
 If a driver runs with the kernel's own privileges, one bad driver defeats the whole system. We also do not want to force every driver author to write Rust.
 

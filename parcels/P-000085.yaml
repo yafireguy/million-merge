@@ -20,7 +20,7 @@ spec: |
   task needs, and how a capability expresses that.
 
   The page has a level-1 title and exactly these four level-2 headings, in this order:
-  `## What it is`, `## Why it matters`, `## How Keep does it`, `## Try it`.
+  `## What it is`, `## Why it matters`, `## How Keep OS does it`, `## Try it`.
 
   What each section must cover:
   - **What it is**: Least privilege means giving an agent the authority its task needs and
@@ -30,7 +30,7 @@ spec: |
   - **Why it matters**: Agents make mistakes and can be steered by what they read. The
     damage is bounded by what the agent holds, not by what it means to do. Narrow grants
     also make a log worth reading, because a refusal then means something.
-  - **How Keep does it**: In `../../kernel/crates/keep-kernel/src/capability.rs` a
+  - **How Keep OS does it**: In `../../kernel/crates/keep-kernel/src/capability.rs` a
     `Capability` only ever adds permission: there is no deny grant, and the absence of a
     grant is the denial. A `Token` comes only from `Kernel::spawn_agent`
     (`../../kernel/crates/keep-kernel/src/kernel.rs`) and the grants are fixed there; no

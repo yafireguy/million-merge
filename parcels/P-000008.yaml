@@ -18,7 +18,7 @@ accept:
 spec: |
   `run_agent` copies a whole file into the transcript when the model reads it. One large
   file fills the context window, and everything the model knew before it is pushed out.
-  This is the first piece of context management in Keep.
+  This is the first piece of context management in Keep OS.
 
   Add `RunOptions { max_steps: usize, max_tool_output_chars: usize }` and
   `run_agent_with(kernel, token, model, task, &RunOptions)`. `run_agent` keeps its
