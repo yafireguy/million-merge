@@ -11,7 +11,7 @@ import { notesLine } from "./workshop.mjs";
 import { cpSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { timeLabel, startCommand, drillAnchor, drillFromHash, isCourse, safeHref } from "../site/assets/workshop/lib.js";
+import { timeLabel, startCommand, drillAnchor, drillFromHash, isCourse, safeHref, systemOf, copyTextOf } from "../site/assets/workshop/lib.js";
 
 /* ------------------------------------------------------------------ the briefing reader */
 
@@ -199,6 +199,36 @@ test("a page address opens one drill, and only a well-formed one", () => {
   assert.equal(startCommand("03"), "node tools/workshop.mjs start 03");
   assert.equal(drillFromHash(`#${drillAnchor("03")}`), "03");
   for (const hash of ["", "#", "#drill-3", "#drill-003", "#drill-ab", "#drill-03 ", null]) assert.equal(drillFromHash(hash), null);
+});
+
+test("the system tab that opens first follows the visitor's machine", () => {
+  assert.equal(systemOf("MacIntel"), "macOS");
+  assert.equal(systemOf("macOS"), "macOS");
+  assert.equal(systemOf("Win32"), "Windows");
+  assert.equal(systemOf("Windows"), "Windows");
+  assert.equal(systemOf("Linux x86_64"), "Linux");
+  assert.equal(systemOf("Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0"), "Linux");
+  for (const unknown of ["", "PlayStation", null, undefined]) assert.equal(systemOf(unknown), null);
+});
+
+test("a code box copies its commands and no stray line ends", () => {
+  assert.equal(copyTextOf("git clone x\ncd x\n"), "git clone x\ncd x");
+  assert.equal(copyTextOf("\n  ## What\n  text  \n\n"), "  ## What\n  text", "indentation inside a template is kept");
+  assert.equal(copyTextOf(null), "");
+});
+
+test("the Start steps on the page name the folders and commands the tool uses", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { basename } = await import("node:path");
+  const { workshopHome } = await import("./workshop/lib.mjs");
+  const page = readFileSync(new URL("../site/workshop/index.html", import.meta.url), "utf8");
+  const start = page.slice(page.indexOf('id="start-title"'), page.indexOf('id="how-title"'));
+  const folder = basename(workshopHome({}));
+  assert.ok(start.includes(`cd ../${folder}/01`), "the work folder is beside the clone, under the tool's own name for it");
+  for (const command of [startCommand("01"), "node tools/workshop.mjs check 01", "git clone https://github.com/yafireguy/million-merge\ncd million-merge"]) {
+    assert.ok(start.includes(`<code>${command}</code>`), command);
+  }
+  assert.ok(start.includes(`<code>${folder}/01/</code>`), "the two folders are named");
 });
 
 test("the page refuses data in the wrong shape", () => {

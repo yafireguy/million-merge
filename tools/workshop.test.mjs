@@ -3,11 +3,12 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { basename, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import {
   PROJECT_DIR, START_TAG, WorkshopError, applySolution, codeIn, commitAll, commitsSinceStart, findDrill, git, isWorkFolder, loadDrills,
-  nodeTest, planFiles, section, sections, startDrill, testCommand, uncommitted, written,
+  nodeTest, planFiles, section, sections, startDrill, testCommand, uncommitted, written, workFolderAt, nearbyWork, instructionsAbove,
 } from "./workshop/lib.mjs";
 import { checkDrill, commandFrom, main } from "./workshop.mjs";
 import { PARTS, partOf } from "./workshop/course.mjs";
@@ -127,6 +128,101 @@ test("printed commands work from the folder the player is in", async () => {
   out.length = 0;
   assert.equal(await main(["check", "03"], from(join(root, "tools"))), 2);
   assert.match(out[0], /Run "node workshop\.mjs start 03" first/);
+});
+
+// A player works in two folders: the repository, which holds the command, and the work folder.
+// These are the ways a first player lost the link between the two.
+
+test("start ends with lines that can be pasted from any folder", async () => {
+  const env = { WORKSHOP_HOME: join(home, "two folders") };
+  const out = [];
+  const io = { env, cwd: join(PROJECT_DIR, "..", ".."), log: (line) => out.push(String(line)), error: (line) => out.push(String(line)) };
+  assert.equal(await main(["start", "01"], io), 0);
+  const text = out.join("\n");
+  const work = join(env.WORKSHOP_HOME, "01");
+  const command = fileURLToPath(new URL("./workshop.mjs", import.meta.url));
+  assert.ok(text.includes(`Your work folder: ${work}`));
+  assert.ok(text.includes(`cd ${JSON.stringify(work)}`), "a folder with a space in its name is quoted");
+  assert.ok(text.includes(`node ${command} check 01`), "the check line carries the full path of the command");
+  assert.ok(!text.includes("--dir"), "the usual place needs no --dir");
+
+  out.length = 0;
+  const other = join(home, "elsewhere", "first");
+  assert.equal(await main(["start", "01", "--dir", other], io), 0);
+  assert.ok(out.join("\n").includes(`node ${command} check 01 --dir ${other}`), "a folder picked with --dir is named in the check line");
+});
+
+test("check, run from inside a work folder, checks that folder", async () => {
+  const { work } = await fresh("04");
+  assert.deepEqual(workFolderAt(work), { top: realpathSync(work), id: "04" });
+  assert.equal(workFolderAt(join(work, "bin"))?.id, "04", "from a folder inside it too");
+  assert.equal(workFolderAt(join(PROJECT_DIR, "..", "..")), null, "the repository is not a work folder");
+  assert.equal(workFolderAt(join(home, "no such folder")), null);
+
+  // The usual place is empty: only the folder the player stands in can be meant.
+  const out = [];
+  const io = { env: { WORKSHOP_HOME: join(home, "nothing here") }, cwd: work, log: (line) => out.push(String(line)), error: (line) => out.push(String(line)) };
+  assert.equal(await main(["check"], io), 1, "no drill number needed");
+  assert.match(out.join("\n"), /Drill 04: Tests that can fail/);
+  out.length = 0;
+  assert.equal(await main(["check", "04"], io), 1);
+  assert.match(out.join("\n"), /FAIL {2}Your tests fail on the version you were handed/);
+
+  // Another drill's number still means that drill, in its usual place.
+  out.length = 0;
+  assert.equal(await main(["check", "03"], io), 2);
+  assert.match(out[0], /nothing here.03 does not exist/);
+
+  // Outside a work folder, "check" alone is a usage error.
+  out.length = 0;
+  assert.equal(await main(["check"], { ...io, cwd: home }), 2);
+  assert.match(out[0], /usage:/);
+});
+
+test("a drill started from another copy of the repository is found and named", async () => {
+  // What happened: the repository was cloned inside an older clone, the drill was started from
+  // the inner one, and the check was run from the outer one.
+  const outer = join(home, "outer clone");
+  const work = join(outer, "million-merge-workshop", "01");
+  startDrill(await findDrill("01"), work);
+  assert.deepEqual(nearbyWork(await findDrill("01"), outer), [work]);
+  assert.deepEqual(nearbyWork(await findDrill("02"), outer), []);
+
+  const out = [];
+  const io = { env: { WORKSHOP_HOME: join(home, "not there") }, cwd: outer, log: (line) => out.push(String(line)), error: (line) => out.push(String(line)) };
+  assert.equal(await main(["check", "01"], io), 2);
+  assert.equal(out.length, 1);
+  assert.ok(out[0].includes(`check 01 --dir ${JSON.stringify(work)}`), out[0]);
+
+  // With nothing nearby, the message says where this copy puts its work folders.
+  out.length = 0;
+  assert.equal(await main(["check", "01"], { ...io, cwd: home }), 2);
+  assert.match(out[0], /this copy is .+ add: --dir <your work folder>/s);
+});
+
+test("start warns when the agent would read instruction files from the folders above", async () => {
+  const drill = await findDrill("01");
+  const clean = join(home, "clean", "01");
+  startDrill(drill, clean);
+  assert.deepEqual(instructionsAbove(clean).filter((f) => f.startsWith(home)), []);
+
+  // A clone inside a clone: the work folder lands inside the outer repository, under its AGENTS.md.
+  const outer = join(home, "nested");
+  put(outer, "AGENTS.md", "# Instructions\n");
+  put(outer, "tools/workshop.mjs", "");
+  const out = [];
+  const io = { env: { WORKSHOP_HOME: join(outer, "million-merge-workshop") }, cwd: outer, log: (line) => out.push(String(line)), error: (line) => out.push(String(line)) };
+  assert.equal(await main(["start", "01"], io), 0);
+  const text = out.join("\n");
+  assert.ok(text.includes(`Warning: your agent will also read:\n  ${join(outer, "AGENTS.md")}\n`), text.slice(-900));
+  assert.ok(text.includes(`${outer} is another copy of this repository`));
+
+  // Any other project's instruction file: the way out is another place for the work folder.
+  const project = join(home, "somebody's project");
+  put(project, "CLAUDE.md", "# Mine\n");
+  out.length = 0;
+  assert.equal(await main(["start", "01", "--dir", join(project, "drills", "01")], io), 0);
+  assert.match(out.join("\n"), /Warning: your agent will also read:\n {2}.+CLAUDE\.md\n.+\nTo keep the drill clean/);
 });
 
 /* ------------------------------------------------------------------ every drill */

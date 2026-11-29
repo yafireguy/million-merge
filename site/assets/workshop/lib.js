@@ -30,3 +30,15 @@ export function isCourse(data) {
 
 /** Links in a briefing may only leave over https or stay on the site. The builder checks this too. */
 export const safeHref = (href) => typeof href === "string" && (/^https:\/\/[^\s"'<>]+$/.test(href) || /^(\.\.?\/)[\w./#-]*$/.test(href));
+
+/** The system tab to open first, from what the browser says it runs on: "macOS", "Windows" or "Linux". Unknown gives null. */
+export function systemOf(platform) {
+  const text = String(platform ?? "").toLowerCase();
+  if (/mac|iphone|ipad|darwin/.test(text)) return "macOS";
+  if (/win/.test(text)) return "Windows";
+  if (/linux|x11|cros|android/.test(text)) return "Linux";
+  return null;
+}
+
+/** What a code box copies: its text without the line ends a template adds around it. */
+export const copyTextOf = (text) => String(text ?? "").replace(/^\n+|\s+$/g, "");

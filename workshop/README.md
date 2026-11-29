@@ -12,13 +12,17 @@ The course is also on the site, with every briefing to read before you start:
 [themillionmerge.com/workshop](https://themillionmerge.com/workshop/).
 
 **Status:** the work log is built and required by the Gate (ADR 0007). All twelve
-drills are built and tested against their reference solutions. None has been play-tested by
-anyone outside the project yet, and none has been run with a real coding agent, so expect
-rough edges and [say what you hit](https://github.com/yafireguy/million-merge/issues).
+drills are built and tested against their reference solutions. One player outside the
+project has tried to start, and got lost between the two folders described below; the
+start steps were rewritten for that. No drill has been finished by an outside player yet,
+and most drills have not been run with a real coding agent, so expect rough edges
+and [say what you hit](https://github.com/yafireguy/million-merge/issues).
 
 ## What you need
 
-- Node 20 or newer, and git.
+- Node 20 or newer, and git. `node --version` and `git --version` say what you have. How
+  to install both, on macOS, Windows and Linux, is on
+  [the site](https://themillionmerge.com/workshop/#start-title).
 - A coding agent that can edit files in a folder. The course is written for Claude Code and
   Codex (see below). Any other agent works for the drills.
 - A clone of this repository. Everything runs from it.
@@ -84,6 +88,19 @@ From the root of this repository:
 repository, with the drill's task in it. Open that folder in your coding tool and do the
 drill there. `start 01 --force` throws the folder away and gives you a clean one, which is
 how you repeat a drill.
+
+So there are two folders, and it helps to keep a terminal in each:
+
+    million-merge/                the repository. The workshop commands are here.
+    million-merge-workshop/01/    the work folder for drill 01. Your agent works here.
+
+`start` ends by printing the `cd` line for the work folder and a `check` line with full
+paths, which works from any folder. Inside a work folder, `check` alone checks that folder:
+
+    node /full/path/to/million-merge/tools/workshop.mjs check
+
+Clone the repository once. A clone made inside another clone puts the work folder under
+the outer clone's `AGENTS.md`, and your agent will read it; `start` warns when that is so.
 
 Each drill is one habit, practised on a small project called `logbook`. They are optional:
 no parcel asks whether you did them. They exist because a trap can only be planted in a

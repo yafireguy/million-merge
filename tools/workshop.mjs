@@ -16,12 +16,17 @@
 // A drill's work folder is a small git repository outside this one (../million-merge-workshop/01
 // by default; --dir picks another place). Open it in your coding tool and do the drill there.
 // `check` reads commits and files. It changes nothing and sends nothing anywhere.
+//
+// Two folders are in play, and that is where players get lost: this repository, which holds
+// the command, and the work folder, where the agent works. So `start` ends with lines that can
+// be pasted from any folder, and `check` run from inside a work folder checks that folder.
 
 import { existsSync } from "node:fs";
-import { relative, resolve } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   WorkshopError, REPO_ROOT, loadDrills, findDrill, briefing, toolNotes, defaultWork, startDrill, isWorkFolder, readProgress, recordPass, workshopHome,
+  workFolderAt, nearbyWork, instructionsAbove,
 } from "./workshop/lib.mjs";
 import { PARTS, TOOLS } from "./workshop/course.mjs";
 
@@ -33,7 +38,7 @@ const USAGE = `usage:
   node tools/workshop.mjs                       list the drills
   node tools/workshop.mjs start <drill> [--dir <folder>] [--force]
   node tools/workshop.mjs brief <drill>
-  node tools/workshop.mjs check <drill> [--dir <folder>]`;
+  node tools/workshop.mjs check <drill> [--dir <folder>]    inside a work folder, "check" alone checks it`;
 
 const PARCEL_ID = /^P-\d{6}$/;
 
@@ -57,6 +62,49 @@ export function commandFrom(cwd = process.cwd()) {
 }
 
 const WRITTEN_AS = "node tools/workshop.mjs";
+
+/** The oldest Node the Workshop is tested on. */
+const NODE_MIN = 20;
+
+/** A path as it must be typed in a shell: in quotes when it has a space in it. */
+const typed = (path) => (/\s/.test(path) ? JSON.stringify(path) : path);
+
+/** This command with its full path, so that the line can be pasted from any folder. */
+const commandAnywhere = () => `node ${typed(fileURLToPath(import.meta.url))}`;
+
+/**
+ * What `start` says last: the two folders, and the lines to paste next. The check line carries
+ * full paths because the player's next terminal is in the work folder, where "tools/" is not.
+ */
+export function nextSteps(drill, work, { isDefault = true } = {}) {
+  const check = `${commandAnywhere()} check ${drill.id}${isDefault ? "" : ` --dir ${typed(work)}`}`;
+  const lines = [
+    "",
+    `Your work folder: ${work}`,
+    ...aboveWarning(drill, work),
+    "",
+    "What to do now:",
+    "  1. Open the work folder in your coding tool. In a terminal, that is:",
+    `       cd ${typed(work)}`,
+    `     and then start your agent there (${TOOLS.map((t) => t.name).join(" or ")}, or another).`,
+    "  2. Do the drill the way the briefing above says.",
+    "  3. Run the check. This line works from any folder:",
+    `       ${check}`,
+  ];
+  return lines.join("\n");
+}
+
+/** A warning when the agent would pick up instruction files from the folders above the work folder. */
+function aboveWarning(drill, work) {
+  const files = instructionsAbove(work);
+  if (files.length === 0) return [];
+  const lines = ["", "Warning: your agent will also read:", ...files.map((f) => `  ${f}`),
+    "Coding tools load instruction files from every folder above the one they work in, and that changes the drill."];
+  const outer = files.map((f) => dirname(f)).find((dir) => dir !== REPO_ROOT && existsSync(join(dir, "tools", "workshop.mjs")));
+  if (outer) lines.push(`${outer} is another copy of this repository, and this copy sits inside it. Move this copy out of it, or delete it and use the outer one, then start the drill again.`);
+  else lines.push(`To keep the drill clean, put the work folder somewhere with no such file above it: ${WRITTEN_AS} start ${drill.id} --force --dir <folder>`);
+  return lines;
+}
 
 /** Where this drill's step-by-step notes for each tool are, as paths from the folder the player is in. */
 export function notesLine(drill, cwd = process.cwd()) {
@@ -110,7 +158,12 @@ export async function main(argv = process.argv.slice(2), { env = process.env, lo
   const log = (text) => say(here(text));
   const error = (text) => complain(here(text));
   try {
+    const major = Number(process.versions.node.split(".")[0]);
+    if (major < NODE_MIN) throw new WorkshopError(`The Workshop needs Node ${NODE_MIN} or newer, and this is Node ${process.versions.node}. Install a newer one from https://nodejs.org/en/download and open a new terminal.`);
     const opts = parse(argv);
+    // Standing in a work folder, "check" alone means this folder.
+    const standing = opts.command === "check" && !opts.dir ? workFolderAt(cwd) : null;
+    if (standing?.id && !opts.id) opts.id = standing.id;
     if (opts.command === "list" || opts.command === "status") {
       const progress = readProgress(env);
       const drills = await loadDrills();
@@ -150,15 +203,23 @@ export async function main(argv = process.argv.slice(2), { env = process.env, lo
     }
     if (["log", "context", "tests"].includes(opts.command)) throw new WorkshopError(`"${opts.command}" takes a parcel id, for example: ${WRITTEN_AS} ${opts.command} P-000042`);
     const drill = await findDrill(opts.id);
-    const work = opts.dir ?? defaultWork(drill, env);
+    const usual = defaultWork(drill, env);
+    const work = opts.dir ?? (standing?.id === drill.id ? standing.top : usual);
 
     if (opts.command === "brief") { log(briefing(drill)); log(notesLine(drill, cwd)); return 0; }
     if (opts.command === "start") {
       startDrill(drill, work, { force: opts.force });
       log(briefing(drill));
       log(notesLine(drill, cwd));
-      log(`\nYour work folder: ${work}\nOpen that folder in your coding tool. When you are done: ${WRITTEN_AS} check ${drill.id}`);
+      log(nextSteps(drill, work, { isDefault: work === usual }));
       return 0;
+    }
+    if (!existsSync(work) && !opts.dir) {
+      // The usual reason: the drill was started from another copy of the repository, or with --dir.
+      const [near] = nearbyWork(drill, cwd);
+      throw new WorkshopError(`${work} does not exist. Run "${WRITTEN_AS} start ${drill.id}" first.\n${near
+        ? `There is a work folder for this drill at ${near}, made from another copy of the repository or with --dir. To check that one: ${WRITTEN_AS} check ${drill.id} --dir ${typed(near)}`
+        : `Work folders are made beside the copy of the repository that runs the command, and this copy is ${REPO_ROOT}. If you started the drill from another copy or with --dir, add: --dir <your work folder>`}`);
     }
     const outcome = await checkDrill(drill, work);
     report(outcome, log);

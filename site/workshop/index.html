@@ -88,24 +88,104 @@
 
       <section class="ws-section" aria-labelledby="start-title">
         <h2 id="start-title">Start</h2>
-        <div class="ws-two">
-          <div class="card">
-            <h3>What you need</h3>
-            <ul class="ws-list">
-              <li>Node 20 or newer, and git.</li>
-              <li>A coding agent that can edit files in a folder. The course is written for Claude Code and Codex. Any other agent works for the drills.</li>
-              <li>A clone of the repository. The drills need nothing installed.</li>
-            </ul>
-            <p class="ws-note">There is no account, no sign-up and nothing to pay. The check runs on your machine and sends nothing anywhere.</p>
-          </div>
-          <div class="card">
-            <h3>Three commands</h3>
-            <pre class="ws-code" tabindex="0"><code>git clone https://github.com/yafireguy/million-merge
-cd million-merge
-node tools/workshop.mjs start 01</code></pre>
-            <p class="ws-note">The last one makes a work folder beside your clone and prints the briefing. Open that folder in your coding tool and do the drill there. To list every drill and the ones you have passed, run <code>node tools/workshop.mjs</code>.</p>
-          </div>
-        </div>
+        <p class="ws-note ws-intro">Six steps, about fifteen minutes the first time. Every command is typed into a terminal: the Terminal app on macOS, a terminal window on Linux, the Ubuntu window on Windows (step 1 sets that up). The button in the corner of each box copies what is in it.</p>
+
+        <ol class="ws-setup">
+          <li class="ws-setup-step">
+            <span class="step-num" aria-hidden="true">01</span>
+            <div class="ws-setup-body">
+              <h3>Install Node and git</h3>
+              <p>Node runs the drills and their checks. git keeps the history the checks read. See what you have first:</p>
+              <pre class="ws-code" tabindex="0"><code>node --version
+git --version</code></pre>
+              <p>If the first line prints <code>v20</code> or higher and the second prints a version, go to step 2. If either says the command was not found, install it:</p>
+              <div class="ws-tabs" data-tabs="Your system">
+                <div class="ws-tab" data-tab="macOS">
+                  <h4 class="ws-tab-title">macOS</h4>
+                  <p><strong>git</strong> comes with Apple's command line tools. This opens a window that installs them:</p>
+                  <pre class="ws-code" tabindex="0"><code>xcode-select --install</code></pre>
+                  <p><strong>Node:</strong> download the macOS installer from <a href="https://nodejs.org/en/download">nodejs.org/en/download</a> and open it. Take the version marked LTS.</p>
+                  <p>If you use Homebrew, one line installs both:</p>
+                  <pre class="ws-code" tabindex="0"><code>brew install node git</code></pre>
+                </div>
+                <div class="ws-tab" data-tab="Windows">
+                  <h4 class="ws-tab-title">Windows</h4>
+                  <p>The Workshop has not been tried on Windows itself yet. Use WSL, which runs Linux inside Windows. Open PowerShell as administrator and run:</p>
+                  <pre class="ws-code" tabindex="0"><code>wsl --install</code></pre>
+                  <p>Restart when it asks, open the Ubuntu app it added, and follow the Linux steps in that window. Do every later step there too.</p>
+                </div>
+                <div class="ws-tab" data-tab="Linux">
+                  <h4 class="ws-tab-title">Linux</h4>
+                  <p><strong>git</strong>, on Debian and Ubuntu:</p>
+                  <pre class="ws-code" tabindex="0"><code>sudo apt update &amp;&amp; sudo apt install -y git</code></pre>
+                  <p>On Fedora:</p>
+                  <pre class="ws-code" tabindex="0"><code>sudo dnf install -y git</code></pre>
+                  <p><strong>Node:</strong> the Node that comes with many distributions is older than 20. <a href="https://nodejs.org/en/download">nodejs.org/en/download</a> gives the commands for your system: choose Linux there, and the version marked LTS.</p>
+                </div>
+              </div>
+              <p>Then close the terminal, open a new one, and run the two checks again. Other ways to install git are on <a href="https://git-scm.com/install/">git-scm.com/install</a>.</p>
+            </div>
+          </li>
+
+          <li class="ws-setup-step">
+            <span class="step-num" aria-hidden="true">02</span>
+            <div class="ws-setup-body">
+              <h3>Have a coding agent</h3>
+              <p>The course is written for Claude Code and Codex. Any other agent that can edit files in a folder works for the drills. If you have one, go to step 3.</p>
+              <p>Claude Code, on macOS, Linux and WSL. Other ways are on <a href="https://code.claude.com/docs/en/setup">its setup page</a>.</p>
+              <pre class="ws-code" tabindex="0"><code>curl -fsSL https://claude.ai/install.sh | bash</code></pre>
+              <p>Codex, on macOS and Linux. Other ways are on <a href="https://learn.chatgpt.com/docs/codex/cli">its install page</a>.</p>
+              <pre class="ws-code" tabindex="0"><code>curl -fsSL https://chatgpt.com/codex/install.sh | sh</code></pre>
+              <p class="ws-quiet">An agent is not ours: each needs an account with its maker, and that may cost money. The course itself is free.</p>
+            </div>
+          </li>
+
+          <li class="ws-setup-step">
+            <span class="step-num" aria-hidden="true">03</span>
+            <div class="ws-setup-body">
+              <h3>Download the game</h3>
+              <p>In the terminal, go to the folder where you keep your projects. Then:</p>
+              <pre class="ws-code" tabindex="0"><code>git clone https://github.com/yafireguy/million-merge
+cd million-merge</code></pre>
+              <p>Do this once. If you already have a <code>million-merge</code> folder, do not clone again inside it. Go into the one you have and run <code>git pull</code>.</p>
+            </div>
+          </li>
+
+          <li class="ws-setup-step">
+            <span class="step-num" aria-hidden="true">04</span>
+            <div class="ws-setup-body">
+              <h3>Start the first drill</h3>
+              <p>In the <code>million-merge</code> folder:</p>
+              <pre class="ws-code" tabindex="0"><code>node tools/workshop.mjs start 01</code></pre>
+              <p>It prints the briefing, which is for you to read, and makes a work folder for the drill beside <code>million-merge</code>. From here on there are two folders:</p>
+              <ul class="ws-folders">
+                <li><code>million-merge/</code><span>The game. You run the workshop commands here.</span></li>
+                <li><code>million-merge-workshop/01/</code><span>The work folder for drill 01. Your agent works here.</span></li>
+              </ul>
+            </div>
+          </li>
+
+          <li class="ws-setup-step">
+            <span class="step-num" aria-hidden="true">05</span>
+            <div class="ws-setup-body">
+              <h3>Do the drill in the work folder</h3>
+              <p>Keep the first terminal where it is. Open a second terminal, or your editor, in the work folder. From <code>million-merge</code> that is:</p>
+              <pre class="ws-code" tabindex="0"><code>cd ../million-merge-workshop/01</code></pre>
+              <p>Start your agent there, with <code>claude</code> or <code>codex</code>, and do what the briefing says. Your agent sees the work folder and nothing else. It has not read the briefing.</p>
+            </div>
+          </li>
+
+          <li class="ws-setup-step">
+            <span class="step-num" aria-hidden="true">06</span>
+            <div class="ws-setup-body">
+              <h3>Check your work</h3>
+              <p>Back in the first terminal, in the <code>million-merge</code> folder:</p>
+              <pre class="ws-code" tabindex="0"><code>node tools/workshop.mjs check 01</code></pre>
+              <p>Every line is pass or FAIL, with what happened in your run. If you are in another folder, <code>start</code> also printed this command with its full path, and that line works from anywhere. To list every drill and the ones you have passed, run <code>node tools/workshop.mjs</code>.</p>
+            </div>
+          </li>
+        </ol>
+        <p class="ws-note ws-after">The course has no account, no sign-up and nothing to pay. The check runs on your machine and sends nothing anywhere.</p>
       </section>
 
       <section class="ws-section" aria-labelledby="how-title">

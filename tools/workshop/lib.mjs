@@ -7,7 +7,7 @@
 import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { basename, dirname, join, resolve } from "node:path";
+import { basename, dirname, join, parse, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 export class WorkshopError extends Error {}
@@ -21,6 +21,15 @@ export const DRILLS_DIR = join(WORKSHOP_ROOT, "drills");
 /** The tag `start` puts on the first commit of a work folder. Checkers measure from it. */
 export const START_TAG = "workshop-start";
 
+/** The name of the folder that holds the work folders, beside the repository. */
+const HOME_NAME = "million-merge-workshop";
+
+/** Where `start` records the drill a work folder was made for: the folder's own git settings. */
+const DRILL_KEY = "workshop.drill";
+
+/** Files that Claude Code and Codex read from every folder above the one they work in. */
+const INSTRUCTION_FILES = ["AGENTS.md", "CLAUDE.md"];
+
 /** Commits the Workshop makes itself must not depend on the player's git identity or signing setup. */
 const GIT_AS_WORKSHOP = ["-c", "user.name=Workshop", "-c", "user.email=workshop@example.invalid", "-c", "commit.gpgsign=false", "-c", "tag.gpgsign=false"];
 
@@ -31,7 +40,7 @@ const SKIP = new Set([".git", "node_modules"]);
  * files from parent folders, and a drill must not inherit this repository's AGENTS.md.
  */
 export function workshopHome(env = process.env) {
-  return resolve(env.WORKSHOP_HOME || join(REPO_ROOT, "..", "million-merge-workshop"));
+  return resolve(env.WORKSHOP_HOME || join(REPO_ROOT, "..", HOME_NAME));
 }
 
 /* ------------------------------------------------------------------ processes */
@@ -43,6 +52,7 @@ export function run(cmd, args, { cwd, timeout = 60_000, env = {} } = {}) {
   delete childEnv.NODE_TEST_CONTEXT;
   const r = spawnSync(cmd, args, { cwd, encoding: "utf8", timeout, env: childEnv, maxBuffer: 32 * 1024 * 1024 });
   const timedOut = r.error?.code === "ETIMEDOUT";
+  if (r.error?.code === "ENOENT" && cmd === "git") throw new WorkshopError("git is not installed, or your terminal cannot find it. Install it from https://git-scm.com/install/ and open a new terminal.");
   if (r.error && !timedOut) throw new WorkshopError(`cannot run ${cmd}: ${r.error.message}`);
   return { ok: r.status === 0, code: r.status, out: r.stdout ?? "", err: r.stderr ?? "", timedOut, signal: r.signal ?? null };
 }
@@ -142,7 +152,41 @@ export function startDrill(drill, work, { force = false } = {}) {
   gitOrThrow(work, "add", "-A");
   gitOrThrow(work, ...GIT_AS_WORKSHOP, "commit", "-q", "--no-verify", "-m", drill.history?.change ?? `Start of drill ${drill.id}: ${drill.title}`);
   gitOrThrow(work, ...GIT_AS_WORKSHOP, "tag", START_TAG);
+  // Which drill this folder is for, kept in the folder's own git settings and out of its files.
+  gitOrThrow(work, "config", DRILL_KEY, drill.id);
   return work;
+}
+
+/**
+ * The work folder a path is in, or null: { top, id }. `id` is the drill it was made for, or
+ * null for a folder made before `start` recorded it and not named after its drill.
+ */
+export function workFolderAt(dir) {
+  if (!existsSync(dir)) return null;
+  const inside = git(dir, "rev-parse", "--show-toplevel");
+  const top = inside.ok ? inside.out.trim() : "";
+  if (!top || !isWorkFolder(top)) return null;
+  const recorded = git(top, "config", "--get", DRILL_KEY).out.trim();
+  return { top, id: recorded || (/^\d{2}$/.test(basename(top)) ? basename(top) : null) };
+}
+
+/**
+ * Work folders for a drill near where the player is standing: in this folder, or in a
+ * million-merge-workshop folder in it or beside it. For saying where a drill went when it is
+ * not where this copy of the repository would have put it.
+ */
+export function nearbyWork(drill, cwd) {
+  const places = [join(cwd, drill.id), join(cwd, HOME_NAME, drill.id), join(cwd, "..", HOME_NAME, drill.id)];
+  return [...new Set(places.map((p) => resolve(p)))].filter((p) => existsSync(p) && isWorkFolder(p));
+}
+
+/** The instruction files coding tools would load from the folders above a work folder. */
+export function instructionsAbove(work) {
+  const found = [];
+  for (let dir = dirname(resolve(work)); ; dir = dirname(dir)) {
+    for (const name of INSTRUCTION_FILES) if (existsSync(join(dir, name))) found.push(join(dir, name));
+    if (dir === parse(dir).root) return found;
+  }
 }
 
 /** Commit everything in a work folder as the Workshop. Used by the tests to replay a solution. */
