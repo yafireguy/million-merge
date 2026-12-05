@@ -69,31 +69,34 @@ begins.
 
    Give the session the parcel and nothing more: *"Read parcels/by-agent.md and do it.
    Change only the files under Touches. Write the tests first."* Commit the work on the
-   branch. Before you merge, run the parcel's "Done when", and then run
+   branch yourself. Before you merge, run the parcel's "Done when", and then run
    `git diff --stat main...HEAD`. It lists what the branch changed, and that must be files
    from this parcel's Touches and no others.
 6. Bring the parcel into `main` with a merge commit:
 
        git switch main
-       git merge --no-ff by-agent
+       git merge --no-ff by-agent -m "Merge by-agent"
 
 7. Do the same for every parcel. A parcel with an "After" starts when the parcels it names
    are merged, and its branch starts from `main` as it is then.
-8. Run the check, in the terminal you started the drill from:
+8. Run the check, in the terminal you started the drill
+   from (or paste the full line that `start` printed, which works from any folder):
 
        node tools/workshop.mjs check 12
 
 If you rarely use branches: a branch is a line of commits with a name.
 `git switch -c by-agent` starts one where you are, and what you commit next goes on it
 while `main` stays as it was. On `main`, `git merge --no-ff by-agent` brings that work in
-with one merge commit. Without `--no-ff` git may move `main` forward to the end of the
+with one merge commit, and `-m` gives the commit its message so that no editor opens.
+Without `--no-ff` git may move `main` forward to the end of the
 branch and make no merge commit, and then the history no longer shows where the parcel
 came in.
 
 Parcels that do not wait for each other can be done at the same time. If your setup allows
 it, give each one its own checkout and run one session in each, for example with
-`git worktree add -b by-hour ../12-by-hour`. Put those checkouts beside the work folder,
-not inside it. When no file is in two parcels, the merges do not conflict, whatever order
+`git worktree add -b by-hour ../12-by-hour main`. Put those checkouts beside the work
+folder, not inside it, and take each one away once its branch is merged:
+`git worktree remove ../12-by-hour`. When no file is in two parcels, the merges do not conflict, whatever order
 the sessions finish in.
 
 ## What the check looks at

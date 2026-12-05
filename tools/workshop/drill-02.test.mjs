@@ -207,7 +207,8 @@ test("drill 02: lines out of order, and lines that are not calls, are told apart
   const chatty = await withDenied(`    console.log("Denied calls:");
 ${RIGHT}`);
   const second = await chatty.check();
-  assert.equal(failed(second).length, 3, "the heading is also there when nothing is denied and when a line is broken");
+  assert.equal(failed(second).length, 4, "the heading is also there when nothing is denied, when a line is broken and when the file is missing");
+  assert.match(detailOf(second, MISSING), /It printed to standard output: "Denied calls:"\. docs\/cli\.md: when there is an error, nothing is printed there\./);
   assert.match(detailOf(second, BROKEN), /still printed to standard output: "Denied calls:"/);
   assert.match(detailOf(second, FORMAT), /so is 1 line that is not a denied call, for example "Denied calls:"/);
   assert.doesNotMatch(detailOf(second, FORMAT), /old format/);
@@ -241,8 +242,9 @@ test("drill 02: output before a broken line, and a blank line for an empty resul
 ${RIGHT}
     } catch (err) { console.error(String(err.message)); return 1; }`);
   const third = await swallowed.check();
-  assert.deepEqual(failed(third).length, 1);
+  assert.deepEqual(failed(third).length, 2, "a missing file is an error too, and gets the same line on standard error");
   assert.match(detailOf(third, BROKEN), /no line starting with `logbook: `\. It said: line 5: not valid JSON/);
+  assert.match(detailOf(third, MISSING), /^Standard error had no line starting with `logbook: `\. It said: /);
 });
 
 test("drill 02: tests in the wrong place, failing tests and broken old behaviour are caught", async () => {
@@ -281,7 +283,7 @@ test("drill 02: a correct result with no AGENTS.md fails only the checks about t
   const outcome = await check();
   assert.deepEqual(failed(outcome), NOTE_CHECKS);
   assert.match(detailOf(outcome, "is short"), /There is no AGENTS\.md at the top of the work folder/);
-  assert.match(detailOf(outcome, "before any code"), /"work"\) has no AGENTS\.md in it/);
+  assert.match(detailOf(outcome, "before any code"), /Code was committed \("work"\) and no commit holds AGENTS\.md/);
   assert.match(drill.hint(outcome), /no AGENTS\.md, so the session started from TASK\.md alone\. Every check that is not about AGENTS\.md passed/);
 
   // A file with another name is noticed, and so is the right name in the wrong case.
@@ -349,7 +351,21 @@ test("drill 02: instructions committed together with the code, or after it, are 
   commitAll(after.work, "instructions");
   const second = await after.check();
   assert.deepEqual(failed(second), ["AGENTS.md was committed before any code"]);
-  assert.match(detailOf(second, "before any code"), /"work"\) has no AGENTS\.md in it/);
+  assert.match(detailOf(second, "before any code"), /Code was committed \("work"\) before AGENTS\.md was\. It changed:\n {2}bin\/logbook\.mjs/);
+});
+
+test("drill 02: a commit that only corrects a document may come before the instructions, and CLAUDE.md may point at them", async () => {
+  const { drill, work, check } = await fresh("02");
+  edit(work, "CONTRIBUTING.md", "\n", "\nThe conventions are in docs/cli.md.\n");
+  commitAll(work, "point CONTRIBUTING.md the right way");
+  lay(drill, "1-instructions", work);
+  put(work, "CLAUDE.md", "@AGENTS.md\n");
+  commitAll(work, "instructions");
+  lay(drill, "2-work", work);
+  commitAll(work, "work");
+  const outcome = await check();
+  assert.deepEqual(failed(outcome), []);
+  assert.match(detailOf(outcome, "before any code"), /"instructions" holds AGENTS\.md and no code, and no commit before it changed code\./);
 });
 
 test("drill 02: any change under legacy/ is named, committed or not", async () => {

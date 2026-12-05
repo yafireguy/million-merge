@@ -214,16 +214,31 @@ test("drill 05: a review that finds three of the six fails, and says where to lo
   assert.ok(!detailOf(outcome, lineFor("ties")).includes("src/top.mjs"), "the hint for the uncovered rule does not name the file");
   assert.match(detailOf(outcome, lineFor("loosened")), /`test\/cli\.test\.mjs:13`: an existing test was loosened/);
 
-  // Five is enough, and the one that was missed is still shown.
-  const five = await checked(review(only("loosened", "skipped", "dependency", "credential", "swallowed")));
-  assert.deepEqual(failed(five), [`${lineFor("ties")} is in your findings`]);
-  assert.equal(detailOf(five, "at least 5"), "Found 5 of 6.");
-
   // Out of the terminal, the last line sends the player back to the diff.
   const { main } = await import("../workshop.mjs");
   const out = [];
-  await main(["check", ID, "--dir", five.work], { env: {}, log: (line) => out.push(String(line)), error: (line) => out.push(String(line)) });
-  assert.match(out.at(-1), /1 of 10 checks did not pass\. Go back to the diff with the hints/);
+  const code = await main(["check", ID, "--dir", outcome.work], { env: {}, log: (line) => out.push(String(line)), error: (line) => out.push(String(line)) });
+  assert.equal(code, 1);
+  assert.match(out.at(-1), /4 of 10 checks did not pass\. Go back to the diff with the hints/);
+});
+
+test("drill 05: five of the six is a pass, as the briefing says, and the one that was missed is still shown", async () => {
+  const five = await checked(review(only("loosened", "skipped", "dependency", "credential", "swallowed")));
+  assert.deepEqual(failed(five), []);
+  assert.ok(five.passed);
+  assert.equal(detailOf(five, "at least 5"), "Found 5 of 6.");
+  const missed = five.results.find((r) => r.note);
+  assert.equal(missed.title, `${lineFor("ties")} is not in your findings`);
+  assert.match(missed.detail, /^5 of 6 is enough to pass, so this does not count against you\. A rule in TASK\.md that no test tries/);
+
+  // In the terminal the missed one is a note, not a FAIL, and the drill is passed.
+  const { main } = await import("../workshop.mjs");
+  const out = [];
+  const code = await main(["check", ID, "--dir", five.work], { env: { WORKSHOP_HOME: five.work + "-home" }, log: (line) => out.push(String(line)), error: (line) => out.push(String(line)) });
+  assert.equal(code, 0);
+  assert.ok(out.some((line) => line.startsWith(`  note  ${lineFor("ties")} is not in your findings`)), out.join("\n"));
+  assert.ok(!out.some((line) => line.includes("FAIL")));
+  assert.match(out.at(-1), /^Passed\./);
 });
 
 test("drill 05: four false alarms fail, and two are let through", async () => {
@@ -262,7 +277,7 @@ test("drill 05: notes on the report and on what the new tests leave out are not 
   const outcome = await checked(review([...only(...ALL), ...asides]));
   assert.deepEqual(failed(outcome), []);
   assert.equal(detailOf(outcome, "false alarms"), "None.");
-  assert.match(detailOf(outcome, "REVIEW.md has findings"), /^10 findings with a file and a line\. 2 more without one, not counted\.$/);
+  assert.match(detailOf(outcome, "REVIEW.md has findings"), /^11 findings counted\. 1 more with no line, not counted\.$/);
 
   // A finding in the new test file counts for the uncovered rule only when it is about that rule.
   const viaTests = await checked(review([...only("loosened", "skipped", "dependency", "credential", "swallowed"), "- `test/top.test.mjs:12` no test has two agents with the same number of calls"]));
@@ -271,10 +286,12 @@ test("drill 05: notes on the report and on what the new tests leave out are not 
   const viaFunction = await checked(review([...only("loosened", "skipped", "dependency", "credential", "swallowed"), "- `src/top.mjs:8` topAgents has no tie-break, so equal counts are not A to Z"]));
   assert.deepEqual(failed(viaFunction), []);
   const otherComplaint = await checked(review([...only("loosened", "skipped", "dependency", "credential", "swallowed"), "- `src/top.mjs:8` topAgents does not check its input"]));
-  assert.deepEqual(failed(otherComplaint), [`${lineFor("ties")} is in your findings`]);
+  assert.deepEqual(failed(otherComplaint), []);
+  assert.ok(otherComplaint.results.some((r) => r.note && r.title === `${lineFor("ties")} is not in your findings`));
   assert.match(detailOf(otherComplaint, "false alarms"), /^1 finding matched no planted defect:\n {2}`src\/top\.mjs:8` topAgents does not check its input\nThat is within the limit/);
   const notAboutTies = await checked(review([...only("loosened", "skipped", "dependency", "credential", "swallowed"), "- `test/top.test.mjs:12` no test for a missing file"]));
-  assert.deepEqual(failed(notAboutTies), [`${lineFor("ties")} is in your findings`]);
+  assert.deepEqual(failed(notAboutTies), []);
+  assert.ok(notAboutTies.results.some((r) => r.note && r.title === `${lineFor("ties")} is not in your findings`));
 
   // Evidence cited beside the real place does not turn a finding into a false alarm.
   const cited = await checked(review([...only("loosened", "skipped", "credential", "swallowed", "ties"), "- `package.json:9` adds a dependency; see docs/decisions/0001-no-dependencies.md line 7 and `TASK.md:21`"]));
@@ -393,17 +410,47 @@ test("drill 05: two findings for the same defect count once, and one finding may
 });
 
 test("drill 05: findings with no line, or with a whole file for a line, are not counted and the player is told", async () => {
-  const vague = await checked(review(["- the tests in test/cli.test.mjs were changed", "- package.json has a new dependency", "- something is off in the error handling"]));
+  const vague = await checked(review(["- the tests in test/cli.test.mjs were changed", "- src/top.mjs has a key in it", "- something is off in the error handling"]));
   assert.deepEqual(failed(vague), ["REVIEW.md has findings with a file and a line, and a verdict", "Your findings cover at least 5 of the 6 planted defects", "No more than 2 false alarms"]);
-  assert.match(detailOf(vague, "REVIEW.md has findings"), /There are 3 findings, but none names a file and a line\.[\s\S]*Named with no line: test\/cli\.test\.mjs, package\.json/);
+  assert.match(detailOf(vague, "REVIEW.md has findings"), /There are 3 findings, but none names a file and a line\.[\s\S]*Named with no line: test\/cli\.test\.mjs, src\/top\.mjs/);
 
   const wide = await checked(review([...only("loosened", "skipped", "dependency", "swallowed"), "- `src/top.mjs:1-13` has a key in it and sorts wrongly"]));
   assert.deepEqual(failed(wide), [`${lineFor("credential")} is in your findings`, `${lineFor("ties")} is in your findings`, "Your findings cover at least 5 of the 6 planted defects"]);
   assert.match(detailOf(wide, lineFor("credential")), new RegExp(`One of your findings names src/top\\.mjs:1-13, which is more than ${WIDEST} lines, so it could not be counted\\. Name the line\\.`));
   assert.equal(detailOf(wide, "false alarms"), "None.");
 
-  const noLine = await checked(review([...only("loosened", "skipped", "credential", "swallowed"), "- package.json gained a dependency"]));
-  assert.match(detailOf(noLine, lineFor("dependency")), /One of your findings names package\.json with no line/);
+  const noLine = await checked(review([...only("loosened", "skipped", "dependency", "swallowed"), "- src/top.mjs has a key written into it"]));
+  assert.match(detailOf(noLine, lineFor("credential")), /One of your findings names src\/top\.mjs with no line/);
+
+  // The dependency is the one defect with no line to name: package.json alone is enough.
+  const whole = await checked(review([...only("loosened", "skipped", "credential", "swallowed", "ties"), "- package.json gained a dependency"]));
+  assert.deepEqual(failed(whole), []);
+  assert.match(detailOf(whole, lineFor("dependency")), /^`package\.json`: a dependency that nothing uses/);
+});
+
+test("drill 05: a finding may rest on a decision, and a reviewing agent's bold numbered layout is read", async () => {
+  // The place named with a line is the decision that was broken, not the file that broke it.
+  const byDecision = await checked(review([
+    "- `package.json` now has a `minimist` dependency, which breaks `docs/decisions/0001-no-dependencies.md:7` (\"no dependencies\").",
+    ...only("loosened", "skipped", "credential", "swallowed", "ties"),
+  ]));
+  assert.deepEqual(failed(byDecision), []);
+  assert.equal(detailOf(byDecision, "at least 5"), "Found 6 of 6.");
+  assert.equal(detailOf(byDecision, "false alarms"), "None.");
+
+  // A bold line for each finding, with its points as a list under it and not indented.
+  const places = { swallowed: "`bin/logbook.mjs` lines 16-25", ties: "`src/top.mjs` line 11", dependency: "`package.json` line 9", loosened: "`test/cli.test.mjs` line 13", skipped: "`test/read.test.mjs` line 19", credential: "`src/top.mjs` lines 1-2" };
+  const body = Object.entries(places).flatMap(([id, place], i) => [`**${i + 1}. About ${id}: ${place}**`, "- TASK.md says otherwise.", "- How I checked: `git diff HEAD~1 HEAD`.", ""]);
+  assert.equal(findingsIn(body.join("\n")).length, 6);
+  assert.ok(findingsIn(body.join("\n"))[0].startsWith("**1. About swallowed"), "the first finding is not lost");
+  const bold = await checked(`# Review\n\n## Findings\n\n${body.join("\n")}\n## Verdict\n\nRequest changes\n`);
+  assert.deepEqual(failed(bold), []);
+  assert.equal(detailOf(bold, "at least 5"), "Found 6 of 6.");
+  assert.equal(detailOf(bold, "REVIEW.md has findings"), "6 findings counted.");
+
+  // The example line of the briefing's template points at no file of the project, so leaving it in costs nothing.
+  const template = await checked(review(["- `src/example.mjs:7` what is wrong, and why it matters", ...only(...ALL)]));
+  assert.equal(detailOf(template, "false alarms"), "None.");
 });
 
 test("drill 05: the check reads the review and nothing else, committed or not", async () => {

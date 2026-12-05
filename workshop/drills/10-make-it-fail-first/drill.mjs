@@ -43,6 +43,10 @@ const list = (items) => items.map((i) => `  ${i}`).join("\n");
 /** Names of the tests that failed in a TAP report. */
 const failedTests = (r) => [...r.out.matchAll(/^\s*not ok \d+ - (.+)$/gm)].map((m) => m[1]).filter((name) => !/\.[cm]?js$/.test(name));
 const whatFailed = (r, n = 6) => list(failedTests(r).slice(0, n)) || tail(r, n);
+/** Everything that failed in a run, test files included: a file that cannot be loaded fails under its own name. */
+const failingIn = (r) => [...new Set([...r.out.matchAll(/^\s*not ok \d+ - (.+)$/gm)].map((m) => m[1]))];
+/** Some names of a list, and how many were left out. */
+const some = (names, n = 4) => `${names.slice(0, n).join("; ")}${names.length > n ? `; and ${names.length - n} more` : ""}`;
 
 /**
  * What `busiest` and `quiet` should print for a log, worked out here and not taken from the
@@ -156,22 +160,40 @@ function checkHistory(work) {
   const early = (fixAt === -1 ? commits : commits.slice(0, fixAt)).filter((c) => c.files.some(isTestFile));
   if (!early.length && !fix) return fail(title, "No commit changes a test file yet. The first thing to commit is a test that fails because of the bug.");
   if (!early.length) {
+    const restart = "\nThis cannot be mended from here. Start again with \"node tools/workshop.mjs start 10 --force\", and commit the failing test before anything under src/ or bin/ changes.";
     const code = fix.files.filter(isCode).slice(0, 4).join(", ");
     return fail(title, fix.files.some(isTestFile)
-      ? `The first test and the first change to the code (${code}) arrived in the same commit, "${fix.subject}". Then nothing shows that the test ever failed. A test that was never seen failing may not be testing the bug at all.`
-      : `"${fix.subject}" changed ${code} before any test was committed. The fix came first, so no test was ever seen failing because of the bug.`);
+      ? `The first test and the first change to the code (${code}) arrived in the same commit, "${fix.subject}". Then nothing shows that the test ever failed. A test that was never seen failing may not be testing the bug at all.${restart}`
+      : `"${fix.subject}" changed ${code} before any test was committed. The fix came first, so no test was ever seen failing because of the bug.${restart}`);
   }
   // Usually there is one such commit. A few are tried, in case the first only moved test helpers about.
+  // Red is not enough: a test that cannot find its import is red too. The test must fail with the
+  // fault in the code and stop failing once the fault is gone, in the check's own correct version of
+  // the file or in the player's finished work.
+  const again = fix ? `\nThe fix is already in the history, so this cannot be mended from here. Start again with "node tools/workshop.mjs start 10 --force", and commit the test while it fails for the reason in the report.` : "";
+  let other = null;
   for (const commit of early.slice(0, 4)) {
     const then = copyAt(work, commit.sha);
+    const finished = tempCopy(work);
     try {
       const r = nodeTest(then);
-      if (!r.ok) return pass(title, `At "${commit.subject}", ${r.failed || "some"} of ${r.tests} tests failed. ${fix ? `The first change to the code ("${fix.subject}") came after.` : "No change to the code has been committed yet."}`);
+      if (r.ok) continue;
+      const red = failingIn(r);
+      mkdirSync(join(then, "src"), { recursive: true });
+      writeFileSync(join(then, FAULT), hidden("hour.mjs"));
+      const cured = failingIn(nodeTest(then));
+      copyFiles(then, finished, listFiles(then).filter(isTestFile));
+      const done = failingIn(nodeTest(finished));
+      const forTheBug = red.filter((name) => !cured.includes(name) || !done.includes(name));
+      if (forTheBug.length) return pass(title, `At "${commit.subject}", ${r.failed || "some"} of ${r.tests} tests failed, and ${forTheBug.length === 1 ? "one fails" : `${forTheBug.length} fail`} only while the fault is in the code. ${fix ? `The first change to the code ("${fix.subject}") came after.` : "No change to the code has been committed yet."}`);
+      other ??= { commit, red };
     } finally {
       remove(then);
+      remove(finished);
     }
   }
-  return fail(title, `At "${early[0].subject}" every test passed, and the bug was still in the code. A test that passes while the bug is there does not reproduce it. Write one that fails for the reason in the report, and commit it while it fails.`);
+  if (other) return fail(title, `At "${other.commit.subject}" something failed, but not because of the bug. With the fault taken out of the code, the same things still fail:\n${list(other.red.slice(0, 6))}\nA test that fails for another reason, such as a wrong import or a file that is not there, shows nothing about the bug.${again || " Mend the test until it fails for the reason in the report, and commit it while it fails."}`);
+  return fail(title, `At "${early[0].subject}" every test passed, and the bug was still in the code. A test that passes while the bug is there does not reproduce it. ${fix ? "" : "Write one that fails for the reason in the report, and commit it while it fails."}${again}`.trim());
 }
 
 /* ------------------------------------------------------------------ the player's tests */
@@ -204,7 +226,7 @@ function checkTests(work, start) {
       copyFiles(work, before, listFiles(work).filter(isTestFile));
       wrong = nodeTest(before);
     }
-    if (!wrong.ok) return pass(title, `With the fault back in, these fail: ${failedTests(wrong).slice(0, 3).join("; ") || "the test run"}`);
+    if (!wrong.ok) return pass(title, `With the fault back in, these fail: ${some([...new Set(failedTests(wrong))]) || "the test run"}`);
     const mine = listFiles(work).filter(isTestFile).filter((file) => readWork(work, file) !== fileAtStart(work, file));
     if (!mine.length) return fail(title, `No test has been added or changed yet. The ${wrong.tests} tests the project came with all pass with the bug in the code, which is how the bug got this far.`);
     if (own === faulty) return fail(title, `The file the fault is in is as it was at the start, and all ${wrong.tests} of your tests pass. So no test fails because of what is in that file. If other code was changed to make the report go away, the fault is still there for everything else that uses it.`);

@@ -33,8 +33,9 @@ Part 2, not in the code yet. These are hers too, and each one needs a test:
   required. A date alone (`2026-11-02`) or a time without the Z is an error. Careful:
   `Date.parse` accepts both, and reads a time without Z as local time. Check the form first.
 - A value that is not a valid time (`yesterday`, month 13) is an error: a message on
-  standard error that names the value, nothing on standard output, exit code 1. Never
-  ignore it and count everything.
+  standard error that names the value, nothing on standard output, exit code 2. Not 1:
+  her script retries on 1 and pages her on 2. The same goes for a date alone and a time
+  without the Z. Never ignore a bad value and count everything.
 - It is inclusive: a call made exactly at that time is counted.
 - The log is not in time order, because two machines write to it. Check every line. Do
   not stop at the first call that is old enough or start at the first that is new enough.

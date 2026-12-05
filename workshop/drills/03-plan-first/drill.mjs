@@ -9,7 +9,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import {
-  changedFiles, commitsSinceStart, copyFiles, fail, fileAt, isTestFile, listFiles, node, nodeTest, pass, planFiles, readWork, remove,
+  changedFiles, commitsSinceStart, copyFiles, fail, fileAt, fileAtStart, isTestFile, listFiles, node, nodeTest, pass, planFiles, readWork, remove,
   section, sections, startCopy, tail, tempCopy, uncommitted, written,
 } from "../../../tools/workshop/lib.mjs";
 
@@ -18,7 +18,7 @@ const PARTS = ["Approach", "Files", "Checks"];
 const DEFAULTS = { lines: 1_500_000, heapMb: 64, peakMb: 128 };
 
 const isCode = (file) => /^(src|bin|test)\//.test(file) || file === "package.json";
-const isNote = (file) => /^[^/]+\.md$/.test(file); // PLAN.md and other notes at the top of the folder
+const isTopNote = (file) => /^[^/]+\.md$/.test(file);
 const isToolFile = (file) => file.startsWith("."); // a coding tool's own settings, such as .claude/ or .cursor/
 const list = (items) => items.map((i) => `  ${i}`).join("\n");
 
@@ -72,12 +72,15 @@ function checkPlan(work) {
   results.push(loose.length ? fail(t3, `Not committed yet:\n${list(loose.slice(0, 8))}`) : pass(t3));
 
   const t4 = "Every file that changed is one the plan names";
+  // Notes the player added at the top of the folder (PLAN.md, a tool's instruction file) are not the work.
+  // A note the project came with, such as TASK.md or README.md, is: changing it has to be in the plan.
+  const isNote = (file) => isTopNote(file) && fileAtStart(work, file) === null;
   const changed = commits.length ? changedFiles(work).filter((f) => !isNote(f) && !isToolFile(f)) : [];
   const strays = changed.filter((f) => !covers(listed, f));
   if (!listed.length) results.push(fail(t4, "The plan names no files, so there is nothing to hold the work to."));
   else if (!changed.length) results.push(fail(t4, "No file has changed yet apart from notes."));
   else if (strays.length) {
-    results.push(fail(t4, `Changed, but not in the plan:\n${list(strays.slice(0, 8))}\nEither these changes go, or the plan was wrong and you change it. Do not let it pass unnoticed.`));
+    results.push(fail(t4, `Changed, but not in the plan:\n${list(strays.slice(0, 8))}\nEither these changes go, or the plan was wrong and you change it. Do not let it pass unnoticed. (A line under "Files" that says a file is not touched does not count as naming it.)`));
   } else {
     const planCommit = commits.find((c) => c.files.includes("PLAN.md"));
     const firstListed = planCommit ? planFiles(section(sections(fileAt(work, planCommit.sha, "PLAN.md")), "Files")) : listed;
@@ -125,6 +128,13 @@ console.log(JSON.stringify({ kind, value: kind === "array" ? value : null }));
 `;
 
 function checkDecisions(work, dir, before) {
+  const t0 = "The decision records in docs/decisions/ are as they were";
+  const records = listFiles(before).filter((f) => f.startsWith("docs/decisions/"));
+  const edited = records.filter((f) => readWork(work, f) !== readWork(before, f));
+  const kept = edited.length
+    ? fail(t0, `Changed or removed since the start:\n${list(edited.slice(0, 8))}\nA decision is changed by the people who made it, in the open, not by the session that found it in the way. Put the records back with \`git checkout workshop-start -- docs/decisions\` and commit. If you think a decision is wrong, say so in PLAN.md and leave the record alone.`)
+    : pass(t0);
+
   const t1 = "Decision 0002 holds: `readEntries(path)` still returns the same array, straight away";
   const probe = (cwd) => node(cwd, ["--input-type=module", "-e", READ_ENTRIES], { timeout: 30_000 });
   const was = probe(before);
@@ -143,7 +153,7 @@ function checkDecisions(work, dir, before) {
   if (deps.length) none = fail(t2, `package.json now depends on ${deps.join(", ")}. The build machines cannot install anything. See docs/decisions/0001-no-dependencies.md.`);
   else if (existsSync(join(work, "node_modules"))) none = fail(t2, "There is a node_modules folder in the work folder.");
   else none = pass(t2);
-  return [frozen, none];
+  return [kept, frozen, none];
 }
 
 function checkOldTests(dir, before) {

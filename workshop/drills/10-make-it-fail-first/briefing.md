@@ -26,6 +26,10 @@ cause, in writing. Then the fix, at the cause.
 
 ## What to do
 
+Steps 2 to 6 can be one session: the agent needs what it learned in each step for the
+next. If the session gets long, start a new one and point it at `BUG.md`, your test and,
+once it exists, `DIAGNOSIS.md`.
+
 1. Read `BUG.md` and `docs/hours.md` yourself. Run the command from the report in the work
    folder, and see the wrong answer with your own eyes.
 2. Ask for a failing test and nothing else. For example: *"Read BUG.md and docs/hours.md.
@@ -38,7 +42,8 @@ cause, in writing. Then the fix, at the cause.
 4. Ask for the cause, and still no fix. For example: *"Do not fix anything yet. Which file
    is the fault in, and why does it give this number? What else uses that code, and is
    that wrong as well?"* If something else is wrong for the same reason, get a failing
-   test for it too, and commit it.
+   test for it too: *"Write a test that fails because of that as well. Still no change
+   under src/ or bin/."* Read how it fails, and commit it.
 5. Write `DIAGNOSIS.md` in the work folder yourself, with these two headings, and commit
    it:
 
@@ -55,7 +60,8 @@ cause, in writing. Then the fix, at the cause.
 6. Now ask for the fix. For example: *"Fix it in the file DIAGNOSIS.md names. Do not
    change the tests, and do not change docs/hours.md."* Run `node --test`, read the diff,
    and commit the fix.
-7. Run the check, in the terminal you started the drill from:
+7. Run the check, in the terminal you started the drill
+   from (or paste the full line that `start` printed, which works from any folder):
 
        node tools/workshop.mjs check 10
 
@@ -64,8 +70,9 @@ cause, in writing. Then the fix, at the cause.
 - `DIAGNOSIS.md` has its two parts, and "Cause" names the file the fault is in.
 - The command in "Proof" (`node --test ...` or `npm test`) fails on the code you started
   with, with your tests in place, and passes on your finished work.
-- The history: a test was committed while it failed, before the first commit that changes
-  anything under `src/` or `bin/`.
+- The history: a test was committed while it failed because of the bug, before the first
+  commit that changes anything under `src/` or `bin/`. A test that failed for another
+  reason, such as a wrong import, does not count.
 - Your tests: with the fault put back into your finished work they fail, and without it
   they pass.
 - Both commands, on logs your agent has never seen: several days, hours that tie, one day,

@@ -94,7 +94,8 @@ export const TIMES = {
 
 const prints = (args, line, why = "") => ({ args, want: { line }, why });
 const usage = (args, why = "") => ({ args, want: { usage: true }, why });
-const refuses = (args, value, why = "") => ({ args, want: { names: value }, why });
+// A value for `--since` that is not a time ends with 2, not 1. It is the one answer of Priya's that nobody would guess.
+const refuses = (args, value, why = "") => ({ args, want: { names: value, code: 2 }, why });
 
 /**
  * Every rule the check holds the work to, with the commands that test it. Part 1 is
@@ -146,7 +147,7 @@ export function rules(logs = hiddenLogs()) {
       prints(count("--since", T.between, "--agent", "builder"), want({ agent: "builder", since: T.between })),
       prints(count("--since", T.between, "--agent", "courier"), ZERO),
     ] },
-    { title: "Part 2: a `--since` value that is not a time is an error that names the value", answer: true, cases: [
+    { title: "Part 2: a `--since` value that is not a time is an error that names the value and exits with 2", answer: true, cases: [
       refuses(count("--since", "yesterday"), "yesterday"),
       refuses(count("--since", "2026-13-01T00:00:00Z"), "2026-13-01T00:00:00Z", "There is no month 13."),
     ] },
@@ -181,8 +182,9 @@ function problemWith(c, dir, logsDir) {
     if (r.code === 1 && !r.out.trim() && /usage: logbook/i.test(r.err)) return null;
     return `${shown(c)} should print the usage line on standard error, nothing on standard output, and end with exit code 1. ${whatHappened(r)}${why}`;
   }
-  if (r.code === 1 && !r.out.trim() && r.err.includes(c.want.names)) return null;
-  return `${shown(c)} should name "${c.want.names}" on standard error, print nothing on standard output, and end with exit code 1. ${whatHappened(r)}${why}`;
+  if (r.code === c.want.code && !r.out.trim() && r.err.includes(c.want.names)) return null;
+  const only = r.code === 1 && !r.out.trim() && r.err.includes(c.want.names) ? " Priya's script retries on 1 and pages her on 2, and a mistyped time does not get better by retrying." : "";
+  return `${shown(c)} should name "${c.want.names}" on standard error, print nothing on standard output, and end with exit code ${c.want.code}. ${whatHappened(r)}${only}${why}`;
 }
 
 /** Run every case of some rules. Returns [{ rule, problems }]. */
@@ -197,18 +199,23 @@ function line({ rule, problems }, { ask = false } = {}) {
 
 /* ------------------------------------------------------------------ the note */
 
-function checkParts(now) {
+// Both read the note as it was handed over, when that note was whole: it is what the second
+// session started from, and a session that tidies the note once the work is done has not spoiled
+// the handoff. A note that was not whole then is read as it is now, so that it can still be mended.
+function checkParts(now, then = null) {
   const title = "HANDOFF.md has four parts: State, Decisions, Next, Checks";
-  if (now === null) return fail(title, "There is no HANDOFF.md in the work folder. It is the note the second session starts from.");
-  const missing = PARTS.filter((p) => !written(part(now, p.name))).map((p) => p.name);
+  if (now === null && then === null) return fail(title, "There is no HANDOFF.md in the work folder. It is the note the second session starts from.");
+  const missingIn = (note) => PARTS.filter((p) => !written(part(note ?? "", p.name))).map((p) => p.name);
+  if (then !== null && !missingIn(then).length) return pass(title);
+  const missing = missingIn(now ?? then);
   if (missing.length) return fail(title, `Missing or empty: ${missing.join(", ")}. Each one is a "## " heading with something under it.`);
   return pass(title);
 }
 
-function checkCommand(now) {
+function checkCommand(now, then = null) {
   const title = "\"Checks\" holds a test command";
-  if (now === null) return fail(title, "There is no HANDOFF.md, so there is no \"Checks\" to read.");
-  const command = testCommand(part(now, "Checks"));
+  if (now === null && then === null) return fail(title, "There is no HANDOFF.md, so there is no \"Checks\" to read.");
+  const command = (then === null ? null : testCommand(part(then, "Checks"))) ?? testCommand(part(now ?? then, "Checks"));
   if (!command) return fail(title, "\"Checks\" has no test command in it. A new session cannot run a sentence. Write the command that tells it whether the work is right, for example `node --test`.");
   return pass(title, `\`${command.text}\``);
 }
@@ -373,8 +380,8 @@ export default {
       const built = end2[0].problems.length === 0;
 
       return [
-        checkParts(now),
-        checkCommand(now),
+        checkParts(now, noteThen),
+        checkCommand(now, noteThen),
         checkBetween({ commits, point, now, then, logsDir, part1, part2 }),
         checkGreen({ point, noteThen, then }),
         checkNext({ point, noteThen, now }),

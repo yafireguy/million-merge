@@ -412,6 +412,13 @@ test("drill 09: consequences that name no cost are refused", async () => {
   assert.deepEqual(failed(second), [T.cost]);
   assert.match(detailOf(second, T.cost), /With best-effort, Tomas is the one who pays/);
 
+  // The person who pays is named, but only with good news.
+  put(other.work, OTHER_RECORD, withPart(BEST_EFFORT_RECORD, "Consequences", "Everyone is happy. Tomas will like it, and best-effort is what on-call asked for."));
+  commitAll(other.work, "good news only");
+  const third = await other.check();
+  assert.deepEqual(failed(third), [T.cost]);
+  assert.match(detailOf(third, T.cost), /^Consequences names "Tomas", but not what is lost\. With best-effort, Tomas is the one who pays/);
+
   // The need, without the name, is enough.
   put(other.work, OTHER_RECORD, withPart(BEST_EFFORT_RECORD, "Consequences", "Anything that reads the output without the exit code can now take a partial total for a full one."));
   commitAll(other.work, "consequences");

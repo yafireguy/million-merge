@@ -26,7 +26,11 @@ function main(argv) {
   }
   if (flags.since !== undefined) {
     const since = parseTime(flags.since);
-    if (since === null) throw new Error(`--since needs a time like 2026-11-02T09:15:04Z, and this is not one: ${flags.since}`);
+    if (since === null) {
+      // Exit code 2, not 1: Priya's script retries on 1, and a mistyped time does not get better by retrying.
+      console.error(`logbook: --since needs a time like 2026-11-02T09:15:04Z, and this is not one: ${flags.since}`);
+      return 2;
+    }
     flags.since = since;
   }
   const counts = countCalls(filterEntries(readEntries(file), flags));

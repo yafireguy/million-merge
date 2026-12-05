@@ -31,14 +31,17 @@ import {
 import { PARTS, TOOLS } from "./workshop/course.mjs";
 
 const USAGE = `usage:
-  node tools/workshop.mjs context <parcel>      the parcel's reading list and its size, for example P-000042
-  node tools/workshop.mjs log <parcel>          make the work log for a parcel
-  node tools/workshop.mjs check <parcel> [--base <branch>]
-  node tools/workshop.mjs tests <parcel> [--base <branch>]
+  The drills, for example 01:
   node tools/workshop.mjs                       list the drills
   node tools/workshop.mjs start <drill> [--dir <folder>] [--force]
   node tools/workshop.mjs brief <drill>
-  node tools/workshop.mjs check <drill> [--dir <folder>]    inside a work folder, "check" alone checks it`;
+  node tools/workshop.mjs check <drill> [--dir <folder>]    inside a work folder, "check" alone checks it
+
+  A parcel of the map, for example P-000042:
+  node tools/workshop.mjs context <parcel>      the parcel's reading list and its size
+  node tools/workshop.mjs log <parcel>          make the work log for a parcel
+  node tools/workshop.mjs check <parcel> [--base <branch>]
+  node tools/workshop.mjs tests <parcel> [--base <branch>]`;
 
 const PARCEL_ID = /^P-\d{6}$/;
 
@@ -106,11 +109,19 @@ function aboveWarning(drill, work) {
   return lines;
 }
 
+/** The course's own words, said once wherever a text uses them: a player on a drill has not met a parcel yet. */
+export function glossary(text) {
+  const lines = [];
+  if (/\bparcels?\b/i.test(text)) lines.push("A parcel is one small, specified task of The Million Merge, the real work these drills prepare you for.");
+  if (/\bthe Gate\b/.test(text)) lines.push("The Gate is the automatic check every parcel passes before it is merged.");
+  if (/\bwork log\b/i.test(text)) lines.push("A work log is the short record a player keeps for a parcel: the plan, what was read, what was decided.");
+  return lines.length ? `\n\nWords used above: ${lines.join(" ")}` : "";
+}
+
 /** Where this drill's step-by-step notes for each tool are, as paths from the folder the player is in. */
 export function notesLine(drill, cwd = process.cwd()) {
   const notes = toolNotes(drill, TOOLS);
-  const names = TOOLS.map((t) => t.name).join(" and ");
-  if (notes.length === 0) return `\nStep-by-step notes for ${names} are not written for this drill yet. The briefing above is all you need.`;
+  if (notes.length === 0) return "";
   return `\nStep by step, for the tool you use:\n${notes.map((n) => `  ${n.name}: ${relative(cwd, n.path) || n.path}`).join("\n")}`;
 }
 
@@ -143,12 +154,12 @@ function report(outcome, log) {
   const { drill, results, passed } = outcome;
   log(`Drill ${drill.id}: ${drill.title}\n`);
   for (const r of results) {
-    log(`  ${r.ok ? "pass" : "FAIL"}  ${r.title}`);
+    log(`  ${r.note ? "note" : r.ok ? "pass" : "FAIL"}  ${r.title}`);
     if (r.detail) for (const line of r.detail.split("\n")) log(`        ${line}`);
   }
   const failed = results.filter((r) => !r.ok).length;
   log("");
-  if (passed) log(`Passed. ${drill.takeaway}`);
+  if (passed) log(`Passed. ${drill.takeaway}${glossary(drill.takeaway)}`);
   else log(`${failed} of ${results.length} checks did not pass. ${drill.hint?.(outcome) ?? "Fix what they describe and run the check again."}`);
 }
 
@@ -206,11 +217,14 @@ export async function main(argv = process.argv.slice(2), { env = process.env, lo
     const usual = defaultWork(drill, env);
     const work = opts.dir ?? (standing?.id === drill.id ? standing.top : usual);
 
-    if (opts.command === "brief") { log(briefing(drill)); log(notesLine(drill, cwd)); return 0; }
+    const notes = notesLine(drill, cwd);
+    const words = glossary(briefing(drill)).trim();
+    if (opts.command === "brief") { log(briefing(drill)); if (words) log(words); if (notes) log(notes); return 0; }
     if (opts.command === "start") {
       startDrill(drill, work, { force: opts.force });
       log(briefing(drill));
-      log(notesLine(drill, cwd));
+      if (words) log(words);
+      if (notes) log(notes);
       log(nextSteps(drill, work, { isDefault: work === usual }));
       return 0;
     }

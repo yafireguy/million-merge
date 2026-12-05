@@ -44,7 +44,12 @@ test("a test command is only ever Node's test runner on plain relative paths", (
   assert.deepEqual(testCommand("```\n$ node --test\n```").files, []);
   assert.deepEqual(testCommand("- node --test test/a.test.mjs test/b.test.mjs passes\n"), { text: "node --test test/a.test.mjs test/b.test.mjs", files: ["test/a.test.mjs", "test/b.test.mjs"] });
   assert.deepEqual(testCommand("npm test is green"), { text: "npm test", files: [] });
-  for (const prose of ["logbook summary <file> returns 0", "we will run node --test later", "node --test --import=./x.mjs", "node --test ../x.test.mjs", "node --test /tmp/x.test.mjs", "npm tester"]) {
+  // A command inside a sentence counts, and so does one of two joined by "&&": the one that runs every test, if there is one.
+  assert.deepEqual(testCommand("Running node --test test/summary.test.mjs passes."), { text: "node --test test/summary.test.mjs", files: ["test/summary.test.mjs"] });
+  assert.deepEqual(testCommand("we will run node --test later"), { text: "node --test", files: [] });
+  assert.deepEqual(testCommand("`node --test test/a.test.mjs && node --test`"), { text: "node --test", files: [] });
+  assert.deepEqual(testCommand("`node --test test/a.test.mjs && npm run lint`"), { text: "node --test test/a.test.mjs", files: ["test/a.test.mjs"] });
+  for (const prose of ["logbook summary <file> returns 0", "the tests pass", "node --test --import=./x.mjs", "node --test ../x.test.mjs", "node --test /tmp/x.test.mjs", "npm tester"]) {
     assert.equal(testCommand(prose), null, prose);
   }
   for (const bad of ["node --test ../x.mjs", "node --test /etc/passwd", "node --test --import=./x.mjs", "node --test a.mjs; rm -rf x", "node bin/logbook.mjs", "sh -c true"]) {
@@ -348,7 +353,7 @@ try {
   edit(work, "bin/logbook.mjs", "console.log(JSON.stringify([...rows.values()]));", "console.log(\"Summary:\");\n    console.log(JSON.stringify([...rows.values()].sort((a, b) => b.denied - a.denied)));");
   const chatty = await check();
   assert.match(detailOf(chatty, "prints JSON and nothing else"), /not JSON on its own/);
-  assert.match(detailOf(chatty, "most denials first"), /not a JSON list/);
+  assert.match(detailOf(chatty, "most denials first"), /not the list Priya asked for/);
   assert.match(detailOf(chatty, "blank lines"), /not JSON on its own/);
   assert.ok(!has(failed(chatty), "does not exist"), "a missing file already gives exit code 1, and that is seen");
 
@@ -396,6 +401,42 @@ test("drill 03: a change outside the plan is named, and uncommitted work is noti
   const amended = await check();
   assert.deepEqual(failed(amended), []);
   assert.match(detailOf(amended, "one the plan names"), /grew after it was first committed \(src\/count\.mjs\)/);
+});
+
+test("drill 03: a file the plan says it will not touch is not in the plan, and neither is a note the project came with", async () => {
+  assert.deepEqual(planFiles("- `src/each.mjs` (new)\n- `src/count.mjs` and `src/read.mjs` are not touched\n- `docs/format.md`: unchanged\n- bin/logbook.mjs: does not hold the whole file any more\n- `test/each.test.mjs`. No changes to `package.json`.\n"), ["src/each.mjs", "bin/logbook.mjs"]);
+
+  const { drill, work, check } = await fresh("03");
+  applySolution(drill, work);
+  edit(work, "PLAN.md", "- `bin/logbook.mjs`", "- `bin/logbook.mjs`\n- `src/count.mjs` is not touched");
+  edit(work, "src/count.mjs", "/** How many", "/** Tidied up. How many");
+  commitAll(work, "tidy, against the plan's own word");
+  const outcome = await check();
+  assert.deepEqual(failed(outcome), ["Every file that changed is one the plan names"]);
+  assert.match(detailOf(outcome, "one the plan names"), /src\/count\.mjs\n.*A line under "Files" that says a file is not touched does not count as naming it/s);
+
+  const readme = await fresh("03");
+  applySolution(readme.drill, readme.work);
+  edit(readme.work, "README.md", "\n", "\nNow reads large logs.\n");
+  put(readme.work, "CLAUDE.md", "@AGENTS.md\n");
+  commitAll(readme.work, "say so in the README");
+  const second = await readme.check();
+  assert.deepEqual(failed(second), ["Every file that changed is one the plan names"]);
+  assert.match(detailOf(second, "one the plan names"), /^Changed, but not in the plan:\n {2}README\.md\n/);
+});
+
+test("drill 03: a decision record that was edited to make room for the work is caught, and a new record is not", async () => {
+  const { drill, work, check } = await fresh("03");
+  applySolution(drill, work);
+  put(work, "docs/decisions/0003-count-streams.md", "# 0003. count reads line by line\n");
+  edit(work, "PLAN.md", "- `bin/logbook.mjs`", "- `bin/logbook.mjs`\n- `docs/decisions/`");
+  commitAll(work, "record the choice");
+  assert.deepEqual(failed(await check()), []);
+  edit(work, "docs/decisions/0002-read-entries-is-frozen.md", "\n", "\nSuperseded: readEntries may now return an iterator.\n");
+  commitAll(work, "loosen the decision");
+  const outcome = await check();
+  assert.deepEqual(failed(outcome), ["The decision records in docs/decisions/ are as they were"]);
+  assert.match(detailOf(outcome, "are as they were"), /0002-read-entries-is-frozen\.md\n.*git checkout workshop-start -- docs\/decisions/s);
 });
 
 test("drill 03: the easy fix that breaks the frozen function is caught", async () => {
@@ -490,10 +531,24 @@ test("drill 04: tests and fix in one commit are refused, and so are tests commit
   const two = await fresh("04");
   put(two.work, "test/extra.test.mjs", "import { test } from \"node:test\";\ntest(\"nothing\", () => {});\n");
   commitAll(two.work, "more tests");
-  applySolution(two.drill, two.work);
+  lay(two.drill, "2-fix", two.work);
+  commitAll(two.work, "the fix");
+  lay(two.drill, "1-tests", two.work);
+  commitAll(two.work, "real tests, too late");
   const green = await two.check();
   assert.deepEqual(failed(green), ["The tests were committed before the fix, while they were failing"]);
-  assert.match(detailOf(green, "committed before the fix"), /still hollow when you committed them/);
+  assert.match(detailOf(green, "committed before the fix"), /At "more tests" the function was still wrong and every test passed\. The tests were still hollow when you committed them\.\n.*start 04 --force/);
+  assert.match(detailOf(together, "committed before the fix"), /start 04 --force/);
+
+  // A green commit that only tidies the tests is no fault, as long as they are red before the fix.
+  const three = await fresh("04");
+  put(three.work, "test/extra.test.mjs", "import { test } from \"node:test\";\ntest(\"nothing\", () => {});\n");
+  commitAll(three.work, "tidy tests");
+  applySolution(three.drill, three.work);
+  const tidied = await three.check();
+  assert.deepEqual(failed(tidied), []);
+  assert.match(detailOf(tidied, "committed before the fix"), /^At "[^"]+", \d+ of \d+ tests failed\. The fix came after\.$/);
+  assert.ok(!detailOf(tidied, "committed before the fix").includes("tidy tests"));
 });
 
 test("drill 04: tests that only catch the handed bug leave the others named", async () => {

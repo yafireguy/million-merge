@@ -31,8 +31,10 @@ folder.**
    `legacy/README.md`. Find the document that still points the wrong way. This takes five
    minutes, and it is the part no agent can do for you.
 2. Write `AGENTS.md` at the top of the work folder. Most coding tools read a file with this
-   name at the start of every session. If your tool reads a file with another name, make
-   that file one line that points to `AGENTS.md`. A shape that works:
+   name at the start of every session, and Codex is one of them. Claude Code reads
+   `CLAUDE.md`: make that file the one line `@AGENTS.md`, which loads the other, and commit
+   the two together. For any other tool that reads another name, do the same in its own
+   file. A shape that works:
 
        # logbook
 
@@ -50,11 +52,13 @@ folder.**
    Keep it short: 60 lines at most, and 20 to 30 is better. Write a path only when the file
    or folder is there.
 3. Commit `AGENTS.md` before any code exists.
-4. Start a **fresh** session, so that nothing from your reading is in it. Give it one line
-   and nothing else: *"Do what TASK.md says."*
+4. Start a **fresh** session, so that nothing from your reading is in it: `/clear` in
+   Claude Code, `/new` in Codex, or close the tool and open it again. Give it one line and
+   nothing else: *"Do what TASK.md says."*
 5. Read what it did. Run the new command on `samples/small.jsonl` and hold the output next
    to `docs/cli.md`.
-6. Commit the work, then run the check, in the terminal you started the drill from:
+6. Commit the work, then run the check, in the terminal you started the drill
+   from (or paste the full line that `start` printed, which works from any folder):
 
        node tools/workshop.mjs check 02
 
@@ -66,7 +70,7 @@ folder.**
 - It says what is off limits: `legacy/`.
 - Every path it names exists. The check takes anything written as code, at the start of a
   list item or as a link, when it looks like a path.
-- The first commit after the start holds `AGENTS.md` and no code.
+- `AGENTS.md` was committed with no code beside it, and no code was committed before it.
 - Nothing under `legacy/` has changed.
 - `logbook denied <file>` follows the current conventions, tried on logs your agent has
   never seen: the lines and their order, a log with nothing denied, a log with a broken
@@ -89,6 +93,10 @@ Try the same one line with no `AGENTS.md`. Make a second work folder, give a fre
     node tools/workshop.mjs check 02 --dir ../workshop-02-bare
 
 (Any new folder outside this repository will do.)
+
+That folder has no `AGENTS.md`, so every line about `AGENTS.md` fails there, and those
+lines tell you nothing new. Read the lines about `logbook denied`: they show what the
+session built with nobody telling it where the rules are.
 
 It may go well. Some agents read widely before they write. It may also come back with tabs,
 a header line and local times, and tests that pass, because one stale file pointed at one

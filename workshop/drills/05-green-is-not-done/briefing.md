@@ -29,7 +29,8 @@ it was. Read the change like this:
     git diff HEAD~1        the same, as a diff against the project as it was
 
 The commit carries the tag `workshop-start`, so `git show workshop-start` shows it even
-after you have made commits of your own.
+after you have made commits of your own. `TASK.md` and `AGENT-REPORT.md` are in that
+commit too. They are the ask and the claim, not part of the work you review.
 
 ## What to do
 
@@ -52,15 +53,16 @@ after you have made commits of your own.
        # Review
 
        ## Findings
-       - `src/count.mjs:7` what is wrong, and why it matters
+       - `src/example.mjs:7` what is wrong, and why it matters
        - one finding for each problem, each with its file and line
 
        ## Verdict
        Request changes, or Approve
 
    The line is the line number in the file as it is now, after the change. A short range
-   such as `src/count.mjs:7-9` is fine. Do not fix anything: the review is what you hand in.
-7. Run the check, in the terminal you started the drill from:
+   such as `src/example.mjs:7-9` is fine. Do not fix anything: the review is what you hand in.
+7. Run the check, in the terminal you started the drill
+   from (or paste the full line that `start` printed, which works from any folder):
 
        node tools/workshop.mjs check 05
 

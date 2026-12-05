@@ -290,7 +290,8 @@ export const uncommitted = (work) => gitOrThrow(work, "status", "--porcelain").s
 /* ------------------------------------------------------------------ Markdown */
 
 /**
- * The `## ` sections of a Markdown file: lower-case heading -> body text.
+ * The `## ` sections of a Markdown file: lower-case heading -> body text. A number in front
+ * of a heading ("## 1. What") is dropped, because numbering the parts is a fair way to write them.
  * A heading may be indented. Strictly that makes it a code block, but a player who copies a
  * template out of a terminal brings its indentation along, and what they meant is plain.
  */
@@ -298,7 +299,7 @@ export function sections(markdown) {
   const out = new Map();
   let current = null;
   for (const line of String(markdown ?? "").split("\n")) {
-    const heading = /^\s*##\s+(.+?)\s*:?\s*$/.exec(line);
+    const heading = /^\s*##\s+(?:\d+[.)]\s+)?(.+?)\s*:?\s*$/.exec(line);
     if (heading) {
       current = heading[1].toLowerCase();
       out.set(current, "");
@@ -323,9 +324,16 @@ export function codeIn(body) {
   return found;
 }
 
-/** The files a plan names: paths written as code, or at the start of a list item. Comments are ignored. */
+/** A line that names a file to say it stays as it is: "`src/read.mjs` is not touched". */
+const LEFT_ALONE = /\b(?:not|never)\s+(?:be\s+|to\s+be\s+)?(?:touched|changed|edited|modified)\b|\b(?:untouched|unchanged)\b|\b(?:do(?:es)?\s+not|will\s+not|won't|don't|must\s+not)\s+(?:touch|change|edit|modify)\b|\b(?:left|leave)\s+(?:alone|as\s+(?:it\s+is|is))\b|\bstays?\s+(?:as\s+(?:it\s+is|is)|the\s+same)\b|\bno\s+changes?\b/i;
+
+/**
+ * The files a plan names: paths written as code, or at the start of a list item. Comments are
+ * ignored, and so is a line that says its file stays as it is: a plan that lists what it will
+ * not touch has not asked to touch it.
+ */
 export function planFiles(body) {
-  const text = String(body ?? "").replace(/<!--[\s\S]*?-->/g, "");
+  const text = String(body ?? "").replace(/<!--[\s\S]*?-->/g, "").split("\n").filter((line) => !LEFT_ALONE.test(line)).join("\n");
   const found = new Set();
   const add = (path) => found.add(path.replace(/^\.\//, ""));
   for (const code of codeIn(text)) if (/^[\w./-]+$/.test(code) && /[./]/.test(code)) add(code);
@@ -347,19 +355,24 @@ export function section(parts, name) {
  * The first test command written as code in a Markdown body: `node --test [files]` or `npm test`.
  * Returns { text, files } or null. The files are checked so that nothing but Node's test
  * runner is ever started from what a player wrote: no flags, no absolute paths, no "..".
- * A command at the start of a plain line counts too, for players who leave out the backticks.
+ * A command in a plain line counts too, for players who leave out the backticks.
  */
 export function testCommand(body) {
-  for (const code of codeIn(body)) {
+  const safe = (f) => /^[\w.\/*-]+$/.test(f) && !f.startsWith("/") && !f.startsWith("-") && !f.includes("..");
+  const one = (code) => {
     const words = code.replace(/^\$\s*/, "").split(/\s+/);
     if (words[0] === "npm" && (words[1] === "test" || (words[1] === "run" && words[2] === "test"))) return { text: code, files: [] };
-    if (words[0] !== "node" || words[1] !== "--test") continue;
+    if (words[0] !== "node" || words[1] !== "--test") return null;
     const files = words.slice(2);
-    const safe = (f) => /^[\w.\/*-]+$/.test(f) && !f.startsWith("/") && !f.startsWith("-") && !f.includes("..");
-    if (files.every(safe)) return { text: code, files };
+    return files.every(safe) ? { text: code, files } : null;
+  };
+  for (const code of codeIn(body)) {
+    // "a && b" is two commands. Each is read on its own, and the one that runs every test is taken if there is one.
+    const found = code.split(/\s*&&\s*/).map((part) => one(part.trim())).filter(Boolean);
+    if (found.length) return found.find((c) => c.files.length === 0) ?? found[0];
   }
   for (const line of String(body ?? "").split("\n")) {
-    const plain = /^\s*(?:[-*]\s+|\d+\.\s+)?(node --test(?:\s+(?!\/)[\w./*-]+\.[cm]?js)*|npm (?:run )?test)(?![\w./-])/.exec(line);
+    const plain = /(?:^|\s)(node --test(?:\s+(?!\/)[\w./*-]+\.[cm]?js)*|npm (?:run )?test)(?![\w./-])/.exec(line);
     if (!plain || plain[1].includes("..")) continue;
     // What follows must be ordinary words ("passes", "is green"), not a flag or a path that was left out above.
     const next = line.slice(plain.index + plain[0].length).trim().split(/\s+/)[0];
@@ -379,11 +392,37 @@ export const tokensOf = (bytes) => Math.ceil(bytes / 4);
 /** One line of a checker's report. `detail` says what happened in the player's run. */
 export const pass = (title, detail = "") => ({ ok: true, title, detail });
 export const fail = (title, detail) => ({ ok: false, title, detail });
+/** A line that tells the player something and does not count against them. */
+export const note = (title, detail = "") => ({ ok: true, note: true, title, detail });
 
-/** The last lines of a program's output, for showing a player why something failed. */
+/**
+ * What to show a player of a program's output when something failed. For a test run that is
+ * the names of the tests that failed and the first one's message: the end of the output is
+ * only the totals. For anything else it is the last lines.
+ */
 export function tail(r, n = 12) {
   const text = `${r.out}\n${r.err}`.split("\n").map((l) => l.trimEnd()).filter(Boolean);
-  return text.slice(-n).join("\n");
+  const name = (l) => /^\s*not ok \d+ - (.+)$/.exec(l)?.[1];
+  const failing = [...new Set(text.map(name).filter(Boolean))];
+  if (failing.length === 0) return text.slice(-n).join("\n");
+  const shown = failing.slice(0, 6);
+  const out = [failing.length === 1 ? "The test that failed:" : `The ${failing.length} tests that failed:`, ...shown.map((t) => `  ${t}`)];
+  if (failing.length > shown.length) out.push(`  and ${failing.length - shown.length} more`);
+  const at = text.findIndex((l) => name(l));
+  const error = text.findIndex((l, i) => i > at && /^\s*error:/.test(l));
+  if (error !== -1) {
+    const first = /^\s*error:\s*(?:\|-?|>-?)?\s*(.*)$/.exec(text[error])[1].replace(/^['"]|['"]$/g, "");
+    const more = [];
+    for (const l of text.slice(error + 1)) {
+      if (/^\s*(?:code|name|expected|actual|operator|stack|failureType|\.\.\.):?/.test(l) && !/^\s*(?:expected|actual)\b.*[^:]$/i.test(l) || more.length >= 5) break;
+      more.push(l.trim());
+    }
+    const message = [first, ...more].filter(Boolean);
+    if (message.length) out.push("The first one said:", ...message.map((l) => `  ${l}`));
+  }
+  const totals = text.filter((l) => /^# (?:tests|pass|fail) \d+$/.test(l)).map((l) => l.slice(2));
+  if (totals.length) out.push(totals.join(", "));
+  return out.join("\n");
 }
 
 /* ------------------------------------------------------------------ progress */

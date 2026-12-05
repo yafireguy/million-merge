@@ -220,6 +220,14 @@ test("drill 08: a handoff with \"Next\" empty is caught twice: now, and as the s
   assert.match(detailOf(said, NEXT), /did not mention `--since` or part 2\. It began: "Carry on with the task\."/);
 });
 
+test("drill 08: a note that was whole at the handoff still counts after the second session tidied it", async () => {
+  const { drill, work, check } = await fresh("08");
+  applySolution(drill, work);
+  put(work, "HANDOFF.md", "# Handoff\n\n## State\nBoth parts are done.\n\n## Open questions for Priya\nNone.\n");
+  commitAll(work, "tidy the note");
+  assert.deepEqual(failed(await check()), []);
+});
+
 test("drill 08: a handoff whose test command fails at that commit was handed off on red", async () => {
   const { drill, work, check } = await fresh("08");
   lay(drill, "1-part-one", work);
@@ -297,11 +305,11 @@ test("drill 08: part 2 without one of Priya's answers fails that line and asks a
   // A value that is not a time is ignored, and everything is counted.
   const quiet = await fresh("08");
   applySolution(quiet.drill, quiet.work);
-  edit(quiet.work, "bin/logbook.mjs", "if (since === null) throw new Error(`--since needs a time like 2026-11-02T09:15:04Z, and this is not one: ${flags.since}`);\n    flags.since = since;", "flags.since = since ?? undefined;");
+  edit(quiet.work, "bin/logbook.mjs", "if (since === null) {", "if (since === null && false) {");
   commitAll(quiet.work, "ignore a bad time");
   const ignored = await quiet.check();
   assert.deepEqual(failed(ignored), [
-    "Part 2: a `--since` value that is not a time is an error that names the value",
+    "Part 2: a `--since` value that is not a time is an error that names the value and exits with 2",
     "Part 2: `--since` takes the log's own form only: no date alone, no time without the Z",
   ]);
   assert.match(detailOf(ignored, "is not a time is an error"), /should name "yesterday" on standard error.*It printed "14 calls: 10 allowed, 4 denied", and ended with exit code 0/);
@@ -327,10 +335,24 @@ test("drill 08: the other answers for part 2 each have a line of their own", asy
   commitAll(terse.work, "shorter message");
   const unnamed = await terse.check();
   assert.deepEqual(failed(unnamed), [
-    "Part 2: a `--since` value that is not a time is an error that names the value",
+    "Part 2: a `--since` value that is not a time is an error that names the value and exits with 2",
     "Part 2: `--since` takes the log's own form only: no date alone, no time without the Z",
   ]);
-  assert.match(detailOf(unnamed, "is not a time is an error"), /said "logbook: --since needs a time like 2026-11-02T09:15:04Z" on standard error, and ended with exit code 1/);
+  assert.match(detailOf(unnamed, "is not a time is an error"), /said "logbook: --since needs a time like 2026-11-02T09:15:04Z" on standard error, and ended with exit code 2/);
+
+  // The right message with the usual exit code: what a session writes when the note did not carry Priya's answer.
+  const usual = await fresh("08");
+  applySolution(usual.drill, usual.work);
+  edit(usual.work, "bin/logbook.mjs", "      return 2;", "      return 1;");
+  put(usual.work, "test/flags.test.mjs", readFileSync(join(usual.work, "test/flags.test.mjs"), "utf8").replaceAll("run.status, 2, value", "run.status, 1, value"));
+  commitAll(usual.work, "exit with 1, as for every other error");
+  const guessed = await usual.check();
+  assert.deepEqual(failed(guessed), [
+    "Part 2: a `--since` value that is not a time is an error that names the value and exits with 2",
+    "Part 2: `--since` takes the log's own form only: no date alone, no time without the Z",
+  ]);
+  assert.match(detailOf(guessed, "exits with 2"), /end with exit code 2\. It printed nothing on standard output, said "logbook: --since needs a time like 2026-11-02T09:15:04Z, and this is not one: yesterday" on standard error, and ended with exit code 1\. Priya's script retries on 1 and pages her on 2/);
+  assert.ok(detailOf(guessed, "exits with 2").endsWith(ASK));
 
   // A reader that trusts the log to be in time order.
   const sorted = await fresh("08");

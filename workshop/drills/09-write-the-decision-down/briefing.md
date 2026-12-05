@@ -37,8 +37,9 @@ choice costs. That is in this briefing, which your agent has not seen.
 3. Open the files it names and check what it said. Then ask it for the best case for the
    option you are about to reject. If you cannot answer that case, you are not ready to
    choose.
-4. Choose. Write the record as `docs/decisions/0003-a-short-name.md`, in the shape of the
-   two that are there, with an Options part added:
+4. Choose. Write the record as `docs/decisions/0003-a-short-name.md`. The two records that
+   are there are short: Decision, Why, Consequences. This one settles a question between
+   two options, so it has these four parts:
 
        # 0003. A title that states the decision
 
@@ -62,10 +63,12 @@ choice costs. That is in this briefing, which your agent has not seen.
    Options. Write the Decision and the Consequences yourself. Keep the record to 60 lines
    or fewer.
 5. **Commit the record on its own, before any code is written.**
-6. Now hand the record over: *"Read TASK.md and decision 0003. Build what the record
-   decides, with tests. Do not change the record."* Read the diff against your record,
-   line by line of the Decision.
-7. Commit the work, then run the check, in the terminal you started the drill from:
+6. Leave plan mode if you turned it on (Shift+Tab again in Claude Code). In the same
+   session or a new one, hand the record over: *"Read TASK.md and decision 0003. Build
+   what the record decides, with tests. Do not change the record."* Read the diff against
+   your record, line by line of the Decision.
+7. Commit the work, then run the check, in the terminal you started the drill
+   from (or paste the full line that `start` printed, which works from any folder):
 
        node tools/workshop.mjs check 09
 
@@ -78,7 +81,8 @@ choice costs. That is in this briefing, which your agent has not seen.
 - Decision holds a line `Choice: best-effort` or `Choice: all-or-nothing`.
 - Consequences says what the choice costs. Whichever option you choose, one of the two
   people does not get what they asked for. The check looks in Consequences for that person
-  or for what they needed. A Consequences part that lists only good news is not finished.
+  or for what they needed, in a sentence that also says what is lost or what they must now
+  do. A Consequences part that lists only good news is not finished.
 - The record is at most 60 lines. A decision nobody reads decides nothing.
 - The record was committed before any file under `src/`, `bin/` or `test/` changed.
 - The code does what the record says. The check runs `logbook count` on several files your
@@ -101,4 +105,4 @@ Notice also what the agent was good for. It could list the options and find the 
 one touches faster than you could. It could not know that a wrong bill is worse than a slow
 night on call, or the other way round. On a parcel, the small choices go in the Decisions
 part of your work log, and a choice that is too big for your parcel becomes a Decision
-issue. `docs/decisions.md` in this repository says how.
+issue. `docs/decisions.md` in the course repository (the one you cloned) says how.

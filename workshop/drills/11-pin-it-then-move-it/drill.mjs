@@ -65,7 +65,13 @@ export function expectedCsv(text) {
 
 /** Names of the tests that failed in a TAP report. */
 const failedTests = (r) => [...r.out.matchAll(/^\s*not ok \d+ - (.+)$/gm)].map((m) => m[1]).filter((name) => !/\.[cm]?js$/.test(name));
-const namesOrTail = (r) => (failedTests(r).length ? list(failedTests(r).slice(0, 6)) : tail(r, 6));
+const namesOrTail = (r) => {
+  const names = [...new Set(failedTests(r))];
+  if (!names.length) return tail(r, 6);
+  return list([...names.slice(0, 6), ...(names.length > 6 ? [`and ${names.length - 6} more`] : [])]);
+};
+/** Said when the code has already moved: the pins are read from before that, so nothing done now can add to them. */
+const AGAIN = "The pinning tests are read from before the code first moved, so this cannot be mended from here. Start again with \"node tools/workshop.mjs start 11 --force\", and commit the pinning tests while the code is untouched.";
 
 /** The first line where two texts differ, each side written so that spaces and line ends can be seen. */
 export function difference(want, got, [wanted, yours] = ["original", "yours"]) {
@@ -108,19 +114,19 @@ function checkOrder({ commits, testsAt, codeAt, inOrder }) {
   const moved = (c) => c.files.filter(isCode).slice(0, 4).join(", ");
   if (!commits.length) return fail(title, "Nothing has been committed since the start. Commit the pinning tests on their own, before anything in src/ or bin/ changes.");
   if (testsAt === -1) {
-    return fail(title, `No commit since the start changes a test file.${codeAt === -1 ? "" : ` The code has already moved, in "${commits[codeAt].subject}" (${moved(commits[codeAt])}).`}`);
+    return fail(title, `No commit since the start changes a test file.${codeAt === -1 ? "" : ` The code has already moved, in "${commits[codeAt].subject}" (${moved(commits[codeAt])}).\n${AGAIN}`}`);
   }
   if (testsAt === codeAt) {
-    return fail(title, `"${commits[testsAt].subject}" holds tests and changes to the code together (${moved(commits[codeAt])}). Tests written beside a change record the new code, whatever it does. Nothing here shows what the old code did.`);
+    return fail(title, `"${commits[testsAt].subject}" holds tests and changes to the code together (${moved(commits[codeAt])}). Tests written beside a change record the new code, whatever it does. Nothing here shows what the old code did.\n${AGAIN}`);
   }
   if (!inOrder) {
-    return fail(title, `The code moved first, in "${commits[codeAt].subject}" (${moved(commits[codeAt])}). The first tests came after it, in "${commits[testsAt].subject}". Tests written after a change record the changed code.`);
+    return fail(title, `The code moved first, in "${commits[codeAt].subject}" (${moved(commits[codeAt])}). The first tests came after it, in "${commits[testsAt].subject}". Tests written after a change record the changed code.\n${AGAIN}`);
   }
   if (codeAt === -1) return pass(title, `Tests in "${commits[testsAt].subject}". Nothing in src/ or bin/ has changed yet.`);
   return pass(title, `Tests in "${commits[testsAt].subject}". The code first moved in "${commits[codeAt].subject}".`);
 }
 
-function checkPins({ inOrder, pin }, tree, before) {
+function checkPins({ inOrder, pin, codeAt }, tree, before) {
   const t2 = "They passed on the code you were handed";
   const t3 = "They notice at least 4 of 5 changed reports";
   if (!pin) {
@@ -148,7 +154,9 @@ function checkPins({ inOrder, pin }, tree, before) {
   });
   const caught = WRONG.length - survivors.length;
   const detail = [`Noticed ${caught} of ${WRONG.length}.`, ...survivors.map((s) => `Got through: a report that ${s.what}. ${s.hint}`)].join("\n");
-  results.push(caught >= 4 ? pass(t3, detail) : fail(t3, detail));
+  // Stronger pins can still be committed while the code is untouched. Once it has moved, they come too late.
+  const next = codeAt === -1 ? "Add tests for what got through, see them pass, and commit them before anything in src/ or bin/ changes." : AGAIN;
+  results.push(caught >= 4 ? pass(t3, detail) : fail(t3, `${detail}\n${next}`));
   return results;
 }
 

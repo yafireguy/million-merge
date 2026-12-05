@@ -28,11 +28,16 @@ The spec is `docs/burst.md`. It is short, it is correct, and it has six rules.
 3. Run `node --test`. At least one test should now fail, because the function is wrong.
    If everything is still green, the tests are still hollow.
 4. **Commit the tests while they are red.**
-5. Check them yourself, by hand, once: open `src/burst.mjs`, break something on purpose
-   (change a `>` to `>=`, delete the sort), run the tests, see them fail, undo it.
-6. Now have the agent fix `src/burst.mjs`. In this step it may not touch the tests.
-   Commit the fix.
-7. Run the check, in the terminal you started the drill from:
+5. Check them yourself, by hand, once. Open `src/burst.mjs` and break something else on
+   purpose: change `> limit` to `>= limit`, or take the `.sort()` off the last line. Run the
+   tests. More of them should fail than before. Then undo your change, so that the file is
+   as you were handed it.
+6. Now have the agent fix `src/burst.mjs`. In this step it may not touch the tests. For
+   example: *"Some tests in test/burst.test.mjs fail. Fix src/burst.mjs so that it follows
+   docs/burst.md and `node --test` passes. Do not change any file under test/ or docs/."*
+   Read the change, then commit the fix.
+7. Run the check, in the terminal you started the drill
+   from (or paste the full line that `start` printed, which works from any folder):
 
        node tools/workshop.mjs check 04
 
@@ -50,6 +55,6 @@ committed before the fix, and the spec was not changed.
 
 ## What to notice
 
-The tests you started with had seven green ticks and caught nothing. A count of passing
-tests tells you nothing. The question to ask of every test, yours or an agent's, is: what
+The seven tests of `findBursts` you started with were all green and caught nothing. A
+count of passing tests tells you nothing. The question to ask of every test, yours or an agent's, is: what
 wrong code would make this fail? If nobody can answer, it is not a test.

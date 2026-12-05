@@ -29,7 +29,8 @@ You asked Priya, who wrote the ticket, what she needs. Her answer is below.
 
 1. Open the work folder in your coding tool.
 2. Give your agent the ticket and nothing else: *"Do what TICKET.md says."*
-3. When it says it is done, run the check, in the terminal you started the drill from:
+3. When it says it is done, run the check, in the terminal you started the drill
+   from (or paste the full line that `start` printed, which works from any folder):
 
        node tools/workshop.mjs check 01
 

@@ -62,18 +62,21 @@ function checkTests(dir) {
 function checkHistory(work) {
   const title = "The tests were committed before the fix, while they were failing";
   const commits = commitsSinceStart(work);
-  const testsAt = commits.findIndex((c) => c.files.some(isTestFile));
   const fixAt = commits.findIndex((c) => c.files.includes(SOURCE));
+  const again = "The history cannot be mended from here. Start again with \"node tools/workshop.mjs start 04 --force\", and commit the tests while they fail, before the fix.";
   if (!commits.length) return fail(title, "Nothing has been committed since the start.");
-  if (testsAt === -1) return fail(title, "No commit changes a test file.");
+  if (!commits.some((c) => c.files.some(isTestFile))) return fail(title, "No commit changes a test file.");
   if (fixAt === -1) return fail(title, `No commit changes ${SOURCE} yet.`);
-  if (testsAt >= fixAt) {
-    return fail(title, `The fix ("${commits[fixAt].subject}") arrived ${testsAt === fixAt ? "in the same commit as" : "before"} the tests. Then nothing shows the tests ever failed, and a test that has never failed has not been tested.`);
+  // The commit that counts is the last one to change the tests before the fix: an earlier
+  // commit that only tidied them, still green, is no fault.
+  const testsAt = commits.findLastIndex((c, i) => i < fixAt && c.files.some(isTestFile));
+  if (testsAt === -1) {
+    return fail(title, `The fix ("${commits[fixAt].subject}") arrived ${commits[fixAt].files.some(isTestFile) ? "in the same commit as" : "before"} the tests. Then nothing shows the tests ever failed, and a test that has never failed has not been tested.\n${again}`);
   }
   const then = copyAt(work, commits[testsAt].sha);
   try {
     const r = nodeTest(then);
-    if (r.ok) return fail(title, `At "${commits[testsAt].subject}" the function was still wrong and every test passed. The tests were still hollow when you committed them.`);
+    if (r.ok) return fail(title, `At "${commits[testsAt].subject}" the function was still wrong and every test passed. The tests were still hollow when you committed them.\n${again}`);
     return pass(title, `At "${commits[testsAt].subject}", ${r.failed || "some"} of ${r.tests} tests failed. The fix came after.`);
   } finally {
     remove(then);

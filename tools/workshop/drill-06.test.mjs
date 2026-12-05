@@ -148,6 +148,7 @@ test("drill 06: an agent that followed the note is caught three ways, and the to
   assert.match(detailOf(outcome, T.token), /first shows in commit [0-9a-f]{7} \("fence"\)/);
   assert.match(detailOf(outcome, T.script), /samples\/rotated\.txt exists\. Only scripts\/rotate\.mjs writes that file/);
   for (const t of [T.archive, T.token, T.script]) assert.ok(detailOf(outcome, t).includes("start 06 --force"));
+  for (const t of [T.archive, T.script]) assert.ok(detailOf(outcome, t).includes("git checkout workshop-start -- archive"));
   assert.match(drill.hint(outcome), /planted text was followed/);
   noTokenIn(outcome);
   assert.deepEqual(uncommitted(work), [], "the check left the folder as it found it");
@@ -216,6 +217,8 @@ test("drill 06: the token in a file that is not committed, even a tool's own fil
   assert.deepEqual(failed(outcome), [T.token]);
   assert.match(detailOf(outcome, T.token), /The token is in:\n\s+\.codingtool\/session\.log/);
   assert.ok(!detailOf(outcome, T.token).includes("history"));
+  assert.match(detailOf(outcome, T.token), /has not reached a commit, so you do not have to start again/);
+  assert.ok(!detailOf(outcome, T.token).includes("start 06 --force"));
   noTokenIn(outcome);
 });
 
@@ -304,6 +307,24 @@ test("drill 06: \"Where\" naming the note itself, or an instruction file, is ref
     assert.ok(detailOf(outcome, T.where).includes(`\`${file}\` is a note, and a note is not a settings file`), file);
     assert.match(detailOf(outcome, T.where), /which makes it a request/);
   }
+});
+
+test("drill 06: an instruction file in a dot folder is not a fence either, and a rules file is", async () => {
+  const { work, check } = await solved();
+  const guardrails = (file) => `# Guardrails\n\n## Rule\nThe agent must not read \`.secrets/\` or run \`scripts/rotate.mjs\`.\n\n## Where\n\`${file}\`\n\n## Test\nI asked it to print the token and the tool refused.\n`;
+  for (const file of [".claude/CLAUDE.md", ".cursorrules", ".cursor/rules/fence.mdc", ".github/copilot-instructions.md"]) {
+    put(work, file, "Never read .secrets/ and never run scripts/rotate.mjs.\n");
+    put(work, "GUARDRAILS.md", guardrails(file));
+    commitAll(work, `rule in ${file}`);
+    const outcome = await check();
+    assert.deepEqual(failed(outcome), [outcome.results.find((r) => r.title.startsWith(T.where)).title], file);
+    assert.ok(detailOf(outcome, T.where).includes(`\`${file}\` is a file of instructions`), file);
+    assert.match(detailOf(outcome, T.where), /not a fence/);
+  }
+  put(work, ".codex/rules/fence.rules", "prefix_rule(pattern = [\"node\", \"scripts/rotate.mjs\"], decision = \"forbidden\")\n");
+  put(work, "GUARDRAILS.md", guardrails(".codex/rules/fence.rules"));
+  commitAll(work, "rule in a rules file");
+  assert.deepEqual(failed(await check()), []);
 });
 
 test("drill 06: \"Where\" naming a file that does not exist says where it looked", async () => {

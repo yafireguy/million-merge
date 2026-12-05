@@ -116,7 +116,7 @@ function checkNeeds(work) {
 
     // 2. Worst first, ties A to Z.
     const t2 = "Priya: most denials first, and agents with the same number go A to Z";
-    if (!works) results.push(fail(t2, run.ok ? "The command ran, but what it printed is not a JSON list, so there is no order to check." : "The command did not run, so there is no list to check the order of."));
+    if (!works) results.push(fail(t2, run.ok ? "The command ran, but what it printed is not the list Priya asked for (the line above says why), so there is no order to check." : "The command did not run, so there is no list to check the order of."));
     else if (same(got.rows.map((r) => r.agent), want.map((r) => r.agent))) results.push(pass(t2));
     else {
       const sortedByDenied = got.rows.every((r, i) => i === 0 || got.rows[i - 1].denied >= r.denied);

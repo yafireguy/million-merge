@@ -178,10 +178,10 @@ test("notes with other headings, or with Markdown the page cannot show, stop the
   await assert.rejects(buildWorkshop({ drills: [untitled] }), /must start with a "# " title/);
 });
 
-test("with no notes written, the command line says so and names both tools", async () => {
+test("with no notes written, the command line says nothing about notes: the briefing has to be enough", async () => {
   const [first] = await loadDrills();
   const bare = { ...first, dir: join(mkdtempSync(join(tmpdir(), "workshop-bare-")), "x") };
-  assert.match(notesLine(bare), /notes for Claude Code and Codex are not written for this drill yet/);
+  assert.equal(notesLine(bare), "");
 });
 
 /* ------------------------------------------------------------------ the page's helpers */

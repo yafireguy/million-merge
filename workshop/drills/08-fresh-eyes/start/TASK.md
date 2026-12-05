@@ -1,7 +1,7 @@
 # Task
 
 Two additions to `logbook count`, for the on-call team. They are two separate pieces of
-work. Do part 1, commit it, and stop. Part 2 is done after that, on its own.
+work. Do part 1 and stop. Part 2 is done after that, on its own.
 
 ## Part 1: one agent
 

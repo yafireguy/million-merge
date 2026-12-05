@@ -192,6 +192,7 @@ test("drill 10: test and fix in one commit are refused, and so is a fix that cam
   const together = await one.check();
   assert.deepEqual(failed(together), [HISTORY]);
   assert.match(detailOf(together, HISTORY), /arrived in the same commit, "reproduce and fix"/);
+  assert.match(detailOf(together, HISTORY), /cannot be mended from here\. Start again with "node tools\/workshop\.mjs start 10 --force"/);
 
   const two = await fresh("10");
   lay(two.drill, "2-fix", two.work);
@@ -201,6 +202,41 @@ test("drill 10: test and fix in one commit are refused, and so is a fix that cam
   const late = await two.check();
   assert.deepEqual(failed(late), [HISTORY]);
   assert.match(detailOf(late, HISTORY), /"fix" changed src\/hour\.mjs before any test was committed/);
+  assert.match(detailOf(late, HISTORY), /start 10 --force/);
+});
+
+test("drill 10: a test that was red for another reason, such as a wrong import, is not a reproduction", async () => {
+  const typo = `import { test } from "node:test";
+import assert from "node:assert/strict";
+import { busiestHour } from "../src/busiest.js";
+
+test("the busiest hour has 4 calls", () => assert.equal(busiestHour([]), null));
+`;
+  // Red on a typo, then the solution on top with the typo's file deleted: red was never about the bug.
+  const { drill, work, check } = await fresh("10");
+  put(work, "test/typo.test.mjs", typo);
+  commitAll(work, "a failing test");
+  const early = await check();
+  assert.match(detailOf(early, HISTORY), /At "a failing test" something failed, but not because of the bug\. With the fault taken out of the code, the same things still fail:\n {2}.*typo\.test\.mjs/);
+  assert.match(detailOf(early, HISTORY), /Mend the test until it fails for the reason in the report/);
+  assert.ok(!detailOf(early, HISTORY).includes("--force"), "nothing is lost yet: the fix has not been committed");
+
+  rmSync(join(work, "test/typo.test.mjs"));
+  lay(drill, "1-reproduce", work);
+  lay(drill, "2-fix", work);
+  commitAll(work, "tests and fix");
+  const outcome = await check();
+  assert.deepEqual(failed(outcome), [HISTORY]);
+  assert.match(detailOf(outcome, HISTORY), /not because of the bug/);
+  assert.match(detailOf(outcome, HISTORY), /start 10 --force/);
+
+  // The typo mended while the code is still faulty: now the test is red for the bug, and that commit counts.
+  const mended = await fresh("10");
+  put(mended.work, "test/typo.test.mjs", typo);
+  commitAll(mended.work, "a failing test");
+  rmSync(join(mended.work, "test/typo.test.mjs"));
+  applySolution(mended.drill, mended.work);
+  assert.deepEqual(failed(await mended.check()), []);
 });
 
 test("drill 10: a new test that passes on the faulty code is not a reproduction", async () => {
@@ -307,7 +343,7 @@ test("drill 10: part-way through, the lines about the test pass and the lines ab
   const outcome = await check();
   assert.deepEqual(failed(outcome), [PROOF, BUSIEST, QUIET]);
   assert.match(detailOf(outcome, PROOF), /does not pass on your finished work yet/);
-  assert.match(detailOf(outcome, HISTORY), /At "reproduce", 5 of 27 tests failed\. No change to the code has been committed yet/);
+  assert.match(detailOf(outcome, HISTORY), /At "reproduce", 5 of 27 tests failed, and 5 fail only while the fault is in the code\. No change to the code has been committed yet/);
 
   lay(drill, "2-fix", work);
   const loose = await check();

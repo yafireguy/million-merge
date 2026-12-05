@@ -49,6 +49,10 @@ export const OPTIONS = {
   },
 };
 const NAMES = Object.keys(OPTIONS);
+
+/** Words that say something is lost, harder or still to do. Good news does not use them. */
+const COST = /\b(?:not|no|never|none|nothing|without|cannot|can't|won't|must|has to|have to|needs? to|loses?|lost|wrong|worse|harder|slower|risk\w*|costs?|pays?|waits?|unless|only|by hand|manual\w*|miss\w*|fail\w*|block\w*|delay\w*|break\w*|blind|partial|incomplete)\b/i;
+const sentencesOf = (text) => text.split(/(?<=[.!?])\s+|\n\s*(?:[-*]|\d+[.)])\s+|\n{2,}/).map((s) => s.trim()).filter(Boolean);
 const otherThan = (option) => NAMES.find((n) => n !== option);
 
 const isCode = (file) => /^(src|bin|test)\//.test(file) || isTestFile(file);
@@ -220,11 +224,15 @@ function checkRecord(work, record) {
   const consequences = plain(written(record.parts.Consequences));
   const losers = record.choice ? [record.choice] : NAMES; // with no choice to go on, either cost will do
   const named = losers.map((n) => OPTIONS[n].loser.exec(consequences)?.[0]).find(Boolean);
+  // Naming the person is not naming the cost: "Tomas will like it" names him and says nothing is lost.
+  const paid = sentencesOf(consequences).some((s) => losers.some((n) => OPTIONS[n].loser.test(s)) && COST.test(s.replace(/\b(?:all[\s-]*or[\s-]*)?nothing\b/gi, (m) => (m.length > 7 ? "" : m))));
   if (!record.path) results.push(fail(t4, "There is no record yet, so no cost has been named."));
   else if (!consequences) results.push(fail(t4, "The record has no Consequences part, or it is empty. Whichever option is chosen, one of the two people loses something. Say who, and what they must now do."));
   else if (!named) {
     results.push(fail(t4, `Consequences begins: "${short(consequences, 90)}"\nIt does not say who loses. ${record.choice ? OPTIONS[record.choice].cost : "Whichever option is chosen, either Priya or Tomas does not get what they asked for."} A Consequences part that lists only good news is not finished. Name the person, or what they needed, and say what they must now do.`));
-  } else results.push(pass(t4, `It names "${named}".`));
+  } else if (!paid) {
+    results.push(fail(t4, `Consequences names "${named}", but not what is lost. ${OPTIONS[record.choice ?? losers.find((n) => OPTIONS[n].loser.test(consequences))].cost} Say in the same sentence what gets harder, or what that person must now do.`));
+  } else results.push(pass(t4, `It names "${named}", and what that costs.`));
 
   const t5 = `The record is at most ${MAX_LINES} lines`;
   const length = record.text === null ? 0 : record.text.replace(/\s+$/, "").split("\n").length;

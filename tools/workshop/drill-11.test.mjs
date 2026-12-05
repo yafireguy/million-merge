@@ -186,6 +186,7 @@ test("drill 11: tests written after the code moved are refused, however good the
   const afterwards = await late.check();
   assert.deepEqual(failed(afterwards), [ORDER]);
   assert.match(detailOf(afterwards, ORDER), /The code moved first, in "split" \(bin\/logbook\.mjs, src\/report\.mjs\)\. The first tests came after it, in "pin"/);
+  assert.match(detailOf(afterwards, ORDER), /cannot be mended from here\. Start again with "node tools\/workshop\.mjs start 11 --force"/);
   assert.match(detailOf(afterwards, HANDED), /taken from "pin" and put on the code you were handed\. There, 22 tests passed/);
 });
 
@@ -224,6 +225,7 @@ test("one call is one call", () => {
   assert.deepEqual(failed(outcome), [NOTICE]);
   const detail = detailOf(outcome, NOTICE);
   assert.match(detail, /Noticed 2 of 5/);
+  assert.match(detail, /(?:commit them before anything in src\/ or bin\/ changes|start 11 --force)/);
   assert.match(detail, /rounds the percentage to the nearest whole number.*2 denied calls of 3/);
   assert.match(detail, /same number of denials in the order the log names them/);
   assert.match(detail, /spaces after it.*compares a whole line, spaces included/);

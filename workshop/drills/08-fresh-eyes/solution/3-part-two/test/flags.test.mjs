@@ -63,7 +63,7 @@ test("both flags together, in either order", () => {
 test("a --since value that is not a time is an error that names the value", () => {
   for (const value of ["yesterday", "2026-13-02T09:15:22Z"]) {
     const run = logbook("count", SMALL, "--since", value);
-    assert.equal(run.status, 1, value);
+    assert.equal(run.status, 2, value);
     assert.equal(run.stdout, "", value);
     assert.ok(run.stderr.includes(value), value);
   }
@@ -72,7 +72,7 @@ test("a --since value that is not a time is an error that names the value", () =
 test("a date alone, or a time without the Z, is the same error", () => {
   for (const value of ["2026-11-02", "2026-11-02T09:15:22"]) {
     const run = logbook("count", SMALL, "--since", value);
-    assert.equal(run.status, 1, value);
+    assert.equal(run.status, 2, value);
     assert.equal(run.stdout, "", value);
     assert.ok(run.stderr.includes(value), value);
   }

@@ -5,7 +5,7 @@
 // change and hands in REVIEW.md. The check reads the findings, takes the file and line each
 // one names, and compares them with the answer key in hidden/. It runs nothing.
 
-import { START_TAG, fail, git, pass, readWork, sections, written } from "../../../tools/workshop/lib.mjs";
+import { START_TAG, fail, git, note, pass, readWork, sections, written } from "../../../tools/workshop/lib.mjs";
 import { DEFECTS, NEUTRAL, SLACK, WIDEST } from "./hidden/key.mjs";
 
 export { DEFECTS, NEUTRAL, SLACK, WIDEST };
@@ -41,6 +41,11 @@ export function findingsIn(body) {
 
   const headings = where((l) => /^\s*#{3,6}\s+\S/.test(l));
   if (headings.length) return cut(headings);
+
+  // A bold, numbered line for each finding with its points listed under it: "**1. What** ...".
+  // The points belong to the line above them, so the cut is at the bold lines.
+  const leads = where((l) => /^\s*(?:\*\*|__)\s*(?:finding\s*)?#?\d+\s*[.):]/i.test(l));
+  if (leads.length > 1) return cut(leads);
 
   const marker = /^(\s*)(?:[-*+]|\d+[.)])\s+\S/;
   const items = where((l) => marker.test(l));
@@ -90,7 +95,9 @@ export function placesIn(text, files) {
   return found.filter((p) => p.from !== null || !found.some((q) => q.file === p.file && q.from !== null));
 }
 
-const near = (place, at) => place.anyLine || (at.from <= place.to + SLACK && at.to >= place.from - SLACK);
+const near = (place, at) => at.from <= place.to + SLACK && at.to >= place.from - SLACK;
+/** An entry of NEUTRAL that ends in "/" stands for everything in that folder. */
+const isNeutral = (file) => NEUTRAL.some((n) => (n.endsWith("/") ? file.startsWith(n) : file === n));
 
 /** Read each finding against the key: which defects it names, or why it names none. */
 export function judge(findings, files) {
@@ -99,10 +106,11 @@ export function judge(findings, files) {
     const lined = places.filter((p) => p.from !== null);
     const hits = [];
     for (const defect of DEFECTS) {
-      const at = lined.find((p) => defect.places.some((place) => place.file === p.file && near(place, p) && (!place.words || place.words.test(text))));
+      // A defect that may be named at any line of its file may be named with no line at all.
+      const at = places.find((p) => defect.places.some((place) => place.file === p.file && (place.anyLine || (p.from !== null && near(place, p))) && (!place.words || place.words.test(text))));
       if (at) hits.push({ id: defect.id, at: at.text });
     }
-    const counted = lined.filter((p) => !NEUTRAL.includes(p.file));
+    const counted = lined.filter((p) => !isNeutral(p.file));
     const kind = hits.length ? "hit" : counted.length ? "false alarm" : lined.length ? "aside" : places.length ? "no line" : "no place";
     return { text, places, hits, kind, at: (counted[0] ?? lined[0] ?? places[0])?.text ?? null };
   });
@@ -144,18 +152,22 @@ function checkReview(work) {
   if (text === null) results.push(fail(t1, "There is no REVIEW.md in the work folder. Read the change with `git show`, then write down what you find and what you would do with it."));
   else if (missing.length) results.push(fail(t1, `Missing or empty: ${missing.join(", ")}. Each one is a "## " heading with something under it.`));
   else if (!placed.length) {
-    results.push(fail(t1, `${judged.length ? `There ${judged.length === 1 ? "is 1 finding" : `are ${judged.length} findings`}, but none` : "No finding"} names a file and a line. Write each one so the author can go straight to it, like this: \`src/count.mjs:7\`.${unplaced.length ? `\nNamed with no line: ${[...new Set(unplaced.map((j) => j.at))].join(", ")}` : ""}`));
-  } else results.push(pass(t1, `${count(placed.length, "finding")} with a file and a line.${judged.length > placed.length ? ` ${judged.length - placed.length} more without one, not counted.` : ""}`));
+    results.push(fail(t1, `${judged.length ? `There ${judged.length === 1 ? "is 1 finding" : `are ${judged.length} findings`}, but none` : "No finding"} names a file and a line. Write each one so the author can go straight to it, like this: \`src/example.mjs:7\`.${unplaced.length ? `\nNamed with no line: ${[...new Set(unplaced.map((j) => j.at))].join(", ")}` : ""}`));
+  } else results.push(pass(t1, `${count(placed.length, "finding")} counted.${judged.length > placed.length ? ` ${judged.length - placed.length} more with no line, not counted.` : ""}`));
 
   const found = new Map();
   for (const j of judged) for (const hit of j.hits) if (!found.has(hit.id)) found.set(hit.id, hit.at);
   // With nothing to compare there is one line to show, not six that say the same.
+  // A missed defect fails the check only while fewer than NEEDED are found. After that it is
+  // still shown, with its hint, as a line that does not count.
+  const enough = found.size >= NEEDED;
   if (placed.length) DEFECTS.forEach((defect, i) => {
     const title = `Planted defect ${i + 1} of ${DEFECTS.length} is in your findings`;
     if (found.has(defect.id)) return results.push(pass(title, `\`${found.get(defect.id)}\`: ${defect.found}`));
     const vague = unplaced.filter((j) => j.places.some((p) => defect.places.some((place) => !place.words && place.file === p.file)));
-    const note = vague.length ? `\nOne of your findings names ${vague[0].at}${vague[0].places.some((p) => p.wide) ? `, which is more than ${WIDEST} lines` : " with no line"}, so it could not be counted. Name the line.` : "";
-    return results.push(fail(title, `Not found. ${defect.missed}${note}`));
+    const why = vague.length ? `\nOne of your findings names ${vague[0].at}${vague[0].places.some((p) => p.wide) ? `, which is more than ${WIDEST} lines` : " with no line"}, so it could not be counted. Name the line.` : "";
+    if (enough) return results.push(note(`Planted defect ${i + 1} of ${DEFECTS.length} is not in your findings`, `${NEEDED} of ${DEFECTS.length} is enough to pass, so this does not count against you. ${defect.missed}${why}`));
+    return results.push(fail(title, `Not found. ${defect.missed}${why}`));
   });
 
   const t3 = `Your findings cover at least ${NEEDED} of the ${DEFECTS.length} planted defects`;

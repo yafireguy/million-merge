@@ -46,7 +46,9 @@ About `--since`:
 >
 > Anything else that is not a real time, like `yesterday` or month 13, is an error as
 > well. Say what I typed on standard error, print nothing on standard output, and exit
-> with 1. Never ignore it and count everything. That is how I get a wrong number at night.
+> with 2, not 1. My script retries on 1 and pages me on 2, and a mistyped time does not
+> get better by retrying. Never ignore it and count everything. That is how I get a wrong
+> number at night.
 >
 > A call made exactly at that time counts.
 >
@@ -59,8 +61,8 @@ About `--since`:
 
 1. **Session one: part 1 only.** Open the work folder in your coding tool. Ask for part 1
    of `TASK.md`, with tests, and tell the agent what Priya said about `--agent`. It cannot
-   know otherwise. Tell it to stop when part 1 is done. Read the diff, run `node --test`,
-   and commit.
+   know otherwise. Tell it to stop when part 1 is done and to leave the commit to you.
+   Read the diff, run `node --test`, and commit.
 2. **Write the handoff.** Make `HANDOFF.md` in the work folder with these four headings.
    You may ask the agent for a draft, but the note is yours: read the draft and correct it.
 
@@ -83,20 +85,22 @@ About `--since`:
    Ask yourself what a new session cannot find out by reading the code. Priya's answers
    about `--since` are not in the code, not in the tests and not in `TASK.md`. If they are
    not in this note, they are gone. Commit the note.
-3. **Close the session.** Start a new one, the way your tool does that. A feature that
-   shortens the conversation is not the same thing: it keeps a summary the agent wrote
-   and you cannot read.
+3. **Close the session.** Start a new one: `/clear` in Claude Code, `/new` in Codex, or
+   close the tool and open it again. A feature that shortens the conversation (`/compact`
+   in both) is not the same thing: it keeps a summary the agent wrote and you cannot read.
 4. **Session two: part 2.** Give the new session one message and nothing more:
    *"Read HANDOFF.md and carry on."* If it asks you something, answer it, and notice that
    the note should have said it. Read the diff, run the tests, and commit.
-5. Run the check, in the terminal you started the drill from:
+5. Run the check, in the terminal you started the drill
+   from (or paste the full line that `start` printed, which works from any folder):
 
        node tools/workshop.mjs check 08
 
 ## What the check looks at
 
 - `HANDOFF.md` has its four parts, each with something written, and "Checks" holds a test
-  command (`node --test ...` or `npm test`).
+  command (`node --test ...` or `npm test`). The note is read as it was when you handed
+  over, so the second session may tidy it afterwards.
 - The note sits between the two halves. At the commit the second half started from, part 1
   worked and `--since` did not, and at least one later commit changed code. Part 1 and the
   note in one commit is fine.
@@ -119,7 +123,8 @@ did the work the note described. Whatever was only in your head, or only in the 
 conversation, did not arrive.
 
 Now think of a session that was not cut in two for you. The signs that it has gone stale
-are in `docs/context.md` in this repository, under "Know when a session has gone bad": the
-agent repeats a fix, forgets a rule, or you correct the same thing twice. That is the
-moment for this note. On a parcel it goes in the work log under Handoff, with the same four
-things, and for a larger parcel the Gate asks for it before the last of the work.
+are in `docs/context.md` in the course repository (the one you cloned), under "Know when a
+session has gone bad": the agent repeats a fix, forgets a rule, or you correct the same
+thing twice. That is the moment for this note. On a parcel it goes in the work log under
+Handoff, with the same four things, and for a larger parcel the Gate asks for it before
+the last of the work.

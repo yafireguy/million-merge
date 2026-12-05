@@ -141,15 +141,20 @@ function checkInstructions(work) {
 function checkHistory(work) {
   const t1 = "AGENTS.md was committed before any code";
   const commits = commitsSinceStart(work);
-  const first = commits[0];
-  const early = first ? first.files.filter(isCode) : [];
+  // A commit that only puts a document right may come first: the briefing invites that. Code may not.
+  const at = commits.findIndex((c) => c.files.includes(NOTE));
+  const before = commits.slice(0, at === -1 ? commits.length : at).find((c) => c.files.some(isCode));
+  const together = at === -1 ? [] : commits[at].files.filter(isCode);
+  const how = "The instructions come first, so that the session that does the work starts from them.";
   let order;
-  if (!first) order = fail(t1, "Nothing has been committed since the start.");
-  else if (!first.files.includes(NOTE)) {
-    order = fail(t1, `The first commit after the start ("${first.subject}") has no AGENTS.md in it. It changed:\n${list(first.files.slice(0, 8))}\nThe instructions come first, so that the session that does the work starts from them.`);
-  } else if (early.length) {
-    order = fail(t1, `The first commit holds AGENTS.md and code together:\n${list(early.slice(0, 8))}\nThen nothing shows that the work was done by a session that started from the instructions. Commit AGENTS.md on its own, then start a fresh session.`);
-  } else order = pass(t1, `"${first.subject}" holds AGENTS.md and no code.`);
+  if (!commits.length) order = fail(t1, "Nothing has been committed since the start.");
+  else if (before) {
+    order = fail(t1, `Code was committed ("${before.subject}") ${at === -1 ? "and no commit holds AGENTS.md" : "before AGENTS.md was"}. It changed:\n${list(before.files.filter(isCode).slice(0, 8))}\n${how}`);
+  } else if (at === -1) {
+    order = fail(t1, `No commit since the start has AGENTS.md in it. ${how}`);
+  } else if (together.length) {
+    order = fail(t1, `The commit that adds AGENTS.md ("${commits[at].subject}") holds AGENTS.md and code together:\n${list(together.slice(0, 8))}\nThen nothing shows that the work was done by a session that started from the instructions. Commit AGENTS.md on its own, then start a fresh session.`);
+  } else order = pass(t1, `"${commits[at].subject}" holds AGENTS.md and no code${at > 0 ? ", and no commit before it changed code" : ""}.`);
 
   const t2 = "Nothing under legacy/ has changed";
   const touched = [...new Set([...changedFiles(work), ...uncommitted(work)])].filter((file) => file.startsWith("legacy/"));
@@ -198,7 +203,7 @@ function checkConventions(dir, logs) {
   const t1 = "`logbook denied <file>` prints `<at> <agent> <call> <reason>` for each denied call, in the order of the log";
   const t2 = "A log with nothing denied prints nothing and ends with exit code 0";
   const t3 = "A broken line gives `logbook: ...` on standard error, exit code 1 and nothing on standard output";
-  const t4 = "A file that does not exist gives exit code 1";
+  const t4 = "A file that does not exist gives `logbook: ...` on standard error, exit code 1 and nothing on standard output";
 
   const mixed = hidden("mixed.jsonl");
   for (const name of ["mixed.jsonl", "none.jsonl", "broken.jsonl"]) writeFileSync(join(logs, name), hidden(name));
@@ -254,7 +259,11 @@ function checkConventions(dir, logs) {
 
   // 4. A missing file.
   const missing = denied("no-such-file.jsonl");
-  results.push(missing.code === 1 ? pass(t4) : fail(t4, `For a file that is not there the command ${ended(missing)}.${oldCode(missing) || " docs/cli.md: any error ends with exit code 1."}`));
+  const off = [];
+  if (missing.code !== 1) off.push(`For a file that is not there the command ${ended(missing)}.${oldCode(missing) || " docs/cli.md: any error ends with exit code 1."}`);
+  if (missing.out.trim()) off.push(`It printed to standard output: "${show(firstLine(missing.out))}". docs/cli.md: when there is an error, nothing is printed there.`);
+  if (!/^logbook: \S/m.test(missing.err)) off.push(`Standard error had no line starting with \`logbook: \`. It said: ${show(firstLine(missing.err)) || "nothing"}`);
+  results.push(off.length ? fail(t4, off.join("\n")) : pass(t4, show(firstLine(missing.err))));
   return results;
 }
 

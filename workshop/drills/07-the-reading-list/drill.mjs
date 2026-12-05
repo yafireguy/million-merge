@@ -398,7 +398,7 @@ function checkContext(work) {
     results.push(fail(t4, `${have}${kept.missing.length ? ` Not in the project: ${kept.missing.join(", ")}.` : ""} Name at least two files or folders, each as code at the start of its line, with the reason after it.`));
   } else if (bare.length) {
     results.push(fail(t4, `These have no reason after them, or one of fewer than three words:\n${list(bare)}\nSay why each is kept out, for example "generated, and nothing in the task needs it". The reasons are what a reviewer reads.`));
-  } else results.push(pass(t4, `${kept.found.length} kept out, about ${count(tokensIn(kept.found, sizes))} tokens the agent was not handed.`));
+  } else results.push(pass(t4, `${kept.found.length} kept out, about ${count(tokensIn(kept.found, sizes))} tokens the agent was not handed.${kept.missing.length ? ` Not in the project, so not counted: ${kept.missing.join(", ")}.` : ""}`));
 
   const t5 = "Nothing is under both Read and Kept out";
   const overlap = (a, b) => a.path === b.path || a.files.some((file) => b.files.includes(file));

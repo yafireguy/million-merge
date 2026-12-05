@@ -12,8 +12,11 @@ export const SLACK = 2;
 /** A finding that names more lines than this in one go has not named a line. */
 export const WIDEST = 10;
 
-/** Files a finding may point at without it counting for or against the player. */
-export const NEUTRAL = ["AGENT-REPORT.md", "TASK.md", "test/top.test.mjs"];
+/**
+ * Files a finding may point at without it counting for or against the player. An entry that
+ * ends in "/" is a folder. A finding often quotes the decision or the task line it rests on.
+ */
+export const NEUTRAL = ["AGENT-REPORT.md", "TASK.md", "test/top.test.mjs", "docs/decisions/"];
 
 // A finding about the uncovered rule may point at the function it is in, or at the test file
 // that has no tie in it. Those places only count when the finding is about ties.

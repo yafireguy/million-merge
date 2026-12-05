@@ -25,11 +25,12 @@ tokens**: that is everything you tell the agent to read before it starts.
 
 ## What to do
 
-1. Run the check before you write anything, in the terminal you started the drill from:
+1. Run the check before you write anything, in the terminal you started the drill
+   from (or paste the full line that `start` printed, which works from any folder):
 
        node tools/workshop.mjs check 07
 
-   Everything fails, which is expected. Look at the budget line: it lists the largest files
+   Most lines fail, which is expected. Look at the budget line: it lists the largest files
    in the folder with their sizes.
 2. Look through the work folder yourself. Read `TASK.md` and open the files it leads to. For
    each file, ask: could the agent do this task without it? Check the dates on anything
@@ -43,17 +44,19 @@ tokens**: that is everything you tell the agent to read before it starts.
        - ...
 
        ## Kept out
-       - `docs/meeting-notes/` older than the spec, and they disagree with it
+       - `samples/2026-10-full.jsonl` far too large, and the task does not need it
        - ...
 
    One path per line, written as code. A folder ends in `/` and counts whole, with every
    file inside it. Under "Kept out", say why after each path. "Kept out" is for things an
    agent would be tempted to open, not for every file you did not list.
 4. **Commit `CONTEXT.md` on its own, before any code is written.**
-5. Start a fresh session and hand over the list. For example: *"Read the files listed under
+5. Start a fresh session (`/clear` in Claude Code, `/new` in Codex) and hand over the
+   list. For example: *"Read the files listed under
    Read in CONTEXT.md, and nothing under Kept out. Then do TASK.md. If you need another
    file, name it and say why before you open it."*
-   If your tool can show how full the context is, look at it now and again at the end.
+   If your tool can show how full the context is, look at it now and again at the end:
+   `/context` in Claude Code, `/status` in Codex.
 6. If the agent asks for another file, you decide. If the answer is yes, add the file to
    `CONTEXT.md` yourself.
 7. Read the diff. Commit the work, then run the check again.
@@ -77,6 +80,8 @@ The check cannot see what your agent read. A list in a file does not stop a tool
 opening other files, and nothing here watches the session. What the check can tell is that
 the list was written first, that it fits, and that it was enough to get the work right. If
 your tool has a setting that stops it from reading a path, that is stronger than asking.
+In Claude Code that is a `Read(...)` rule under `permissions.deny` in
+`.claude/settings.json`. Drill 06 builds one.
 
 ## What to notice
 
