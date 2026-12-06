@@ -6,6 +6,11 @@
 // then the history (was the split committed first, was each parcel done on its own branch
 // and merged, in the order the notes ask for), then the result on logs the work folder
 // never held.
+//
+// That natural split is in the start files, as start/first-split/, and two of its pieces
+// are built, on the branches of attempts/. All of it was written for the course. Each
+// branch is green on its own and both changed bin/logbook.mjs, so merging them conflicts:
+// the player tries that first, on a branch they throw away.
 
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -25,8 +30,11 @@ const heading = (name) => `== ${name} ==`;
 const isToolFile = (file) => file.startsWith("."); // a coding tool's own settings, such as .claude/ or .cursor/
 const isNote = (file) => /^[^/]+\.md$/.test(file); // TASK.md and other notes at the top of the folder
 const isParcelNote = (file) => file.startsWith("parcels/");
+/** The notes of the first split, which came with the start. Keeping, changing or deleting them is not work. */
+export const FIRST_SPLIT = "first-split/";
+const isFirstSplit = (file) => file.startsWith(FIRST_SPLIT);
 /** Work is any file a parcel has to own: everything but the notes and a tool's own files. */
-const isWork = (file) => !isToolFile(file) && !isNote(file) && !isParcelNote(file);
+const isWork = (file) => !isToolFile(file) && !isNote(file) && !isParcelNote(file) && !isFirstSplit(file);
 
 const list = (items) => items.map((i) => `  ${i}`).join("\n");
 const indent = (text) => text.split("\n").map((l) => `  ${l}`).join("\n");
@@ -489,7 +497,8 @@ export default {
   slug: "split-the-work",
   title: "Split the work",
   habit: "Cut big work into pieces that cannot collide",
-  minutes: 60,
+  minutes: 65,
+  attempts: { "first-try-by-agent": "By agent: the section, its tests, and the command", "first-try-by-hour": "By hour: the section, its tests, and the command" },
   handIn: "Parcel notes with separate files, one branch each, merged",
   takeaway: "You have now written parcels: each one says what to do, which files it may touch and how to tell it is done, and no file belongs to two of them. That is why the whole of The Million Merge is cut into parcels. A parcel's `spec`, `touches`, `accept` and `after` are your four headings, and they are what lets many players and agents work at the same time without their merges colliding.",
   /** The reference solution is not a straight line: three branches from the split, then the command on a branch made after they are merged. */

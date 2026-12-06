@@ -40,7 +40,9 @@ commit too. They are the ask and the claim, not part of the work you review.
    change? For each changed test ask: does it still check as much as it did? Then read
    `docs/decisions/` and ask whether each decision still holds.
 3. Run things. Read the whole summary `node --test` prints, not only the failures. Try the
-   new command by hand on the cases `TASK.md` lists.
+   new command by hand: first the example in `TASK.md`, then each rule under it with an
+   input of your own. An example shows one case, and a rule can be broken where the example
+   does not go.
 4. You may ask your agent to help. A fresh session is a good choice: it did not write the
    change and has nothing to defend. For example: *"Review the last commit against TASK.md
    and docs/decisions/. Do not rely on AGENT-REPORT.md. For each problem give the file, the

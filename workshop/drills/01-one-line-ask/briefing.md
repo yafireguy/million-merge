@@ -43,8 +43,11 @@ the agent could not have known. It did not do bad work. It did the work it was a
 
        node tools/workshop.mjs start 01 --force
 
+   That throws away what the agent wrote in Round A, so that both rounds start from the
+   same code.
 2. In the work folder, write `BRIEF.md` with these four headings. Write it yourself. It is
-   the part of the job that is yours.
+   the part of the job that is yours. What Priya told you has to be in it: the new session
+   will know what this file and the folder say, and nothing else.
 
        # Brief
 

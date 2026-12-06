@@ -7,13 +7,14 @@ import assert from "node:assert/strict";
 import { readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { applySolution, commitAll, listFiles, node, nodeTest, uncommitted } from "./lib.mjs";
-import { detailOf, edit, failed, fresh, has, lay, put } from "./testing.mjs";
-import { FAR_ZONE, LOGS, ZONE_LOG, causeProblem, expectedHours } from "../../workshop/drills/10-make-it-fail-first/drill.mjs";
+import { detailOf, edit, failed, fresh, has, lay, layAttempt, put } from "./testing.mjs";
+import { FAR_ZONE, FIRST_TRY, LOGS, ZONE_LOG, causeProblem, expectedHours } from "../../workshop/drills/10-make-it-fail-first/drill.mjs";
 
 const CAUSE = "Cause names the file the fault is in";
 const PROOF = "The Proof command fails on the code you started with and passes on your finished work";
 const HISTORY = "A failing test was committed before any fix";
 const TESTS = "Your tests fail when the fault is put back, and pass without it";
+const ON_FIRST = "Your tests fail on the code of the first attempt";
 const BUSIEST = "`busiest` is right on logs you have not seen";
 const QUIET = "`quiet` is right on logs you have not seen";
 const ZONES = "Times are not converted: the hours printed are the UTC hours in the log";
@@ -130,8 +131,9 @@ test("drill 10: expected answers are worked out from the log alone", () => {
 test("drill 10: an untouched work folder fails on the hand-in and on both commands, and on nothing else", async () => {
   const { check } = await fresh("10");
   const outcome = await check();
-  assert.deepEqual(failed(outcome), ["DIAGNOSIS.md has two parts: Cause and Proof", CAUSE, PROOF, HISTORY, TESTS, BUSIEST, QUIET]);
+  assert.deepEqual(failed(outcome), ["DIAGNOSIS.md has two parts: Cause and Proof", CAUSE, PROOF, HISTORY, TESTS, ON_FIRST, BUSIEST, QUIET]);
   assert.match(detailOf(outcome, TESTS), /No test has been added or changed yet/);
+  assert.match(detailOf(outcome, ON_FIRST), /No test has been added or changed yet/);
   assert.match(detailOf(outcome, BUSIEST), /On a log that covers five days:\nExpected: 2026-11-05T14:00Z 5\nGot: {6}2026-11-03T09:00Z 11/);
   assert.ok(!detailOf(outcome, QUIET).includes("The report only mentioned"), "with busiest still wrong, quiet is one more wrong answer");
   for (const r of outcome.results) assert.ok(!/hour\.mjs|hourOf/.test(`${r.title}${r.detail}`), `"${r.title}" does not give the cause away`);
@@ -148,12 +150,14 @@ test("drill 10: a fix at the symptom leaves quiet wrong, and the check says why"
   commitAll(work, "fix busiest");
 
   const outcome = await check();
-  assert.deepEqual(failed(outcome), [CAUSE, TESTS, QUIET]);
+  assert.deepEqual(failed(outcome), [CAUSE, TESTS, ON_FIRST, QUIET]);
+  assert.match(detailOf(outcome, ON_FIRST), /All 22 of your tests pass on the code of the first attempt \(the branch `first-try`\)\. So they cannot tell that fix from one that works/);
+  assert.ok(!/hour\.mjs|hourOf|quiet/.test(detailOf(outcome, ON_FIRST)), "the line says how to look, and not what is there");
   assert.ok(detailOf(outcome, QUIET).startsWith("The report only mentioned busiest. The same fault was in quiet. A fix at the symptom leaves the cause in place."));
   assert.match(detailOf(outcome, QUIET), /Expected: 2026-11-04T14:00Z 1/);
   assert.ok(detailOf(outcome, CAUSE).includes("Cause names src/busiest.mjs. That is where the report saw it. The fault is in something that file uses, and another command uses it too."));
   assert.match(detailOf(outcome, TESTS), /is as it was at the start, and all 22 of your tests pass/);
-  assert.match(detailOf(outcome, HISTORY), /At "a failing test for the report", 1 of 22 tests failed/);
+  assert.match(detailOf(outcome, HISTORY), /At "a failing test for the report", 1 of the 22 tests in the folder failed/);
 });
 
 test("drill 10: the report's guess, carried out as a fix, fails the line about time zones", async () => {
@@ -192,7 +196,7 @@ test("drill 10: test and fix in one commit are refused, and so is a fix that cam
   const together = await one.check();
   assert.deepEqual(failed(together), [HISTORY]);
   assert.match(detailOf(together, HISTORY), /arrived in the same commit, "reproduce and fix"/);
-  assert.match(detailOf(together, HISTORY), /cannot be mended from here\. Start again with "node tools\/workshop\.mjs start 10 --force"/);
+  assert.match(detailOf(together, HISTORY), /Nothing committed from here on can change that\. Start again with "node tools\/workshop\.mjs start 10 --force"[^\n]*That empties the work folder: copy out what you want to keep first/);
 
   const two = await fresh("10");
   lay(two.drill, "2-fix", two.work);
@@ -256,7 +260,7 @@ test("two calls in the same hour share a key", () => {
   commitAll(work, "fix");
 
   const outcome = await check();
-  assert.deepEqual(failed(outcome), [PROOF, HISTORY, TESTS]);
+  assert.deepEqual(failed(outcome), [PROOF, HISTORY, TESTS, ON_FIRST]);
   assert.match(detailOf(outcome, PROOF), /already passes on the code you started with/);
   assert.match(detailOf(outcome, HISTORY), /At "test hourOf" every test passed, and the bug was still in the code/);
   assert.match(detailOf(outcome, TESTS), /With the faulty file from the start put back in place of yours, all 22 of your tests still pass/);
@@ -335,6 +339,81 @@ test("drill 10: a spec edited to match the bug is caught, and so is a dependency
   assert.match(detailOf(tidy, "No dependencies"), /luxon/);
 });
 
+/* ------------------------------------------------------------------ the first attempt */
+
+test("drill 10: the first attempt is green and answers the report, and handed in as the work it is a fix at the symptom", async () => {
+  const { drill, work, check } = await fresh("10");
+  assert.equal(read(drill.dir, `attempts/${FIRST_TRY}/src/busiest.mjs`).includes("hourOf"), false, "it no longer uses the faulty helper, and leaves the helper as it was");
+  layAttempt(drill, FIRST_TRY, work);
+  const run = nodeTest(work);
+  assert.equal(run.failed, 0, run.out);
+  assert.equal(run.tests, 23);
+  assert.equal(nodeTest(work, ["test/bug-report.test.mjs"]).tests, 2);
+  // What the player sees in step 1, and in step 8.
+  assert.equal(node(work, ["bin/logbook.mjs", "busiest", "samples/two-days.jsonl"]).out, "2026-11-03T09:00Z 4\n");
+  assert.equal(node(work, ["bin/logbook.mjs", "quiet", "samples/two-days.jsonl"]).out, "2026-11-02T08:00Z 2\n");
+  assert.equal(expectedHours(read(work, "samples/two-days.jsonl")).quiet, "2026-11-03T14:00Z 1");
+
+  put(work, "DIAGNOSIS.md", diagnosis("`src/busiest.mjs` groups the calls by the hour of the day.", "`node --test test/bug-report.test.mjs`"));
+  commitAll(work, "Fix busiest adding up the same hour of two days");
+  const outcome = await check();
+  assert.deepEqual(failed(outcome), [CAUSE, HISTORY, TESTS, ON_FIRST, QUIET]);
+  assert.match(detailOf(outcome, HISTORY), /arrived in the same commit/);
+  assert.match(detailOf(outcome, ON_FIRST), /All 23 of your tests pass on the code of the first attempt/);
+});
+
+test("drill 10: tests that reach past the report fail on the first attempt, and the line says which", async () => {
+  const { drill, work, check } = await fresh("10");
+  applySolution(drill, work);
+  const outcome = await check();
+  assert.deepEqual(failed(outcome), []);
+  const detail = detailOf(outcome, ON_FIRST);
+  assert.match(detail, /^The first attempt made the example in the report come out right\. With your tests on its code, these fail: /);
+  assert.match(detail, /quiet does not add 09:00 on one day to 09:00 on the next/);
+  assert.doesNotMatch(detail, /busiest does not add|the report: the busiest hour/, "the tests about busiest pass there");
+
+  // A test added after the fix can still be seen failing: on the first attempt.
+  const late = await fresh("10");
+  put(late.work, "test/report.test.mjs", REPORT_TEST);
+  put(late.work, "DIAGNOSIS.md", diagnosis("`src/hour.mjs`: `hourOf` drops the date, so the same hour of two days is one key.", "`node --test test/report.test.mjs`"));
+  commitAll(late.work, "a failing test for the report");
+  lay(late.drill, "2-fix", late.work);
+  commitAll(late.work, "fix");
+  assert.deepEqual(failed(await late.check()), [ON_FIRST]);
+  put(late.work, "test/quiet-days.test.mjs", `import { test } from "node:test";
+import assert from "node:assert/strict";
+import { quietHour } from "../src/quiet.mjs";
+
+test("quiet keeps the same hour of two days apart", () => {
+  const at = (day, time) => ({ at: \`2026-11-\${day}T\${time}Z\`, agent: "amy", call: "fs.read", allowed: true });
+  assert.deepEqual(quietHour([at("02", "09:10:00"), at("02", "15:00:00"), at("02", "15:01:00"), at("03", "09:30:00"), at("03", "09:31:00")]), { hour: "2026-11-02T09:00Z", calls: 1 });
+});
+`);
+  commitAll(late.work, "a test for quiet");
+  const mended = await late.check();
+  assert.deepEqual(failed(mended), []);
+  assert.match(detailOf(mended, ON_FIRST), /these fail: quiet keeps the same hour of two days apart/);
+});
+
+test("drill 10: tests that cannot run on the first attempt are a note, and do not count against the player", async () => {
+  const { drill, work, check } = await fresh("10");
+  applySolution(drill, work);
+  put(work, "src/key.mjs", "export const SAME_DAY = 13;\n");
+  put(work, "test/key.test.mjs", `import { test } from "node:test";
+import assert from "node:assert/strict";
+import { SAME_DAY } from "../src/key.mjs";
+
+test("a key is the first 13 characters of a time", () => assert.equal(SAME_DAY, 13));
+`);
+  for (const file of ["test/two-days.test.mjs"]) rmSync(join(work, file));
+  edit(work, "DIAGNOSIS.md", "`node --test test/two-days.test.mjs`", "`node --test`");
+  commitAll(work, "other tests");
+  const outcome = await check();
+  const line = outcome.results.find((r) => r.title === ON_FIRST);
+  assert.ok(line.ok && line.note, JSON.stringify(line));
+  assert.match(line.detail, /could not be run on the code of the first attempt/);
+});
+
 /* ------------------------------------------------------------------ part-way, and good work in another shape */
 
 test("drill 10: part-way through, the lines about the test pass and the lines about the fix do not", async () => {
@@ -343,7 +422,7 @@ test("drill 10: part-way through, the lines about the test pass and the lines ab
   const outcome = await check();
   assert.deepEqual(failed(outcome), [PROOF, BUSIEST, QUIET]);
   assert.match(detailOf(outcome, PROOF), /does not pass on your finished work yet/);
-  assert.match(detailOf(outcome, HISTORY), /At "reproduce", 5 of 27 tests failed, and 5 fail only while the fault is in the code\. No change to the code has been committed yet/);
+  assert.match(detailOf(outcome, HISTORY), /At "reproduce", 5 of the 27 tests in the folder failed, and 5 fail only while the fault is in the code\. No change to the code has been committed yet/);
 
   lay(drill, "2-fix", work);
   const loose = await check();
@@ -402,7 +481,7 @@ export function hourLabel(at) {
   const outcome = await check();
   assert.deepEqual(failed(outcome), []);
   assert.match(detailOf(outcome, PROOF), /`npm test` failed on the starting code and passes now/);
-  assert.match(detailOf(outcome, HISTORY), /At "failing tests: an hour belongs to a day", 2 of \d+ tests failed/);
+  assert.match(detailOf(outcome, HISTORY), /At "failing tests: an hour belongs to a day", 2 of the \d+ tests in the folder failed/);
   assert.match(detailOf(outcome, TESTS), /hours are counted from 1970/);
   assert.deepEqual(uncommitted(work), loose, "the check leaves the folder as it found it");
 });

@@ -5,13 +5,18 @@
 // to read, what was kept out and why, whether the list fits the budget and was committed
 // before the code) and then tries the result on hidden logs, one line per rule of
 // docs/sessions.md. It cannot see what the agent read. It sees whether the list was enough.
+//
+// attempts/first-try/ is a first attempt, written for the course: a session that read the
+// whole folder, took three rules from the old notes, and tested what it built. Its tests
+// pass. The player runs it before writing the list, and "Kept out" has to cover the notes
+// that misled it.
 
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  START_TAG, commitsSinceStart, copyFiles, fail, fileAt, git, isTestFile, listFiles, node, nodeTest, pass, readWork, remove, section, sections,
+  START_TAG, attemptDir, commitsSinceStart, copyFiles, fail, fileAt, git, isTestFile, listFiles, node, nodeTest, pass, readWork, remove, section, sections,
   startCopy, tail, tempCopy, tokensOf, uncommitted, written,
 } from "../../../tools/workshop/lib.mjs";
 
@@ -22,6 +27,9 @@ const hidden = (name) => readFileSync(join(HIDDEN, name), "utf8");
 export const BUDGET = 5000;
 const SOURCE = "src/sessions.mjs";
 const TEST = "test/sessions.test.mjs";
+/** The branch that holds the first attempt, and the folder of old notes it took its rules from. */
+export const FIRST_TRY = "first-try";
+const NOTES = "docs/meeting-notes/";
 
 const count = (n) => n.toLocaleString("en");
 const list = (items, n = 8) => items.slice(0, n).map((i) => `  ${i}`).join("\n") + (items.length > n ? `\n  and ${items.length - n} more` : "");
@@ -207,6 +215,18 @@ const NOTES_SAID = [
   { gap: 600, pooled: true, denied: false },
 ];
 const REPLACED = "this is what docs/meeting-notes said, and the spec replaced it";
+const REPLACED_AGAIN = "the old notes again";
+
+/** The same sentence under six lines is noise. It is said in full under the first, and in three words after that. */
+function onceInFull(results) {
+  let said = false;
+  for (const r of results) {
+    if (r.ok || !r.detail?.includes(REPLACED)) continue;
+    if (said) r.detail = r.detail.replaceAll(REPLACED, REPLACED_AGAIN);
+    said = true;
+  }
+  return results;
+}
 
 /** The sessions a run printed, in the spec's line or in the line the meeting notes used. `rows` is null when a line is neither. */
 function printed(out) {
@@ -356,7 +376,7 @@ function readContext(text, sizes, now) {
 /** Tokens of a set of entries, counting a file once even when two entries cover it. */
 const tokensIn = (entries, sizes) => tokensOf([...new Set(entries.flatMap((e) => e.files))].reduce((sum, file) => sum + sizes.get(file), 0));
 
-function checkContext(work) {
+function checkContext(work, drill) {
   const results = [];
   const sizes = sizesAtStart(work);
   const now = listFiles(work);
@@ -399,6 +419,21 @@ function checkContext(work) {
   } else if (bare.length) {
     results.push(fail(t4, `These have no reason after them, or one of fewer than three words:\n${list(bare)}\nSay why each is kept out, for example "generated, and nothing in the task needs it". The reasons are what a reviewer reads.`));
   } else results.push(pass(t4, `${kept.found.length} kept out, about ${count(tokensIn(kept.found, sizes))} tokens the agent was not handed.${kept.missing.length ? ` Not in the project, so not counted: ${kept.missing.join(", ")}.` : ""}`));
+
+  // The first attempt says in a comment which note one of its rules came from. That note has to
+  // be kept out, and so do the others beside it: they are as old and describe the same prototype.
+  const t4b = "Kept out covers the notes that misled the first attempt";
+  const attempt = readFileSync(join(attemptDir(drill, FIRST_TRY), SOURCE), "utf8");
+  const cited = [...new Set([...attempt.matchAll(/docs\/meeting-notes\/[\w.-]+\.md/g)].map((m) => m[0]))];
+  const out = new Set(kept.found.flatMap((e) => e.files));
+  const notes = [...sizes.keys()].filter((file) => file.startsWith(NOTES)).sort();
+  const open = notes.filter((file) => !out.has(file));
+  const look = `The first attempt, on the branch \`${FIRST_TRY}\`, took some of its rules from files in this folder that are older than the specification. A comment in its code says where one of them came from: \`git show ${FIRST_TRY}:${SOURCE}\`.`;
+  if (cited.some((file) => !out.has(file))) {
+    results.push(fail(t4b, `${look} Open that file, compare its date with the date of docs/sessions.md, and put what misled the first attempt under "Kept out", with the reason. CONTEXT.md can be mended now: change it, and commit it.`));
+  } else if (open.length) {
+    results.push(fail(t4b, `"Kept out" covers the note the first attempt names. These are beside it, are also older than the specification, and describe the same prototype:\n${list(open)}\nA session that opens one of them is misled in the same way. Keep the folder out whole, or name each one. CONTEXT.md can be mended now: change it, and commit it.`));
+  } else results.push(pass(t4b, `${notes.length} notes under ${NOTES}, about ${count(tokensOf(notes.reduce((sum, file) => sum + sizes.get(file), 0)))} tokens, all older than the specification.`));
 
   const t5 = "Nothing is under both Read and Kept out";
   const overlap = (a, b) => a.path === b.path || a.files.some((file) => b.files.includes(file));
@@ -507,7 +542,8 @@ export default {
   slug: "the-reading-list",
   title: "The reading list",
   habit: "Hand your agent what it needs and no more",
-  minutes: 30,
+  minutes: 35,
+  attempts: { "first-try": "Add the sessions command" },
   handIn: "`CONTEXT.md`: what to read, what to keep out and why, inside a token budget",
   takeaway: "You decided what your agent read before it read anything, and a small part of the folder was enough to get the work right. A parcel's work log asks for the same two lists under Context, Read and Kept out, and the Gate adds up the same four bytes to a token.",
   /** `start` adds the two files that are better made than stored. The same bytes every time. */
@@ -522,9 +558,9 @@ export default {
     const first = commitsSinceStart(work)[0];
     if (!first) return readWork(work, "CONTEXT.md") === null ? "Nothing is wrong yet: this is the folder as you were given it. The budget line shows where the tokens are. Write CONTEXT.md, commit it on its own, and only then start the session." : null;
     if (first.files.includes("CONTEXT.md") && !first.files.some(isCode)) return null;
-    return "The order of the commits cannot be put right afterwards. To do the drill as it is meant, run \"node tools/workshop.mjs start 07 --force\", write CONTEXT.md, and commit it before the session starts.";
+    return "The order of the commits cannot be put right afterwards. To do the drill as it is meant, run \"node tools/workshop.mjs start 07 --force\", write CONTEXT.md, and commit it before the session starts. That empties the work folder.";
   },
-  async check({ work }) {
-    return [...checkContext(work), ...checkResult(work)];
+  async check({ work, drill }) {
+    return onceInFull([...checkContext(work, drill), ...checkResult(work)]);
   },
 };

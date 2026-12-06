@@ -1,15 +1,16 @@
-// Tests for drill 12, "Split the work": parcel notes that collide, work that skipped its
-// branches or its merge commits, parcels merged in the wrong order, and good splits that
-// look different from the reference solution.
+// Tests for drill 12, "Split the work": the first split that came with the start and the two
+// pieces of it that do not merge, parcel notes that collide, work that skipped its branches
+// or its merge commits, parcels merged in the wrong order, and good splits that look
+// different from the reference solution.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync, readdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
-import { PROJECT_DIR, applySolution, commitAll, git, gitAs, listFiles, node, uncommitted } from "./lib.mjs";
+import { PROJECT_DIR, START_TAG, applySolution, attemptsOf, commitAll, git, gitAs, listFiles, node, nodeTest, uncommitted } from "./lib.mjs";
 import { detailOf, edit, failed, fresh, has, lay, put } from "./testing.mjs";
 import { readEntries } from "../../workshop/project/src/read.mjs";
-import { expectedDigest, expectedSections } from "../../workshop/drills/12-split-the-work/drill.mjs";
+import { FIRST_SPLIT, expectedDigest, expectedSections } from "../../workshop/drills/12-split-the-work/drill.mjs";
 
 const NOTES = "`parcels/` holds at least three notes";
 const COLLIDE = "No file belongs to two parcels";
@@ -20,6 +21,8 @@ const INSIDE = "Each branch stayed inside one parcel, and no code went straight 
 const AFTER = "Every parcel was merged after the parcels it waits for";
 const DONE = "passes on the finished work";
 const COMMITTED = "Everything is committed";
+const GUARD = "The work is on `main`, apart from the first attempt";
+const AS_WORKSHOP = ["-c", "user.name=Workshop", "-c", "user.email=workshop@example.invalid"];
 
 /** The reference solution's folder for each parcel. */
 const STEP = { "by-agent": "2-by-agent", "by-hour": "3-by-hour", "by-reason": "4-by-reason", "digest-command": "5-digest-command" };
@@ -63,11 +66,87 @@ test("drill 12: an untouched work folder does not pass, and the reference soluti
   assert.match(detailOf(afterwards, AFTER), /by-reason before digest-command/);
 });
 
-test("drill 12: the start plants a task and a spec, and nothing that gives the split away", async () => {
+test("drill 12: the start plants a task, a spec and the first split, and the task does not give the answer away", async () => {
   const { drill, work } = await fresh("12");
-  assert.deepEqual(listFiles(join(drill.dir, "start")), ["TASK.md", "docs/digest.md"]);
-  assert.match(readFileSync(join(work, "TASK.md"), "utf8"), /too much for one session/);
-  assert.ok(!/bin\/logbook|parcels\//.test(readFileSync(join(work, "TASK.md"), "utf8")), "the task does not say which file is shared");
+  const pieces = ["by-agent", "by-hour", "by-reason"];
+  assert.deepEqual(listFiles(join(drill.dir, "start")), ["TASK.md", "docs/digest.md", `${FIRST_SPLIT}README.md`, ...pieces.map((name) => `${FIRST_SPLIT}${name}.md`)]);
+  const task = readFileSync(join(work, "TASK.md"), "utf8");
+  assert.match(task, /too much for one session/);
+  assert.ok(!/bin\/logbook|parcels\//.test(task), "the task does not say which file is shared");
+  for (const branch of attemptsOf(drill)) assert.ok(task.includes(`\`${branch}\``), `the task names the branch ${branch}`);
+  assert.deepEqual(attemptsOf(drill), ["first-try-by-agent", "first-try-by-hour"]);
+
+  // The lesson of the trial merge is a line the player can find afterwards: every note of
+  // the first split lists the same file under Touches.
+  for (const name of pieces) {
+    const touches = readFileSync(join(work, FIRST_SPLIT, `${name}.md`), "utf8").split("## Touches")[1].split("## ")[0];
+    assert.match(touches, /`bin\/logbook\.mjs`/, `${name} touches the command`);
+  }
+  const status = readFileSync(join(work, FIRST_SPLIT, "README.md"), "utf8");
+  for (const branch of attemptsOf(drill)) assert.ok(status.includes(`\`${branch}\``), `the first split says where ${branch} is`);
+});
+
+test("drill 12: the two built pieces of the first split are each green, and the briefing's trial merge stops in the command", async () => {
+  const { drill, work, check } = await fresh("12");
+  const start = gitAs(work, "rev-parse", "HEAD").trim();
+  for (const [branch, heading, other] of [["first-try-by-agent", "== By agent ==", "== By hour =="], ["first-try-by-hour", "== By hour ==", "== By agent =="]]) {
+    gitAs(work, "checkout", "-q", branch);
+    const r = nodeTest(work);
+    assert.ok(r.ok && r.tests > 11, `${branch}: its tests and the project's own pass`);
+    const printed = node(work, ["bin/logbook.mjs", "digest", "samples/small.jsonl"]).out;
+    assert.ok(printed.startsWith(`${heading}\n`) && !printed.includes(other), `${branch} prints its own section and no other`);
+  }
+  gitAs(work, "checkout", "-q", "main");
+
+  // The lines of step 1, as the briefing gives them.
+  const briefing = readFileSync(join(drill.dir, "briefing.md"), "utf8");
+  const lines = ["git switch -c trial", "git merge --no-edit first-try-by-agent", "git merge --no-edit first-try-by-hour", "git diff", "git merge --abort", "git switch main", "git branch -D trial"];
+  for (const line of lines) assert.ok(briefing.includes(`    ${line}\n`), `the briefing gives "${line}"`);
+  const run = (line) => git(work, ...AS_WORKSHOP, ...line.split(" ").slice(1));
+  assert.ok(run(lines[0]).ok && run(lines[1]).ok);
+  const second = run(lines[2]);
+  assert.equal(second.ok, false);
+  assert.match(second.out, /CONFLICT.*bin\/logbook\.mjs/);
+  assert.equal(gitAs(work, "diff", "--name-only", "--diff-filter=U").trim(), "bin/logbook.mjs", "the command is the only file that could not be merged");
+  assert.match(run(lines[3]).out, /byAgent[^]*byHour|byHour[^]*byAgent/, "the diff shows what each piece did to the file");
+
+  // A check in the middle of the trial measures nothing, and its way back works from there.
+  const middle = (await check()).results;
+  assert.deepEqual(middle.map((r) => r.title), [GUARD]);
+  assert.match(middle[0].detail, /on "trial"/);
+  assert.match(middle[0].detail, / {4}git merge --abort\n {4}git switch main/);
+
+  for (const line of lines.slice(4)) assert.ok(run(line).ok, line);
+  assert.equal(gitAs(work, "rev-parse", "HEAD").trim(), start);
+  assert.equal(gitAs(work, "rev-parse", `${START_TAG}^{commit}`).trim(), start);
+  assert.deepEqual(uncommitted(work), [], "the trial leaves nothing behind");
+  assert.notDeepEqual((await check()).results.map((r) => r.title), [GUARD], "back on main, the drill is checked as usual");
+});
+
+test("drill 12: the notes of the first split are not code: they can be dropped or rewritten on `main`", async () => {
+  const { drill, work, check } = await fresh("12");
+  // One note goes in the commit that holds the split, the rest in a commit of their own afterwards.
+  split(drill, work, () => rmSync(join(work, FIRST_SPLIT, "by-reason.md")));
+  edit(work, `${FIRST_SPLIT}README.md`, "Nothing has been merged into `main` yet.", "Given up: see `parcels/`.");
+  commitAll(work, "Say what became of the first split");
+  for (const name of ALL) {
+    onBranch(drill, work, name, { also: () => { if (name === "by-agent") rmSync(join(work, FIRST_SPLIT), { recursive: true }); } });
+    merge(work, name);
+  }
+  assert.deepEqual(failed(await check()), []);
+});
+
+test("drill 12: a first-try branch merged into the work is not measured, as the briefing warns", async () => {
+  const { drill, work, check } = await fresh("12");
+  assert.match(readFileSync(join(drill.dir, "briefing.md"), "utf8"), /Do\s+not merge a `first-try` branch into `main` or into a branch of your own/);
+  split(drill, work);
+  gitAs(work, "checkout", "-q", "-b", "by-agent");
+  gitAs(work, "merge", "-q", "--no-edit", "first-try-by-agent");
+  gitAs(work, "checkout", "-q", "main");
+  merge(work, "by-agent");
+  const outcome = await check();
+  assert.deepEqual(outcome.results.map((r) => r.title), [GUARD]);
+  assert.match(outcome.results[0].detail, /"main" now holds the first attempt \(the branch "first-try-by-agent"\)/);
 });
 
 test("drill 12: the hidden logs are valid logs, and the spec's own example is what the check expects", () => {

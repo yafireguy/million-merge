@@ -124,7 +124,7 @@ export function rules(logs = hiddenLogs()) {
     ] },
     { title: "Part 1: a flag with no value, or an unknown flag, prints the usage line and exits with 1", cases: [
       usage(count("--agent")),
-      usage(count("--since")),
+      usage(count("--since"), "With no value there is no mistyped time to name. It is a flag with its value left out."),
       usage(count("--loud")),
       usage(count("--agent", "builder", "--until", T.between)),
     ] },

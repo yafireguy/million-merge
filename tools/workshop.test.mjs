@@ -3,16 +3,17 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync, realpathSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync, rmSync } from "node:fs";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   PROJECT_DIR, START_TAG, WorkshopError, applySolution, codeIn, commitAll, commitsSinceStart, findDrill, git, isWorkFolder, loadDrills,
-  nodeTest, planFiles, section, sections, startDrill, testCommand, uncommitted, written, workFolderAt, nearbyWork, instructionsAbove,
+  nodeTest, planFiles, section, sections, startDrill, tail, testCommand, uncommitted, written, workFolderAt, nearbyWork, instructionsAbove,
 } from "./workshop/lib.mjs";
 import { checkDrill, commandFrom, main } from "./workshop.mjs";
 import { PARTS, partOf } from "./workshop/course.mjs";
 import { detailOf, edit, failed, fresh as freshWith, has, home, lay, put } from "./workshop/testing.mjs";
+import { FAULTS, FIRST_PLAN, answered } from "../workshop/drills/03-plan-first/drill.mjs";
 import { WRONG } from "../workshop/drills/04-tests-that-can-fail/drill.mjs";
 
 // Drill 03 measures memory on a large log. These settings keep the same behaviour on a
@@ -123,6 +124,7 @@ test("printed commands work from the folder the player is in", async () => {
   assert.equal(commandFrom(join(root, "..")), `node ${basename(root)}/tools/workshop.mjs`);
   assert.equal(commandFrom(join(root, "tools")), "node workshop.mjs");
   assert.equal(commandFrom(join(root, "workshop", "project")), "node ../../tools/workshop.mjs");
+  assert.equal(commandFrom(join(root, "..", "million-merge-workshop", "10")), `node ${join(root, "tools", "workshop.mjs")}`, "from a work folder, the full path: it is right in any folder");
 
   await main(["start", "01"], from(join(root, "..")));
   const text = out.join("\n");
@@ -133,6 +135,47 @@ test("printed commands work from the folder the player is in", async () => {
   out.length = 0;
   assert.equal(await main(["check", "03"], from(join(root, "tools"))), 2);
   assert.match(out[0], /Run "node workshop\.mjs start 03" first/);
+});
+
+test("a work folder in a place of the player's own is named in every line that starts or checks its drill", async () => {
+  const env = { WORKSHOP_HOME: join(home, "named") };
+  const out = [];
+  const io = { env, cwd: join(PROJECT_DIR, "..", ".."), log: (line) => out.push(String(line)), error: (line) => out.push(String(line)) };
+  const mine = join(home, "my own place", "02");
+  const dir = `--dir ${JSON.stringify(mine)}`;
+  assert.equal(await main(["start", "02", "--dir", mine], io), 0);
+  assert.ok(out.join("\n").includes(`node tools/workshop.mjs check 02 ${dir}`), "the briefing's own check line names the folder");
+  assert.doesNotMatch(out.join("\n"), /workshop\.mjs check 02(?! --dir)/);
+
+  // Advice to start again must not empty the usual folder in place of this one.
+  git(mine, "branch", "-q", "-D", "first-try");
+  git(mine, "tag", "-d", "workshop-first-try");
+  out.length = 0;
+  assert.equal(await main(["check", "02", "--dir", mine], io), 1);
+  assert.ok(out.join("\n").includes(`node tools/workshop.mjs start 02 --force ${dir}`), out.join("\n"));
+  assert.doesNotMatch(out.join("\n"), /start 02 --force(?! --dir)/);
+  assert.ok(!existsSync(join(env.WORKSHOP_HOME, "02")), "nothing was made in the usual place");
+
+  out.length = 0;
+  assert.equal(await main(["check", "02", "--dir", join(home, "nowhere")], io), 2);
+  assert.ok(out[0].includes(`Run "node tools/workshop.mjs start 02 --dir ${join(home, "nowhere")}" first`), out[0]);
+
+  out.length = 0;
+  assert.equal(await main(["start", "02"], io), 0);
+  assert.doesNotMatch(out.join("\n"), /(?:check|start) 02[^\n]*--dir/, "the usual place needs no --dir");
+});
+
+test("a crash is shown by its message, and a test file that failed as a whole is marked", () => {
+  const err = [
+    "node:internal/modules/package_json_reader:314", "  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);", "        ^", "",
+    "Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'split2' imported from /work/src/read.mjs",
+    "    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:314:9)", "    at ModuleJob._link (node:internal/modules/esm/module_job:182:49) {",
+    "  code: 'ERR_MODULE_NOT_FOUND'", "}", "", "Node.js v22.22.3",
+  ].join("\n");
+  assert.equal(tail({ out: "", err }, 4), "Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'split2' imported from /work/src/read.mjs");
+  assert.equal(tail({ out: "", err: "    at a (b:1:2)\n" }, 4), "    at a (b:1:2)", "when nothing else was said, what was said is shown");
+  const names = tail({ out: "not ok 1 - counts calls\nnot ok 2 - test/read.test.mjs\n", err: "" });
+  assert.match(names, /^The 2 tests that failed:\n {2}counts calls\n {2}test\/read\.test\.mjs \(the file as a whole\)/);
 });
 
 // A player works in two folders: the repository, which holds the command, and the work folder.
@@ -370,6 +413,41 @@ try {
 test("drill 03: the files a plan names are read from code and list items", () => {
   assert.deepEqual(planFiles("- `src/each.mjs` (new)\n- bin/logbook.mjs: use it\n* test/\n- nothing else, see `eachEntry`\n- ./src/count.mjs\n"), ["src/each.mjs", "bin/logbook.mjs", "test/", "src/count.mjs"]);
   assert.deepEqual(planFiles("We will stream the file."), []);
+});
+
+const ANSWERS = "PLAN.md answers the 4 things wrong with FIRST-PLAN.md";
+const planOf = (approach, checks) => `# Plan\n\n## Approach\n${approach}\n\n## Files\n- \`src/each.mjs\`\n\n## Checks\n${checks}\n`;
+
+test("drill 03: the first plan answers none of its own faults, and a plan can answer them in more than one way", async () => {
+  const { work } = await fresh("03");
+  assert.deepEqual(answered(readFileSync(join(work, FIRST_PLAN), "utf8")), [], "handed in as it is, the first plan is credited with nothing");
+  const all = FAULTS.map((fault) => fault.id);
+  assert.deepEqual(answered(planOf("Add eachEntry in a new file. We keep readEntries as is, because other teams call it. No new dependencies. The existing tests are not edited.", "Run count on a log of 1,000,000 lines with --max-old-space-size=64.")), all);
+  assert.deepEqual(answered(planOf("We don't touch `readEntries`; a new reader goes beside it. Nothing is installed: Node's own fs is enough. test/read.test.mjs stays as it is.", "- node --test\n- a big log under the 64 MB limit")), all);
+  assert.deepEqual(answered(planOf("Stream with a new function.\n\nRuled out:\n- making `readEntries` lazy\n- the `split2` package\n- editing test/read.test.mjs", "Try it on the nightly log.")), all, "a list under Ruled out counts, whatever words its items use");
+  assert.deepEqual(answered(planOf("Make readEntries a generator and use split2. Update the old tests so they pass. Memory stays flat.", "node --test passes, the full suite.")), [], "a plan that repeats the faults answers none of them");
+  assert.deepEqual(answered(planOf("A second reader beside `readEntries` (decision 0002).", "`node --test`")), ["frozen function"]);
+});
+
+test("drill 03: a plan that leaves a fault of the first plan open is told where to look, and not what is there", async () => {
+  const { drill, work, check } = await fresh("03");
+  applySolution(drill, work);
+  assert.deepEqual(failed(await check()), []);
+  edit(work, "PLAN.md", "- A line-reading package. Decision 0001: no dependencies.\n", "");
+  edit(work, "PLAN.md", "- By hand: `node --max-old-space-size=64 bin/logbook.mjs count <a log of a million lines>`.", "- By hand: run it once.");
+  commitAll(work, "a thinner plan");
+  const outcome = await check();
+  assert.deepEqual(failed(outcome), [ANSWERS]);
+  const detail = detailOf(outcome, ANSWERS);
+  assert.match(detail, /^It answers 2 of 4\. Still open:/);
+  assert.match(detail, /brings in from outside/);
+  assert.match(detail, /first plan's Checks/);
+  assert.doesNotMatch(detail, /split2|dependenc|package|64|memory|readEntries|Files list/, "the hints name no fault, and say nothing of the two that were answered");
+
+  // The first plan is not part of the work: deleting it is allowed.
+  rmSync(join(work, FIRST_PLAN));
+  commitAll(work, "tidy");
+  assert.deepEqual(failed(await check()), [ANSWERS]);
 });
 
 test("drill 03: a plan committed together with the code is refused", async () => {

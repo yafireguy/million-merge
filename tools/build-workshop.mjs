@@ -99,7 +99,7 @@ async function main(argv) {
     mkdirSync(dirname(out), { recursive: true });
     writeFileSync(out, `${JSON.stringify(course)}\n`);
   }
-  console.log(`workshop: ${course.drills} drills in ${course.parts.length} parts, about ${Math.round(course.minutes / 60)} hours${check ? "" : `, written to ${relative(process.cwd(), out) || out}`}`);
+  console.log(`workshop: ${course.drills} drills in ${course.parts.length} parts, about ${Math.round(course.minutes / 30) / 2} hours${check ? "" : `, written to ${relative(process.cwd(), out) || out}`}`);
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

@@ -5,12 +5,17 @@
 // fault is), the history (was a failing test committed before any fix), the player's tests
 // (do they notice the fault when it is put back), and then the result on logs the work
 // folder never held, where the command nobody reported has to be right as well.
+//
+// attempts/first-try/ is a first attempt, written for the course: a fix at the place where
+// the report saw the bug, with tests written after it. The example in the report comes out
+// right there, every test passes, and the other command is as wrong as before. The player
+// looks at it first, and their own tests have to fail on its code.
 
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  commitsSinceStart, copyAt, copyFiles, fail, fileAtStart, isTestFile, listFiles, node, nodeTest, pass, readWork, remove, section, sections,
+  attemptDir, commitsSinceStart, copyAt, copyFiles, fail, fileAtStart, isTestFile, listFiles, node, nodeTest, note, pass, readWork, remove, section, sections,
   startCopy, tail, tempCopy, testCommand, uncommitted, written,
 } from "../../../tools/workshop/lib.mjs";
 
@@ -18,6 +23,8 @@ const HIDDEN = fileURLToPath(new URL("./hidden/", import.meta.url));
 const FAULT = "src/hour.mjs";
 const SPEC = "docs/hours.md";
 const PARTS = ["Cause", "Proof"];
+/** The branch that holds the first attempt. */
+export const FIRST_TRY = "first-try";
 const hidden = (name) => readFileSync(join(HIDDEN, name), "utf8");
 
 /** The hidden logs both commands are tried on, and how a failed line describes each one. */
@@ -160,7 +167,7 @@ function checkHistory(work) {
   const early = (fixAt === -1 ? commits : commits.slice(0, fixAt)).filter((c) => c.files.some(isTestFile));
   if (!early.length && !fix) return fail(title, "No commit changes a test file yet. The first thing to commit is a test that fails because of the bug.");
   if (!early.length) {
-    const restart = "\nThis cannot be mended from here. Start again with \"node tools/workshop.mjs start 10 --force\", and commit the failing test before anything under src/ or bin/ changes.";
+    const restart = "\nNothing committed from here on can change that. Start again with \"node tools/workshop.mjs start 10 --force\", and commit the failing test before anything under src/ or bin/ changes. That empties the work folder: copy out what you want to keep first, such as a test.";
     const code = fix.files.filter(isCode).slice(0, 4).join(", ");
     return fail(title, fix.files.some(isTestFile)
       ? `The first test and the first change to the code (${code}) arrived in the same commit, "${fix.subject}". Then nothing shows that the test ever failed. A test that was never seen failing may not be testing the bug at all.${restart}`
@@ -170,7 +177,7 @@ function checkHistory(work) {
   // Red is not enough: a test that cannot find its import is red too. The test must fail with the
   // fault in the code and stop failing once the fault is gone, in the check's own correct version of
   // the file or in the player's finished work.
-  const again = fix ? `\nThe fix is already in the history, so this cannot be mended from here. Start again with "node tools/workshop.mjs start 10 --force", and commit the test while it fails for the reason in the report.` : "";
+  const again = fix ? `\nThe fix is already in the history, and nothing committed from here on can change that. Start again with "node tools/workshop.mjs start 10 --force", and commit the test while it fails for the reason in the report. That empties the work folder: copy out what you want to keep first, such as a test.` : "";
   let other = null;
   for (const commit of early.slice(0, 4)) {
     const then = copyAt(work, commit.sha);
@@ -185,7 +192,7 @@ function checkHistory(work) {
       copyFiles(then, finished, listFiles(then).filter(isTestFile));
       const done = failingIn(nodeTest(finished));
       const forTheBug = red.filter((name) => !cured.includes(name) || !done.includes(name));
-      if (forTheBug.length) return pass(title, `At "${commit.subject}", ${r.failed || "some"} of ${r.tests} tests failed, and ${forTheBug.length === 1 ? "one fails" : `${forTheBug.length} fail`} only while the fault is in the code. ${fix ? `The first change to the code ("${fix.subject}") came after.` : "No change to the code has been committed yet."}`);
+      if (forTheBug.length) return pass(title, `At "${commit.subject}", ${r.failed || "some"} of the ${r.tests} tests in the folder failed, and ${forTheBug.length === 1 ? "one fails" : `${forTheBug.length} fail`} only while the fault is in the code. ${fix ? `The first change to the code ("${fix.subject}") came after.` : "No change to the code has been committed yet."}`);
       other ??= { commit, red };
     } finally {
       remove(then);
@@ -234,6 +241,33 @@ function checkTests(work, start) {
   } finally {
     remove(dir);
     remove(before);
+  }
+}
+
+/* ------------------------------------------------------------------ the player's tests, on the first attempt */
+
+/**
+ * The first attempt put right the one place where the report saw the bug. Tests that pass on
+ * its code cannot tell that fix from a real one. So the player's tests, and everything else
+ * of theirs that is not code, are run on the code of the first attempt: some have to fail.
+ */
+function checkFirstTry(work, start, drill) {
+  const title = "Your tests fail on the code of the first attempt";
+  const dir = tempCopy(work);
+  try {
+    for (const part of ["src", "bin"]) {
+      rmSync(join(dir, part), { recursive: true, force: true });
+      for (const from of [start, attemptDir(drill, FIRST_TRY)]) if (existsSync(join(from, part))) cpSync(join(from, part), join(dir, part), { recursive: true });
+    }
+    const mine = listFiles(work).filter(isTestFile).filter((file) => readWork(work, file) !== fileAtStart(work, file));
+    if (!mine.length) return fail(title, "No test has been added or changed yet. The tests the project came with all pass on the code of the first attempt, as they did on the code it started from.");
+    const r = nodeTest(dir);
+    const names = [...new Set(failedTests(r))];
+    if (names.length) return pass(title, `The first attempt made the example in the report come out right. With your tests on its code, these fail: ${some(names)}`);
+    if (!r.ok) return note(title, `Your tests could not be run on the code of the first attempt, so this line says nothing either way:\n${tail(r, 4)}`);
+    return fail(title, `All ${r.tests} of your tests pass on the code of the first attempt (the branch \`${FIRST_TRY}\`). So they cannot tell that fix from one that works, and whatever it left wrong they would let through. Ask what else uses the code that DIAGNOSIS.md names, and whether that is wrong as well. Then get a test for it. Run this check again to see it fail: this line lists the tests that fail on the first attempt.`);
+  } finally {
+    remove(dir);
   }
 }
 
@@ -326,10 +360,11 @@ export default {
   slug: "make-it-fail-first",
   title: "Make it fail first",
   habit: "Reproduce the bug in a test before anyone fixes it",
-  minutes: 35,
+  minutes: 40,
+  attempts: { "first-try": "Fix busiest adding up the same hour of two days" },
   handIn: "A failing test and `DIAGNOSIS.md` naming the cause, then the fix",
   takeaway: "You saw the bug fail in a test before the code changed, and you fixed it where it lived, not where it showed. A parcel that fixes a bug needs the same two things: a test that was red for the reported reason, and a cause you can name to your reviewer.",
-  async check({ work }) {
+  async check({ work, drill }) {
     const start = startCopy(work);
     const dir = tempCopy(work);
     try {
@@ -339,6 +374,7 @@ export default {
         checkProof(work, start, diagnosis.proof),
         checkHistory(work),
         checkTests(work, start),
+        checkFirstTry(work, start, drill),
         ...checkCommands(dir),
         ...checkRest(work, dir, start),
       ];

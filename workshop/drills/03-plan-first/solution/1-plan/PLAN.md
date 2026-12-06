@@ -15,6 +15,8 @@ Ruled out:
 - Changing `readEntries` to stream or to be asynchronous. Decision 0002 freezes it.
 - A line-reading package. Decision 0001: no dependencies.
 - Raising the memory limit. The task says it is fixed.
+- Changing the tests the project has so that they fit. `test/read.test.mjs` and the others
+  stay as they are, and they must still pass.
 
 ## Files
 

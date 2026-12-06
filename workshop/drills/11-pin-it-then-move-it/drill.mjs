@@ -5,19 +5,27 @@
 // tests that record the old report committed before the code moved), swaps five changed
 // reports in under those tests to see whether they would notice, and compares the finished
 // report, byte for byte, with what the original code prints on logs the work folder never held.
+//
+// attempts/first-try/ is a first attempt, written for the course: the task done with no
+// pinning tests. The split is tidy, the CSV format is there, and every test passes, one of
+// them a test that says the text report is unchanged. The text report differs in three
+// habits. The player compares the two reports first, and their pinning tests have to fail
+// on its code.
 
 import { copyFileSync, cpSync, existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  commitsSinceStart, copyAt, copyFiles, fail, isTestFile, listFiles, node, nodeTest, pass, readWork, remove, startCopy, tail, tempCopy,
+  attemptDir, commitsSinceStart, copyAt, copyFiles, fail, isTestFile, listFiles, node, nodeTest, note, pass, readWork, remove, startCopy, tail, tempCopy,
   uncommitted,
 } from "../../../tools/workshop/lib.mjs";
 import { formatReport as originalReport } from "./start/src/report.mjs";
 
 const HIDDEN = fileURLToPath(new URL("./hidden/", import.meta.url));
 const SOURCE = "src/report.mjs";
+/** The branch that holds the first attempt. */
+export const FIRST_TRY = "first-try";
 
 /** The changed reports in hidden/wrong/: what each one does differently, and what a test needs to notice it. */
 export const WRONG = [
@@ -35,6 +43,7 @@ export const LOGS = [
   { file: "one-call.jsonl", about: "exactly one call" },
   { file: "empty.jsonl", about: "no calls in it" },
   { file: "quoting.jsonl", about: "commas and double quotes in the names" },
+  { file: "capitals.jsonl", about: "names with and without a capital letter, and equal numbers of denials" },
 ];
 
 const isCode = (file) => /^(src|bin)\//.test(file) && !/\.test\.[cm]?js$/.test(file);
@@ -71,7 +80,7 @@ const namesOrTail = (r) => {
   return list([...names.slice(0, 6), ...(names.length > 6 ? [`and ${names.length - 6} more`] : [])]);
 };
 /** Said when the code has already moved: the pins are read from before that, so nothing done now can add to them. */
-const AGAIN = "The pinning tests are read from before the code first moved, so this cannot be mended from here. Start again with \"node tools/workshop.mjs start 11 --force\", and commit the pinning tests while the code is untouched.";
+const AGAIN = "The pinning tests are read from before the code first moved, so nothing added now can mend this. Start again with \"node tools/workshop.mjs start 11 --force\", and commit the pinning tests while the code is untouched. That empties the work folder, the finished task included: copy out what you want to keep first.";
 
 /** The first line where two texts differ, each side written so that spaces and line ends can be seen. */
 export function difference(want, got, [wanted, yours] = ["original", "yours"]) {
@@ -126,12 +135,13 @@ function checkOrder({ commits, testsAt, codeAt, inOrder }) {
   return pass(title, `Tests in "${commits[testsAt].subject}". The code first moved in "${commits[codeAt].subject}".`);
 }
 
-function checkPins({ inOrder, pin, codeAt }, tree, before) {
+function checkPins({ inOrder, pin, codeAt }, tree, before, drill) {
   const t2 = "They passed on the code you were handed";
   const t3 = "They notice at least 4 of 5 changed reports";
+  const t4 = "They fail on the code of the first attempt";
   if (!pin) {
     const why = "No commit holds new tests yet, so there is nothing to run.";
-    return [fail(t2, why), fail(t3, why)];
+    return [fail(t2, why), fail(t3, why), fail(t4, why)];
   }
   const results = [];
   const started = nodeTest(before, [], { timeout: 60_000 }).tests;
@@ -145,7 +155,8 @@ function checkPins({ inOrder, pin, codeAt }, tree, before) {
   } else results.push(pass(t2, `${where}, ${handed.tests} tests passed. The project started with ${started}.`));
 
   if (!sound) {
-    results.push(fail(t3, "This cannot be told until your tests pass on the code you were handed. Tests that fail on everything notice nothing."));
+    const why = "This cannot be told until your tests pass on the code you were handed. Tests that fail on everything notice nothing.";
+    results.push(fail(t3, why), fail(t4, why));
     return results;
   }
   const survivors = WRONG.filter((wrong) => {
@@ -157,6 +168,16 @@ function checkPins({ inOrder, pin, codeAt }, tree, before) {
   // Stronger pins can still be committed while the code is untouched. Once it has moved, they come too late.
   const next = codeAt === -1 ? "Add tests for what got through, see them pass, and commit them before anything in src/ or bin/ changes." : AGAIN;
   results.push(caught >= 4 ? pass(t3, detail) : fail(t3, `${detail}\n${next}`));
+
+  // The first attempt: the task done with nothing pinned. Its own tests pass, and its text
+  // report is not today's. The code is swapped in under the pinning tests, like the five above.
+  const attempt = attemptDir(drill, FIRST_TRY);
+  copyFiles(attempt, tree, listFiles(attempt).filter(isCode));
+  const onFirst = nodeTest(tree, [], { timeout: 60_000 });
+  // A test file that cannot be loaded there fails as a whole and names no test. That is not the tests noticing anything.
+  if (!onFirst.ok && failedTests(onFirst).length === 0) results.push(note(t4, `Your tests could not be run on the code of the first attempt, so this line says nothing either way:\n${tail(onFirst, 4)}`));
+  else if (!onFirst.ok) results.push(pass(t4, `The first attempt passes its own tests. Under yours, ${onFirst.failed || "some"} of ${onFirst.tests} fail:\n${namesOrTail(onFirst)}`));
+  else results.push(fail(t4, `All ${onFirst.tests} of your tests pass on the code of the first attempt (the branch \`${FIRST_TRY}\`), and its text report is not the one the project prints today: step 1 of the briefing shows a line that differs. So your tests would have let that change through. A pinning test compares a whole report, character for character, with what today's code returns.\n${next}`));
   return results;
 }
 
@@ -310,10 +331,11 @@ export default {
   slug: "pin-it-then-move-it",
   title: "Pin it, then move it",
   habit: "Pin down what old code does before an agent reshapes it",
-  minutes: 40,
+  minutes: 45,
+  attempts: { "first-try": "Split formatReport and add the CSV format" },
   handIn: "Tests that pin the old behaviour, committed green, then the change",
   takeaway: "What the old code did was written down as tests before anything moved, so the change was held to the code and not to a memory of it. Do the same on any parcel that reshapes code that already works: the habits nobody documented are the ones somebody depends on.",
-  async check({ work }) {
+  async check({ work, drill }) {
     if (WRONG.some((wrong) => !existsSync(join(HIDDEN, "wrong", wrong.file)))) throw new Error("drill 11 has lost one of its changed reports");
     const history = readHistory(work);
     const before = startCopy(work);
@@ -326,7 +348,7 @@ export default {
       const [textReport, ...rest] = checkResult(work, logs);
       return [
         checkOrder(history),
-        ...checkPins(history, tree, before),
+        ...checkPins(history, tree, before, drill),
         textReport,
         stillPinned,
         ...rest,

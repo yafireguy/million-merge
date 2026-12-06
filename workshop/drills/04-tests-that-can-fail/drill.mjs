@@ -63,7 +63,7 @@ function checkHistory(work) {
   const title = "The tests were committed before the fix, while they were failing";
   const commits = commitsSinceStart(work);
   const fixAt = commits.findIndex((c) => c.files.includes(SOURCE));
-  const again = "The history cannot be mended from here. Start again with \"node tools/workshop.mjs start 04 --force\", and commit the tests while they fail, before the fix.";
+  const again = "Nothing committed from here on can mend the history. Start again with \"node tools/workshop.mjs start 04 --force\", and commit the tests while they fail, before the fix. That empties the work folder: copy your tests out first if you want them again.";
   if (!commits.length) return fail(title, "Nothing has been committed since the start.");
   if (!commits.some((c) => c.files.some(isTestFile))) return fail(title, "No commit changes a test file.");
   if (fixAt === -1) return fail(title, `No commit changes ${SOURCE} yet.`);

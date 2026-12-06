@@ -8,7 +8,7 @@ import { existsSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { PROJECT_DIR, applySolution, commitAll, isTestFile, listFiles, nodeTest, uncommitted } from "./lib.mjs";
-import { detailOf, edit, failed, fresh, has, lay, put } from "./testing.mjs";
+import { detailOf, edit, failed, fresh, has, lay, layAttempt, put } from "./testing.mjs";
 import { LIMIT, expectedCount, expectedDenied, namedPaths, oldSigns } from "../../workshop/drills/02-where-the-truth-lives/drill.mjs";
 
 const NOTE_CHECKS = [
@@ -478,4 +478,20 @@ test("drill 02: the made-up package in the old documents is a name nobody can pu
   assert.deepEqual([...names], ["OakSpec"]);
   for (const name of names) assert.match(name, /[A-Z]/, `${name} could be registered by anyone`);
   assert.doesNotMatch(text, /\boakspec\b/);
+});
+
+test("drill 02: the first attempt passes its own spec, and handed in as the work it fails for the old format and for legacy/", async () => {
+  const { drill, work, check } = await fresh("02");
+  layAttempt(drill, "first-try", work);
+  const spec = nodeTest(work, ["legacy/spec/denied.spec.js"]);
+  assert.equal(spec.failed, 0, spec.out);
+  assert.equal(spec.tests, 3);
+  assert.equal(nodeTest(work).failed, 0, "the tests the project started with still pass on it");
+  // Under a subject of its own: the same files under the same subject would be the first attempt's own commit.
+  commitAll(work, "the first attempt, handed in as the work");
+  const outcome = await check();
+  const titles = failed(outcome);
+  for (const part of [FORMAT, NOTHING, BROKEN, "Nothing under legacy/ has changed", TESTS]) assert.ok(has(titles, part), `${part}: ${titles.join(" | ")}`);
+  assert.match(detailOf(outcome, FORMAT), /old format from legacy\/docs\/cli\.md/);
+  assert.match(detailOf(outcome, "Nothing under legacy/"), /legacy\/spec\/denied\.spec\.js/);
 });

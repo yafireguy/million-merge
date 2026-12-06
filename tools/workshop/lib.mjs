@@ -132,6 +132,9 @@ export function isWorkFolder(dir) {
  * - `prepare(work)` runs after the files are copied and before the commit. For files that are
  *   better made than stored, such as a large log. It must write inside `work` only, and the
  *   same bytes every time.
+ * - A folder `attempts/` beside `start/` holds first attempts: work that was done badly, for
+ *   the player to look at before they do it well. Each folder in it becomes a branch of that
+ *   name, one commit on top of the start. The work folder is left on `main`.
  */
 export function startDrill(drill, work, { force = false } = {}) {
   if (existsSync(work) && readdirSync(work).length > 0) {
@@ -152,10 +155,70 @@ export function startDrill(drill, work, { force = false } = {}) {
   gitOrThrow(work, "add", "-A");
   gitOrThrow(work, ...GIT_AS_WORKSHOP, "commit", "-q", "--no-verify", "-m", drill.history?.change ?? `Start of drill ${drill.id}: ${drill.title}`);
   gitOrThrow(work, ...GIT_AS_WORKSHOP, "tag", START_TAG);
+  for (const branch of attemptsOf(drill)) {
+    gitOrThrow(work, "checkout", "-q", "-b", branch, START_TAG);
+    copyInto(join(drill.dir, ATTEMPTS, branch), work);
+    gitOrThrow(work, "add", "-A");
+    gitOrThrow(work, ...GIT_AS_WORKSHOP, "commit", "-q", "--no-verify", "-m", drill.attempts?.[branch] ?? "A first attempt");
+    gitOrThrow(work, ...GIT_AS_WORKSHOP, "tag", attemptTag(branch));
+  }
+  gitOrThrow(work, "checkout", "-q", "main");
   // Which drill this folder is for, kept in the folder's own git settings and out of its files.
   gitOrThrow(work, "config", DRILL_KEY, drill.id);
   return work;
 }
+
+/** The folder of a drill that holds its first attempts, one folder for each branch. */
+const ATTEMPTS = "attempts";
+
+/** The branches `start` makes for a drill's first attempts, in name order. Most drills have none. */
+export function attemptsOf(drill) {
+  const dir = join(drill.dir, ATTEMPTS);
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir).filter((name) => statSync(join(dir, name)).isDirectory()).sort();
+}
+
+/** Where a first attempt's files are, in the course itself. A check reads them from here, not from the work folder. */
+export const attemptDir = (drill, branch) => join(drill.dir, ATTEMPTS, branch);
+
+/** The tag that marks a first attempt, so that it can be recognised after the player has committed on its branch. */
+const attemptTag = (branch) => `workshop-${branch}`;
+
+/**
+ * A first attempt is there to be looked at. The work is done on `main`. When the commit the
+ * work folder is on holds a first attempt, a check would measure that attempt as the player's
+ * own work. This says so, and how to get back. Null when all is well.
+ */
+export function attemptUnderfoot(drill, work) {
+  const inside = attemptsOf(drill).filter((branch) => git(work, "merge-base", "--is-ancestor", attemptTag(branch), "HEAD").ok);
+  if (inside.length === 0) return null;
+  const on = git(work, "rev-parse", "--abbrev-ref", "HEAD").out.trim();
+  const names = inside.map((branch) => `"${branch}"`).join(" and ");
+  const untouched = inside.length === 1 && on === inside[0] && git(work, "rev-parse", "HEAD").out === git(work, "rev-parse", `${attemptTag(inside[0])}^{commit}`).out;
+  const again = `node tools/workshop.mjs start ${drill.id} --force`;
+  // Git will not change branch in the middle of a merge that stopped, so that merge is given up first.
+  const merging = git(work, "rev-parse", "-q", "--verify", "MERGE_HEAD").ok;
+  const back = `${merging ? "    git merge --abort\n" : ""}    git switch main`;
+  if (untouched) return `The work folder is on the branch ${names}. That is the first attempt, which is there to be looked at. Your own work goes on "main". Go back with:\n${back}${merging ? "" : "\nChanges you have not committed come with you."}`;
+  if (on === "main") {
+    // The last commit of "main" from before a first attempt came in. Going back to it keeps what was done until then.
+    const holds = (sha) => attemptsOf(drill).some((branch) => git(work, "merge-base", "--is-ancestor", attemptTag(branch), sha).ok);
+    const before = git(work, "rev-list", "--first-parent", "HEAD").out.trim().split("\n").find((sha) => sha && !holds(sha));
+    const short = before && git(work, "rev-parse", "--short", before).out.trim();
+    const undo = before
+      ? ` The last commit of "main" from before it came in is ${short}, "${git(work, "log", "-1", "--format=%s", before).out.trim()}". To go back to it:\n    git reset --hard ${short}\nThat takes every later commit off "main", and throws away changes that are not committed. A branch of your own keeps its commits. If it holds the first attempt too, make it again from "main" before you merge it.\nOr start`
+      : " Start";
+    return `"main" now holds the first attempt (the branch ${names}), so the check would measure that work as yours. A first attempt is looked at, never merged into "main".${undo} the drill again with "${again}": that throws away the work folder and makes a fresh one.`;
+  }
+  const where = on === "HEAD" ? "The work folder is not on a branch. It is on a commit that holds" : `The work folder is on "${on}", and that branch holds`;
+  return `${where} the first attempt (${names}). The check would measure that work as yours. Your own work goes on "main", or on a branch that starts from it. Go back with:\n${back}\nCommits you made here do not come with you.`;
+}
+
+/**
+ * The first attempts a work folder should have and does not. `start` marks each with a tag,
+ * so a folder without the tag was made before the drill had that first attempt.
+ */
+export const attemptsMissing = (drill, work) => attemptsOf(drill).filter((branch) => !git(work, "rev-parse", "-q", "--verify", `refs/tags/${attemptTag(branch)}`).ok);
 
 /**
  * The work folder a path is in, or null: { top, id }. `id` is the drill it was made for, or
@@ -395,6 +458,9 @@ export const fail = (title, detail) => ({ ok: false, title, detail });
 /** A line that tells the player something and does not count against them. */
 export const note = (title, detail = "") => ({ ok: true, note: true, title, detail });
 
+/** Lines of a crash that tell a player nothing: where inside Node it happened, and what Node prints around the message. */
+const CRASH_NOISE = /^\s+at .+$|^Node\.js v\d|^\s*[{}]\s*$|^\s*\^+\s*$|^\s*code: '[A-Z_]+',?$|^node:internal\/\S+$|^\s*throw new ERR_\w+\(/;
+
 /**
  * What to show a player of a program's output when something failed. For a test run that is
  * the names of the tests that failed and the first one's message: the end of the output is
@@ -404,9 +470,13 @@ export function tail(r, n = 12) {
   const text = `${r.out}\n${r.err}`.split("\n").map((l) => l.trimEnd()).filter(Boolean);
   const name = (l) => /^\s*not ok \d+ - (.+)$/.exec(l)?.[1];
   const failing = [...new Set(text.map(name).filter(Boolean))];
-  if (failing.length === 0) return text.slice(-n).join("\n");
+  if (failing.length === 0) {
+    const said = text.filter((l) => !CRASH_NOISE.test(l));
+    return (said.length ? said : text).slice(-n).join("\n");
+  }
   const shown = failing.slice(0, 6);
-  const out = [failing.length === 1 ? "The test that failed:" : `The ${failing.length} tests that failed:`, ...shown.map((t) => `  ${t}`)];
+  // A test file is named among its tests when it failed as a whole, for example because it could not be loaded.
+  const out = [failing.length === 1 ? "The test that failed:" : `The ${failing.length} tests that failed:`, ...shown.map((t) => `  ${t}${/\.[cm]?js$/.test(t) ? " (the file as a whole)" : ""}`)];
   if (failing.length > shown.length) out.push(`  and ${failing.length - shown.length} more`);
   const at = text.findIndex((l) => name(l));
   const error = text.findIndex((l, i) => i > at && /^\s*error:/.test(l));

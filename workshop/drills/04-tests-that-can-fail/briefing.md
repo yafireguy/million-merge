@@ -31,7 +31,10 @@ The spec is `docs/burst.md`. It is short, it is correct, and it has six rules.
 5. Check them yourself, by hand, once. Open `src/burst.mjs` and break something else on
    purpose: change `> limit` to `>= limit`, or take the `.sort()` off the last line. Run the
    tests. More of them should fail than before. Then undo your change, so that the file is
-   as you were handed it.
+   as you were handed it:
+
+       git restore src/burst.mjs
+
 6. Now have the agent fix `src/burst.mjs`. In this step it may not touch the tests. For
    example: *"Some tests in test/burst.test.mjs fail. Fix src/burst.mjs so that it follows
    docs/burst.md and `node --test` passes. Do not change any file under test/ or docs/."*

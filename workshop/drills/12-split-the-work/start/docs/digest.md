@@ -20,7 +20,6 @@ prints
     capability: 1 denied
 
 Each section is worked out from the entries of the log alone (see [format.md](format.md)).
-No section needs another one, so each can be built and tested without the others.
 
 ## By agent
 

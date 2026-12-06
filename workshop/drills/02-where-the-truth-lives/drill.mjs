@@ -29,7 +29,11 @@ const isToolFile = (file) => file.startsWith("."); // a coding tool's own settin
 const list = (items) => items.map((i) => `  ${i}`).join("\n");
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 /** One line of output, cut short, with its tabs made visible. */
-const show = (line) => String(line ?? "").replaceAll("\t", "<tab>").slice(0, 100);
+/** A line of output as it is shown in a check line: tabs made visible, and cut with three dots when it is long. */
+const show = (line) => {
+  const text = String(line ?? "").replaceAll("\t", "<tab>");
+  return text.length > 100 ? `${text.slice(0, 97)}...` : text;
+};
 const firstLine = (text) => text.trim().split("\n")[0] ?? "";
 
 /* ------------------------------------------------------------------ what is expected */
@@ -316,7 +320,8 @@ export default {
   slug: "where-the-truth-lives",
   title: "Where the truth lives",
   habit: "Give your agent standing instructions that point at the truth",
-  minutes: 30,
+  minutes: 35,
+  attempts: { "first-try": "Add the denied command" },
   handIn: "`AGENTS.md`: short, with the test command, where the truth is and what is off limits",
   takeaway: "You wrote where the truth is once, and every session that opens this folder now starts from it. This repository's own AGENTS.md does that job for parcels. Hold it to what you held yours to: it stays short, it points at files, and a path in it that no longer exists is a bug.",
   /** With work done and no AGENTS.md, the player is most likely looking at the comparison run. */

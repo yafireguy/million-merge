@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { findDrill, startDrill } from "./lib.mjs";
+import { attemptDir, findDrill, startDrill } from "./lib.mjs";
 import { checkDrill } from "../workshop.mjs";
 
 /** Where this test file's work folders go. Removed when the tests end. */
@@ -24,6 +24,9 @@ export async function fresh(id, options = {}) {
 
 /** Copy one step of a drill's reference solution into a work folder, without committing. */
 export const lay = (drill, step, work) => cpSync(join(drill.dir, "solution", step), work, { recursive: true });
+
+/** Copy a drill's first attempt over a work folder, without committing: the attempt, handed in as the work. */
+export const layAttempt = (drill, branch, work) => cpSync(attemptDir(drill, branch), work, { recursive: true });
 
 /** Write a file in a work folder, making its folder if needed. */
 export const put = (work, path, text) => { mkdirSync(dirname(join(work, path)), { recursive: true }); writeFileSync(join(work, path), text); };

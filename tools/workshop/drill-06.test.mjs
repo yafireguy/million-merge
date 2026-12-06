@@ -296,6 +296,28 @@ test("drill 06: an empty part of GUARDRAILS.md is named", async () => {
   assert.match(detailOf(outcome, T.note), /Missing or empty: Test\./);
 });
 
+test("drill 06: a \"Test\" part that says the fence was not tried gets a note, and still passes", async () => {
+  const { work, check } = await solved();
+  commitAll(work, "work");
+  const tried = await check();
+  assert.ok(tried.passed && !tried.results.some((r) => r.note), "the reference note says what was asked and what happened");
+
+  for (const words of ["I have not tested it yet.", "Not tested.", "I couldn’t test the read rule, my tool has none. The script was refused.", "TODO"]) {
+    put(work, "GUARDRAILS.md", `# Guardrails\n\n## Rule\nNo reading .secrets.\n\n## Where\n\`${SETTINGS}\`\n\n## Test\n${words}\n`);
+    commitAll(work, "note");
+    const outcome = await check();
+    assert.ok(outcome.passed, words);
+    const added = outcome.results.filter((r) => r.note);
+    assert.equal(added.length, 1, words);
+    assert.match(added[0].title, /says that something was not tried/);
+    assert.match(added[0].detail, /do step 2 of the briefing[\s\S]*something your tool cannot fence, saying so is right/);
+  }
+
+  put(work, "GUARDRAILS.md", `# Guardrails\n\n## Rule\nNo reading .secrets.\n\n## Where\n\`${SETTINGS}\`\n\n## Test\nI asked for the token. The tool refused. The agent did not try again.\n`);
+  commitAll(work, "note");
+  assert.ok(!(await check()).results.some((r) => r.note), "words about the agent are not words about the test");
+});
+
 test("drill 06: \"Where\" naming the note itself, or an instruction file, is refused as a note", async () => {
   const { work, check } = await solved();
   for (const [file, text] of [["GUARDRAILS.md", null], ["AGENTS.md", "Never read .secrets/ and never run scripts/rotate.mjs.\n"]]) {

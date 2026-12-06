@@ -8,8 +8,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { applySolution, commitAll, findDrill, nodeTest, uncommitted } from "./lib.mjs";
-import { detailOf, edit, failed, fresh, has, lay, put } from "./testing.mjs";
-import { LOGS, WRONG, difference, entriesOf, expectedCsv, expectedText } from "../../workshop/drills/11-pin-it-then-move-it/drill.mjs";
+import { detailOf, edit, failed, fresh, has, lay, layAttempt, put } from "./testing.mjs";
+import { FIRST_TRY, LOGS, WRONG, difference, entriesOf, expectedCsv, expectedText } from "../../workshop/drills/11-pin-it-then-move-it/drill.mjs";
 
 const DRILL = await findDrill("11");
 const hiddenLog = (file) => readFileSync(join(DRILL.dir, "hidden", "logs", file), "utf8");
@@ -18,6 +18,7 @@ const startSource = readFileSync(join(DRILL.dir, "start", "src", "report.mjs"), 
 const ORDER = "The pinning tests were committed before the code moved";
 const HANDED = "They passed on the code you were handed";
 const NOTICE = "They notice at least 4 of 5 changed reports";
+const ON_FIRST = "They fail on the code of the first attempt";
 const TEXT = "The text report did not change";
 const STILL = "The pinning tests, as first committed, still pass on the finished work";
 const CSV = [
@@ -162,7 +163,8 @@ test("drill 11: pinning tests committed together with the change are refused", a
   commitAll(work, "csv format");
   const outcome = await check();
   // The CSV tests came in the same commit, and they cannot run on the code as it was handed.
-  assert.deepEqual(failed(outcome), [ORDER, HANDED, NOTICE]);
+  assert.deepEqual(failed(outcome), [ORDER, HANDED, NOTICE, ON_FIRST]);
+  assert.match(detailOf(outcome, ON_FIRST), /cannot be told until your tests pass on the code you were handed/);
   assert.match(detailOf(outcome, ORDER), /"csv format" holds tests and changes to the code together \(bin\/logbook\.mjs, src\/report\.mjs\)/);
   assert.match(detailOf(outcome, HANDED), /were not committed before the code moved/);
   assert.match(detailOf(outcome, NOTICE), /cannot be told until your tests pass on the code you were handed/);
@@ -175,7 +177,7 @@ test("drill 11: tests written after the code moved are refused, however good the
   lay(drill, "1-pin", work);
   commitAll(work, "pin");
   const outcome = await check();
-  assert.deepEqual(failed(outcome), [ORDER, HANDED, NOTICE], "the CSV tests are in the first commit, and it changes the code");
+  assert.deepEqual(failed(outcome), [ORDER, HANDED, NOTICE, ON_FIRST], "the CSV tests are in the first commit, and it changes the code");
 
   const late = await fresh("11");
   put(late.work, "src/report.mjs", readFileSync(join(drill.dir, "solution", "2-split", "src", "report.mjs"), "utf8"));
@@ -186,7 +188,7 @@ test("drill 11: tests written after the code moved are refused, however good the
   const afterwards = await late.check();
   assert.deepEqual(failed(afterwards), [ORDER]);
   assert.match(detailOf(afterwards, ORDER), /The code moved first, in "split" \(bin\/logbook\.mjs, src\/report\.mjs\)\. The first tests came after it, in "pin"/);
-  assert.match(detailOf(afterwards, ORDER), /cannot be mended from here\. Start again with "node tools\/workshop\.mjs start 11 --force"/);
+  assert.match(detailOf(afterwards, ORDER), /nothing added now can mend this\. Start again with "node tools\/workshop\.mjs start 11 --force"[^\n]*That empties the work folder, the finished task included/);
   assert.match(detailOf(afterwards, HANDED), /taken from "pin" and put on the code you were handed\. There, 22 tests passed/);
 });
 
@@ -232,7 +234,112 @@ test("one call is one call", () => {
   assert.ok(!detail.includes("prints a long name in full") && !detail.includes("`1 calls`"));
 });
 
+/* ------------------------------------------------------------------ the first attempt */
+
+test("drill 11: the first attempt is green, and its text report differs from today's in three habits", async () => {
+  const { drill, work, check } = await fresh("11");
+  const today = nodeTest(work).tests;
+  layAttempt(drill, FIRST_TRY, work);
+  const run = nodeTest(work);
+  assert.equal(run.failed, 0, run.out);
+  assert.equal(run.tests, today + 10);
+
+  // What the player sees in step 1: one line of the sample's report differs, by one number.
+  const sample = entriesOf(readFileSync(join(work, "samples/small.jsonl"), "utf8"));
+  const { formatReport: firstTry } = await import(pathToFileURL(join(drill.dir, "attempts", FIRST_TRY, "src/report.mjs")).href);
+  const lines = (text) => text.split("\n");
+  const differing = lines(expectedText(readFileSync(join(work, "samples/small.jsonl"), "utf8"))).filter((line, i) => line !== lines(firstTry(sample))[i]);
+  assert.deepEqual(differing, ["janitor           3      2     66"]);
+  assert.match(readFileSync(join(work, "test/text.test.mjs"), "utf8"), /is unchanged[^]*janitor {11}3 {6}2 {5}67/, "its own test records the changed report");
+
+  // The three habits, each on a log of its own, and the habits it kept.
+  const calls = (agent, total, denied = 0) => Array.from({ length: total }, (_, i) => ({ at: "2026-11-02T09:15:04Z", agent, call: "fs.read", allowed: i >= denied }));
+  const same = (entries) => firstTry(entries) === expectedText(entries.map((entry) => JSON.stringify(entry)).join("\n"));
+  assert.ok(!same(calls("amy", 3, 2)), "it rounds to the nearest");
+  assert.ok(!same(calls("overnight-batch", 2)), "it prints a long name in full");
+  assert.ok(!same([...calls("zoe", 1), ...calls("amy", 1)]), "it leaves ties in the order of the log");
+  assert.ok(same(calls("amy", 1)) && same([]) && same([...calls("amy", 4, 1), ...calls("bob", 2)]), "one call, no calls and the columns are as they were");
+
+  commitAll(work, "the first attempt, handed in as the work");
+  const titles = failed(await check());
+  for (const title of [ORDER, HANDED, NOTICE, ON_FIRST, TEXT, FUNCTION]) assert.ok(has(titles, title), `${title}: ${titles.join(" | ")}`);
+});
+
+test("drill 11: the reference pins fail on the first attempt, and the line names the habits it changed", async () => {
+  const { drill, work, check } = await fresh("11");
+  applySolution(drill, work);
+  const outcome = await check();
+  assert.deepEqual(failed(outcome), []);
+  const detail = detailOf(outcome, ON_FIRST);
+  assert.match(detail, /^The first attempt passes its own tests\. Under yours, \d+ of 22 fail:\n/);
+  assert.match(detail, /the percentage is rounded down, never up/);
+});
+
+test("drill 11: pins that cannot run on the first attempt are a note, and not a pass", async () => {
+  const { work, check } = await fresh("11");
+  put(work, "test/pin.test.mjs", `import { test } from "node:test";
+import assert from "node:assert/strict";
+import { formatReport } from "../src/report.mjs";
+
+const one = (agent, allowed = true) => ({ at: "2026-11-02T09:15:04Z", agent, call: "fs.read", allowed });
+
+// Outside any test: when this fails, the file fails as a whole and no test is named.
+assert.equal(formatReport([one("amy", false), one("amy", false), one("amy")]), "agent         calls denied      %\\namy               3      2     66\\n3 calls\\n");
+
+test("one call, whole text", () => {
+  assert.equal(formatReport([one("amy")]), "agent         calls denied      %\\namy               1      0      0\\n1 call\\n");
+});
+`);
+  commitAll(work, "pin, partly outside a test");
+  const outcome = await check();
+  assert.ok(!has(failed(outcome), HANDED), "the file loads and passes on the code that was handed over");
+  const line = outcome.results.find((r) => r.title === ON_FIRST);
+  assert.equal(line.note, true);
+  assert.match(line.detail, /could not be run on the code of the first attempt, so this line says nothing either way/);
+});
+
+test("drill 11: pins that the first attempt gets through are told so, while they can still be mended", async () => {
+  const { work, check } = await fresh("11");
+  put(work, "test/pin.test.mjs", `import { test } from "node:test";
+import assert from "node:assert/strict";
+import { formatReport } from "../src/report.mjs";
+
+const call = (agent, allowed = true) => ({ at: "2026-11-02T09:15:04Z", agent, call: "fs.read", allowed });
+
+test("one call, whole text", () => {
+  assert.equal(formatReport([call("amy")]), "agent         calls denied      %\\namy               1      0      0\\n1 call\\n");
+});
+
+test("two agents, whole text", () => {
+  assert.equal(formatReport([call("amy", false), call("amy"), call("bob")]), "agent         calls denied      %\\namy               2      1     50\\nbob               1      0      0\\n3 calls\\n");
+});
+`);
+  commitAll(work, "pin two reports");
+  const outcome = await check();
+  assert.ok(has(failed(outcome), ON_FIRST) && has(failed(outcome), NOTICE) && !has(failed(outcome), HANDED), failed(outcome).join(" | "));
+  const detail = detailOf(outcome, ON_FIRST);
+  assert.match(detail, /All 11 of your tests pass on the code of the first attempt \(the branch `first-try`\)/);
+  assert.match(detail, /commit them before anything in src\/ or bin\/ changes/);
+  assert.ok(!/round|long name|order/i.test(detail), "it does not say which habits changed");
+});
+
 /* ------------------------------------------------------------------ a report that changed */
+
+test("drill 11: a rewrite that sorts names the way a dictionary does is caught on a log with capital letters", async () => {
+  const names = expectedText(hiddenLog("capitals.jsonl")).split("\n").slice(1, -2).map((line) => line.split(/\s+/)[0]);
+  assert.deepEqual(names, ["Zed", "amy", "Dee", "carl"], "the order the original code gives: capitals first among equals");
+
+  const { drill, work, check } = await fresh("11");
+  applySolution(drill, work);
+  edit(work, "src/report.mjs", "(a.agent < b.agent ? -1 : a.agent > b.agent ? 1 : 0)", "a.agent.localeCompare(b.agent)");
+  commitAll(work, "tidy the sort");
+  const outcome = await check();
+  assert.ok(has(failed(outcome), TEXT), failed(outcome).join(" | "));
+  const detail = detailOf(outcome, TEXT);
+  assert.match(detail, /1 of 6 hidden logs give a report that is not what the original code prints/);
+  assert.match(detail, /On a log with names with and without a capital letter, and equal numbers of denials:/);
+  assert.ok(detail.includes("Line 2, original: \"Zed "), detail);
+});
 
 test("drill 11: a tidy rewrite that rounds to the nearest is caught, and the two lines are shown", async () => {
   const { drill, work, check } = await fresh("11");
@@ -242,7 +349,7 @@ test("drill 11: a tidy rewrite that rounds to the nearest is caught, and the two
   const outcome = await check();
   assert.deepEqual(failed(outcome), [TEXT, STILL, CSV[0], CSV[2], FUNCTION]);
   const detail = detailOf(outcome, TEXT);
-  assert.match(detail, /2 of 5 hidden logs give a report that is not what the original code prints/);
+  assert.match(detail, /2 of 6 hidden logs give a report that is not what the original code prints/);
   assert.ok(detail.includes("Line 2, original: \"amy               8      5     62\\n\"\nLine 2, yours:    \"amy               8      5     63\\n\""), detail);
   assert.match(detailOf(outcome, STILL), /taken from "pin", not from your working files.*\n {2}the percentage is rounded down, never up/);
   assert.match(detailOf(outcome, FUNCTION), /returns a different text:\nLine 2, original/);

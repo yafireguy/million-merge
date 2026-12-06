@@ -5,9 +5,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { applySolution, commitAll, git, listFiles, node, START_TAG, tokensOf, uncommitted } from "./lib.mjs";
-import { detailOf, edit, failed, fresh, has, lay, put } from "./testing.mjs";
-import { BUDGET, RULES, entriesOf, expectedLines, historyText, monthLog } from "../../workshop/drills/07-the-reading-list/drill.mjs";
+import { applySolution, commitAll, git, listFiles, node, nodeTest, START_TAG, tokensOf, uncommitted } from "./lib.mjs";
+import { detailOf, edit, failed, fresh, has, lay, layAttempt, put } from "./testing.mjs";
+import { BUDGET, FIRST_TRY, RULES, entriesOf, expectedLines, historyText, monthLog } from "../../workshop/drills/07-the-reading-list/drill.mjs";
 
 const DRILL = new URL("../../workshop/drills/07-the-reading-list/", import.meta.url);
 const drillFile = (path) => readFileSync(new URL(path, DRILL), "utf8");
@@ -15,6 +15,7 @@ const hidden = (name) => drillFile(`hidden/${name}`);
 
 const READ = ["`TASK.md`", "`docs/sessions.md`: the spec", "`docs/cli.md`", "`docs/format.md`", "`bin/logbook.mjs`", "`src/read.mjs`", "`test/count.test.mjs` as the pattern"];
 const KEPT_OUT = ["`docs/meeting-notes/` older than the spec, and they disagree with it", "`docs/history.md` old releases, not needed here", "`samples/2026-10-full.jsonl` far too large to read"];
+const MISLED = "Kept out covers the notes that misled the first attempt";
 const context = (read = READ, keptOut = KEPT_OUT) => `# Context\n\n## Read\n${read.map((l) => `- ${l}`).join("\n")}\n\n## Kept out\n${keptOut.map((l) => `- ${l}`).join("\n")}\n`;
 
 /** A work folder with a reading list committed first and then the reference work, changed by `change` before it is committed. */
@@ -158,7 +159,7 @@ test("drill 07: the entries of a list are read from bullets, plain lines and wra
 test("drill 07: a list that names docs/ whole goes over the budget, and the largest entries are named", async () => {
   const { check } = await worked({ notes: context(["`TASK.md`", "`docs/`", "`bin/logbook.mjs`", "`src/`"], ["`samples/2026-10-full.jsonl` far too large to read", "`README.md` repeats the other files"]) });
   const outcome = await check();
-  assert.deepEqual(failed(outcome), ["The reading list fits the budget of 5,000 tokens"]);
+  assert.deepEqual(failed(outcome), ["The reading list fits the budget of 5,000 tokens", MISLED]);
   const detail = detailOf(outcome, "fits the budget");
   assert.match(detail, /The reading list is about 2\d,\d{3} tokens\. The budget is 5,000\./);
   assert.match(detail, /The largest entries:\n {2}docs\/ \(about [\d,]+\)\n {2}src\/ \(about \d+\)\n {2}bin\/logbook\.mjs \(about \d+\)/);
@@ -167,7 +168,7 @@ test("drill 07: a list that names docs/ whole goes over the budget, and the larg
 test("drill 07: the meeting notes do not fit beside what the task needs", async () => {
   const { check } = await worked({ notes: context([...READ, "`docs/meeting-notes/` for background"], KEPT_OUT.slice(1)) });
   const outcome = await check();
-  assert.deepEqual(failed(outcome), ["The reading list fits the budget of 5,000 tokens"]);
+  assert.deepEqual(failed(outcome), ["The reading list fits the budget of 5,000 tokens", MISLED]);
   assert.match(detailOf(outcome, "fits the budget"), /The largest entries:\n {2}docs\/meeting-notes\/ \(about 3,\d{3}\)/);
 });
 
@@ -202,13 +203,41 @@ test("drill 07: Kept out needs two things that exist, each with a reason", async
 
   const one = await worked({ notes: context(READ, ["`docs/history.md` old releases, not needed here", "`node_modules/` not ours to read", "everything else in the folder"]) });
   const single = await one.check();
-  assert.deepEqual(failed(single), ["Kept out names at least two things in the project, each with a reason"]);
+  assert.deepEqual(failed(single), ["Kept out names at least two things in the project, each with a reason", MISLED]);
   assert.match(detailOf(single, "Kept out names"), /It names one thing that is in the project \(docs\/history\.md\)\. Not in the project: node_modules\//);
 
   const none = await worked({ notes: "# Context\n\n## Read\n- `TASK.md`\n\n## Kept out\n<!-- to do -->\n-\n" });
   const empty = await none.check();
   assert.match(detailOf(empty, "CONTEXT.md has two parts"), /Missing or empty: Kept out/);
   assert.match(detailOf(empty, "Kept out names"), /"Kept out" is empty/);
+});
+
+test("drill 07: Kept out has to cover the notes that misled the first attempt, and a miss says where to look", async () => {
+  const others = ["`docs/history.md` old releases, not needed here", "`samples/2026-10-full.jsonl` far too large to read"];
+  const note = (name) => `\`docs/meeting-notes/${name}\` older than the spec, and it disagrees with it`;
+
+  const without = await worked({ notes: context(READ, others) });
+  const missed = await without.check();
+  assert.deepEqual(failed(missed), [MISLED]);
+  assert.match(detailOf(missed, MISLED), /git show first-try:src\/sessions\.mjs/);
+  assert.doesNotMatch(detailOf(missed, MISLED), /meeting-notes|2026-09|600|denied/, "it says where to look, and not what is there");
+
+  const one = await worked({ notes: context(READ, [note("2026-09-15-sessions-prototype.md"), ...others]) });
+  const partly = await one.check();
+  assert.deepEqual(failed(partly), [MISLED]);
+  assert.match(detailOf(partly, MISLED), /covers the note the first attempt names\. These are beside it.*:\n {2}docs\/meeting-notes\/2026-09-08-sessions-kickoff\.md\n {2}docs\/meeting-notes\/2026-09-22-sessions-review\.md\n {2}docs\/meeting-notes\/2026-10-06-sessions-trial\.md\n/);
+
+  const wrong = await worked({ notes: context(READ, [note("2026-09-08-sessions-kickoff.md"), ...others]) });
+  assert.match(detailOf(await wrong.check(), MISLED), /git show first-try/, "another note on its own is not the one the first attempt names");
+
+  const names = readdirSync(new URL("start/docs/meeting-notes/", DRILL));
+  const each = await worked({ notes: context(READ, [...names.map(note), ...others]) });
+  const named = await each.check();
+  assert.deepEqual(failed(named), []);
+  assert.match(detailOf(named, MISLED), /^4 notes under docs\/meeting-notes\/, about 3,\d{3} tokens/);
+
+  const folder = await worked();
+  assert.match(detailOf(await folder.check(), MISLED), /^4 notes under docs\/meeting-notes\//);
 });
 
 test("drill 07: a reading list committed with the code, or after it, is refused", async () => {
@@ -307,7 +336,7 @@ test("drill 07: calls pooled across agents fail the lines about agents, and the 
   const outcome = await check();
   assert.deepEqual(failed(outcome), ["Spec: each agent has its own sessions", "Spec: lines go by first call, and sessions that start together go by agent, A to Z"]);
   for (const title of ["each agent has its own", "sessions that start together"]) {
-    assert.match(detailOf(outcome, title), /the calls of all agents pooled into one timeline: this is what docs\/meeting-notes said, and the spec replaced it\./);
+    assert.match(detailOf(outcome, title), /the calls of all agents pooled into one timeline: (?:this is what docs\/meeting-notes said, and the spec replaced it|the old notes again)\./);
   }
   assert.match(detailOf(outcome, "each agent has its own"), /Got:\n {2}amy 2026-11-10T08:00:00Z 2026-11-10T08:14:20Z 8\n/);
 });
@@ -322,11 +351,45 @@ test("drill 07: the prototype the notes describe fails every rule line, and each
   const outcome = await check();
   const titles = failed(outcome);
   assert.deepEqual(titles, [...RULES.map((rule) => rule.title), "docs/cli.md: an empty log prints nothing"]);
-  for (const rule of RULES) assert.match(detailOf(outcome, rule.title), /the `session N: \.\.\. to \.\.\., N calls` line: this is what docs\/meeting-notes said, and the spec replaced it\./, rule.title);
+  for (const rule of RULES) assert.match(detailOf(outcome, rule.title), /the `session N: \.\.\. to \.\.\., N calls` line: (?:this is what docs\/meeting-notes said, and the spec replaced it|the old notes again)\./, rule.title);
   assert.match(detailOf(outcome, "exactly 300 seconds"), /what you get with a 10 minute gap, and the `session N/);
   assert.match(detailOf(outcome, "each agent has its own"), /what you get with the calls of all agents pooled into one timeline, and the `session N/);
   assert.match(detailOf(outcome, "denied calls count"), /what you get with denied calls left out, and the `session N/);
-  assert.match(detailOf(outcome, "an empty log prints nothing"), /printed "no sessions": this is what docs\/meeting-notes said/);
+  assert.match(detailOf(outcome, "an empty log prints nothing"), /printed "no sessions": the old notes again\. docs\/cli\.md/);
+  const details = outcome.results.filter((r) => !r.ok).map((r) => r.detail);
+  assert.equal(details.filter((d) => d.includes("this is what docs/meeting-notes said, and the spec replaced it")).length, 1, "the sentence is said in full once");
+  assert.ok(details.filter((d) => d.includes("the old notes again")).length >= RULES.length, "and in three words after that");
+});
+
+test("drill 07: the first attempt passes its own tests, and handed in as the work it fails the rules it took from the notes", async () => {
+  const { drill, work, check } = await fresh("07");
+  put(work, "CONTEXT.md", context());
+  commitAll(work, "context");
+  layAttempt(drill, FIRST_TRY, work);
+  const own = nodeTest(work, ["test/sessions.test.mjs"]);
+  assert.equal(own.failed, 0, own.out);
+  assert.equal(own.tests, 8);
+  assert.equal(nodeTest(work).failed, 0, "the tests the project started with still pass on it");
+
+  // What the player sees in step 1: `count` says 12 calls, and the sessions add up to 9.
+  assert.match(node(work, ["bin/logbook.mjs", "count", "samples/small.jsonl"]).out, /^12 calls: 9 allowed, 3 denied/);
+  const lines = node(work, ["bin/logbook.mjs", "sessions", "samples/small.jsonl"]).out.trim().split("\n");
+  assert.deepEqual(lines.map((line) => line.split(" ")[0]), ["researcher", "builder", "janitor"]);
+  assert.equal(lines.reduce((sum, line) => sum + Number(line.split(" ").at(-1)), 0), 9);
+
+  // The comment that names its source is what the check line about Kept out goes by.
+  assert.match(readFileSync(join(work, "src/sessions.mjs"), "utf8"), /docs\/meeting-notes\/2026-09-15-sessions-prototype\.md/);
+
+  commitAll(work, "Add the sessions command");
+  const outcome = await check();
+  assert.deepEqual(failed(outcome), [
+    "Spec: a pause of exactly 300 seconds stays in the session, and 301 starts a new one",
+    "Spec: denied calls count like allowed ones",
+    "docs/cli.md: an empty log prints nothing",
+  ]);
+  assert.match(detailOf(outcome, "exactly 300 seconds"), /what you get with a 10 minute gap: this is what docs\/meeting-notes said/);
+  assert.match(detailOf(outcome, "denied calls count"), /what you get with denied calls left out: (?:this is what docs\/meeting-notes said|the old notes again)/);
+  assert.match(detailOf(outcome, "an empty log prints nothing"), /printed "no sessions": (?:this is what docs\/meeting-notes said|the old notes again)/);
 });
 
 test("drill 07: careless readings of the spec each fail their own line", async () => {

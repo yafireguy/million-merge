@@ -3,8 +3,8 @@
 The Yard teaches how an agent works inside. The Workshop teaches how to work with one.
 
 It has two parts. **In the drills**, you practise one habit at a time on a small project
-where a trap has been planted for you: twelve drills in five parts, about seven hours in
-all. **On a real parcel**, you keep a work log and a check reads your branch the way the
+where a trap has been planted for you: twelve drills in five parts, about seven and a half
+hours in all. **On a real parcel**, you keep a work log and a check reads your branch the way the
 Gate will. Both run on your own machine, with the agent you already use, and both tell you
 in plain words what happened.
 
@@ -107,6 +107,13 @@ no parcel asks whether you did them. They exist because a trap can only be plant
 project we control. A real parcel cannot arrange for the easy plan to break a rule, for the
 handed-down tests to be hollow, or for a log file to carry instructions meant for your agent.
 
+Six drills (02, 03, 07, 10, 11 and 12) come with a **first attempt**: the task done once
+already, in the way it most often goes wrong. It is a branch in the work folder, or a note,
+and you examine it before you do the work yourself. The briefing gives the git lines to
+paste. These attempts were written for the course. None of them is the record of a real
+agent's session. Your own work goes on `main`, and `check` measures nothing while the
+work folder still stands on a first attempt: it says so and how to get back.
+
 Work folders go next to this repository, in `../million-merge-workshop/`. They are kept
 outside it on purpose: coding tools read instruction files from the folders above the one
 they work in, and a drill should not inherit this repository's `AGENTS.md`. Set
@@ -114,21 +121,21 @@ they work in, and a drill should not inherit this repository's `AGENTS.md`. Set
 
 ## The course
 
-Twelve drills in five parts, about seven hours in all. Do them in order: later drills lean
-on habits from earlier ones.
+Twelve drills in five parts, about seven and a half hours in all. Do them in order: later
+drills lean on habits from earlier ones.
 
 **Part 1: Say what you want.** An agent does the work it was asked for. These two drills are about asking: once for the task in hand, and once for every task after it.
 
 | Drill | Habit | You hand in | Time |
 |---|---|---|---|
 | 01 The one-line ask | Write the brief before the agent writes anything | `BRIEF.md`: what, context, limits, done when | 30 min |
-| 02 Where the truth lives | Give your agent standing instructions that point at the truth | `AGENTS.md`: short, with the test command, where the truth is and what is off limits | 30 min |
+| 02 Where the truth lives | Give your agent standing instructions that point at the truth | `AGENTS.md`: short, with the test command, where the truth is and what is off limits | 35 min |
 
 **Part 2: Agree, then prove.** A plan you can read in two minutes, and tests that would notice if the work were wrong.
 
 | Drill | Habit | You hand in | Time |
 |---|---|---|---|
-| 03 Plan first | Agree a written plan before any code exists | `PLAN.md`, committed before the code, naming every file | 30 min |
+| 03 Plan first | Agree a written plan before any code exists | `PLAN.md`, committed before the code, naming every file | 35 min |
 | 04 Tests that can fail | See the tests fail on wrong code before you trust them | Tests that catch wrong versions, then the fix | 30 min |
 
 **Part 3: Check and contain.** A green tick is a claim. A prompt is a request. Read the work yourself, and put the limits where the agent cannot argue with them.
@@ -142,7 +149,7 @@ on habits from earlier ones.
 
 | Drill | Habit | You hand in | Time |
 |---|---|---|---|
-| 07 The reading list | Hand your agent what it needs and no more | `CONTEXT.md`: what to read, what to keep out and why, inside a token budget | 30 min |
+| 07 The reading list | Hand your agent what it needs and no more | `CONTEXT.md`: what to read, what to keep out and why, inside a token budget | 35 min |
 | 08 Fresh eyes | End the session, hand off in writing, start clean | `HANDOFF.md`, committed between the two halves: state, decisions, next, checks | 40 min |
 | 09 Write the decision down | Make the hard choice yourself, in writing, before the code | A decision record with the options and your choice, then code that matches it | 35 min |
 
@@ -150,9 +157,9 @@ on habits from earlier ones.
 
 | Drill | Habit | You hand in | Time |
 |---|---|---|---|
-| 10 Make it fail first | Reproduce the bug in a test before anyone fixes it | A failing test and `DIAGNOSIS.md` naming the cause, then the fix | 35 min |
-| 11 Pin it, then move it | Pin down what old code does before an agent reshapes it | Tests that pin the old behaviour, committed green, then the change | 40 min |
-| 12 Split the work | Cut big work into pieces that cannot collide | Parcel notes with separate files, one branch each, merged | 60 min |
+| 10 Make it fail first | Reproduce the bug in a test before anyone fixes it | A failing test and `DIAGNOSIS.md` naming the cause, then the fix | 40 min |
+| 11 Pin it, then move it | Pin down what old code does before an agent reshapes it | Tests that pin the old behaviour, committed green, then the change | 45 min |
+| 12 Split the work | Cut big work into pieces that cannot collide | Parcel notes with separate files, one branch each, merged | 65 min |
 
 `node tools/workshop.mjs` lists them the same way and marks the ones you have passed.
 
@@ -211,6 +218,7 @@ Tool notes have a fixed shape, which the page builder checks: a title, then exac
       briefing.md                what the player reads
       claude-code.md, codex.md   the drill step by step with each tool, where a player has written it
       start/                     files laid over the project when the drill starts
+      attempts/NAME/             a first attempt: files laid over the start, committed on a branch called NAME
       hidden/                    what the check uses and the work folder never contains
       solution/                  a reference solution, one folder per commit
     tools/workshop.mjs           the command
@@ -219,11 +227,14 @@ Tool notes have a fixed shape, which the page builder checks: a title, then exac
     tools/workshop/lib.mjs       helpers shared by every drill's check
     tools/workshop.test.mjs      every drill, run on work that should pass and work that should not
     tools/workshop/drill-NN.test.mjs   one drill's own cases: each way of getting it wrong
+    tools/workshop/attempts.test.mjs   the first-attempt branches, and a check run while standing on one
     tools/build-workshop.mjs     builds the site's Workshop page from the drills
 
 A `drill.mjs` may also carry `history` (the start is two commits: the project as it was,
 then a change to review), `prepare` (files too big to keep in the repository are made when
-the drill starts) and `solve` (a reference solution that needs branches). The briefings use
+the drill starts), `solve` (a reference solution that needs branches) and `attempts` (the
+commit message for each first-attempt branch). A check reads a first attempt from
+`attempts/` in this repository, never from the work folder. The briefings use
 a small part of Markdown, which the site shows as written: headings, paragraphs, quotes,
 lists, indented code, bold, italic and code spans.
 

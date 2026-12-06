@@ -26,7 +26,7 @@ import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   WorkshopError, REPO_ROOT, loadDrills, findDrill, briefing, toolNotes, defaultWork, startDrill, isWorkFolder, readProgress, recordPass, workshopHome,
-  workFolderAt, nearbyWork, instructionsAbove,
+  workFolderAt, nearbyWork, instructionsAbove, attemptUnderfoot, attemptsMissing, fail, note,
 } from "./workshop/lib.mjs";
 import { PARTS, TOOLS } from "./workshop/course.mjs";
 
@@ -60,8 +60,11 @@ async function parcelTools() {
  * hints are written as "node tools/workshop.mjs", which is only right at the repository root.
  */
 export function commandFrom(cwd = process.cwd()) {
-  const path = relative(cwd, fileURLToPath(import.meta.url)) || "workshop.mjs";
-  return `node ${/\s/.test(path) ? JSON.stringify(path) : path}`;
+  const file = fileURLToPath(import.meta.url);
+  const path = relative(cwd, file) || "workshop.mjs";
+  // From a folder outside the repository, a path of "../.." steps is right in that folder alone. The full path is right anywhere.
+  const outside = relative(REPO_ROOT, cwd).startsWith("..");
+  return `node ${typed(path.startsWith("..") && outside ? file : path)}`;
 }
 
 const WRITTEN_AS = "node tools/workshop.mjs";
@@ -71,6 +74,17 @@ const NODE_MIN = 20;
 
 /** A path as it must be typed in a shell: in quotes when it has a space in it. */
 const typed = (path) => (/\s/.test(path) ? JSON.stringify(path) : path);
+
+/**
+ * A work folder in a place of the player's own choosing is named in every line that starts or
+ * checks its drill. Without --dir those lines mean the usual folder, and "start --force" would
+ * empty that one.
+ */
+export function namingFolder(text, drill, work, usual) {
+  if (work === usual) return String(text);
+  const line = new RegExp(`node tools/workshop\\.mjs (?:check|start) ${drill.id}(?: --force)?(?! --dir| --force|\\d)`, "g");
+  return String(text).replace(line, (found) => `${found} --dir ${typed(work)}`);
+}
 
 /** This command with its full path, so that the line can be pasted from any folder. */
 const commandAnywhere = () => `node ${typed(fileURLToPath(import.meta.url))}`;
@@ -146,7 +160,15 @@ function parse(argv) {
 export async function checkDrill(drill, work, options = {}) {
   if (!existsSync(work)) throw new WorkshopError(`${work} does not exist. Run "${WRITTEN_AS} start ${drill.id}" first.`);
   if (!isWorkFolder(work)) throw new WorkshopError(`${work} was not made by "start", so there is nothing to measure from.`);
+  const underfoot = attemptUnderfoot(drill, work);
+  if (underfoot) return { drill, work, results: [fail("The work is on `main`, apart from the first attempt", underfoot)], passed: false, underfoot: true };
   const results = await drill.check({ work, drill, options });
+  // A folder from before the drill had a first attempt is still checked. The briefing's first step cannot be done in it.
+  const missing = attemptsMissing(drill, work);
+  if (missing.length) {
+    const names = missing.map((branch) => `"${branch}"`).join(" and ");
+    results.unshift(note("This work folder was made before the drill had a first attempt", `The briefing now begins with the ${missing.length === 1 ? "branch" : "branches"} ${names}, and this work folder does not have ${missing.length === 1 ? "it" : "them"}. The lines below are checked as usual. To do the drill as it is written now, start it again with "${WRITTEN_AS} start ${drill.id} --force": that throws away this work folder and makes a fresh one.`));
+  }
   return { drill, work, results, passed: results.every((r) => r.ok) };
 }
 
@@ -160,12 +182,15 @@ function report(outcome, log) {
   const failed = results.filter((r) => !r.ok).length;
   log("");
   if (passed) log(`Passed. ${drill.takeaway}${glossary(drill.takeaway)}`);
+  else if (outcome.underfoot) log("Nothing else was checked. Do that and run the check again.");
   else log(`${failed} of ${results.length} checks did not pass. ${drill.hint?.(outcome) ?? "Fix what they describe and run the check again."}`);
 }
 
 export async function main(argv = process.argv.slice(2), { env = process.env, log: say = console.log, error: complain = console.error, cwd = process.cwd(), root = REPO_ROOT } = {}) {
   // Everything printed names the command as it must be typed from the player's own folder.
-  const here = (text) => String(text).replaceAll(WRITTEN_AS, commandFrom(cwd));
+  // Once the work folder is known, a folder in a place of the player's own is named in each line that needs it.
+  let named = (text) => String(text);
+  const here = (text) => named(text).replaceAll(WRITTEN_AS, commandFrom(cwd));
   const log = (text) => say(here(text));
   const error = (text) => complain(here(text));
   try {
@@ -216,6 +241,7 @@ export async function main(argv = process.argv.slice(2), { env = process.env, lo
     const drill = await findDrill(opts.id);
     const usual = defaultWork(drill, env);
     const work = opts.dir ?? (standing?.id === drill.id ? standing.top : usual);
+    named = (text) => namingFolder(text, drill, work, usual);
 
     const notes = notesLine(drill, cwd);
     const words = glossary(briefing(drill)).trim();

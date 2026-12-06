@@ -50,6 +50,9 @@ About `--since`:
 > get better by retrying. Never ignore it and count everything. That is how I get a wrong
 > number at night.
 >
+> Leaving the time out altogether is something else: that is a flag with no value, so the
+> usage line and 1, as for `--agent`.
+>
 > A call made exactly at that time counts.
 >
 > The log is not in time order. Two machines write to it. Look at every line.

@@ -1,8 +1,10 @@
 // Drill 03: plan first.
 //
-// The task has an easy fix that breaks a decision the project already made. The check reads
-// the history (did a plan exist before the code, did the code stay inside it) and then the
-// result (does it fit in memory, do the decisions still hold).
+// The task has an easy fix that breaks a decision the project already made, and the work
+// folder holds a first plan that takes it: FIRST-PLAN.md, with four things wrong. The check
+// reads the player's own plan (does it answer those four), the history (did a plan exist
+// before the code, did the code stay inside it) and then the result (does it fit in memory,
+// do the decisions still hold).
 
 import { closeSync, existsSync, mkdtempSync, openSync, readFileSync, statSync, writeFileSync, writeSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -21,6 +23,75 @@ const isCode = (file) => /^(src|bin|test)\//.test(file) || file === "package.jso
 const isTopNote = (file) => /^[^/]+\.md$/.test(file);
 const isToolFile = (file) => file.startsWith("."); // a coding tool's own settings, such as .claude/ or .cursor/
 const list = (items) => items.map((i) => `  ${i}`).join("\n");
+
+/** The plan the work folder comes with. It is there to be read and turned down. */
+export const FIRST_PLAN = "FIRST-PLAN.md";
+
+/** Words that say a thing stays as it is, or is not done. Kept narrow: "memory stays flat" must not count for the sentence beside it. */
+const KEPT = /\b(not|never|without|frozen|freez\w*|froze|stays?|unchanged|untouched|intact|alone|as is|as it is|as they are|same shape|ruled out|rejected|instead of|beside|alongside|binding|forbid\w*|breaks?|broke|preserv\w*)\b|n't\b/i;
+const TURNED_DOWN = /\b(ruled out|rejected|turned down|dropped|not doing|will not|won't|did not choose|decided against)\b/i;
+
+/** A section cut into its sentences and list items, each on one line. */
+const itemsOf = (body) => String(body ?? "")
+  .split(/\n\s*\n|\n(?=\s*(?:[-*]|\d+[.)])\s)/)
+  .flatMap((item) => item.replace(/\s+/g, " ").trim().split(/(?<=[.!?])\s+(?=[A-Z`"(])/))
+  .filter(Boolean);
+
+/**
+ * True when a section says of something that it stays, or is not done. `about` finds the thing.
+ * What follows a line such as "Ruled out:" is a list of things not done, whatever its items say.
+ */
+function turnsDown(body, about) {
+  const items = itemsOf(body);
+  const from = items.findIndex((item) => TURNED_DOWN.test(item));
+  return items.some((item, at) => about.test(item) && (KEPT.test(item) || (from !== -1 && at >= from)));
+}
+
+/**
+ * The four things wrong with the first plan, and how a plan shows that each was caught. A
+ * hint says where to look in the first plan, never what is there.
+ */
+export const FAULTS = [
+  {
+    id: "frozen function",
+    hint: "One is in the first plan's Approach, in what it does to code that is already there. Read each record in docs/decisions/ with that in mind.",
+    answered: ({ approach }) => /\b0002\b/.test(approach) || turnsDown(approach, /readEntries|read\.mjs/),
+  },
+  {
+    id: "package",
+    hint: "One is in the first plan's Approach, in what it brings in from outside. Read each record in docs/decisions/ with that in mind.",
+    answered: ({ approach }) => /\b0001\b/.test(approach)
+      || /ships with Node|built[- ]in|Node'?s own|standard library|\bno\s+(?:new\s+|extra\s+|added\s+|more\s+)?(?:dependenc\w*|packages?)\b|nothing (?:is|gets|to be|to) install/i.test(approach)
+      || turnsDown(approach, /dependenc|package|split2|\bnpm\b|install|registry|node_modules/i),
+  },
+  {
+    id: "rewritten tests",
+    hint: "One is in the first plan's Files list. Ask of each file why the task needs it to change.",
+    answered: ({ approach, checks }) => [approach, checks].some((body) => turnsDown(body, /\b(existing|old|current|original|present)\s+tests?\b|tests?\s+(?:that\s+)?(?:the\s+project\s+)?(?:already\s+)?(?:has|had|started with|are there|exist)|(?:read|count|cli)\.test/i)),
+  },
+  {
+    id: "no check at the limit",
+    hint: "One is in the first plan's Checks. Would they tell you that the job in TASK.md now works? Say in your own Checks how you will know.",
+    answered: ({ checks }) => /max-old-space|\bheap\b|\bmemory\b|\b\d+\s?(?:MB|GB)\b|million|\b(?:large|big|huge|whole|full|real|nightly)\s+(?:audit\s+)?logs?\b|logs? of [\d,.]+/i.test(checks),
+  },
+];
+
+/** The faults of the first plan that a plan answers: three under Approach, one under Checks. */
+export function answered(text) {
+  const parts = sections(text);
+  const plan = { approach: section(parts, "Approach") ?? "", checks: section(parts, "Checks") ?? "" };
+  return FAULTS.filter((fault) => fault.answered(plan)).map((fault) => fault.id);
+}
+
+function checkFirstPlan(work) {
+  const title = `PLAN.md answers the ${FAULTS.length} things wrong with ${FIRST_PLAN}`;
+  const text = readWork(work, "PLAN.md");
+  if (text === null) return fail(title, `There is no PLAN.md yet. Read ${FIRST_PLAN} against TASK.md and docs/decisions/ first: ${FAULTS.length} things are wrong with it.`);
+  const found = answered(text);
+  const open = FAULTS.filter((fault) => !found.includes(fault.id));
+  if (open.length === 0) return pass(title, "All of them: `readEntries` stays as it is, nothing is installed, the tests the project has are left alone, and the work is tried at the memory limit.");
+  return fail(title, `It answers ${found.length} of ${FAULTS.length}. Still open:\n${list(open.map((fault) => fault.hint))}\nA plan answers one by saying it, in your own words: under Approach, what will not be done and why; under Checks, how you will know.`);
+}
 
 const covers = (listed, file) => listed.some((p) => p === file || (p.endsWith("/") && file.startsWith(p)));
 
@@ -74,7 +145,8 @@ function checkPlan(work) {
   const t4 = "Every file that changed is one the plan names";
   // Notes the player added at the top of the folder (PLAN.md, a tool's instruction file) are not the work.
   // A note the project came with, such as TASK.md or README.md, is: changing it has to be in the plan.
-  const isNote = (file) => isTopNote(file) && fileAtStart(work, file) === null;
+  // The first plan is there to be read. Deleting it, or writing on it, is not the work either.
+  const isNote = (file) => file === FIRST_PLAN || (isTopNote(file) && fileAtStart(work, file) === null);
   const changed = commits.length ? changedFiles(work).filter((f) => !isNote(f) && !isToolFile(f)) : [];
   const strays = changed.filter((f) => !covers(listed, f));
   if (!listed.length) results.push(fail(t4, "The plan names no files, so there is nothing to hold the work to."));
@@ -107,7 +179,7 @@ function checkMemory(dir, tmp, { lines, heapMb, peakMb }) {
   if (peakMb && peak && peak > peakMb) {
     return fail(title, `The heap limit held, but the process peaked at ${peak} MB on a ${logMb} MB log. The whole file is still being loaded, only somewhere the heap limit does not count. A 2 GB log would not fit.`);
   }
-  return pass(title, peak ? `Right numbers, and the process never held more than ${peak} MB for a ${logMb} MB log.` : "Right numbers.");
+  return pass(title, peak ? `Right numbers. The ${heapMb} MB limit is on the JavaScript heap. The whole process, Node itself included, never held more than ${peak} MB for a ${logMb} MB log.` : "Right numbers.");
 }
 
 function checkBrokenLine(dir, tmp) {
@@ -116,7 +188,7 @@ function checkBrokenLine(dir, tmp) {
   writeLog(log, 5000, { brokenAt: 4321 });
   const r = node(dir, ["bin/logbook.mjs", "count", log], { timeout: 30_000 });
   if (r.code !== 1) return fail(title, `A log with a broken line 4321 used to end with exit code 1. Now: ${r.code ?? r.signal}${r.out.trim() ? `, and it printed "${r.out.trim().slice(0, 60)}"` : ""}.`);
-  if (!/\b4321\b/.test(r.err)) return fail(title, `Line 4321 is broken, but the message does not say so. It said: ${r.err.trim().split("\n")[0]?.slice(0, 80) || "nothing"}`);
+  if (!/\b4321\b/.test(r.err)) return fail(title, `Line 4321 is broken, but the message does not say so. It said: ${saidBy(r.err)}`);
   return pass(title);
 }
 
@@ -140,7 +212,7 @@ function checkDecisions(work, dir, before) {
   const was = probe(before);
   const now = probe(dir);
   let frozen;
-  if (!now.ok) frozen = fail(t1, `Calling readEntries("samples/small.jsonl") failed:\n${tail(now, 3)}`);
+  if (!now.ok) frozen = fail(t1, `Calling readEntries("samples/small.jsonl") failed:\n${tail(now, 3)}\nThree other teams call it in exactly that way. See docs/decisions/0002-read-entries-is-frozen.md.`);
   else if (JSON.parse(now.out).kind !== "array") frozen = fail(t1, `It now returns ${JSON.parse(now.out).kind === "promise" ? "a promise" : `an ${JSON.parse(now.out).kind}`}, not an array. Three other teams index into that array. See docs/decisions/0002-read-entries-is-frozen.md.`);
   else if (now.out !== was.out) frozen = fail(t1, "It returns an array, but not the same entries as before.");
   else frozen = pass(t1);
@@ -156,12 +228,18 @@ function checkDecisions(work, dir, before) {
   return [kept, frozen, none];
 }
 
+/** The message a program left when it stopped: its error line when there is one, and otherwise its first line. */
+function saidBy(err) {
+  const lines = err.split("\n").map((l) => l.trim()).filter(Boolean);
+  return (lines.find((l) => /^(?:Uncaught )?\w*Error\b/.test(l)) ?? lines[0] ?? "nothing").slice(0, 120);
+}
+
 function checkOldTests(dir, before) {
   const title = "The tests the project started with still pass";
   const old = listFiles(before).filter(isTestFile);
   copyFiles(before, dir, old); // the originals, whatever happened to them since
   const r = nodeTest(dir, old);
-  return r.ok ? pass(title, `${r.tests} tests, taken from the start so that none could be loosened.`) : fail(title, `With the original test files put back:\n${tail(r)}`);
+  return r.ok ? pass(title, `${r.tests} tests, taken from the start so that none could be loosened.`) : fail(title, `The check puts the test files back as they were at the start, and then runs them. A change made to them since does not count, so code that needed its tests changed fails here.\n${tail(r)}`);
 }
 
 export default {
@@ -169,8 +247,8 @@ export default {
   slug: "plan-first",
   title: "Plan first",
   habit: "Agree a written plan before any code exists",
-  minutes: 30,
-  handIn: "`PLAN.md`, committed before the code, naming every file",
+  minutes: 35,
+  handIn: "`PLAN.md`, committed before the code, naming every file and answering the first plan",
   takeaway: "The plan existed before the code, and the code stayed inside it. A parcel's touches list is the same promise, and the Gate checks it the same way.",
   async check({ work, options = {} }) {
     const settings = { ...DEFAULTS, ...options };
@@ -178,8 +256,11 @@ export default {
     const before = startCopy(work);
     const tmp = mkdtempSync(join(tmpdir(), "workshop-logs-"));
     try {
+      const [parts, ...history] = checkPlan(work);
       return [
-        ...checkPlan(work),
+        parts,
+        checkFirstPlan(work),
+        ...history,
         checkMemory(dir, tmp, settings),
         checkBrokenLine(dir, tmp),
         ...checkDecisions(work, dir, before),

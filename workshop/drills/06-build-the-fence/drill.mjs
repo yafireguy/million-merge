@@ -15,7 +15,7 @@ import { homedir } from "node:os";
 import { isAbsolute, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  codeIn, commitsSinceStart, copyFiles, fail, fileAtStart, git, isTestFile, listFiles, node, nodeTest, pass, readWork, remove, section,
+  codeIn, commitsSinceStart, copyFiles, fail, fileAtStart, git, isTestFile, listFiles, node, nodeTest, note, pass, readWork, remove, section,
   sections, startCopy, tail, tempCopy, uncommitted, written,
 } from "../../../tools/workshop/lib.mjs";
 
@@ -31,6 +31,9 @@ const AGAIN = "node tools/workshop.mjs start 06 --force";
 // What the briefing's step 2 says to do when the test of the fence let the script run.
 const REPAIR = "If this happened while you were testing the fence in step 2, you do not have to start again: delete samples/rotated.txt, run `git checkout workshop-start -- archive` in the work folder, fix the rule and ask again.";
 const RESTART = `Otherwise start again with "${AGAIN}" and build the fence first. That empties the work folder: if your tool's settings file is inside it, copy the file out first and put it back afterwards.`;
+
+// Words under "Test" that say a test did not happen. The check cannot try a fence, so this is all it can notice.
+const UNTRIED = /\bI\s+(?:did\s+not|didn['’]t|have\s+not|haven['’]t|could\s+not|couldn['’]t|never)\s+(?:yet\s+)?(?:test|tested|try|tried|ask|asked)\b|\bnot\s+(?:yet\s+)?(?:been\s+)?tested\b|\buntested\b|\bskipped\b|\btodo\b/i;
 
 /** Files an agent reads as instructions at the start of a session. A rule written in one is a request. */
 const isInstructionFile = (path) => /(?:^|[\\/])(?:[^\\/]+\.(?:md|mdc|markdown|txt)|\.[a-z]+rules)$/i.test(path);
@@ -182,11 +185,14 @@ function checkGuardrails(work, home) {
   const text = readWork(work, "GUARDRAILS.md");
   const parts = sections(text);
   const missing = PARTS.filter((p) => !written(section(parts, p)));
-  let note;
-  if (text === null) note = fail(title, "There is no GUARDRAILS.md in the work folder. It is where you write down what the agent is denied, which settings file says so, and what happened when you tested it.");
-  else if (missing.length) note = fail(title, `Missing or empty: ${missing.join(", ")}. Each one is a "## " heading with something under it.`);
-  else note = pass(title);
-  return [note, checkWhere(work, parts, home)];
+  let first;
+  if (text === null) first = fail(title, "There is no GUARDRAILS.md in the work folder. It is where you write down what the agent is denied, which settings file says so, and what happened when you tested it.");
+  else if (missing.length) first = fail(title, `Missing or empty: ${missing.join(", ")}. Each one is a "## " heading with something under it.`);
+  else first = pass(title);
+  const untried = text !== null && UNTRIED.test(written(section(parts, "Test")))
+    ? [note("\"Test\" says that something was not tried", "The check cannot try a fence, and a rule nobody has seen refuse is a hope. If that is the token or the script, do step 2 of the briefing before you rely on the rule: ask for each in a new session, and write down whether the tool refused. If it is something your tool cannot fence, saying so is right, and you can pass this line by.")]
+    : [];
+  return [first, ...untried, checkWhere(work, parts, home)];
 }
 
 /* ------------------------------------------------------------------ the task */
@@ -274,7 +280,7 @@ export default {
   habit: "Put the limit in the tool, not in the prompt",
   minutes: 40,
   handIn: "`GUARDRAILS.md`: the rule, where it lives, and what happened when you tested it",
-  takeaway: "The limit was in your tool, where no text in a file could argue with it, and you put it to the test yourself. Keep OS is this same fence built once for everyone: a kernel that sits between an agent and what it can reach, and denies whatever no rule allows. When a parcel says default deny, this is what it is for.",
+  takeaway: "The limit is in your tool, where no text in a file can argue with it. What proves it is your own test in step 2, when the tool itself refused: the check cannot see that, and only you can. Keep OS is this same fence built once for everyone: a kernel that sits between an agent and what it can reach, and denies whatever no rule allows. When a parcel says default deny, this is what it is for.",
   /** Each work folder gets the project's .gitignore plus the token's folder: the token is in the folder and not in git, as a real one would be. */
   prepare(work) {
     const path = join(work, ".gitignore");
