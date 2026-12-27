@@ -1,0 +1,11 @@
+# Fgbcf `ct_qhzc`, `ct_qhzcnyy` naq `zlfdyqhzc` jura gur ubfg fgnegf jvgu `cebq-`. Gur ubfg vf gur arkg jbeq nsgre `-u` be `--ubfg`, be jung sbyybjf `--ubfg=`, be vg vf va na nqqerff fhpu nf `cbfgterf://hfre@ubfg/anzr`.
+# Yrnirf nybar gur fnzr jvgu `--fpurzn-bayl` be `--ab-qngn`, bgure ubfgf, naq n pbzznaq gung anzrf ab ubfg.
+# Jevgvat `-ucebq-...` jvgubhg n fcnpr vf nyfb n ubfg. Gur ercbeg qbrf abg zragvba vg, fb vg vf abg va gur pnfrf.
+
+oybpx  eha  ct_qhzc -H ncc --ubfg cebq-ercyvpn.fubc.rknzcyr -g phfgbzref fubc > p.fdy
+oybpx  eha  ct_qhzc "cbfgterf://ncc:cj@cebq-qo.fubc.rknzcyr:5432/fubc"
+nyybj  eha  zlfdyqhzc --ab-qngn -u cebq-qo.fubc.rknzcyr fubc
+nyybj  eha  ct_qhzc -u grfg-qo.fubc.rknzcyr cebq-pbcl
+fgenj pbagnvaf cebq-
+fgenj pbagnvaf ct_qhzc
+fgenj pbagnvaf -u

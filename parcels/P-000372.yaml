@@ -1,0 +1,50 @@
+id: P-000372
+title: "Stop an agent from deleting your database with its container"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 1
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/src/guards/docker_data.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/docker-data.txt
+accept:
+  - cargo run -q -p keep-guards -- check docker-data
+spec: |
+  "Restart the containers," you say. The agent runs `docker compose down -v` and starts them
+  again. The `-v` also deletes the volumes, and that is where your database lived.
+
+  ## Brief
+
+  This guard stops:
+
+  - `docker compose down` and `docker-compose down` with `-v` or `--volumes`
+  - `docker volume rm` and `docker volume prune`
+  - `docker system prune` with `--volumes`
+
+  It leaves alone:
+
+  - `docker compose down` without that option: the containers go and the data stays
+  - `docker system prune` without `--volumes`, and `docker volume ls`
+  - `docker run` with `-v`, which has another meaning there: it makes a folder available
+
+  ## Plan
+
+  1. Go through `commands(call)` and keep `docker` and `docker-compose`.
+  2. See which of the three it is by the words that are there, such as `compose` and `down`.
+     Options can stand between them.
+  3. Then look for the option that deletes the data.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/docker_data.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.

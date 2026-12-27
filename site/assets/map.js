@@ -1,11 +1,12 @@
 import {
   GRID, STATE_LABELS, SUBSYSTEMS, formatNumber, subsystemLabel, relativeTime, formatDate, parseColor,
   buildIndex, buildBitmap, allocatedBounds, describeCell, groupEpicsByRing, bootSummary, parcelUrl, worklogUrl, fitView,
-  playerUrl, avatarUrl, ringName, brickIdFromHash, isHandle, reviewText,
+  playerUrl, brickIdFromHash, isHandle, reviewText,
   blockOrigin, formatDay, isSponsorUrl, sponsorName, plateLabel, sponsorPlates, placeLabels, blockProgressText, blockLitText,
 } from "./map/lib.js";
+import { copyable } from "./setup.js";
 
-const DATA_URL = "data/map.json";
+const DATA_URL = "../data/map.json";
 const $ = (id) => document.getElementById(id);
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -566,51 +567,15 @@ function renderEpics(map) {
 
 /** "@handle" as a link to that player's page, or plain text if the name is not a GitHub handle. */
 const playerLink = (handle, cls) => isHandle(handle)
-  ? h("a", { class: cls, href: playerUrl(handle), text: `@${handle}` })
+  ? h("a", { class: cls, href: playerUrl(handle, "../"), text: `@${handle}` })
   : h("span", { class: cls, text: `@${handle}` });
-
-function renderBuilders(map) {
-  const card = $("builders-card");
-  const players = map.players ?? [];
-  if (!players.length) {
-    card.replaceChildren(h("div", { class: "empty-state" },
-      h("p", { text: "No one is on the board yet. The first merged brick takes rank 1." }),
-      h("a", { class: "btn", href: "yard/", text: "Start in the Yard" })));
-    return;
-  }
-  const rows = players.slice(0, 8).map((p) => {
-    const tile = h("span", { class: "avatar", "aria-hidden": "true" }, h("span", { text: p.handle[0].toUpperCase() }));
-    const src = avatarUrl(p.handle, 64);
-    if (src) {
-      const img = h("img", { src, alt: "", width: "32", height: "32", loading: "lazy", decoding: "async", referrerpolicy: "no-referrer" });
-      img.addEventListener("error", () => img.remove());
-      tile.append(img);
-    }
-    return h("tr", {},
-      h("td", { class: "col-rank", text: String(p.rank) }),
-      h("td", { class: "col-who" }, h("a", { class: "who", href: playerUrl(p.handle) }, tile, h("span", { class: "who-name", text: `@${p.handle}` }))),
-      h("td", { class: "col-ring" }, h("span", { class: `chip chip-static ring-chip ring-${p.unlocked}`, text: ringName(map, p.unlocked) })),
-      h("td", { class: "col-last", text: relativeTime(p.lastAt) }),
-      h("td", { class: "col-merged", text: formatNumber(p.merged) }));
-  });
-  card.replaceChildren(h("table", { class: "board" },
-    h("thead", {}, h("tr", {},
-      h("th", { class: "col-rank", scope: "col", text: "Rank" }),
-      h("th", { scope: "col", text: "Builder" }),
-      h("th", { class: "col-ring", scope: "col", text: "Ring unlocked" }),
-      h("th", { class: "col-last", scope: "col", text: "Last merge" }),
-      h("th", { class: "col-merged", scope: "col", text: "Merged" }))),
-    h("tbody", {}, rows)));
-  const more = $("builders-more");
-  more.textContent = players.length > rows.length ? `See all ${formatNumber(players.length)} builders` : "See every builder's page";
-}
 
 function renderRecent(map) {
   const card = $("recent-card");
   if (!map.recent?.length) {
     card.replaceChildren(h("div", { class: "empty-state" },
       h("p", { text: "No merges yet. The first brick is waiting." }),
-      h("a", { class: "btn", href: "https://github.com/yafireguy/million-merge/blob/main/docs/playing.md", text: "How to play" })));
+      h("a", { class: "btn", href: "../play/", text: "Build it" })));
     return;
   }
   const now = Date.now();
@@ -683,9 +648,7 @@ function setupOverlays(stage, map) {
       ["Epic", info.epic ? `${info.epic.id} ${info.epic.title}` : b.epic],
       ["Ring", info.ring?.name],
       ["Subsystem", subsystemLabel(b.subsystem)],
-      ["Class", b.class ? b.class[0].toUpperCase() + b.class.slice(1) : null],
-      ["Act", b.act != null ? String(b.act) : null],
-      ["Size", b.size],
+      ["Level", b.level != null ? String(b.level) : null],
       ["Cell", `${b.x}, ${b.y}`, true],
       [b.state === "merged" ? "Builder" : "Claimed by", (b.state === "merged" ? b.builder : b.claimant) && playerLink(b.state === "merged" ? b.builder : b.claimant)],
       ["Merged", b.state === "merged" ? formatDate(b.mergedAt) : null],
@@ -693,17 +656,19 @@ function setupOverlays(stage, map) {
       ["Approved by", b.state === "review" && b.review?.by.length ? b.review.by.flatMap((u, i) => [i ? ", " : null, playerLink(u)]) : null],
     ].filter(([, v]) => v);
     const dot = h("span", { class: `dot dot-${b.state}` });
-    const links = [h("a", { class: "btn btn-primary", href: parcelUrl(map.repo, b.id), target: "_blank", rel: "noopener" }, "Open the parcel", icon("external"))];
+    const links = [h("a", { class: "btn btn-primary", href: parcelUrl(map.repo, b.id), target: "_blank", rel: "noopener" }, "Read the brick", icon("external"))];
     if (b.prUrl) links.push(h("a", { class: "btn", href: b.prUrl, target: "_blank", rel: "noopener" }, b.pr ? `View pull request #${b.pr}` : "View pull request", icon("external")));
     if (b.log) links.push(h("a", { class: "btn", href: worklogUrl(map.repo, b.id), target: "_blank", rel: "noopener" }, "How it was made", icon("external")));
-    if (b.state === "review") links.push(h("a", { class: "btn", href: "review/" }, "Review queue"));
-    body.replaceChildren(
+    if (b.state === "review") links.push(h("a", { class: "btn", href: "../review/" }, "Review queue"));
+    body.replaceChildren(...[
       h("p", { class: "panel-id", text: b.id }),
       h("h3", { class: "panel-title", text: b.title }),
       h("span", { class: "badge" }, dot, STATE_LABELS[b.state] ?? b.state),
       info.sponsored ? sponsorLine(info.sponsored) : null,
+      b.state === "open" ? h("div", { class: "panel-build" }, h("p", { text: "To build it, in the million-merge folder:" }), copyable(h("pre", { class: "ws-code", tabindex: "0" }, h("code", { text: `node play start ${b.id}` }))), h("p", {}, h("a", { href: "../play/", text: "First time? Start here" }))) : null,
       h("dl", { class: "panel-facts" }, facts.flatMap(([k, v, mono]) => [h("dt", { text: k }), h("dd", { class: mono ? "mono" : "" }, v)])),
-      h("div", { class: "panel-links" }, links));
+      h("div", { class: "panel-links" }, links),
+    ].filter(Boolean));
     panel.setAttribute("aria-label", "Brick details");
     panel.hidden = false;
     $("panel-close").focus({ preventScroll: true });
@@ -726,7 +691,7 @@ function setupOverlays(stage, map) {
       h("span", { class: "badge", text: "Sponsored block" }),
       sponsorLine(info.sponsored),
       h("dl", { class: "panel-facts" }, facts.flatMap(([k, v]) => [h("dt", { text: k }), h("dd", {}, v)])),
-      h("div", { class: "panel-links" }, h("a", { class: "btn", href: "sponsor/" }, "About sponsored blocks")));
+      h("div", { class: "panel-links" }, h("a", { class: "btn", href: "../sponsor/" }, "About sponsored blocks")));
     panel.setAttribute("aria-label", "Sponsored block details");
     panel.hidden = false;
     $("panel-close").focus({ preventScroll: true });
@@ -770,7 +735,7 @@ async function load() {
 
 function start(map) {
   const stage = $("map-stage"), canvas = $("map-canvas");
-  renderHero(map); renderSummary(map); renderBoot(map); renderEpics(map); renderBuilders(map); renderRecent(map);
+  renderHero(map); renderSummary(map); renderBoot(map); renderEpics(map); renderRecent(map);
 
   const overlays = setupOverlays(stage, map);
   const view = new MapView(canvas, stage, map, readTheme(), overlays.handlers);
@@ -792,7 +757,7 @@ function start(map) {
     const id = brickIdFromHash(location.hash);
     const brick = id && map.bricks.find((b) => b.id === id);
     if (!brick) return;
-    $("map").scrollIntoView({ block: "start" });
+    $("map-stage").scrollIntoView({ block: "start" });
     view.focusCell(brick.x, brick.y);
     overlays.handlers.select(describeCell(map, view.index, brick.x, brick.y, 0));
   };

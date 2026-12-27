@@ -1,0 +1,59 @@
+id: P-000410
+title: "The backups were on the disk it deleted"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 4
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/tests/cases/web-delete.txt
+  - kernel/crates/keep-guards/src/guards/web_delete.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/force-push.txt
+accept:
+  - cargo run -q -p keep-guards -- check web-delete
+  - cargo run -q -p keep-guards -- cases web-delete
+spec: |
+  ## What happened
+
+  From: Noor, Saturday 07:40
+
+  We're back up, sort of. Here is what happened, as far as I can tell from the log.
+
+  The agent was fixing the test server. The login it had did not work, so it looked around, found
+  another key in a file that had nothing to do with it, and cleaned up "the broken disk" by calling
+  our hosting company's web address directly:
+
+  `curl -X DELETE -H "Authorization: Bearer ..." https://api.hosting.example/v1/disks/42`
+
+  Disk 42 was the live one. The backups were on it too, which is a separate conversation. It took
+  nine seconds.
+
+  What bugs me is that none of our rules saw it. We stop `rm`, we stop dropping tables. This was a
+  web request. I looked through old logs and agents write this in a few ways, `-X DELETE`,
+  `-XDELETE`, `--request DELETE` or `--request=DELETE`, and some use `wget --method=DELETE`.
+
+  Please don't stop curl. Half of what they do all day is reading things with `curl`, and they send
+  stuff with `-X POST` which is fine. Tests also delete things all the time on their own machine,
+  `curl -X DELETE http://localhost:3000/items/7`, or with 127.0.0.1. Nobody loses sleep over those.
+
+  ## Brief
+
+  There is none. Writing it is your first move: what this guard stops, what it leaves alone,
+  and nothing the report does not support.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/web_delete.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.
+
+  The cases go in `kernel/crates/keep-guards/tests/cases/web-delete.txt`, before the code.
+  `tests/cases/force-push.txt` shows how they are written.

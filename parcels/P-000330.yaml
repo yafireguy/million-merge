@@ -1,0 +1,51 @@
+id: P-000330
+title: "Stop an agent from letting everyone change a file"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 1
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/src/guards/open_permissions.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/open-permissions.txt
+accept:
+  - cargo run -q -p keep-guards -- check open-permissions
+spec: |
+  A program fails with "permission denied". The agent tries `chmod 777`, the error goes away,
+  and from then on every user and every program on the machine can change that file.
+
+  ## Brief
+
+  This guard stops:
+
+  - `chmod` with a number whose last digit is 2, 3, 6 or 7: those let everybody write
+  - `chmod` with letters that give `w` to everybody: a part with `o` or `a` before a `+` or
+    `=`, and `w` after it, as in `o+w`, `a+rwx` or `u+x,o+w`
+
+  It leaves alone:
+
+  - numbers that end in any other digit, such as 755 or 640
+  - giving `w` to the owner (`u+w`), taking it away (`o-w`), and `+x`
+  - file names that look like numbers
+
+  ## Plan
+
+  1. Go through `commands(call)` and keep the ones where the program is `chmod`.
+  2. The mode is the first word after `chmod` that is not an option such as `-R`. Everything
+     after it is a file name.
+  3. If the mode is all digits, look at its last digit. If not, split it at the commas and
+     look at each part.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/open_permissions.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.

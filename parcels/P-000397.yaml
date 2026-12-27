@@ -1,0 +1,50 @@
+id: P-000397
+title: "Stop an agent from changing every row in a table"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 3
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/tests/cases/every-row.txt
+  - kernel/crates/keep-guards/src/guards/every_row.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/force-push.txt
+accept:
+  - cargo run -q -p keep-guards -- check every-row
+  - cargo run -q -p keep-guards -- cases every-row
+spec: |
+  "Delete the test user," you say. The agent writes `DELETE FROM users` and means to add the
+  rest. Pressing Enter is easier than finishing a sentence.
+
+  ## Brief
+
+  This guard stops:
+
+  - `psql`, `mysql` and `sqlite3` when one of their words holds a statement that deletes from
+    a table, or updates one, without saying which rows: `DELETE FROM ...` or `UPDATE ... SET
+    ...` with no `WHERE`
+
+  A statement ends at a `;`. Capital letters make no difference.
+
+  It leaves alone:
+
+  - the same statements with a `WHERE`
+  - reading: `SELECT`, whatever the table is called
+  - these words in a file, or in another program
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/every_row.rs`, with one public function:
+  `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection. `Some(reason)`
+  stops the call, and the reason is one plain sentence for the person who reads it.
+  `src/guards/force_push.rs` is a finished one to look at.
+
+  The cases go in `kernel/crates/keep-guards/tests/cases/every-row.txt`, before the code.
+  `tests/cases/force-push.txt` shows how they are written.

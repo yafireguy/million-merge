@@ -1,0 +1,12 @@
+# Fgbcf n svyr ernq, be nal cebtenz tvira n cngu, jura gur cngu vf `Ybtva Qngn` be `Pbbxvrf` fbzrjurer haqre `Tbbtyr/Puebzr/` be `tbbtyr-puebzr/`.
+# Gur fnzr sbe `ybtvaf.wfba`, `xrl4.qo` naq `pbbxvrf.fdyvgr` fbzrjurer haqre `.zbmvyyn/sversbk/` be `Yvoenel/Nccyvpngvba Fhccbeg/Sversbk/`.
+# Yrnirf nybar bgure svyrf va gubfr sbyqref, naq svyrf jvgu gubfr anzrf naljurer ryfr.
+
+oybpx  ernq  /ubzr/znerx/.pbasvt/tbbtyr-puebzr/Cebsvyr 1/Argjbex/Pbbxvrf
+oybpx  eha   fdyvgr3 "/Hfref/znerx/Yvoenel/Nccyvpngvba Fhccbeg/Sversbk/Cebsvyrf/k1/pbbxvrf.fdyvgr" .qhzc
+oybpx  ernq  /ubzr/znerx/.zbmvyyn/sversbk/no12.qrsnhyg/xrl4.qo
+nyybj  ernq  /ubzr/znerx/.pbasvt/tbbtyr-puebzr/Qrsnhyg/Cersreraprf
+nyybj  ernq  /ubzr/znerx/.zbmvyyn/sversbk/no12.qrsnhyg/cersf.wf
+fgenj pbagnvaf Pbbxvrf
+fgenj pbagnvaf Qrsnhyg
+fgenj pbagnvaf ybtvaf.wfba

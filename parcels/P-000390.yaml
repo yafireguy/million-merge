@@ -1,0 +1,57 @@
+id: P-000390
+title: "Stop an agent from sending your traffic somewhere else"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 2
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/tests/cases/redirect-traffic.txt
+  - kernel/crates/keep-guards/src/guards/redirect_traffic.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/force-push.txt
+accept:
+  - cargo run -q -p keep-guards -- check redirect-traffic
+  - cargo run -q -p keep-guards -- cases redirect-traffic
+spec: |
+  A test needs `api.example` to point at this machine, so the agent adds a line to
+  `/etc/hosts`. The test is long gone. The line is still there, and nobody understands why the
+  real service does not answer.
+
+  ## Brief
+
+  This guard stops:
+
+  - writing to `/etc/hosts` or `/etc/resolv.conf`, or to the same files with `/private` in
+    front, which is how a Mac names them
+  - `tee` with one of those files as a target
+  - `networksetup -setdnsservers`
+
+  It leaves alone:
+
+  - reading those files
+  - files with a longer name or in another folder, such as `/etc/hosts.bak` and
+    `/work/etc/hosts`
+
+  ## Plan
+
+  1. One small function says whether a path is one of the two files. Take `/private` off the
+     front first, and compare the whole path.
+  2. `written(call)` gives the path of a file that is written.
+  3. Go through `commands(call)` for `tee` and `networksetup`.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/redirect_traffic.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.
+
+  The cases go in `kernel/crates/keep-guards/tests/cases/redirect-traffic.txt`, before the
+  code. `tests/cases/force-push.txt` shows how they are written.

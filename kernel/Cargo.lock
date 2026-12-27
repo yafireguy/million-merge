@@ -66,8 +66,25 @@ checksum = "3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4"
 name = "keep-cli"
 version = "0.1.0"
 dependencies = [
+ "keep-guards",
  "keep-kernel",
  "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "keep-guards"
+version = "0.1.0"
+dependencies = [
+ "keep-kernel",
+]
+
+[[package]]
+name = "keep-hook"
+version = "0.1.0"
+dependencies = [
+ "keep-guards",
+ "keep-kernel",
  "serde_json",
 ]
 

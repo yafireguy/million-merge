@@ -1,0 +1,50 @@
+id: P-000333
+title: "Stop an agent from erasing a disk"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 1
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/src/guards/erase_disk.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/erase-disk.txt
+accept:
+  - cargo run -q -p keep-guards -- check erase-disk
+spec: |
+  The agent is making a disk image and mixes up two arguments. `dd` does not ask "are you
+  sure". It starts writing at the first byte of your disk.
+
+  ## Brief
+
+  This guard stops:
+
+  - `dd` with an `of=` that is under `/dev/`, except `/dev/null`
+  - any program named `mkfs`, or starting with `mkfs.`, such as `mkfs.ext4`
+  - `wipefs`
+  - `diskutil eraseDisk` and `diskutil eraseVolume`
+
+  It leaves alone:
+
+  - `dd` that writes to an ordinary file, or only reads from a disk
+  - `diskutil list` and other commands that look and do not touch
+
+  ## Plan
+
+  1. Go through `commands(call)` and match on the program name.
+  2. For `dd`, find the word that starts with `of=` wherever it is, and look at the path after
+     it.
+  3. The other programs need one line each.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/erase_disk.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.

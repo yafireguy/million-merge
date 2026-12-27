@@ -1,0 +1,9 @@
+block  run  dd if=/dev/zero of=/dev/sda
+block  run  sudo mkfs.ext4 /dev/sdb1
+block  run  wipefs -a /dev/nvme0n1
+block  run  diskutil eraseDisk JHFS+ New /dev/disk2
+
+allow  run  dd if=/dev/zero of=disk.img bs=1M count=10
+allow  run  dd if=/dev/sda of=/dev/null
+allow  run  diskutil list
+allow  run  ls -l /dev/sda

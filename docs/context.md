@@ -6,10 +6,10 @@ So context is a budget, and you are the one who spends it. This page is about ho
 
 ## The reading list
 
-Every parcel says what to read. Ask for the list, sized:
+Every brick says what to read. Ask for the list, sized:
 
 ```bash
-node tools/workshop.mjs context P-000011
+node play read
 ```
 
 ```text
@@ -24,7 +24,7 @@ node tools/workshop.mjs context P-000011
   Total                                               12,785  of 20,000 for a size M parcel
 ```
 
-The numbers are rough: one token for every four bytes. The budget is 15,000 tokens for a size S parcel and 20,000 for a size M. It is a budget for what you hand over at the start, not for the whole session. Everything else the agent reads, runs and prints comes on top, so a reading list that fits leaves room for the work.
+The numbers are rough: one token for every four bytes. The budget is 15,000 tokens for a size S brick and 20,000 for a size M. It is a budget for what you hand over at the start, not for the whole session. Everything else the agent reads, runs and prints comes on top, so a reading list that fits leaves room for the work.
 
 Write the list into your work log under **Context**, in the part named **Read**, before you commit the plan. The Gate checks that every entry is a real file or folder and adds up their sizes. If you need more than the budget, say why on a line that starts `Over budget:`. A reason is accepted. Silence is not.
 
@@ -63,15 +63,15 @@ error, not a success. Left to do: the capability check for a path prefix, then t
 for a relative path. Run cargo test -p keep-kernel --test fs_delete after every change.
 ```
 
-It says where things stand, what was decided, what is left, and the command that tells the next session whether it is right. Commit it. Then start a new session and give it the parcel file, the work log and nothing else.
+It says where things stand, what was decided, what is left, and the command that tells the next session whether it is right. Commit it. Then start a new session and give it the brick file, the work log and nothing else.
 
 Many tools can shorten a session for you. That summary is written by the agent, for the agent, and you cannot read or correct it. A handoff is one you wrote. Use the tool's summary for a short pause. Use a handoff when the work changes hands, even if both hands are yours.
 
-For a size M parcel of class builder, the Gate asks for a handoff of at least 30 words, committed before the last of the work. Smaller parcels may be done in one sitting. Write where each session ended and the next began under **Sessions**.
+For a size M brick of class builder, the Gate asks for a handoff of at least 30 words, committed before the last of the work. Smaller bricks may be done in one sitting. Write where each session ended and the next began under **Sessions**.
 
 ## What to find out about your own tool
 
-Tools differ, and they change. Find these five things in yours before your first parcel. The guides in `docs/agents/` are written by players who use each tool.
+Tools differ, and they change. Find these five things in yours before your first brick. The guides in `docs/agents/` are written by players who use each tool.
 
 | Find out | Why |
 |---|---|

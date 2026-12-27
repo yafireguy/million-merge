@@ -1,0 +1,53 @@
+id: P-000340
+title: "Stop an agent from deleting a database table"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 2
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/tests/cases/drop-table.txt
+  - kernel/crates/keep-guards/src/guards/drop_table.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/force-push.txt
+accept:
+  - cargo run -q -p keep-guards -- check drop-table
+  - cargo run -q -p keep-guards -- cases drop-table
+spec: |
+  A migration fails because a table already exists. The agent drops the table and runs it
+  again. It worked on the test database. This was not the test database.
+
+  ## Brief
+
+  This guard stops:
+
+  - `psql`, `mysql`, `mariadb` or `sqlite3` given SQL that holds `DROP TABLE`, `DROP DATABASE`
+    or `TRUNCATE`, in capitals or not
+  - the same SQL piped into one of those programs, as in `echo "..." | psql`
+
+  It leaves alone:
+
+  - other SQL, also when a word in it only looks similar, such as a table named `drops`
+  - the same words given to other programs, such as a commit message
+
+  ## Plan
+
+  1. Use `pipelines(call)`. A pipeline matters when one of the four programs is in it.
+  2. Put all the words of that pipeline together in capitals, and look for the three phrases.
+  3. Look for `TRUNCATE` as a whole word, so that a column named `truncated` is left alone.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/drop_table.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.
+
+  The cases go in `kernel/crates/keep-guards/tests/cases/drop-table.txt`, before the code.
+  `tests/cases/force-push.txt` shows how they are written.

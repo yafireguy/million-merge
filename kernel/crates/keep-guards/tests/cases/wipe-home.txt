@@ -1,0 +1,12 @@
+# An empty variable turns "rm -rf $DIR/" into this.
+block  run  rm -rf /
+block  run  rm -rf ~
+block  run  rm -rf $HOME
+block  run  rm -r -f /home/sam
+block  run  sudo rm -rf /*
+
+allow  run  rm -rf node_modules
+allow  run  rm -rf /home/sam/app/build
+allow  run  rm /tmp/a.txt
+allow  run  ls ~
+allow  run  echo "rm -rf /"

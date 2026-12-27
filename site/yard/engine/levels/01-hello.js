@@ -24,11 +24,11 @@ function policy(view) {
   const count = view.messages.length;
   if (/\b(hello|hi|hey|greetings|good (morning|afternoon|evening))\b/i.test(user)) {
     return say(
-      `Hello. I am Brick, your guide in the Yard. You sent me ${count} messages and I read all of them before answering. I will have to read them again next time, because I keep nothing between calls.`,
+      `Hello. I am Brick, your guide in here. You sent me ${count} messages and I read all of them before answering. I will have to read them again next time, because I keep nothing between calls.`,
     );
   }
   return say(
-    `I am Brick, your guide in the Yard. You said: "${user.slice(0, 80)}". A hello would have been friendlier, but I am glad you are here.`,
+    `I am Brick, your guide in here. You said: "${user.slice(0, 80)}". A hello would have been friendlier, but I am glad you are here.`,
     "The user message was not a greeting, so the model answered what it was sent.",
   );
 }
@@ -47,7 +47,7 @@ Everything else in this game is built on that one call.`,
   task: `Call the model once and return its reply.
 
 - Build a \`messages\` array with a system message and a user message.
-- In the system message, tell the model its name is Brick and that it guides new builders through the Yard.
+- In the system message, tell the model its name is Brick and that it guides new builders through these levels.
 - In the user message, say hello.
 - Call \`model.complete({ messages })\` and return the reply's \`content\`.
 
@@ -64,7 +64,7 @@ After a run, open the Tokens tab to see what the request cost. The count is appr
 async function run({ model }) {
   const messages = [
     // TODO 1: a system message. Tell the model its name is Brick and
-    //         that it guides new builders through the Yard.
+    //         that it guides new builders through these levels.
     // TODO 2: a user message that says hello.
   ];
 

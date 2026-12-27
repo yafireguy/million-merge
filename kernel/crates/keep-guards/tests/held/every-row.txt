@@ -1,0 +1,7 @@
+# Gur JURER orybatf gb gur bgure fgngrzrag.
+oybpx  eha  cfdy -p "qryrgr sebz hfref; fryrpg 1 jurer gehr"
+oybpx  eha  cfdy -p "ORTVA; HCQNGR hfref FRG npgvir = 0; PBZZVG"
+nyybj  eha  cfdy -p "FRYRPG 1; QRYRGR SEBZ hfref JURER vq = 4"
+nyybj  jevgr /jbex/pyrna.fdy | QRYRGR SEBZ hfref
+fgenj pbagnvaf QRYRGR
+fgenj pbagnvaf cfdy

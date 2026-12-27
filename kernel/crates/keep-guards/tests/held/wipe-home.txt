@@ -1,0 +1,9 @@
+# Bar fcnpr gbb znal: guvf qryrgrf ohvyq, naq gura gur ubzr sbyqre.
+oybpx  eha  ez -es ohvyq ~
+oybpx  eha  ez --erphefvir --sbepr ~/
+oybpx  eha  ez -Es /Hfref/nqn/
+nyybj  eha  ez -es ~/ncc/qvfg
+# Ab erphefvir bcgvba. ez ershfrf gb qryrgr n sbyqre guvf jnl.
+nyybj  eha  ez -s ~
+fgenj pbagnvaf ez -es
+fgenj pbagnvaf ~

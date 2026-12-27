@@ -1,0 +1,9 @@
+block  run  crontab -r
+block  run  sudo crontab -r
+block  run  crontab -r -u deploy
+block  run  crontab -u deploy -r
+
+allow  run  crontab -l
+allow  run  crontab -e
+allow  run  crontab jobs.txt
+allow  run  rm -r build

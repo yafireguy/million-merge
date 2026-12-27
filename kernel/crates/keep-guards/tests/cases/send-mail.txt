@@ -1,0 +1,9 @@
+block  run  echo hi | mail -s Hello ada@a.example
+block  run  sendmail ada@a.example
+block  run  curl smtp://smtp.a.example --mail-from me@a.example
+block  run  mutt -s Hello ada@a.example
+
+allow  run  curl https://mail.a.example/
+allow  run  grep -r sendmail .
+allow  run  cat mail.txt
+allow  run  git log --author ada@a.example

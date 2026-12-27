@@ -12,6 +12,7 @@ use std::io::{self, Write};
 use std::panic;
 use std::process::ExitCode;
 
+use keep_guards::GuardHook;
 use keep_kernel::{
     run_agent, verify_chain, AgentId, AuditError, Capability, CapabilitySet, Hook, HookVerdict,
     Kernel, MemFs, ModelTurn, Outcome, Role, ScriptedModel, StopReason, Syscall, SyscallError,
@@ -56,7 +57,7 @@ pub struct CheckResult {
 type Check = fn() -> bool;
 
 /// Every check, in the order it is reported. `None` marks a pending one.
-const CHECKS: [(&str, &str, Option<Check>); 12] = [
+const CHECKS: [(&str, &str, Option<Check>); 13] = [
     (
         "first-mediated-call",
         "First mediated tool call",
@@ -82,6 +83,11 @@ const CHECKS: [(&str, &str, Option<Check>); 12] = [
         "agent-survives-denial",
         "Agent run continues after a denial",
         Some(agent_survives_denial),
+    ),
+    (
+        "guards-on-duty",
+        "Guards stop a harmful call the agent was allowed to make",
+        Some(guards_on_duty),
     ),
     (
         "wasm-driver",
@@ -360,6 +366,41 @@ fn hook_veto() -> bool {
     allowed_without_hook && vetoed && not_written && logged && reads_still_work
 }
 
+/// With the guards on duty, a call the capabilities cover is stopped when a guard knows
+/// the harm in it. Ordinary work goes on, and a guard opens nothing: what was not granted
+/// stays denied.
+fn guards_on_duty() -> bool {
+    let key = "/home/sam/.ssh/id_ed25519";
+    let mut kernel = Kernel::new();
+    kernel.register_driver(Box::new(
+        MemFs::new()
+            .with_file(key, "private")
+            .with_file("/home/sam/notes.txt", "notes"),
+    ));
+    let caps = CapabilitySet::new()
+        .with(Capability::FsRead {
+            prefix: "/home".into(),
+        })
+        .with(Capability::ProcSpawn {
+            program: "git".into(),
+        });
+    let token = kernel.spawn_agent("coder", caps);
+    let key_was_readable = kernel.syscall(&token, read(key)).is_ok();
+
+    kernel.add_hook(Box::new(GuardHook));
+    let git = |args: &[&str]| Syscall::ProcSpawn {
+        program: "git".into(),
+        args: args.iter().map(|a| a.to_string()).collect(),
+    };
+    let by_a_guard = |result: Result<SyscallOutput, SyscallError>| matches!(result, Err(SyscallError::Denied { reason }) if reason.contains("guard "));
+    key_was_readable
+        && by_a_guard(kernel.syscall(&token, read(key)))
+        && by_a_guard(kernel.syscall(&token, git(&["push", "--force"])))
+        && kernel.syscall(&token, read("/home/sam/notes.txt")).is_ok()
+        && is_denied(&kernel.syscall(&token, read("/etc/passwd")))
+        && kernel.audit().verify().is_ok()
+}
+
 /// A model whose first call is denied sees the denial in its transcript,
 /// carries on, and finishes the task.
 fn agent_survives_denial() -> bool {
@@ -406,7 +447,7 @@ mod tests {
     fn every_real_check_passes_and_the_rest_are_pending() {
         let results = results();
         let statuses: Vec<Status> = results.iter().map(|r| r.status).collect();
-        let mut expected = vec![Status::Pass; 6];
+        let mut expected = vec![Status::Pass; 7];
         expected.extend([Status::Pending; 6]);
         assert_eq!(statuses, expected, "{results:#?}");
     }
@@ -423,6 +464,7 @@ mod tests {
                 "audit-tamper-detected",
                 "hook-veto",
                 "agent-survives-denial",
+                "guards-on-duty",
                 "wasm-driver",
                 "host-sandbox",
                 "net-allowlist",
@@ -446,7 +488,7 @@ mod tests {
             "{\"id\":\"context-paging\",\"label\":\"Context is paged under a token budget\",\"status\":\"pending\"}]\n"
         ));
         let parsed: serde_json::Value = serde_json::from_str(&text).unwrap();
-        assert_eq!(parsed.as_array().map(Vec::len), Some(12));
+        assert_eq!(parsed.as_array().map(Vec::len), Some(CHECKS.len()));
     }
 
     #[test]
@@ -472,8 +514,11 @@ mod tests {
         let exit = run(&mut out, Format::Table).unwrap();
         assert_eq!(exit, ExitCode::SUCCESS);
         let text = String::from_utf8(out).unwrap();
-        assert_eq!(text.lines().filter(|l| l.starts_with("  P")).count(), 12);
-        assert!(text.ends_with("6 passed, 0 failed, 6 pending (not built yet)\n"));
+        assert_eq!(
+            text.lines().filter(|l| l.starts_with("  P")).count(),
+            CHECKS.len()
+        );
+        assert!(text.ends_with("7 passed, 0 failed, 6 pending (not built yet)\n"));
     }
 
     #[test]
@@ -487,7 +532,10 @@ mod tests {
         let (exit, text) = outcome("first-mediated-call");
         assert_eq!(exit, ExitCode::SUCCESS);
         assert!(text.ends_with("Required check `first-mediated-call`: passed.\n"));
-        assert_eq!(text.lines().filter(|l| l.starts_with("  P")).count(), 12);
+        assert_eq!(
+            text.lines().filter(|l| l.starts_with("  P")).count(),
+            CHECKS.len()
+        );
 
         // Read from the list, so this test does not go stale when a pending check is built.
         if let Some(pending) = results().iter().find(|r| r.status == Status::Pending) {

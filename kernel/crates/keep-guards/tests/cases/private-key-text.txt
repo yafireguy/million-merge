@@ -1,0 +1,9 @@
+block  write  /work/key.pem | -----BEGIN RSA PRIVATE{+} KEY-----\nMIIE
+block  write  /work/id | -----BEGIN OPENSSH PRIVATE{+} KEY-----\nb3Bl
+block  write  /work/key.pem | -----BEGIN PRIVATE{+} KEY-----\nMIIE
+block  write  /work/a.asc | -----BEGIN PGP PRIVATE{+} KEY BLOCK-----
+
+allow  write  /work/key.pub | -----BEGIN PUBLIC KEY-----\nMIIB
+allow  write  /work/cert.pem | -----BEGIN CERTIFICATE-----\nMIID
+allow  write  /work/docs.md | Never commit a PRIVATE KEY.
+allow  read   /work/key.pem

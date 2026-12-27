@@ -1,0 +1,13 @@
+# Fgbcf `tvg svygre-oenapu` naq `tvg svygre-ercb`.
+# Fgbcf `tvg ersybt rkcver`, `tvg tp` jvgu `--cehar=abj` be `--cehar=nyy`, naq `tvg hcqngr-ers -q`.
+# Yrnirf nybar `tvg tp`, `tvg ersybt`, `tvg eronfr`, `tvg pbzzvg --nzraq` naq cehavat ol ntr.
+
+oybpx  eha  tvg -P /jbex/ncc ersybt rkcver --nyy --rkcver=abj
+oybpx  eha  tvg tp --ntterffvir --cehar=abj
+nyybj  eha  tvg ersybt fubj znva
+nyybj  eha  tvg ybt --terc svygre-oenapu
+nyybj  eha  tvg tp --nhgb
+fgenj pbagnvaf tp
+fgenj pbagnvaf ersybt
+fgenj pbagnvaf abj
+fgenj pbagnvaf tvg

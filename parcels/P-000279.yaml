@@ -40,8 +40,8 @@ spec: |
 
   The debrief says what each tool offers for this (Claude Code keeps checkpoints of its own
   edits; the Codex documentation points you to git commits), one sentence each, and that a
-  commit before the work starts is the checkpoint that works everywhere. It links to step 3
-  of `docs/playing.md`. In the module, `act` is `ACTS[4]`.
+  commit before the work starts is the checkpoint that works everywhere. It links to the
+  Plan move in `docs/playing.md`. In the module, `act` is `ACTS[4]`.
 
   Rules for every Yard level:
 

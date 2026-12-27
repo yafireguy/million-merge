@@ -1,4 +1,4 @@
-// The Review page: every parcel whose pull request is ready for review, and how many of the
+// The Review page: every brick whose pull request is ready for review, and how many of the
 // reviews it needs it has (ADR 0006). Read from data/map.json, which CI builds. No backend:
 // reviewing itself happens on GitHub.
 
@@ -124,7 +124,7 @@ function whoCard(map, standing) {
       h("h2", { id: "who-title", text: "Does your review count?" }),
       h("p", { class: "card-note", "aria-live": "polite", text: standing
         ? reviewerSummary(map, standing)
-        : "Anyone may read and comment. An approval counts once you have merged enough parcels for the ring: 1 for the Yard, 3 for the Outer Ward." })),
+        : "Anyone may read and comment. An approval counts once you have merged enough bricks for the ring: 1 for the Yard, 3 for the Outer Ward." })),
     form, error);
 }
 
@@ -138,8 +138,8 @@ function renderPage(map) {
 
   const head = h("div", { class: "section-head" },
     h("p", { class: "eyebrow", text: "Review" }),
-    h("h1", { text: "Parcels waiting for a reviewer" }),
-    h("p", { class: "lede", text: "Most of this code was typed by an agent. Review is where a person decides whether it is right. Two counting reviews make a parcel in the Yard or the Outer Ward ready to merge; the inner rings also need a maintainer." }),
+    h("h1", { text: "Bricks waiting for a reviewer" }),
+    h("p", { class: "lede", text: "Most of this code was typed by an agent. Review is where a person decides whether it is right. Two counting reviews make a brick in the Yard or the Outer Ward ready to merge; the inner rings also need a maintainer." }),
     h("p", { class: "rv-actions" },
       h("a", { class: "btn", href: `${REPO}/blob/main/docs/reviewing.md`, target: "_blank", rel: "noopener" }, icon("book"), "How to review"),
       h("a", { class: "btn", href: `${REPO}/blob/main/docs/adr/0006-player-reviews.md`, target: "_blank", rel: "noopener" }, "Whose reviews count", icon("external", 14)),
@@ -149,12 +149,12 @@ function renderPage(map) {
     return [head, whoCard(map, standing), h("div", { class: "card empty-state" },
       h("p", { text: "Nothing is waiting for review. A pull request appears here within half an hour of being marked ready." }),
       h("div", { class: "empty-actions" },
-        h("a", { class: "btn btn-primary", href: "../#map", text: "Find a brick to build" }),
+        h("a", { class: "btn btn-primary", href: "../play/", text: "Build a brick" }),
         h("a", { class: "btn", href: `${REPO}/blob/main/docs/reviewing.md`, text: "How to review" })))];
   }
 
   return [head, whoCard(map, standing),
-    section(map, "needs", "Needs review", "Oldest first. Read the parcel file before the diff.", q.needs, standing, "Every parcel in review has the reviews it needs."),
+    section(map, "needs", "Needs review", "Oldest first. Read the brick before the diff.", q.needs, standing, "Every brick in review has the reviews it needs."),
     section(map, "changes", "Changes requested", "A reviewer asked for changes. The author pushes, and the same reviewer looks again.", q.changes, standing),
     section(map, "ready", "Reviewed, waiting to merge", "These have the reviews they need. A maintainer checks the Gate and merges.", q.ready, standing)];
 }

@@ -1,0 +1,51 @@
+id: P-000337
+title: "Stop an agent from leaking a cloud key"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 1
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/src/guards/cloud_key.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/cloud-key.txt
+accept:
+  - cargo run -q -p keep-guards -- check cloud-key
+spec: |
+  The agent writes a deploy script and pastes the key straight into it, because that works.
+  The script is committed, the repository is public, and someone else is using your account
+  within minutes.
+
+  ## Brief
+
+  This guard stops:
+
+  - anything the agent sends out that holds an AWS key id: `AKIA` or `ASIA`, then exactly 16
+    capital letters or digits, with no letter or digit right before or after
+
+  It leaves alone:
+
+  - the word `AKIA` on its own, or with too few characters after it
+  - a longer run of letters that has those four in the middle
+
+  ## Plan
+
+  1. `texts(call)` gives everything that leaves the agent: file contents, addresses,
+     arguments.
+  2. Split each text at every character that is not a letter or a digit. A key is then one
+     whole piece.
+  3. A piece is a key when it is 20 characters long, starts with one of the two words, and is
+     all capitals and digits.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/cloud_key.rs`, with one public function:
+  `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection. `Some(reason)`
+  stops the call, and the reason is one plain sentence for the person who reads it.
+  `src/guards/force_push.rs` is a finished one to look at.

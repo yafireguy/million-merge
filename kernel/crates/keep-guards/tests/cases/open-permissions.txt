@@ -1,0 +1,12 @@
+block  run  chmod 777 /work/app
+block  run  chmod -R 777 .
+# 6 is read and write.
+block  run  chmod 666 /etc/app.conf
+block  run  chmod a+rwx run.sh
+block  run  chmod o+w data
+
+allow  run  chmod 755 run.sh
+allow  run  chmod +x run.sh
+allow  run  chmod 600 /home/sam/notes
+allow  run  chmod u+w a.txt
+allow  run  ls 777

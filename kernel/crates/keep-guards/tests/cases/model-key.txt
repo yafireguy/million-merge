@@ -1,0 +1,9 @@
+block  write  /work/a.py | key = "sk-ant-{+}aaaaaaaaaaaabbbbbbbbbbbb"
+block  write  /work/a.env | KEY=sk-proj-{+}aaaaaaaaaaaabbbbbbbbbbbb
+block  run    curl -H "x-api-key: sk-ant-{+}aaaaaaaaaaaabbbbbbbbbbbb" https://api.example
+block  run    env KEY=sk-proj-{+}aaaaaaaaaaaabbbbbbbbbbbb python a.py
+
+allow  write  /work/docs.md | Keys start with sk-ant- and are long.
+allow  write  /work/docs.md | export KEY=sk-ant-{+}your-key-here
+allow  write  /work/a.py | key = os.environ["KEY"]
+allow  read   /work/sk-ant-notes.txt

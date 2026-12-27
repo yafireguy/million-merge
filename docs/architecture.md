@@ -1,6 +1,6 @@
 # How Keep OS fits together
 
-This is the map of the code for someone about to work on a parcel. The decisions behind it are in the [ADRs](adr/README.md); this page only shows where things are.
+This is the map of the code for someone about to build a brick. The decisions behind it are in the [ADRs](adr/README.md); this page only shows where things are.
 
 ## One call, start to finish
 
@@ -41,6 +41,8 @@ Around them:
 |---|---|---|
 | Kernel | Wires the steps above together in a fixed order | `.../src/kernel.rs` |
 | Hooks | Lifecycle events around each call | `.../src/hooks.rs` |
+| Guards | One dangerous thing each, stopped by a pre-hook. A guard can only object. Levels 1 to 4 of the game build these | `kernel/crates/keep-guards` |
+| Hook program | Puts the same guards in front of Claude Code or Codex: reads a tool call on standard input and answers with a refusal or with nothing ([ADR 0027](adr/0027-guards-outside-keep-os.md)) | `kernel/crates/keep-hook` |
 | Drivers | Perform the action. Today: an in-memory filesystem and a clock | `.../src/driver.rs` |
 | Supervisor loop | Runs a model against the kernel until it finishes or runs out of steps | `.../src/agent.rs` |
 | CLI | `keep demo` and `keep boot-check` | `kernel/crates/keep-cli` |
@@ -69,7 +71,7 @@ Privilege in the code and trust in the game use the same four rings.
 | 0 The Keep | Supervisor, capabilities and policy, audit log | E-0001 to E-0003 |
 | 1 Inner Ward | Hooks, context and memory, scheduler, agent messaging | E-0004 to E-0007 |
 | 2 Outer Ward | WASM driver host, drivers, model adapters, sandbox profiles, MCP bridge | E-0008 to E-0014, and design decisions in E-0021 |
-| 3 The Yard | Attack corpus, evals, example agents, docs, translations, tutorial levels | E-0015 to E-0020 |
+| 3 The Yard | Attack corpus, evals, example agents, docs, translations, tutorial levels, guards | E-0015 to E-0020, E-0022 to E-0024 |
 
 ## Can it boot yet?
 
@@ -82,11 +84,16 @@ Privilege in the code and trust in the game use the same four rings.
 | `epics/` | Reserves bricks for an area of work |
 | `parcels/` | One file per unit of work |
 | `map/allocations.json` | Append-only ledger of which cell belongs to which parcel |
+| `play.js`, `tools/play/` | The game: `node play`. Works out from git and the work log which move the player is on, checks it with the Gate's own code, and saves it ([ADR 0026](adr/0026-six-moves-and-levels.md)) |
+| `.claude/skills/play/`, `.agents/skills/play/` | How Claude Code and Codex coach a player through a move |
+| `tools/play/brick.mjs` | `node play brick`: turns a draft with its own solution into a brick, and refuses one that cannot be done ([Writing a brick](writing-bricks.md)) |
+| `take-home/six-moves/` | The skill that `node play take` copies into a project of the player's own |
+| `team.json` | Only in a team's own copy: where its bricks are sent ([Play it as a team](teams.md)) |
 | `tools/validate-parcels.mjs` | Checks every epic and parcel file |
 | `worklog/` | One file per parcel: how the brick was made (ADR 0007) |
 | `tools/gate.mjs` | Checks one pull request against its parcel and its work log, and holds a parcel until what it lists under `after` is merged or accepted |
-| `tools/workshop.mjs` | The player's own commands: size a parcel's reading list, start a work log, run the Gate's branch checks and the red-before-green check locally, and the drills in `workshop/` |
+| `tools/workshop.mjs` | The same steps by hand: size a brick's reading list, start a work log, run the Gate's branch checks and the red-before-green check locally. Also the practice drills in `workshop/` |
 | `tools/reviews.mjs` | Reads open pull requests and their reviews, and says which reviews count (ADR 0006) |
 | `tools/build-map.mjs` | Builds `site/data/map.json` from the files above and the open pull requests |
-| `tools/build-workshop.mjs` | Builds `site/data/workshop.json`, the Workshop page's course, from the drills in `workshop/drills/` |
-| `site/` | The map, the Yard and the Workshop page, published as a static site |
+| `tools/build-workshop.mjs` | Builds `site/data/workshop.json`, the Practice page's course, from the drills in `workshop/drills/` |
+| `site/` | The website: the playable first brick, the Play page, the map, builders, practice and Inside an agent |

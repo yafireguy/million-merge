@@ -15,6 +15,14 @@ A sponsor pays for a block to be built. The sponsor's name then sits on that blo
 
 Only a block that an epic has reserved can be sponsored, because only those blocks have work planned for them. An unsponsored block looks the same as it always did.
 
+## What the work is good for
+
+A sponsor pays for something that is of use to other people before the wall is finished.
+
+- **It trains people.** Every brick is built by somebody who is learning to direct a coding agent: a brief, a plan, tests, a check with cases nobody has seen, and a review. [Teams](teams.md) can use all of it for free, whether they sponsor or not.
+- **It is of use early.** A merged guard can be put in front of Claude Code or Codex, where it stops an accident such as a force push. There are finished tools that cover more. What is different here is that every guard has a public plan, tests, a list of what its author missed at first, and a person who can explain it.
+- **Anybody can check it.** What Keep OS can do so far is a list of checks that run again on every merge, on [the map page](https://themillionmerge.com/map/).
+
 ## If you are a player
 
 Nothing changes in how you play.

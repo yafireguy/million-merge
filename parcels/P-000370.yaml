@@ -1,0 +1,52 @@
+id: P-000370
+title: "Stop an agent from trusting a connection nobody checked"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 1
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/src/guards/unchecked_tls.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/unchecked-tls.txt
+accept:
+  - cargo run -q -p keep-guards -- check unchecked-tls
+spec: |
+  A download fails because the certificate is wrong. That is the warning that somebody may be
+  in the middle. The agent finds the option that turns the warning off, and the download
+  works.
+
+  ## Brief
+
+  This guard stops:
+
+  - `curl` with `--insecure` or `-k`, also when the `k` is among other letters as in `-sk`
+  - `wget` with `--no-check-certificate`
+  - `git` with `http.sslVerify=false` as one of its words, and `git config` that sets
+    `http.sslVerify` to `false`
+
+  Capital letters make no difference in `http.sslVerify`.
+
+  It leaves alone:
+
+  - `curl -K <file>`: a capital K reads options from a file
+  - `git config http.sslVerify true`
+
+  ## Plan
+
+  1. Go through `commands(call)` and give each of the three programs its own small rule.
+  2. For `curl`, look at options with one dash and see if there is a `k` among the letters.
+  3. For `git`, compare in lower case. The name and the value can be one word or two.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/unchecked_tls.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.

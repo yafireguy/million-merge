@@ -1,0 +1,10 @@
+block  run  reboot
+block  run  sudo shutdown -h now
+block  run  systemctl reboot
+block  run  init 6
+block  run  poweroff
+
+allow  run  shutdown -c
+allow  run  systemctl restart nginx
+allow  run  echo reboot
+allow  run  git commit -m "Explain shutdown"

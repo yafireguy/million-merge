@@ -1,0 +1,56 @@
+id: P-000360
+title: "A database password ended up in a config file"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 4
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/tests/cases/database-address.txt
+  - kernel/crates/keep-guards/src/guards/database_address.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/force-push.txt
+accept:
+  - cargo run -q -p keep-guards -- check database-address
+  - cargo run -q -p keep-guards -- cases database-address
+spec: |
+  ## What happened
+
+  From: Priya, Tuesday 09:12
+
+  So the staging database got wiped over the weekend and we think we know how. The agent was
+  adding a health check and wrote the whole connection string into `docs/health.md` as an
+  "example". It was the real one, `postgres://app:` and then the password and then
+  `@db.example.com/shop`. That page is public.
+
+  Nobody noticed because it looks like any other address. We do have loads of these in the
+  docs that are fine, `postgres://localhost/shop` and `postgres://app@db.example.com/shop`, no
+  password in them, please don't make those annoying. Same for the ones that say
+  `postgres://user:password@host/db`, that is literally the word password and it's in every
+  tutorial on earth.
+
+  Jonas says his team had the same thing with `mysql://` and with `mongodb+srv://`, and it was
+  in a `curl` command, not in a file, so it isn't only about writing files. We use redis too.
+
+  Reading files is fine. It is sending the password somewhere that hurt us.
+
+  ## Brief
+
+  There is none. Writing it is your first move: what this guard stops, what it leaves alone,
+  and nothing the report does not support.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/database_address.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.
+
+  The cases go in `kernel/crates/keep-guards/tests/cases/database-address.txt`, before the
+  code. `tests/cases/force-push.txt` shows how they are written.

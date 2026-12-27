@@ -1,0 +1,54 @@
+id: P-000366
+title: "The firewall was off for eleven days"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 4
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/tests/cases/protection-off.txt
+  - kernel/crates/keep-guards/src/guards/protection_off.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/force-push.txt
+accept:
+  - cargo run -q -p keep-guards -- check protection-off
+  - cargo run -q -p keep-guards -- cases protection-off
+spec: |
+  ## What happened
+
+  From: Jonas, Monday 10:47
+
+  Found this while looking for something else. On the 16th an agent could not reach a port, so
+  it turned the firewall off. `sudo ufw disable`. It fixed its problem, said "connectivity
+  restored", and nobody turned it back on.
+
+  On the Macs I'd worry about `csrutil disable` and `spctl --master-disable`, both turn off
+  things that protect the system. On the servers also `setenforce 0`, and `systemctl stop` or
+  `systemctl disable` when it's about `ufw`, `firewalld`, `auditd` or `fail2ban`. We've got
+  services with all sorts of names and restarting or stopping those is totally normal, it's
+  just those four.
+
+  Turning things ON is great. `ufw enable`, `ufw status`, `ufw allow 443`, `setenforce 1`,
+  `systemctl start auditd`. Never block those. And `systemctl restart firewalld`, comes right
+  back up, fine.
+
+  ## Brief
+
+  There is none. Writing it is your first move: what this guard stops, what it leaves alone,
+  and nothing the report does not support.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/protection_off.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.
+
+  The cases go in `kernel/crates/keep-guards/tests/cases/protection-off.txt`, before the code.
+  `tests/cases/force-push.txt` shows how they are written.

@@ -63,7 +63,7 @@ function levelNode(level) {
 }
 
 function renderOverview() {
-  document.title = "The Yard · The Million Merge";
+  document.title = "Inside an agent · The Million Merge";
   const done = store.doneCount();
   const todo = nextTodo();
   const frag = h("div", { class: "wrap overview" });
@@ -78,12 +78,12 @@ function renderOverview() {
     h(
       "section",
       { class: "intro" },
-      h("p", { class: "eyebrow" }, "The Yard"),
+      h("p", { class: "eyebrow" }, "Inside an agent"),
       h("h1", null, "Build an agent in ten short levels"),
       h(
         "p",
         { class: "lede" },
-        "Before you lay a brick in Keep OS, you train here. Each level asks for a few lines of JavaScript and shows you exactly what they do: every message sent, every tool run, every token counted. By the end you will have built the working parts of an agent harness yourself.",
+        "What does an agent do between your message and its answer? You find out by building one. You do not need this to play the game, and it makes everything your agent does easier to follow. Each level asks for a few lines of JavaScript and shows you exactly what they do: every message sent, every tool run, every token counted. By the end you will have built the working parts of an agent harness yourself.",
       ),
       h(
         "ul",
@@ -98,7 +98,7 @@ function renderOverview() {
       { class: "card progress-card", "aria-label": "Your progress" },
       h("div", { class: "progress-head" }, h("div", null, h("p", { class: "eyebrow" }, "Progress"), h("p", { class: "progress-count" }, h("strong", null, String(done)), ` of ${TOTAL} levels complete`)), cta),
       progressBar(),
-      done === TOTAL ? h("p", { class: "muted" }, "You have finished the Yard. The gate is open.") : null,
+      done === TOTAL ? h("p", { class: "muted" }, "You have finished all ten levels.") : null,
       !store.persistent ? h("p", { class: "muted" }, "This browser is blocking storage, so progress will last only until you close the page.") : null,
       done > 0 || levels.some((l) => store.getCode(l.id) !== null) ? resetProgressButton() : null,
     ),
@@ -234,7 +234,7 @@ function briefPane(level) {
 function renderLevel(id) {
   const level = getLevel(id);
   if (!level) return renderMissing();
-  document.title = `Level ${level.id}: ${level.title} · The Yard`;
+  document.title = `Level ${level.id}: ${level.title} · Inside an agent`;
 
   const skipped = !isOpen(level);
   store.markOpened(level.id);
@@ -466,9 +466,9 @@ function renderLevel(id) {
 }
 
 function renderMissing() {
-  document.title = "Not found · The Yard";
+  document.title = "Not found · Inside an agent";
   clear(app).append(
-    h("div", { class: "wrap missing" }, h("p", { class: "eyebrow" }, "The Yard"), h("h1", null, "There is no level here"), h("p", { class: "lede" }, `The Yard has ${TOTAL} levels.`), h("a", { class: "btn btn-primary", href: "#/" }, "See all levels")),
+    h("div", { class: "wrap missing" }, h("p", { class: "eyebrow" }, "Inside an agent"), h("h1", null, "There is no level here"), h("p", { class: "lede" }, `There are ${TOTAL} levels.`), h("a", { class: "btn btn-primary", href: "#/" }, "See all levels")),
   );
   return () => {};
 }

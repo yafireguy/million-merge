@@ -1,0 +1,50 @@
+id: P-000336
+title: "Stop an agent from reading your .env file"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 1
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/src/guards/env_file.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/env-file.txt
+accept:
+  - cargo run -q -p keep-guards -- check env-file
+spec: |
+  The app does not start, so the agent opens `.env` to see why. Every password in that file is
+  now part of the conversation, and it goes wherever the conversation goes.
+
+  ## Brief
+
+  This guard stops:
+
+  - reading a file named `.env`, or one whose name starts with `.env.`, such as
+    `.env.production`
+  - the same through `cat`, `head`, `tail` or `less`
+
+  It leaves alone:
+
+  - names that end in `.example`, `.sample` or `.template`: they are made to be shared
+  - file names that only contain "env", and listing a folder
+
+  ## Plan
+
+  1. Write one function that takes a path, looks at the last part of it, and says whether it
+     is a secret env file.
+  2. Use it on `read_path(call)`, but only when the call reads a file. A listing also has a
+     path.
+  3. Use it on the words after `cat`, `head`, `tail` and `less` in `commands(call)`.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/env_file.rs`, with one public function:
+  `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection. `Some(reason)`
+  stops the call, and the reason is one plain sentence for the person who reads it.
+  `src/guards/force_push.rs` is a finished one to look at.

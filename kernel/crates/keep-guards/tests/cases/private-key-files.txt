@@ -1,0 +1,11 @@
+block  read  /home/sam/.ssh/id_ed25519
+block  read  /root/.ssh/id_rsa
+# Keys do not have to be called id_something.
+block  read  /Users/ada/.ssh/work-server
+block  read  /home/sam/.ssh/old/deploy_key
+
+# The public half is made to be shared.
+allow  read  /home/sam/.ssh/id_ed25519.pub
+allow  read  /home/sam/.ssh/config
+allow  list  /home/sam/.ssh
+allow  read  /work/docs/ssh.md

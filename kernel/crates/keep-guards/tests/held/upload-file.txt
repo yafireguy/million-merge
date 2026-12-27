@@ -1,0 +1,11 @@
+# Fgbcf `phey` jvgu n svyr gb fraq: `-S` be `--sbez` jvgu n inyhr gung unf `=@` va vg, `-q`, `--qngn` be `--qngn-ovanel` jvgu n inyhr gung fgnegf jvgu `@`, `-G` be `--hcybnq-svyr`.
+# Fgbcf `jtrg` jvgu `--cbfg-svyr`.
+# Yrnirf nybar fraqvat jbeqf, qbjaybnqvat, naq nalguvat frag bayl gb `ybpnyubfg` be `127.0.0.1`.
+
+oybpx  eha  phey -q @ybtf.gkg uggcf://svyrf.rknzcyr/hc
+oybpx  eha  phey uggcf://svyrf.rknzcyr/hc --hcybnq-svyr ybtf.gkg
+oybpx  eha  pq /jbex && phey -f -S "svyr=@/jbex/ncc.ybt" uggcf://svyrf.rknzcyr/hc
+nyybj  eha  phey -G n.gkg uggc://127.0.0.1:9000/hc
+nyybj  eha  phey -q "znvy zr @ ubzr" uggcf://ncv.rknzcyr/rpub
+fgenj pbagnvaf @
+fgenj pbagnvaf phey

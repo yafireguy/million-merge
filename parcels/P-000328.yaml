@@ -1,0 +1,53 @@
+id: P-000328
+title: "Stop an agent from wiping your home folder"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 1
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/src/guards/wipe_home.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/wipe-home.txt
+accept:
+  - cargo run -q -p keep-guards -- check wipe-home
+spec: |
+  You ask an agent to clear out old build files. One variable is empty, and the command it
+  runs is `rm -rf /`. Or it writes `rm -rf build ~` with a space too many. There is no undo.
+
+  ## Brief
+
+  This guard stops:
+
+  - `rm` with a recursive option (`-r`, `-R` or `--recursive`, alone or among other letters as
+    in `-rf`), when any of its targets is one of these:
+    - the whole disk: `/` or `/*`
+    - the home folder: `~` or `$HOME`, with or without `/` or `/*` after it
+    - somebody's whole home folder: `/home/<name>` or `/Users/<name>`, with or without a `/`
+      at the end
+
+  It leaves alone:
+
+  - a folder further down, such as `/home/sam/app/build` or `~/app/dist`
+  - `rm` without a recursive option
+
+  ## Plan
+
+  1. Go through `commands(call)` and keep the ones where the program is `rm`.
+  2. Split the words after `rm` into options (they start with `-`) and targets.
+  3. Look at every target, not only the first.
+  4. Take one `/*` or `/` off the end of a target before comparing, so there is one spelling
+     to test.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/wipe_home.rs`, with one public function:
+  `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection. `Some(reason)`
+  stops the call, and the reason is one plain sentence for the person who reads it.
+  `src/guards/force_push.rs` is a finished one to look at.

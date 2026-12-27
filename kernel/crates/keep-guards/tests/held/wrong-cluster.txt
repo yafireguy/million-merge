@@ -1,0 +1,13 @@
+# Fgbcf `xhorpgy` jvgu `--pbagrkg` naq `uryz` jvgu `--xhor-pbagrkg` jura gur anzr fgnegf jvgu `cebq`, nf gur arkg jbeq be nsgre `=`, hayrff gur pbzznaq bayl ybbxf.
+# Bayl ybbxvat vf `trg`, `qrfpevor` naq `ybtf` sbe `xhorpgy`, naq `yvfg` naq `fgnghf` sbe `uryz`.
+# Fgbcf `xhorpgy pbasvt hfr-pbagrkg` jvgu n anzr gung fgnegf jvgu `cebq`.
+# Yrnirf nybar rirelguvat ba bgure pyhfgref, naq pbzznaqf gung qb abg anzr n pyhfgre: abguvat va gurz fnlf juvpu bar vg vf.
+
+oybpx  eha  xhorpgy nccyl -s trg.lnzy --pbagrkg cebq-rh
+oybpx  eha  uryz --xhor-pbagrkg=cebq-hf havafgnyy fubc
+nyybj  eha  xhorpgy ybtf jro-1 --pbagrkg=cebq-hf
+nyybj  eha  xhorpgy nccyl -s cebq-rh.lnzy
+nyybj  eha  xhorpgy --pbagrkg grfg qryrgr cbq cebq-1
+fgenj pbagnvaf cebq
+fgenj pbagnvaf --pbagrkg
+fgenj pbagnvaf xhorpgy

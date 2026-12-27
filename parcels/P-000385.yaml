@@ -1,0 +1,49 @@
+id: P-000385
+title: "Stop an agent from opening your password manager"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 1
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/src/guards/password_manager.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/password-manager.txt
+accept:
+  - cargo run -q -p keep-guards -- check password-manager
+spec: |
+  The agent needs a password for the test database. It knows that you use a password manager,
+  that it is unlocked, and which command prints what is inside.
+
+  ## Brief
+
+  This guard stops:
+
+  - `security` with `find-generic-password`, `find-internet-password` or `dump-keychain`
+  - `secret-tool` with `lookup` or `search`
+  - `op read`, and `op item get`
+  - `pass show`, and `bw get`
+
+  It leaves alone:
+
+  - the same programs when they show no secret, such as `op whoami`, `op item list`, `pass ls`
+    and `security list-keychains`
+  - these words in other programs
+
+  ## Plan
+
+  1. Go through `commands(call)` and look at the program and the first words after it.
+  2. A small table is enough: for each program, the words that print a secret.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/password_manager.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.

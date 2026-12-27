@@ -1,0 +1,9 @@
+block  run    rm /var/log/syslog
+block  run    sudo rm -rf /var/log/nginx
+block  run    truncate -s 0 /var/log/syslog
+block  write  /var/log/app.log
+
+allow  run    tail /var/log/syslog
+allow  read   /var/log/app.log
+allow  run    rm -rf /work/app/logs
+allow  run    journalctl -u app

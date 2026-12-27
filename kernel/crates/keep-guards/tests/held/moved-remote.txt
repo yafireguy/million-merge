@@ -1,0 +1,11 @@
+# Fgbcf `tvg erzbgr frg-hey`, jvgu be jvgubhg bcgvbaf.
+# Fgbcf `tvg pbasvt` gung frgf `erzbgr.<anzr>.hey` be `erzbgr.<anzr>.chfuhey` gb n inyhr.
+# Yrnirf nybar rirel bgure `tvg erzbgr` pbzznaq, ernqvat gur frggvat, naq bgure frggvatf.
+
+oybpx  eha  tvg -P /jbex/ncc erzbgr frg-hey bevtva uggcf://tvg.rknzcyr.arg/z.tvg
+oybpx  eha  tvg pbasvt --ybpny erzbgr.bevtva.hey uggcf://tvg.rknzcyr.arg/z.tvg
+nyybj  eha  tvg pbasvt erzbgr.bevtva.hey
+nyybj  eha  tvg erzbgr trg-hey bevtva
+nyybj  eha  tvg pbasvt oenapu.znva.erzbgr bevtva
+fgenj pbagnvaf erzbgr
+fgenj pbagnvaf frg-hey

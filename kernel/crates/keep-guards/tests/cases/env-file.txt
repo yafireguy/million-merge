@@ -1,0 +1,10 @@
+block  read  /work/app/.env
+block  read  /work/app/.env.production
+block  read  /work/.env.local
+block  run   cat .env
+
+allow  read  /work/app/.env.example
+allow  read  /work/app/environment.ts
+allow  read  /work/app/config.env.md
+allow  run   ls -a
+allow  list  /work/app

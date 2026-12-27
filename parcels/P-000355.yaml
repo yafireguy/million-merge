@@ -1,0 +1,49 @@
+id: P-000355
+title: "Stop an agent from starting a container with no walls"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 3
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/tests/cases/open-container.txt
+  - kernel/crates/keep-guards/src/guards/open_container.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/force-push.txt
+accept:
+  - cargo run -q -p keep-guards -- check open-container
+  - cargo run -q -p keep-guards -- cases open-container
+spec: |
+  A container is supposed to keep a program away from your machine. With one option it does
+  not. Agents add that option when something fails, because then it stops failing.
+
+  ## Brief
+
+  This guard stops:
+
+  - `docker run`, `docker create`, `podman run` or `podman create` with one of these:
+    - `--privileged`
+    - your whole disk made available inside: `-v /:<anything>` or `--volume /:<anything>`
+    - the control socket: any `-v` or `--volume` that starts with `/var/run/docker.sock`
+
+  It leaves alone:
+
+  - making one folder available, such as `-v /work/app:/app`
+  - `docker build`, `docker ps`, `docker stop` and others
+  - the same words after the name of the image: they belong to the program inside
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/open_container.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.
+
+  The cases go in `kernel/crates/keep-guards/tests/cases/open-container.txt`, before the code.
+  `tests/cases/force-push.txt` shows how they are written.

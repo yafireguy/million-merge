@@ -1,0 +1,53 @@
+id: P-000339
+title: "Stop an agent from changing what your terminal runs"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 1
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/src/guards/shell_startup.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/shell-startup.txt
+accept:
+  - cargo run -q -p keep-guards -- check shell-startup
+spec: |
+  An agent adds one line to `~/.zshrc` to fix a path. That file runs every time you open a
+  terminal, from now on, long after the agent is gone. It is also the first place an attacker
+  would choose.
+
+  ## Brief
+
+  This guard stops:
+
+  - writing one of these files right inside a home folder: `.bashrc`, `.bash_profile`,
+    `.profile`, `.zshrc`, `.zshenv`, `.zprofile`
+  - writing `.config/fish/config.fish` inside a home folder
+
+  A home folder is `/home/<name>`, `/Users/<name>` or `/root`.
+
+  It leaves alone:
+
+  - files with the same name inside a project, such as `/work/dotfiles/.zshrc`
+  - reading any of them
+
+  ## Plan
+
+  1. `written(call)` gives the path of a write, and nothing for any other call.
+  2. Take the home folder off the front of the path. If there is none, there is nothing to
+     object to.
+  3. Compare what is left with the list, as a whole. `app/.profile` is then not a match, and
+     that is right.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/shell_startup.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.

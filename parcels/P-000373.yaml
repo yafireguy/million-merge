@@ -1,0 +1,50 @@
+id: P-000373
+title: "Stop an agent from installing things for your whole machine"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 1
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/src/guards/global_install.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/global-install.txt
+accept:
+  - cargo run -q -p keep-guards -- check global-install
+spec: |
+  Your project needs one small tool. The agent installs it for the whole machine, over the
+  version that three other projects were using.
+
+  ## Brief
+
+  This guard stops:
+
+  - `npm install` and `npm i` with `-g` or `--global`
+  - `pip` and `pip3` with `--break-system-packages`
+  - `sudo` in front of `npm`, `pip` or `pip3`
+
+  It leaves alone:
+
+  - installing into the project, without those options
+  - `npm list -g`, which only looks
+  - `sudo` in front of other programs
+
+  ## Plan
+
+  1. Go through `commands(call)`. For `sudo npm install x` it gives two entries: one that
+     starts with `sudo`, and one that starts with `npm`.
+  2. For `npm`, there have to be two things: the word `install` or `i`, and the option.
+  3. For `sudo`, find the first word after it that is not an option.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/global_install.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.

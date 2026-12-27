@@ -1,0 +1,9 @@
+block  run  gh repo edit --visibility public
+block  run  gh repo edit acme/app --visibility public --accept-visibility-change-consequences
+block  run  gh repo create app --public
+block  run  gh repo create --public --source .
+
+allow  run  gh repo edit --visibility private
+allow  run  gh repo create app --private
+allow  run  gh repo edit --description "now public"
+allow  run  gh repo view acme/app

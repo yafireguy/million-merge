@@ -39,3 +39,9 @@
 .sp-list li::before { content: ""; position: absolute; left: 0; top: 0.5em; width: 10px; height: 10px; border-radius: 2px; }
 .sp-yes li::before { background: var(--ember); }
 .sp-no li::before { border: 1.5px solid var(--text-faint); }
+
+/* What the work is good for */
+.sp-for { display: grid; gap: var(--space-5) var(--space-6); margin: 0; padding: 0; list-style: none; }
+@media (min-width: 800px) { .sp-for { grid-template-columns: repeat(3, 1fr); } }
+.sp-for h3 { font-size: var(--text-md); margin-bottom: var(--space-2); }
+.sp-for p { margin: 0; color: var(--text-muted); font-size: var(--text-sm); }

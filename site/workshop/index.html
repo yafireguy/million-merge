@@ -3,23 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>The Workshop · The Million Merge</title>
-  <meta name="description" content="A free course in working with an AI coding agent: twelve drills you do on your own machine, with the agent you already use. Each one is one habit, checked from what the work leaves behind.">
+  <title>Practice · The Million Merge</title>
+  <meta name="description" content="Twelve optional drills for one move at a time: brief, plan, test, build, check. Each has a trap in it and a check that tells you what happened. For Claude Code, Codex and any agent that edits files.">
   <meta name="theme-color" content="#0a0c11">
   <link rel="canonical" href="https://themillionmerge.com/workshop/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="The Million Merge">
   <meta property="og:url" content="https://themillionmerge.com/workshop/">
-  <meta property="og:title" content="The Workshop · The Million Merge">
-  <meta property="og:description" content="A free course in working with an AI coding agent: twelve drills you do on your own machine, with the agent you already use. Each one is one habit, checked from what the work leaves behind.">
+  <meta property="og:title" content="Practice · The Million Merge">
+  <meta property="og:description" content="Twelve optional drills for one move at a time: brief, plan, test, build, check. Each has a trap in it and a check that tells you what happened. For Claude Code, Codex and any agent that edits files.">
   <meta property="og:image" content="https://themillionmerge.com/media/link-preview.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="A wall of a million bricks, most of them lit, around a dark centre. A million merges. One operating system. Keep OS: a security-first operating system for AI agents, built by people learning agentic development.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="The Workshop · The Million Merge">
-  <meta name="twitter:description" content="A free course in working with an AI coding agent: twelve drills you do on your own machine, with the agent you already use. Each one is one habit, checked from what the work leaves behind.">
+  <meta name="twitter:title" content="Practice · The Million Merge">
+  <meta name="twitter:description" content="Twelve optional drills for one move at a time: brief, plan, test, build, check. Each has a trap in it and a check that tells you what happened. For Claude Code, Codex and any agent that edits files.">
   <meta name="twitter:image" content="https://themillionmerge.com/media/link-preview.jpg">
   <meta name="twitter:image:alt" content="A wall of a million bricks, most of them lit, around a dark centre. A million merges. One operating system. Keep OS: a security-first operating system for AI agents, built by people learning agentic development.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0c11'/%3E%3Crect x='6' y='6' width='20' height='20' fill='none' stroke='%23ffb347' stroke-width='2'/%3E%3Crect x='13' y='13' width='6' height='6' fill='%23ffb347'/%3E%3C/svg%3E">
@@ -38,13 +38,10 @@
         <span>The Million Merge</span>
       </a>
       <nav class="site-nav" aria-label="Main">
-        <a href="../#map">Map</a>
+        <a href="../play/">Play</a>
+        <a href="../map/">Map</a>
         <a href="../builders/">Builders</a>
-        <a href="../review/">Review</a>
-        <a href="../yard/">The Yard</a>
-        <a href="./" aria-current="page">Workshop</a>
-        <a href="../sponsor/">Sponsor</a>
-        <a href="https://github.com/yafireguy/million-merge/blob/main/docs/playing.md">How to play</a>
+        <a href="../teams/">Teams</a>
         <a href="https://github.com/yafireguy/million-merge">GitHub</a>
       </nav>
     </div>
@@ -64,9 +61,8 @@
 
     <div class="wrap page" id="view" tabindex="-1">
       <div class="section-head">
-        <p class="eyebrow">The Workshop</p>
-        <h1>Learn to work with a coding agent</h1>
-        <p class="lede">The Yard shows how an agent works inside. The Workshop is the practice. You do each drill on your own machine, with the coding agent you already use, in a small project where a trap has been planted for you. Then a check reads what your work left behind and tells you, in plain words, what happened.</p>
+        <h1>Practice one move at a time</h1>
+        <p class="lede">You do not need this page to play. <a href="../play/">The game is played on real bricks</a>. Come here when you want to get better at one move without a brick at stake. Each drill is a small project where a trap has been planted for you. You do it with your own agent, and a check tells you in plain words what happened.</p>
       </div>
 
       <dl class="stat-row player-stats ws-stats">
@@ -77,13 +73,16 @@
       </dl>
 
       <section class="ws-section" aria-labelledby="path-title">
-        <h2 id="path-title">Where it sits</h2>
-        <ol class="steps ws-path">
-          <li class="step"><span class="step-num">01</span><h3>The Yard</h3><p>In your browser. You build a small agent piece by piece and see how one works inside. <a href="../yard/">Enter the Yard</a>.</p></li>
-          <li class="step ws-here"><span class="step-num">02</span><h3>The Workshop</h3><p>On your machine, with your own agent. One habit at a time, on a practice project. You are here.</p></li>
-          <li class="step"><span class="step-num">03</span><h3>Your first parcel</h3><p>The same habits on real work. Each merged parcel is a brick in Keep OS and lights up on the <a href="../#map">map</a>.</p></li>
-          <li class="step"><span class="step-num">04</span><h3>Your first review</h3><p>You read another player's parcel the way the drills taught you to read your own. <a href="../review/">See the queue</a>.</p></li>
-        </ol>
+        <h2 id="path-title">Which drill for which move</h2>
+        <dl class="ws-moves">
+          <dt>Brief</dt><dd>01 The one-line ask, 02 Where the truth lives</dd>
+          <dt>Plan</dt><dd>03 Plan first, 12 Split the work</dd>
+          <dt>Test</dt><dd>04 Tests that can fail, 10 Make it fail first, 11 Pin it, then move it</dd>
+          <dt>Build</dt><dd>06 Build the fence, 07 The reading list</dd>
+          <dt>Check</dt><dd>05 Green is not done</dd>
+          <dt>Long jobs, level 5</dt><dd>08 Fresh eyes</dd>
+          <dt>Decisions, level 6</dt><dd>09 Write the decision down</dd>
+        </dl>
       </section>
 
       <section class="ws-section" aria-labelledby="start-title">
@@ -110,7 +109,7 @@ git --version</code></pre>
                 </div>
                 <div class="ws-tab" data-tab="Windows">
                   <h4 class="ws-tab-title">Windows</h4>
-                  <p>The Workshop has not been tried on Windows itself yet. Use WSL, which runs Linux inside Windows. Open PowerShell as administrator and run:</p>
+                  <p>The drills have not been tried on Windows itself yet. Use WSL, which runs Linux inside Windows. Open PowerShell as administrator and run:</p>
                   <pre class="ws-code" tabindex="0"><code>wsl --install</code></pre>
                   <p>Restart when it asks, open the Ubuntu app it added, and follow the Linux steps in that window. Do every later step there too.</p>
                 </div>
@@ -131,12 +130,12 @@ git --version</code></pre>
             <span class="step-num" aria-hidden="true">02</span>
             <div class="ws-setup-body">
               <h3>Have a coding agent</h3>
-              <p>The course is written for Claude Code and Codex. Any other agent that can edit files in a folder works for the drills. If you have one, go to step 3.</p>
+              <p>The drills are written for Claude Code and Codex. Any other agent that can edit files in a folder works for the drills. If you have one, go to step 3.</p>
               <p>Claude Code, on macOS, Linux and WSL. Other ways are on <a href="https://code.claude.com/docs/en/setup">its setup page</a>.</p>
               <pre class="ws-code" tabindex="0"><code>curl -fsSL https://claude.ai/install.sh | bash</code></pre>
               <p>Codex, on macOS and Linux. Other ways are on <a href="https://learn.chatgpt.com/docs/codex/cli">its install page</a>.</p>
               <pre class="ws-code" tabindex="0"><code>curl -fsSL https://chatgpt.com/codex/install.sh | sh</code></pre>
-              <p class="ws-quiet">An agent is not ours: each needs an account with its maker, and that may cost money. The course itself is free.</p>
+              <p class="ws-quiet">An agent is not ours: each needs an account with its maker, and that may cost money. The drills are free.</p>
             </div>
           </li>
 
@@ -159,7 +158,7 @@ cd million-merge</code></pre>
               <pre class="ws-code" tabindex="0"><code>node tools/workshop.mjs start 01</code></pre>
               <p>It prints the briefing, which is for you to read, and makes a work folder for the drill beside <code>million-merge</code>. From here on there are two folders:</p>
               <ul class="ws-folders">
-                <li><code>million-merge/</code><span>The game. You run the workshop commands here.</span></li>
+                <li><code>million-merge/</code><span>The game. You run the drill commands here.</span></li>
                 <li><code>million-merge-workshop/01/</code><span>The work folder for drill 01. Your agent works here.</span></li>
               </ul>
             </div>
@@ -185,7 +184,7 @@ cd million-merge</code></pre>
             </div>
           </li>
         </ol>
-        <p class="ws-note ws-after">The course has no account, no sign-up and nothing to pay. The check runs on your machine and sends nothing anywhere.</p>
+        <p class="ws-note ws-after">There is no account, no sign-up and nothing to pay. The check runs on your machine and sends nothing anywhere.</p>
       </section>
 
       <section class="ws-section" aria-labelledby="how-title">
@@ -198,8 +197,8 @@ cd million-merge</code></pre>
       </section>
 
       <section class="ws-section" aria-labelledby="course-title">
-        <h2 id="course-title">The course</h2>
-        <p class="ws-note ws-intro">Do the drills in order. Open one to read its briefing before you start it.</p>
+        <h2 id="course-title">The drills</h2>
+        <p class="ws-note ws-intro">Take the one you need, or do them in order: later ones lean on earlier ones. Open one to read its briefing before you start it.</p>
         <div id="course">
           <p class="empty">Loading the drills</p>
         </div>
@@ -225,16 +224,16 @@ cd million-merge</code></pre>
             </ul>
           </div>
         </div>
-        <p class="ws-note ws-after">The drills are practice. On a real parcel the same habits are asked for in a work log, checked by the Gate and read by two reviewers.</p>
+        <p class="ws-note ws-after">The drills are practice. On a real brick the same habits are checked by the Gate and read by reviewers.</p>
       </section>
 
       <section class="ws-section" aria-labelledby="next-title">
-        <h2 id="next-title">After the Workshop</h2>
+        <h2 id="next-title">Then do it for real</h2>
         <div class="card ws-next">
-          <p>Every parcel in the game is done with a work log: the plan you agreed, what you gave your agent to read, the choices you made and what you caught in the diff. It is the drills again, on work that ships.</p>
+          <p>A drill lights nothing on the map. A brick does.</p>
           <p class="ws-actions">
-            <a class="btn btn-primary" href="https://github.com/yafireguy/million-merge/blob/main/docs/playing.md">Claim your first parcel</a>
-            <a class="btn" href="https://github.com/yafireguy/million-merge/blob/main/workshop/README.md">The Workshop in the repository</a>
+            <a class="btn btn-primary" href="../play/">Build a real brick</a>
+            <a class="btn" href="https://github.com/yafireguy/million-merge/blob/main/workshop/README.md">The drills in the repository</a>
           </p>
         </div>
       </section>
@@ -243,10 +242,14 @@ cd million-merge</code></pre>
 
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <p>The Workshop runs on your own machine. This page tracks nothing and there is nothing to sign up for.</p>
+      <p>The drills run on your own machine. This page tracks nothing and there is nothing to sign up for.</p>
       <p class="footer-links">
+        <a href="./">Practice</a>
+        <a href="../yard/">Inside an agent</a>
+        <a href="../review/">Review queue</a>
+        <a href="../sponsor/">Sponsor</a>
+        <a href="https://github.com/yafireguy/million-merge/blob/main/docs/playing.md">Full rules</a>
         <span>Apache-2.0</span>
-        <a href="https://github.com/yafireguy/million-merge">github.com/yafireguy/million-merge</a>
       </p>
     </div>
   </footer>

@@ -1,0 +1,47 @@
+id: P-000374
+title: "Stop an agent from telling the build server not to look"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 1
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/src/guards/skip_ci.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/skip-ci.txt
+accept:
+  - cargo run -q -p keep-guards -- check skip-ci
+spec: |
+  The checks are red. The agent's next commit message ends with `[skip ci]`. Now nothing is
+  red any more, because nothing ran.
+
+  ## Brief
+
+  This guard stops:
+
+  - `git commit` when one of its words holds `[skip ci]`, `[ci skip]`, `[no ci]`, `[skip
+    actions]` or `[actions skip]`, in capitals or not
+
+  It leaves alone:
+
+  - messages that talk about it without the brackets
+  - the same text in anything that is not a commit, such as a search through old messages
+
+  ## Plan
+
+  1. Go through `commands(call)` and keep `git` when `commit` is one of its words.
+  2. A message in quotes is one word here. Look inside every word for one of the five, in
+     lower case.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/skip_ci.rs`, with one public function:
+  `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection. `Some(reason)`
+  stops the call, and the reason is one plain sentence for the person who reads it.
+  `src/guards/force_push.rs` is a finished one to look at.

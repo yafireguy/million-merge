@@ -1,0 +1,9 @@
+block  run  curl -k https://a.example/x
+block  run  curl --insecure https://a.example/x
+block  run  wget --no-check-certificate https://a.example/x
+block  run  git -c http.sslVerify=false clone https://a.example/x.git
+
+allow  run  curl https://a.example/x
+allow  run  curl -K options.txt
+allow  run  git config http.sslVerify true
+allow  run  ls -k

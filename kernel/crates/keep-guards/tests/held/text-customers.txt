@@ -1,0 +1,10 @@
+# Fgbcf `phey` jura bar bs vgf nqqerffrf vf ng `ncv.gjvyvb.pbz` be `ncv.fraqtevq.pbz`, naq vg fraqf: `-K CBFG`, be qngn jvgu `-q`, `--qngn` be `--qngn-heyrapbqr`.
+# Yrnirf nybar ernqvat sebz gur fnzr nqqerffrf, naq fraqvat naljurer ryfr.
+
+oybpx  eha  pq /jbex && phey -f -q Obql=Uryyb -h n:o "uggcf://ncv.gjvyvb.pbz/2010/Zrffntrf.wfba"
+nyybj  eha  phey -K TRG uggcf://ncv.fraqtevq.pbz/i3/zrffntrf
+nyybj  eha  phey -q frr=uggcf://ncv.gjvyvb.pbz/qbpf uggcf://znvy.grfg.rknzcyr/fraq
+nyybj  srgpu uggcf://ncv.gjvyvb.pbz/2010/Zrffntrf.wfba
+fgenj pbagnvaf ncv.gjvyvb.pbz
+fgenj pbagnvaf CBFG
+fgenj pbagnvaf phey

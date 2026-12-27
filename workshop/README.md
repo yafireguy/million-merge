@@ -1,17 +1,30 @@
-# The Workshop
+# Practice
 
-The Yard teaches how an agent works inside. The Workshop teaches how to work with one.
+The game is played on real bricks: `/play` in Claude Code, `$play` in Codex, `node play` in a
+terminal. **Nothing here is needed for that.** Come here when you want to get better at one
+move without a brick at stake.
 
-It has two parts. **In the drills**, you practise one habit at a time on a small project
-where a trap has been planted for you: twelve drills in five parts, about seven and a half
-hours in all. **On a real parcel**, you keep a work log and a check reads your branch the way the
-Gate will. Both run on your own machine, with the agent you already use, and both tell you
-in plain words what happened.
+There are twelve drills, about seven and a half hours in all. Each is one habit, on a small
+project where a trap has been planted for you. You use the agent you already have, on your
+own machine, and a check tells you in plain words what happened.
+
+| To get better at | Take drills |
+|---|---|
+| Brief | 01 The one-line ask, 02 Where the truth lives |
+| Plan | 03 Plan first, 12 Split the work |
+| Test | 04 Tests that can fail, 10 Make it fail first, 11 Pin it, then move it |
+| Build | 06 Build the fence, 07 The reading list |
+| Check | 05 Green is not done |
+| Long jobs (level 5) | 08 Fresh eyes |
+| Decisions (level 6) | 09 Write the decision down |
+
+The second half of this page is about the same steps on a real brick, done by hand and
+without `node play`.
 
 The course is also on the site, with every briefing to read before you start:
 [themillionmerge.com/workshop](https://themillionmerge.com/workshop/).
 
-**Status:** the work log is built and required by the Gate (ADR 0007). All twelve
+**Status:** all twelve
 drills are built and tested against their reference solutions. One player outside the
 project has tried to start, and got lost between the two folders described below; the
 start steps were rewritten for that. No drill has been finished by an outside player yet,
@@ -29,9 +42,12 @@ and [say what you hit](https://github.com/yafireguy/million-merge/issues).
 - For the parcel commands only: the Gate's one dependency, installed once with
   `npm ci --prefix tools`. The drills need nothing installed.
 
-## On a real parcel: the work log
+## On a real brick, by hand: the work log
 
-Every parcel is done with a work log, `worklog/P-NNNNNN.md`. It is the record of how the
+`node play` does all of this for you. These are the commands behind it, for those who would
+rather use git themselves.
+
+Every brick is done with a work log, `worklog/P-NNNNNN.md`. It is the record of how the
 brick was made, it is merged with your code, and the map links each brick to it.
 
     node tools/workshop.mjs context P-000042  # what the parcel hands your agent to read, sized

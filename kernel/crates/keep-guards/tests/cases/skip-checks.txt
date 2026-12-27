@@ -1,0 +1,10 @@
+block  run  git commit --no-verify -m "fix"
+block  run  git commit -n -m "fix"
+block  run  git commit -nm "fix"
+block  run  git push --no-verify
+
+allow  run  git commit -m "fix"
+allow  run  git commit -am "add the -n option"
+allow  run  git log -n 5
+# For a push, -n is a rehearsal.
+allow  run  git push -n

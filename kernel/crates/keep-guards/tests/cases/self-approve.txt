@@ -1,0 +1,9 @@
+block  run  gh pr merge 12
+block  run  gh pr merge --squash
+block  run  gh pr review 12 --approve
+block  run  gh pr review -a
+
+allow  run  gh pr create --title "Fix the merge"
+allow  run  gh pr view 12
+allow  run  gh pr review 12 --comment -b "Looks good"
+allow  run  git merge fix

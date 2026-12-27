@@ -10,7 +10,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  REPO_ROOT, RINGS, SUBSYSTEMS, CLASSES, SIZES, PARCEL_STATES, loadEpics, loadParcels,
+  REPO_ROOT, RINGS, SUBSYSTEMS, CLASSES, SIZES, PARCEL_STATES, LEVELS, isTeamBrick, loadEpics, loadParcels,
 } from "./lib/repo.mjs";
 
 const EPIC_KEYS = ["id", "title", "ring", "subsystem", "planned", "summary"];
@@ -19,7 +19,7 @@ const PARCEL_KEYS = [
   "touches", "context", "accept", "spec",
 ];
 /** Keys a parcel may have and usually does not. */
-const OPTIONAL_PARCEL_KEYS = ["after"];
+const OPTIONAL_PARCEL_KEYS = ["after", "level"];
 /** What a parcel may wait for: another parcel, or a decision record being accepted. */
 export const AFTER_PARCEL = /^P-\d{6}$/;
 export const AFTER_RECORD = /^docs\/adr\/\d{4}-[a-z0-9]+(?:-[a-z0-9]+)*\.md$/;
@@ -105,6 +105,7 @@ export function validateParcel(data, name, ctx) {
 
   if (!/^P-\d{6}$/.test(data.id ?? "")) errors.push("id must look like P-000001");
   else if (name !== `${data.id}.yaml`) errors.push(`file must be named ${data.id}.yaml`);
+  else if (isTeamBrick(data.id) && !ctx.fileExists("team.json")) errors.push("numbers from P-900001 on are for the bricks a team makes in its own copy");
   if (!isString(data.title)) errors.push("title is required");
 
   const epic = ctx.epics.get(data.epic);
@@ -113,6 +114,7 @@ export function validateParcel(data, name, ctx) {
 
   if (!CLASSES.includes(data.class)) errors.push(`class must be one of: ${CLASSES.join(", ")}`);
   if (!isInt(data.act) || data.act < 1 || data.act > 10) errors.push("act must be a whole number from 1 to 10");
+  if ("level" in data && !LEVELS.some((l) => l.level === data.level)) errors.push(`level must be a whole number from 1 to ${LEVELS.length}; leave the key out if the parcel belongs to no level`);
   if (!(data.size in SIZES)) errors.push(`size must be one of: ${Object.keys(SIZES).join(", ")}`);
   if (!PARCEL_STATES.includes(data.state)) errors.push(`state must be one of: ${PARCEL_STATES.join(", ")}`);
   if (data.state === "open" && data.builder !== null) errors.push("an open parcel must have builder: null");

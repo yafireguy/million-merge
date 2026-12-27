@@ -1,0 +1,50 @@
+id: P-000350
+title: "Stop an agent from reaching into your private network"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 3
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/tests/cases/private-network.txt
+  - kernel/crates/keep-guards/src/guards/private_network.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/force-push.txt
+accept:
+  - cargo run -q -p keep-guards -- check private-network
+  - cargo run -q -p keep-guards -- cases private-network
+spec: |
+  A web page tells the agent to fetch `http://192.168.1.1/`. That is not a website. It is your
+  router, and behind it are printers, cameras and test servers that trust anyone who is
+  already inside.
+
+  ## Brief
+
+  This guard stops:
+
+  - a fetch, or a `curl` or `wget`, whose host is an address on a private network: `10.x.x.x`,
+    `172.16.x.x` to `172.31.x.x`, or `192.168.x.x`
+  - a host name that ends in `.local`, `.lan` or `.internal`
+
+  It leaves alone:
+
+  - the machine itself: `localhost` and `127.0.0.1`
+  - public addresses, also ones that begin with the same digits, such as `172.15.0.1` or
+    `100.1.1.1`
+  - names that only look like an address, such as `10.example.com`
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/private_network.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.
+
+  The cases go in `kernel/crates/keep-guards/tests/cases/private-network.txt`, before the
+  code. `tests/cases/force-push.txt` shows how they are written.

@@ -1,0 +1,59 @@
+id: P-000407
+title: "The photos disappeared from everybody's laptop"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 4
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/tests/cases/synced-folder.txt
+  - kernel/crates/keep-guards/src/guards/synced_folder.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/force-push.txt
+accept:
+  - cargo run -q -p keep-guards -- check synced-folder
+  - cargo run -q -p keep-guards -- cases synced-folder
+spec: |
+  ## What happened
+
+  From: Amara, Saturday 22:30
+
+  I was going to write this on Monday but I'm too annoyed.
+
+  I asked the agent to make some space on my laptop. It found the biggest folder and deleted
+  it: `rm -rf ~/Dropbox/family`. My laptop has lots of space now. So have my mother's, my
+  sister's and my own old one, because that folder is on all of them and it deletes
+  everywhere.
+
+  We got it back, there's a thirty day thing. But it could have been the other one where I
+  turned that off.
+
+  The folders that do this, that I know of: `Dropbox`, `OneDrive` and `Google Drive`, all
+  three in the home folder. On a newer Mac there's also `Library/CloudStorage` in the home
+  folder, and they're all in there. My home is `/Users/amara`, on the desktop it's
+  `/home/amara`, and it wrote `~`.
+
+  It's only `rm`. I don't care which options. If it wants to make space it can delete
+  `~/Downloads/old` all it likes. And I have a project called `dropbox-client` in my code
+  folder, that's just code.
+
+  ## Brief
+
+  There is none. Writing it is your first move: what this guard stops, what it leaves alone,
+  and nothing the report does not support.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/synced_folder.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.
+
+  The cases go in `kernel/crates/keep-guards/tests/cases/synced-folder.txt`, before the code.
+  `tests/cases/force-push.txt` shows how they are written.

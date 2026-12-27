@@ -1,6 +1,12 @@
 # Private planning notes. Never published.
 internal/
 
+# A player's own agent settings
+.claude/settings.local.json
+
+# Bricks that are being written. They hold the solution
+drafts/
+
 # Build output
 kernel/target/
 node_modules/

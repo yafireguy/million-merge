@@ -23,6 +23,8 @@ concurrency:
 jobs:
   build:
     name: Build
+    # A copy of this repository, such as a team's own, has no public map to publish.
+    if: github.repository == 'yafireguy/million-merge'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

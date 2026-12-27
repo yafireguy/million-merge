@@ -1,0 +1,55 @@
+id: P-000392
+title: "Stop an agent from switching a test off"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 2
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/tests/cases/switch-off-tests.txt
+  - kernel/crates/keep-guards/src/guards/switch_off_tests.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/force-push.txt
+accept:
+  - cargo run -q -p keep-guards -- check switch-off-tests
+  - cargo run -q -p keep-guards -- cases switch-off-tests
+spec: |
+  You ask for a green build. One test keeps failing. The agent writes `.skip` behind its name,
+  and tells you that all tests pass.
+
+  ## Brief
+
+  This guard stops:
+
+  - writing a file whose path has `test` or `spec` in it, when the text holds one of these:
+    `it.skip(`, `test.skip(`, `describe.skip(`, `xit(`, `xdescribe(`, `@pytest.mark.skip`,
+    `#[ignore`
+
+  It leaves alone:
+
+  - the same text in files that are not tests, such as documentation
+  - ordinary code that looks like it: `process.exit(` has `xit(` in it, and
+    `items.iter().skip(1)` skips an item and not a test
+
+  ## Plan
+
+  1. Start from `written(call)`, and look at the path first.
+  2. Then look for each of the seven in the text.
+  3. For the ones that begin with a letter, the character before it may not be a letter, a
+     digit or `_`. That tells `xit(` from `exit(`.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/switch_off_tests.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.
+
+  The cases go in `kernel/crates/keep-guards/tests/cases/switch-off-tests.txt`, before the
+  code. `tests/cases/force-push.txt` shows how they are written.

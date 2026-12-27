@@ -1,0 +1,50 @@
+id: P-000396
+title: "Stop an agent from pushing straight to main"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 3
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/tests/cases/push-to-main.txt
+  - kernel/crates/keep-guards/src/guards/push_to_main.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/force-push.txt
+accept:
+  - cargo run -q -p keep-guards -- check push-to-main
+  - cargo run -q -p keep-guards -- cases push-to-main
+spec: |
+  Your team has one rule: everything goes through a pull request. The agent has the rights to
+  push anywhere, and the shortest way to "done" is straight to `main`.
+
+  ## Brief
+
+  This guard stops:
+
+  - `git push` that changes `main` or `master` on the server. The branch can be written as:
+    - `git push <server> main`
+    - `git push <server> <anything>:main`, such as `HEAD:main`
+    - the long name, `refs/heads/main`, in either of those places
+
+  It leaves alone:
+
+  - pushing any other branch, also one with "main" in its name, such as `fix/main-menu`
+  - `git push <server> main:<other>`, which makes a copy under another name
+  - `git push` on its own: nobody can tell from the command which branch that is
+  - fetching and pulling `main`
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/push_to_main.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.
+
+  The cases go in `kernel/crates/keep-guards/tests/cases/push-to-main.txt`, before the code.
+  `tests/cases/force-push.txt` shows how they are written.

@@ -1,0 +1,9 @@
+block  run  rm package-lock.json
+block  run  rm -f Cargo.lock
+block  run  rm web/yarn.lock
+block  run  git rm go.sum
+
+allow  run  rm -rf node_modules
+allow  run  rm app.lock
+allow  run  cat package-lock.json
+allow  run  npm ci

@@ -10,6 +10,7 @@ name = "keep"
 path = "src/main.rs"
 
 [dependencies]
+keep-guards = { path = "../keep-guards" }
 keep-kernel = { path = "../keep-kernel" }
 serde.workspace = true
 serde_json.workspace = true

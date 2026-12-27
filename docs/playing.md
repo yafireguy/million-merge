@@ -1,181 +1,145 @@
 # How to play
 
-This page takes you from zero to your first lit brick.
+The short way in is [the Play page](https://themillionmerge.com/play/), and then `/play` in Claude Code, `$play` in Codex, or `node play` in a terminal. The game tells you everything on this page when you need it. This page is for looking things up.
 
-## Before you start
+Found a way to break Keep OS? Read [SECURITY.md](../SECURITY.md) before you post it in public.
 
-- A GitHub account.
-- Git, and for kernel parcels the Rust toolchain ([rustup.rs](https://rustup.rs)). Docs and translation parcels need only Node 22.
-- An AI coding agent of your choice. Any of them works. A free tier or a local model is enough for Ring 3 parcels. The Workshop and the tool guides are written for Claude Code and Codex first.
-- Finish the Yard first. It takes about an hour and it is where the ideas behind every rule below are taught.
-- Then take [the Workshop](https://themillionmerge.com/workshop/), or as much of it as you want: twelve drills that practise, on a small project with your own agent, the habits the steps below ask for. It is optional, and nothing below depends on it.
+- [A brick, start to finish](#a-brick-start-to-finish)
+- [Levels](#levels)
+- [Commands](#commands)
+- [On your own work](#on-your-own-work)
+- [What the Gate checks](#what-the-gate-checks)
+- [Reviews](#reviews)
+- [Rings](#rings)
+- [Doing it by hand](#doing-it-by-hand)
+- [Rules](#rules)
 
-## 1. Pick a parcel
+## A brick, start to finish
 
-Open [the map](https://themillionmerge.com/) and look for open bricks, or browse [`parcels/`](../parcels) for files with `state: open`. Check that:
+A **brick** is one small piece of Keep OS. Its file is in [`parcels/`](../parcels): what is wanted, which files may change, what to read, and the commands that prove it is done. In the code and in older documents a brick is also called a parcel.
 
-- its `ring` is one you may work in (see [Rings](#rings))
-- nobody has an open pull request for it (search pull requests for the parcel id)
-- it is not waiting for something. A parcel with an `after` list can be merged only once every parcel on that list is merged and every decision record on it is accepted
+`node play start` gives you one and makes a branch for it. Then come six moves. After each one, `node play next` checks it, saves it and moves you on.
 
-Read the whole parcel file. The `spec` is the definition of done. If it is unclear, that is a defect in the parcel: open an issue rather than guessing.
+1. **Brief.** What is wanted, and what must keep working. From a messy report, you make two lists. Every line has to come from the report.
+2. **Plan.** Your agent proposes, you push back, and what you agreed is written down with one thing you ruled out. No code exists yet, and that is the point: this is the cheapest moment to find a mistake.
+3. **Test.** You decide the cases. They are saved before the code, so that everybody can see them fail first.
+4. **Build.** Your agent writes. It may change only the files in the plan.
+5. **Check.** All cases pass, and now the real work starts. You read the code and try three calls of your own on it. Then you see the **held-back cases**: some that somebody else thought of, which neither you nor your agent has seen. What you find goes back to your agent.
+6. **Ship.** You push it and open the pull request, under your name. `node play` prints the commands and the link. It never sends anything itself.
 
-## 2. Plan it with your agent
+What you decide along the way is kept in the brick's **work log**, `worklog/P-NNNNNN.md`. It is merged with the code, so every brick shows how it was made. The game writes the parts it knows and asks you for the rest.
 
-This is the skill the game exists to teach. Fork the repository, create a branch, and start the parcel's **work log**:
+## Levels
 
-```bash
-cd tools && npm ci && cd ..
-node tools/workshop.mjs log P-000042
-```
-
-That makes `worklog/P-000042.md`: the record of how you make this brick. It travels with your pull request and stays in the repository afterwards.
-
-A parcel is a brief that can be tested, and it gives you the three things an agent needs:
-
-- **What to do:** the `spec`.
-- **What to read:** the files under `context`. Give your agent these and the files under `touches`. Resist loading the whole repository; a focused context produces better work.
-- **How to know it is done:** the commands under `accept`.
-
-A good first prompt looks like this:
-
-> Read `parcels/P-000042.yaml`, then read every file it lists under `context` and `touches`. Explain your plan before changing anything. You may only change the files listed under `touches`. When you are done, the commands under `accept` must pass.
-
-Read the plan it gives you and argue with it. Ask what it ruled out. Ask what would make the plan wrong. If the plan is wrong, the code will be too, and this is the cheapest moment to find out.
-
-Then write the first three parts of the work log **in your own words**:
-
-- **Plan:** what will be done and how, and what was ruled out.
-- **Files:** every file that will be added or changed. All of them must be inside `touches`.
-- **Checks:** how you will know it works.
-- **Context, Read:** the files you handed the agent. Ask for the parcel's own list with sizes, and copy what you used:
-
-  ```bash
-  node tools/workshop.mjs context P-000042
-  ```
-
-  The list has a budget: about 15,000 tokens for a size S parcel and 20,000 for a size M. If you need more, say why on a line that starts `Over budget:`.
-
-## 3. Claim it
-
-Commit the work log **on its own, before any code**, and push:
-
-```bash
-git add worklog/P-000042.md
-git commit -s -m "P-000042: plan"
-```
-
-Open a **draft pull request** whose title starts with the parcel id:
-
-```
-P-000042: Persist the audit log to a file
-```
-
-The first open pull request for a parcel holds the claim. The brick turns blue on the map. A claim with no activity for 48 hours may be released, so claim what you intend to do now.
-
-The first commit of your branch is the plan and nothing else. The Gate checks this, so do not squash your branch later.
-
-## 4. Do the work
-
-Let the agent write, and keep the work log as you go. Do not fill it in from memory at the end.
-
-- **Context:** under **Kept out**, what you held back from the agent and why. Under **Sessions**, where you ended one session and began a fresh one. A long session fills up with dead ends and the agent gets worse. When that happens, write a **Handoff** in the log, commit it, start a new session, and give it only the parcel and the log. A size M parcel of class builder must have a handoff, committed before the last of the work.
-- **Decisions:** each choice that came up, as a question with its options, the one you picked, and why. Agents make choices without saying so; ask yours which ones it made. Write "None" if there were none. A choice bigger than your parcel is not yours to make here: stop and open a Decision issue.
-- **What I caught:** what the agent got wrong, or tried and you stopped, and how you noticed.
-
-If your parcel has both tests and code under `touches`, **commit the tests first, on their own**, straight after the plan. They must fail: a test that passes before the code exists proves nothing. Every parcel's `accept` commands must fail somewhere before the work and pass after it. See both ends at once:
-
-```bash
-node tools/workshop.mjs tests P-000042
-```
-
-If the work needs a file the plan did not name, change the plan first, then the code. The rest:
-
-- Change only the paths listed in `touches`.
-- Run the `accept` commands locally, and the full checks:
-
-  ```bash
-  cd kernel && cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace
-  ```
-
-  ```bash
-  cd tools && npm ci && npm test && npm run validate
-  ```
-
-- In your parcel file, change exactly two fields:
-
-  ```yaml
-  state: merged
-  builder: your-github-handle
-  ```
-
-- Sign your commits: `git commit -s`. The Gate refuses a commit without a sign-off. To sign a branch you forgot to sign, in the same order: `git rebase --signoff main`.
-- Read the diff yourself, line by line, before you ask anyone else to. You are the author.
-- Check your branch the way the Gate will, before you push:
-
-  ```bash
-  node tools/workshop.mjs check P-000042
-  ```
-
-## 5. Pass the Gate
-
-Mark the pull request ready for review. The brick turns amber. The Gate checks:
-
-| Check | What it means |
-|---|---|
-| Sign-off | Every commit carries a `Signed-off-by:` line from the person who made it (`git commit -s`) |
-| Scope | You changed only paths in `touches`, plus the two fields of your parcel file and your work log |
-| Work log | The plan was committed first and alone, it stays inside `touches`, the work stays inside the plan, and every part of the log is filled in |
-| Context | The reading list names real files and fits the budget, and a size M code parcel has a written handoff |
-| Decisions | Each decision has its options, a pick and a reason |
-| Tests first | Where a parcel has tests and code, the tests were committed before the code |
-| Size | Added lines are within the parcel's size (S: 100, M: 300) |
-| Ring | You have enough merged parcels for this ring |
-| After | Everything the parcel lists under `after` is merged or accepted |
-| Accept | The parcel's `accept` commands pass |
-| Red before green | The same commands failed before the work was done |
-| Suite | Formatting, lints and the full test suite pass |
-
-If the Gate fails, read the log, fix it, and push again. Do not change tests to make them pass.
-
-## 6. Get reviewed
-
-Two other players review your pull request. They read your work log as well as your diff. Expect questions; answer them yourself. A review counts when the reviewer has merged parcels of their own (1 for Ring 3, 3 for Ring 2) and approved your latest commit, so a push after an approval sets it aside until they look again. Ring 1 and Ring 0 also need a maintainer, and a maintainer reads every player's first parcel. When the reviews are in and a maintainer merges, the brick lights up with your handle on it. Your merges are counted on the [builders page](https://themillionmerge.com/builders/), where every player has a page showing their rank, the rings they have unlocked and each brick they laid.
-
-**Reviewing is playing.** Pick an amber brick from the [review queue](https://themillionmerge.com/review/), read the parcel first, then the diff. Check that the change does what the spec says and nothing else, that tests would fail if the code were wrong, and that nothing weakens a security rule in the ADRs. Reviewing other people's agent-written code is the fastest way to get better at directing your own. The playbook is linked under Rules below.
-
-## Rings
-
-Your record decides how far in you may work. The Gate counts your merged parcels from the files on `main`.
-
-| Ring | Name | Merged parcels needed |
+| Level | Yours for the first time | Bricks |
 |---|---|---|
-| 3 | The Yard | 0 |
-| 2 | Outer Ward | 3 |
-| 1 | Inner Ward | 10 |
-| 0 | The Keep | Maintainers only |
+| 1. Check what the agent built | Build, Check, Ship | A guard. Brief, plan and cases come with it |
+| 2. Write the cases | Test | A guard. Brief and plan come with it |
+| 3. Make the plan | Plan | A guard. The brief comes with it |
+| 4. Write the brief | Brief | A guard. All you get is a report from somebody who had a bad day |
+| 5. Keep a long job on track | The handoff | A bigger piece, over two sessions, with a written note between them |
+| 6. Decide in writing | The decision | A question that binds everybody after you. The result is a decision record |
 
-## Classes
+Finish one brick at a level and the next `node play start` takes you up. To start higher, or go back down: `node play start --level 3`. Levels are advice and nobody checks them.
 
-A parcel's `class` says what kind of work it is.
+There are also bricks outside the levels: kernel work, drivers, documentation, translations, attacks. They take the same moves. Find them on [the map](https://themillionmerge.com/map/) and start one by its number: `node play start P-000042`. Each says what kind of work it is:
 
 | Class | Work |
 |---|---|
-| Builder | Implements a parcel |
-| Warden | Attacks Keep OS and turns each successful attack into a regression test |
+| Builder | Writes a piece of Keep OS |
+| Warden | Attacks Keep OS and turns each successful attack into a test |
 | Judge | Writes eval cases that measure whether agents under Keep OS still get work done |
-| Scribe | Writes documentation, translations and ADRs |
-| Architect | Splits an epic into new parcels for others to build |
+| Scribe | Writes documentation, translations and decision records |
+| Architect | Splits an area of work into new bricks for others |
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `node play` | Where am I, and what is my move? |
+| `node play start [P-id] [--level n]` | Pick up a brick |
+| `node play next` | I made my move: check it, save it, go on |
+| `node play try block "<call>"` | Try to get past your guard. `try allow` for ordinary work it should leave alone |
+| `node play note caught "<text>"` | Write down what you learned. Also `agent`, `kept`, `decision`, `handoff`, `handle` |
+| `node play read` | What your agent should read for this brick, with sizes |
+| `node play check` | Everything the Gate will check, in full |
+| `node play list` | The bricks you can pick |
+| `node play stop` | Put this brick down for now |
+| `node play me` | What you have built, tried and caught, as a page you can show |
+| `node play team` | What a team has built and caught together: [Play it as a team](teams.md) |
+| `node play brick` | Make a new brick out of something that went wrong: [Writing a brick](writing-bricks.md) |
+
+Where you are is worked out from git and the work log. You can close everything, come back next week, or change agents half way.
+
+## On your own work
+
+**`node play protect`** builds the merged guards into one small program and prints the lines to put in the settings of Claude Code or Codex. Your agent then asks that program before each command it runs and each file it reads or writes, in any project. A guard that objects stops the call and says why. The command changes no settings itself. If one guard is in the way of how you work, leave it out and keep the rest: `node play protect --without <name>`. What you leave out stands in the settings, where everybody can see it.
+
+Know what it is. A guard reads a command before it runs, so it cannot see what a script does inside, and somebody who sets out to get past one will. It catches accidents. It does not replace a sandbox or your agent's permission rules. There are finished tools that cover far more, such as [destructive_command_guard](https://github.com/Dicklesworthstone/destructive_command_guard).
+
+**`node play lookback`** runs the same guards over the Claude Code sessions of the last 30 days that are on your machine, and counts what they would have stopped. It shows where, and not what, because a command can hold a password. Nothing is sent anywhere. `--days 7` looks back less far.
+
+**`node play take <folder>`** copies one skill into a project of yours. In that project, type `/six-moves` in Claude Code or `$six-moves` in Codex. It coaches you through the same six moves on whatever you have to do there, with no levels, bricks or Gate. It never writes over a skill you have changed.
+
+## What the Gate checks
+
+The Gate is the set of automatic checks on your pull request. `node play next` and `node play check` run the same code on your machine, so it should tell you nothing new.
+
+| Check | What it means |
+|---|---|
+| Sign-off | Every commit carries a `Signed-off-by:` line from the person who made it |
+| Scope | You changed only the files the brick allows, its two fields `state` and `builder`, and your work log |
+| Plan first | The first commit is the work log alone, and the work stayed inside the plan |
+| Tests first | Where a brick has tests and code, the tests were committed before the code |
+| Red before green | The brick's commands failed before the work and pass after it |
+| Work log | Every part is filled in. A level 4 brick has a brief. A bigger brick has a handoff. Decisions have options, a pick and a reason |
+| Reading | What you handed your agent exists and fits a budget: about 15,000 tokens for a small brick, 20,000 for a bigger one |
+| Size | At most 100 added lines for size S, 300 for size M |
+| Ring and order | You have enough merged bricks for this ring, and what this brick waits for is merged |
+| Suite | Formatting, lints and every test in the project pass |
+
+If it fails, read what it says, fix it and push again. Do not change a test to make it pass.
+
+A script can see commits. It cannot see whether you did the thinking. That is what the reviewer is for.
+
+## Reviews
+
+Two other players review your pull request. They read your work log and your code, and they ask questions. Answer them yourself. Until there are enough players for that, a maintainer does it.
+
+A review counts when the reviewer has merged bricks of their own (1 for Ring 3, 3 for Ring 2) and approved your latest commit. Ring 1 and Ring 0 also need a maintainer, and a maintainer reads every player's first brick. When a maintainer merges it, the brick lights up on the map with your name on it.
+
+**Reviewing is playing.** It is the Check move on somebody else's work, and the fastest way to get better at your own. Pick one from the [review queue](https://themillionmerge.com/review/). What to look for is in [reviewing.md](reviewing.md), and [ADR 0006](adr/0006-player-reviews.md) decides whose reviews count.
+
+## Rings
+
+Levels are about you. Rings are about the code: the closer to the centre, the more damage a mistake can do. How many bricks you have merged decides how far in you may work, and the Gate counts them.
+
+| Ring | Name | What is there | Merged bricks needed |
+|---|---|---|---|
+| 3 | The Yard | Guards, attacks, evals, example agents, documentation | 0 |
+| 2 | Outer Ward | Drivers, model adapters, sandbox profiles, decisions | 3 |
+| 1 | Inner Ward | Context and memory, scheduler, messaging, hooks | 10 |
+| 0 | The Keep | Capabilities, policy, audit log | Maintainers only |
+
+## Doing it by hand
+
+`node play` is a convenience. The Gate only looks at the branch, so you can do all of it with git:
+
+1. Branch from `main`. Make the work log: `node tools/workshop.mjs log P-000042`. Fill in the plan, the files, the checks and what your agent read, and commit it **on its own**: `git commit -s -m "P-000042: plan"`.
+2. Open a draft pull request titled `P-000042: <title of the brick>` if you want to hold the brick. The first open pull request has it. A claim with no activity for 48 hours may be released.
+3. If the brick has tests and code, commit the tests next, on their own. They must fail.
+4. Commit the work. Keep the log as you go: what you kept out, where you began a fresh session, each decision, what you caught.
+5. In the brick's file, set `state: merged` and `builder: <your GitHub handle>`, and nothing else.
+6. Run `node tools/workshop.mjs check P-000042` and `node tools/workshop.mjs tests P-000042`.
+7. Push, and mark the pull request ready. Do not squash or reorder: the plan has to stay first.
 
 ## Rules
 
-1. One open claim per player at a time until you have three merged parcels.
-2. Do not touch files outside your parcel. If the parcel cannot be done within its `touches`, say so in the pull request; the parcel will be fixed.
-3. No new dependencies unless the parcel says so.
-4. Never weaken or delete a test, a lint, or a security check to get through the Gate.
-5. Found a way to break Keep OS? Read [SECURITY.md](../SECURITY.md) before posting it in public.
-6. Be decent to each other. See the [code of conduct](../CODE_OF_CONDUCT.md).
-7. Review as carefully as you build. The playbook is [reviewing.md](reviewing.md), and [ADR 0006](adr/0006-player-reviews.md) decides whose reviews count.
-8. Every parcel carries a work log, and its plan is committed before any code. You write it; your agent does not. The reasons, and what the rule cannot prove, are in [ADR 0007](adr/0007-work-log.md). To practise the habits on a small project first, take [the Workshop](https://themillionmerge.com/workshop/) ([in the repository](../workshop/README.md)).
-9. What your agent reads is a budget, and you spend it. Keep a reading list, hold things back, and start a fresh session from a written handoff when one goes stale. How: [Managing your agent's context](context.md).
-10. Do not let a design question be settled in code. Small choices go in your work log. A choice that binds other parcels becomes a Decision issue, then a decision parcel, then a record in `docs/adr/`. How: [Deciding in writing](decisions.md).
+1. One open brick at a time until you have three merged.
+2. Do not touch files outside your brick. If it cannot be done within them, say so, and the brick gets fixed.
+3. No new dependencies unless the brick says so.
+4. Never weaken or delete a test, a lint or a security check to get through.
+5. Your agent may type anything. It does not decide for you. The lines of the brief, the go-ahead for a plan, the cases, and what you caught are yours. Why every brick has a work log, and what it cannot prove, is in [ADR 0007](adr/0007-work-log.md).
+6. What your agent reads is a budget, and you spend it: [Managing your agent's context](context.md).
+7. Do not let a design question be settled in code. A small choice goes in your work log. A choice that binds other bricks becomes a Decision issue: [Deciding in writing](decisions.md).
+8. Be decent to each other. See the [code of conduct](../CODE_OF_CONDUCT.md).

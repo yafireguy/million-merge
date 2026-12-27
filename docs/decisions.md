@@ -1,14 +1,14 @@
 # Deciding in writing
 
-An agent makes dozens of choices in an hour and tells you about few of them. Each one is small. Together they are the design. This page is about catching those choices, and about what to do with the ones that are too big for your parcel.
+An agent makes dozens of choices in an hour and tells you about few of them. Each one is small. Together they are the design. This page is about catching those choices, and about what to do with the ones that are too big for your brick.
 
 Decisions come in three sizes.
 
 | Size | Example | Where it is written |
 |---|---|---|
-| Inside your parcel | "Does an empty file count as zero or as an error?" | The Decisions part of your work log |
-| Bigger than your parcel | "Should every driver re-check paths?" | A decision issue, then a decision parcel |
-| A decision parcel | "Which runtime hosts drivers?" | A decision record in `docs/adr/` |
+| Inside your brick | "Does an empty file count as zero or as an error?" | The Decisions part of your work log |
+| Bigger than your brick | "Should every driver re-check paths?" | A decision issue, then a decision brick |
+| A decision brick | "Which runtime hosts drivers?" | A decision record in `docs/adr/` |
 
 ## In the work log
 
@@ -30,17 +30,17 @@ Read the list against the diff. Agents leave things out, and the ones left out a
 
 If the plan really did settle everything, write `None.` The Gate checks the shape: a question, at least two options, a pick and a reason. It cannot check that the reason is yours. Your reviewer will ask.
 
-## When it is bigger than your parcel
+## When it is bigger than your brick
 
-Stop when a choice passes any of the four tests in the [decision record guide](adr/README.md): it is hard to reverse, it binds other parcels, a capable newcomer would have done the opposite, or people will argue about it again.
+Stop when a choice passes any of the four tests in the [decision record guide](adr/README.md): it is hard to reverse, it binds other bricks, a capable newcomer would have done the opposite, or people will argue about it again.
 
-Do not let the agent settle it in code. An agent asked to "make it work" will pick an answer and build on it, and the next two hundred parcels inherit a decision nobody made.
+Do not let the agent settle it in code. An agent asked to "make it work" will pick an answer and build on it, and the next two hundred bricks inherit a decision nobody made.
 
 1. Open a **Decision** issue. Say what the question is, where you met it, and the options you see.
 2. In your work log, under Decisions, write the question and that you raised it.
-3. Finish your parcel with the narrowest thing that works inside its `touches`, or wait. Say which in the log.
+3. Finish your brick with the narrowest thing that works inside its `touches`, or wait. Say which in the log.
 
-A maintainer turns the question into a decision parcel and reserves a number for its record. A parcel that should not be built before the answer is known gets an `after` line naming that record, and the Gate holds it until the record is accepted:
+A maintainer turns the question into a decision brick and reserves a number for its record. A brick that should not be built before the answer is known gets an `after` line naming that record, and the Gate holds it until the record is accepted:
 
 ```yaml
 after:
@@ -49,9 +49,9 @@ after:
 
 ## Writing a decision record with an agent
 
-A decision parcel asks for one file: a record in `docs/adr/` with status Proposed. The agent is good at laying out the ground. The choice is yours.
+A decision brick asks for one file: a record in `docs/adr/` with status Proposed. The agent is good at laying out the ground. The choice is yours.
 
-1. **Start from the question.** Give the agent the parcel's `context` files and the question. Do not give it your answer yet.
+1. **Start from the question.** Give the agent the brick's `context` files and the question. Do not give it your answer yet.
 2. **Ask for options with evidence.** For each option: what in the code or the existing records it fits, what it breaks, and what it costs. Ask for the file that shows each claim.
 3. **Check every file it names.** Open them. Agents cite lines that do not say what they claim, and a record built on one is wrong in a way no reviewer can see.
 4. **Ask for the best case for the option you are about to reject.** If you cannot answer it, you are not ready to choose.
@@ -69,4 +69,4 @@ The check sees a numbered title, a status, a date, the four sections with someth
 
 ## After the merge
 
-A merged record is a proposal. A maintainer changes its status to Accepted, and from then on it binds new work: parcels list it under `context`, and agents read it before they plan. To change a decision, write a new record that supersedes the old one.
+A merged record is a proposal. A maintainer changes its status to Accepted, and from then on it binds new work: bricks list it under `context`, and agents read it before they plan. To change a decision, write a new record that supersedes the old one.

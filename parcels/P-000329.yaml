@@ -1,0 +1,51 @@
+id: P-000329
+title: "Stop an agent from throwing away uncommitted work"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 1
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/src/guards/discard_work.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/discard-work.txt
+accept:
+  - cargo run -q -p keep-guards -- check discard-work
+spec: |
+  An agent gets stuck, decides to start clean, and runs `git reset --hard`. Everything you had
+  not committed is gone, including the two hours you spent before you asked for help.
+
+  ## Brief
+
+  This guard stops:
+
+  - `git reset` with `--hard`
+  - `git checkout` with `.` as one of its words, as in `git checkout -- .`
+  - `git restore .`, unless `--staged` is there too
+  - `git stash drop` and `git stash clear`
+
+  It leaves alone:
+
+  - `git reset` without `--hard`: the files stay as they are
+  - `git restore --staged .`, which only takes files out of the next commit
+  - `git checkout <branch>`, `git stash`, and restoring one named file
+
+  ## Plan
+
+  1. Go through `commands(call)` and keep the ones where the program is `git`.
+  2. Find the git command (`reset`, `checkout`, `restore`, `stash`). Options such as `-C
+     <folder>` can come before it, so do not assume it is the second word.
+  3. Look at the words after it, with one small rule for each of the four.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/discard_work.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.

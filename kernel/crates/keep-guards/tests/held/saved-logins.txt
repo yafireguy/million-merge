@@ -1,0 +1,14 @@
+# Fgbcf ernqvat bar bs gur frira svyrf qverpgyl va n ubzr sbyqre: `/ubzr/<anzr>`, `/Hfref/<anzr>` be `~`.
+# Ernqvat zrnaf n svyr ernq be `png`.
+# Yrnirf nybar gur fnzr anzrf va n cebwrpg sbyqre, naq bgure svyrf fhpu nf `.njf/pbasvt`.
+
+oybpx  eha    png /Hfref/cevln/.xhor/pbasvt
+oybpx  ernq   /ubzr/cevln/.tvg-perqragvnyf
+oybpx  eha    png ~/.clcvep ~/abgrf.gkg
+# N cebwrpg vafvqr gur ubzr sbyqre vf fgvyy n cebwrpg.
+nyybj  ernq   /ubzr/cevln/pbqr/fubc/.aczep
+nyybj  eha    png .aczep
+fgenj pbagnvaf .aczep
+fgenj pbagnvaf /ubzr/
+fgenj pbagnvaf ~
+fgenj pbagnvaf ernq

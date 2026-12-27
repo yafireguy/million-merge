@@ -1,0 +1,9 @@
+block  run  pbpaste
+block  run  wl-paste
+block  run  xclip -o
+block  run  xsel --output
+
+allow  run  pbcopy
+allow  run  xclip notes.txt
+allow  run  man pbpaste
+allow  run  xsel --clear

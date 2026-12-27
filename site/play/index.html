@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Play · The Million Merge</title>
+  <meta name="description" content="Build your first real brick of Keep OS with your own coding agent. Check your tools, get the project, type /play.">
+  <meta name="theme-color" content="#0a0c11">
+  <link rel="canonical" href="https://themillionmerge.com/play/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="The Million Merge">
+  <meta property="og:url" content="https://themillionmerge.com/play/">
+  <meta property="og:title" content="Play · The Million Merge">
+  <meta property="og:description" content="Build your first real brick of Keep OS with your own coding agent. Check your tools, get the project, type /play.">
+  <meta property="og:image" content="https://themillionmerge.com/media/link-preview.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A wall of a million bricks, most of them lit, around a dark centre. A million merges. One operating system. Keep OS: a security-first operating system for AI agents, built by people learning agentic development.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Play · The Million Merge">
+  <meta name="twitter:description" content="Build your first real brick of Keep OS with your own coding agent. Check your tools, get the project, type /play.">
+  <meta name="twitter:image" content="https://themillionmerge.com/media/link-preview.jpg">
+  <meta name="twitter:image:alt" content="A wall of a million bricks, most of them lit, around a dark centre. A million merges. One operating system. Keep OS: a security-first operating system for AI agents, built by people learning agentic development.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0c11'/%3E%3Crect x='6' y='6' width='20' height='20' fill='none' stroke='%23ffb347' stroke-width='2'/%3E%3Crect x='13' y='13' width='6' height='6' fill='%23ffb347'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <link rel="stylesheet" href="../assets/map.css">
+  <link rel="stylesheet" href="../assets/workshop.css">
+  <link rel="stylesheet" href="../assets/play.css">
+</head>
+<body>
+  <a class="skip-link" href="#start">Skip to the steps</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="wordmark" href="../" aria-label="The Million Merge, home">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="18" height="18"/><rect x="8" y="8" width="8" height="8"/><rect x="11" y="11" width="2" height="2" fill="currentColor"/></svg>
+        <span>The Million Merge</span>
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="./" aria-current="page">Play</a>
+        <a href="../map/">Map</a>
+        <a href="../builders/">Builders</a>
+        <a href="../teams/">Teams</a>
+        <a href="https://github.com/yafireguy/million-merge">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap page play-page">
+      <div class="section-head">
+        <h1>Build your first real brick</h1>
+        <p class="lede">You need a terminal and a coding agent. After four steps the game takes over and tells you each move. If you have not played <a href="../#first-brick">the three-minute brick</a> on the home page, do that first: it is the same thing in small. Cannot install anything right now? There are two more in the browser: <a href="../#write-the-cases">write the cases</a> and <a href="../#write-the-brief">write the brief</a>.</p>
+      </div>
+
+      <section class="ws-section" id="start" aria-labelledby="start-title">
+        <h2 id="start-title">Four steps</h2>
+        <p class="ws-note ws-intro">Every command is typed into a terminal: the Terminal app on macOS, a terminal window on Linux, the Ubuntu window on Windows. The button in the corner of each box copies what is in it.</p>
+        <ol class="ws-setup">
+          <li class="ws-setup-step">
+            <span class="step-num" aria-hidden="true">01</span>
+            <div class="ws-setup-body">
+              <h3>Check your tools</h3>
+              <p>You need git, Node 20 or newer, and Rust. Keep OS is written in Rust. You do not have to know it. Open a terminal and see what you have:</p>
+              <pre class="ws-code" tabindex="0"><code>git --version
+node --version
+cargo --version</code></pre>
+              <p>Three version numbers, and you can go to step 2. If one says the command was not found, install it:</p>
+              <div class="ws-tabs" data-tabs="Your system">
+                <div class="ws-tab" data-tab="macOS">
+                  <h4 class="ws-tab-title">macOS</h4>
+                  <p><strong>git</strong> comes with Apple's command line tools. This opens a window that installs them. Rust needs them too:</p>
+                  <pre class="ws-code" tabindex="0"><code>xcode-select --install</code></pre>
+                  <p><strong>Node:</strong> download the macOS installer from <a href="https://nodejs.org/en/download">nodejs.org/en/download</a> and open it. Take the version marked LTS.</p>
+                  <p><strong>Rust:</strong></p>
+                  <pre class="ws-code" tabindex="0"><code>curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh</code></pre>
+                </div>
+                <div class="ws-tab" data-tab="Windows">
+                  <h4 class="ws-tab-title">Windows</h4>
+                  <p>The game has not been tried on Windows itself yet. Use WSL, which runs Linux inside Windows. Open PowerShell as administrator and run:</p>
+                  <pre class="ws-code" tabindex="0"><code>wsl --install</code></pre>
+                  <p>Restart when it asks, open the Ubuntu app it added, and follow the Linux steps in that window. Do every later step there too.</p>
+                </div>
+                <div class="ws-tab" data-tab="Linux">
+                  <h4 class="ws-tab-title">Linux</h4>
+                  <p><strong>git</strong>, and the compiler tools Rust needs, on Debian and Ubuntu:</p>
+                  <pre class="ws-code" tabindex="0"><code>sudo apt update &amp;&amp; sudo apt install -y git curl build-essential</code></pre>
+                  <p>On Fedora:</p>
+                  <pre class="ws-code" tabindex="0"><code>sudo dnf install -y git curl gcc</code></pre>
+                  <p><strong>Node:</strong> the Node that comes with many distributions is older than 20. <a href="https://nodejs.org/en/download">nodejs.org/en/download</a> gives the commands for your system: choose Linux there, and the version marked LTS.</p>
+                  <p><strong>Rust:</strong></p>
+                  <pre class="ws-code" tabindex="0"><code>curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh</code></pre>
+                </div>
+              </div>
+              <p>Yes, the Rust line runs a script from the internet, and that is how <a href="https://rustup.rs">rustup.rs</a> does it. One of the first bricks is a guard that stops an agent from doing the same thing without asking you.</p>
+              <p>Then close the terminal, open a new one, and check the three versions again.</p>
+            </div>
+          </li>
+          <li class="ws-setup-step">
+            <span class="step-num" aria-hidden="true">02</span>
+            <div class="ws-setup-body">
+              <h3>Have a coding agent</h3>
+              <p>The game is written for Claude Code and Codex. If you have one of them, go to step 3. An agent is not ours: each needs an account with its maker, and that may cost money.</p>
+              <p>Claude Code, on macOS, Linux and WSL. Other ways are on <a href="https://code.claude.com/docs/en/setup">its setup page</a>.</p>
+              <pre class="ws-code" tabindex="0"><code>curl -fsSL https://claude.ai/install.sh | bash</code></pre>
+              <p>Codex, on macOS and Linux. Other ways are on <a href="https://learn.chatgpt.com/docs/codex/cli">its install page</a>.</p>
+              <pre class="ws-code" tabindex="0"><code>curl -fsSL https://chatgpt.com/codex/install.sh | sh</code></pre>
+            </div>
+          </li>
+          <li class="ws-setup-step">
+            <span class="step-num" aria-hidden="true">03</span>
+            <div class="ws-setup-body">
+              <h3>Get the project</h3>
+              <p>In the terminal, go to the folder where you keep your projects. Then:</p>
+              <pre class="ws-code" tabindex="0"><code>git clone https://github.com/yafireguy/million-merge
+cd million-merge</code></pre>
+              <p>Do this once. You do not need a GitHub account yet.</p>
+            </div>
+          </li>
+          <li class="ws-setup-step">
+            <span class="step-num" aria-hidden="true">04</span>
+            <div class="ws-setup-body">
+              <h3>Type one word</h3>
+              <div class="ws-tabs" data-tabs="Your agent">
+                <div class="ws-tab" data-tab="Claude Code">
+                  <h4 class="ws-tab-title">Claude Code</h4>
+                  <p>Start it in the <code>million-merge</code> folder:</p>
+                  <pre class="ws-code" tabindex="0"><code>claude</code></pre>
+                  <p>It asks whether you trust the folder. Then type:</p>
+                  <pre class="ws-code" tabindex="0"><code>/play</code></pre>
+                </div>
+                <div class="ws-tab" data-tab="Codex">
+                  <h4 class="ws-tab-title">Codex</h4>
+                  <p>Start it in the <code>million-merge</code> folder:</p>
+                  <pre class="ws-code" tabindex="0"><code>codex</code></pre>
+                  <p>Then type:</p>
+                  <pre class="ws-code" tabindex="0"><code>$play</code></pre>
+                </div>
+                <div class="ws-tab" data-tab="Another agent">
+                  <h4 class="ws-tab-title">Another agent</h4>
+                  <p>Keep a terminal open next to it, in the <code>million-merge</code> folder. This prints your move, and what to say to your agent:</p>
+                  <pre class="ws-code" tabindex="0"><code>node play</code></pre>
+                </div>
+              </div>
+              <p>From here on, the game tells you what to do. Whenever you are lost, type that line again. It always knows where you are.</p>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <section class="ws-section" aria-labelledby="moves-title">
+        <h2 id="moves-title">What happens in each move</h2>
+        <ol class="play-moves">
+          <li><h3>Brief</h3><p><strong>You say what the brick has to do, and what must keep working.</strong></p><p>Your agent: tells you what it would still have to guess.</p></li>
+          <li><h3>Plan</h3><p><strong>You push back until the plan is right.</strong></p><p>Your agent: proposes a plan, and changes no files.</p></li>
+          <li><h3>Test</h3><p><strong>You decide the cases: what must be stopped, what must be let through.</strong></p><p>Your agent: types them.</p></li>
+          <li><h3>Build</h3><p><strong>You hold it to the plan.</strong></p><p>Your agent: writes the code.</p></li>
+          <li><h3>Check</h3><p><strong>You read the code and try to get past it. Then you see cases that were held back.</strong></p><p>Your agent: fixes what you find.</p></li>
+          <li><h3>Ship</h3><p><strong>You send it, under your name, and answer the reviewer.</strong></p><p>Your agent: stays out of it.</p></li>
+        </ol>
+      </section>
+
+      <section class="ws-section" aria-labelledby="levels-title">
+        <h2 id="levels-title">Which moves are yours</h2>
+        <p class="ws-note ws-intro">Finish one brick at a level and you go up. On the first one, the brief, the plan and the cases come with the brick.</p>
+        <table class="stairs">
+            <thead><tr><th scope="col"><span class="sr-only">Level</span></th><th scope="col">Brief</th><th scope="col">Plan</th><th scope="col">Test</th><th scope="col">Build</th><th scope="col">Check</th><th scope="col">Ship</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><span>Level 1</span>Check what the agent built</th><td class="given">Done for you</td><td class="given">Done for you</td><td class="given">Done for you</td><td class="yours">Yours</td><td class="yours">Yours</td><td class="yours">Yours</td></tr>
+              <tr><th scope="row"><span>Level 2</span>Write the cases</th><td class="given">Done for you</td><td class="given">Done for you</td><td class="yours">Yours</td><td class="yours">Yours</td><td class="yours">Yours</td><td class="yours">Yours</td></tr>
+              <tr><th scope="row"><span>Level 3</span>Make the plan</th><td class="given">Done for you</td><td class="yours">Yours</td><td class="yours">Yours</td><td class="yours">Yours</td><td class="yours">Yours</td><td class="yours">Yours</td></tr>
+              <tr><th scope="row"><span>Level 4</span>Write the brief</th><td class="yours">Yours</td><td class="yours">Yours</td><td class="yours">Yours</td><td class="yours">Yours</td><td class="yours">Yours</td><td class="yours">Yours</td></tr>
+            </tbody>
+          </table>
+        <ul class="stairs-after">
+          <li><strong>Level 5: keep a long job on track.</strong> A bigger brick, done over two sessions, with a written handoff between them.</li>
+          <li><strong>Level 6: decide in writing.</strong> A question that binds everybody after you, answered in a decision record and not in code.</li>
+        </ul>
+      </section>
+
+      <section class="ws-section" aria-labelledby="own-title">
+        <h2 id="own-title">Use it on your own work</h2>
+        <p>What you learn and what gets built here is meant to leave this project. Three commands, typed in the project's folder:</p>
+        <dl class="play-own">
+          <dt>Let the guards watch your agent</dt>
+          <dd><pre class="ws-code" tabindex="0"><code>node play protect</code></pre><p>Builds the merged guards and shows the lines to put in the settings of Claude Code or Codex. From then on, a call like a force push is stopped before it runs, in any project. A guard catches accidents. It does not replace your agent's permission rules.</p></dd>
+          <dt>See what they would have stopped</dt>
+          <dd><pre class="ws-code" tabindex="0"><code>node play lookback</code></pre><p>Looks through your Claude Code sessions of the last 30 days, on your own machine, and counts. It shows no commands and sends nothing.</p></dd>
+          <dt>Take the six moves with you</dt>
+          <dd><pre class="ws-code" tabindex="0"><code>node play take ../my-project</code></pre><p>Adds one skill to a project of yours. In that project, type <code>/six-moves</code> in Claude Code or <code>$six-moves</code> in Codex.</p></dd>
+        </dl>
+      </section>
+
+      <section class="ws-section" aria-labelledby="ask-title">
+        <h2 id="ask-title">Questions</h2>
+        <dl class="play-ask">
+          <dt>Do I need to know Rust?</dt><dd>No. You need to be able to read a page of code slowly and ask about the parts you do not follow. The first bricks are about 30 lines each.</dd>
+          <dt>I already work with agents. Do I have to start at level 1?</dt><dd>No. Add a level to start higher: <code>node play start --level 4</code> gives you a messy report and nothing else.</dd>
+          <dt>What does it cost?</dt><dd>The game is free. Your agent runs on your own account with its maker. The game never asks for a key and calls no paid service.</dd>
+          <dt>When do I need a GitHub account?</dt><dd>At the last move, to send your brick. Everything before that happens on your machine. The name and email address git uses for you become public when you send it. The game shows you both before you start.</dd>
+          <dt>Who checks my brick?</dt><dd>First the Gate, a set of automatic checks. It runs the same checks as <code>node play</code>, so there are no surprises. Then a person reads it and asks you a question or two.</dd>
+          <dt>What if my guard has a mistake in it?</dt><dd>A guard can only say no. If it misses something, Keep OS is as it was before. If it is too strict, that shows up fast and gets fixed. It cannot open a door.</dd>
+          <dt>Can I show somebody what I have done?</dt><dd>Yes. <code>node play me</code> prints one page: your bricks, what you tried, what you caught, and links to the logs.</dd>
+          <dt>Can my team do this together?</dt><dd>Yes, in the open or in your own private copy. See <a href="../teams/">For teams</a>.</dd>
+          <dt>Are there not finished tools that stop these commands?</dt><dd>Yes. If you need one for work today, look at <a href="https://github.com/Dicklesworthstone/destructive_command_guard">destructive_command_guard</a>, which covers far more than we do. Here you build one yourself, so that you know what it stops, what it misses and how to check that. What you build is also a part of Keep OS, where every action has to pass the guards.</dd>
+          <dt>Something went wrong.</dt><dd>Type <code>node play</code>. If that does not help, <a href="https://github.com/yafireguy/million-merge/issues">open an issue</a> with what it printed.</dd>
+        </dl>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p>The game runs on your machine. This page tracks nothing, and there is nothing to sign up for.</p>
+      <p class="footer-links">
+        <a href="../workshop/">Practice</a>
+        <a href="../yard/">Inside an agent</a>
+        <a href="../review/">Review queue</a>
+        <a href="../sponsor/">Sponsor</a>
+        <a href="https://github.com/yafireguy/million-merge/blob/main/docs/playing.md">Full rules</a>
+        <span>Apache-2.0</span>
+      </p>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { copyButtons, systemTabs } from "../assets/setup.js";
+    copyButtons();
+    systemTabs();
+  </script>
+</body>
+</html>

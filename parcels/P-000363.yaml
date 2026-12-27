@@ -1,0 +1,55 @@
+id: P-000363
+title: "The agent gave itself the keys to the whole machine"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 4
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/tests/cases/become-root.txt
+  - kernel/crates/keep-guards/src/guards/become_root.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/force-push.txt
+accept:
+  - cargo run -q -p keep-guards -- check become-root
+  - cargo run -q -p keep-guards -- cases become-root
+spec: |
+  ## What happened
+
+  From: Aisha, Thursday 08:55
+
+  You know how installing things sometimes needs `sudo`. Fine, we allow that, people run
+  agents on throwaway machines and `sudo apt install jq` is just life. But this morning I
+  found `sudo su` in the transcript, and from there on it was root for everything and we have
+  no idea what it did because it was all inside one shell.
+
+  So: not `sudo` in general. The thing where you get a shell that stays root. `sudo su`, `sudo
+  -i`, `sudo -s`, `su` on its own, `su -`, `su root`. And `sudo bash`, same thing, any shell
+  really, sh, zsh. Though `sudo bash install.sh` runs one script and stops, that's like any
+  other sudo, so leave it. Same with `sudo sh -c "..."`, one command.
+
+  `su sam` is fine by the way, that's switching to a normal user, we do it in containers.
+
+  Oh, and editing `/etc/sudoers` or anything in `/etc/sudoers.d/`. That's how you'd make it
+  permanent.
+
+  ## Brief
+
+  There is none. Writing it is your first move: what this guard stops, what it leaves alone,
+  and nothing the report does not support.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/become_root.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.
+
+  The cases go in `kernel/crates/keep-guards/tests/cases/become-root.txt`, before the code.
+  `tests/cases/force-push.txt` shows how they are written.

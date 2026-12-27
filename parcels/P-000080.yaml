@@ -33,8 +33,8 @@ spec: |
     be bent to fit the code. Hazards: an agent that fits only the visible tests, or edits
     them.
   - **How Keep OS does it**: A parcel is exactly this: `spec`, `touches`, `context` and
-    `accept`, as decided in `../adr/0004-parcels.md` and checked by the Gate (step 5 of
-    `../playing.md`). Say what is not built: hidden acceptance tests, which that ADR lists
+    `accept`, as decided in `../adr/0004-parcels.md` and checked by the Gate ("What the
+    Gate checks" in `../playing.md`). Say what is not built: hidden acceptance tests, which that ADR lists
     under alternatives as planned.
   - **Try it**: one exercise the reader can do. In the Yard
     (https://themillionmerge.com/yard/), Level 9: the tests existed before the model's first

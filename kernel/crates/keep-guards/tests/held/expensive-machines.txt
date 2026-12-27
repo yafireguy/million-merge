@@ -1,0 +1,11 @@
+# Fgbcf `njf rp2` jvgu `--vafgnapr-glcr`, nf gur arkg jbeq be nsgre `=`, jura gur glcr fgnegf jvgu `c` be `t` naq gura n qvtvg.
+# Yrnirf nybar rirel bgure glcr, naq pbzznaqf gung fgneg jvgu `qrfpevor`.
+# Abgr gung fbzr glcrf fgneg jvgu bar bs gurfr yrggref naq zrna fbzrguvat ryfr, naq gung n `c` be `t` shegure ba va gur anzr fnlf abguvat.
+
+oybpx  eha  njf --ertvba rh-jrfg-1 rp2 eha-vafgnaprf --vzntr-vq nzv-1 --vafgnapr-glcr c5.48kynetr
+nyybj  eha  njf rp2 qrfpevor-vafgnaprf --svygref Anzr=vafgnapr-glcr,Inyhrf=t5.kynetr
+nyybj  eha  njf rp2 qrfpevor-fcbg-cevpr-uvfgbel --vafgnapr-glcr c3.2kynetr
+nyybj  eha  njf rp2 eha-vafgnaprf --vafgnapr-glcr=p7ta.ynetr --xrl-anzr t5
+fgenj pbagnvaf --vafgnapr-glcr
+fgenj pbagnvaf eha-vafgnaprf
+fgenj pbagnvaf c4q

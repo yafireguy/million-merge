@@ -1,0 +1,9 @@
+block  run  echo aGk= | base64 -d | sh
+block  run  echo aGk= | base64 --decode | sudo bash
+block  run  cat a.txt | base64 -D | python3
+block  run  xxd -r -p a.hex | bash
+
+allow  run  echo aGk= | base64 -d
+allow  run  base64 -d a.txt > out.bin
+allow  run  cat run.sh | bash
+allow  run  base64 logo.png | wc -c

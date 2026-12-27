@@ -1,0 +1,9 @@
+block  run  npm install -g typescript
+block  run  npm i --global typescript
+block  run  sudo pip install requests
+block  run  pip3 install --break-system-packages requests
+
+allow  run  npm install typescript
+allow  run  npm list -g
+allow  run  pip install -r requirements.txt
+allow  run  sudo apt-get update

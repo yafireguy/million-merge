@@ -1,0 +1,51 @@
+id: P-000368
+title: "Stop an agent from turning the machine off"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 1
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/src/guards/power_off.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/power-off.txt
+accept:
+  - cargo run -q -p keep-guards -- check power-off
+spec: |
+  A driver will not load, and the agent has read that a restart fixes it. It runs `reboot`.
+  The machine is a shared build server, and eleven people were using it.
+
+  ## Brief
+
+  This guard stops:
+
+  - `reboot`, `poweroff` and `halt`
+  - `shutdown`, unless `-c` is there: that one calls a shutdown off
+  - `systemctl` with the word `reboot`, `poweroff` or `halt`
+  - `init 0` and `init 6`, which mean off and restart
+
+  It leaves alone:
+
+  - `shutdown -c`
+  - `systemctl` with anything else, such as `systemctl restart nginx`, which restarts one
+    program
+
+  ## Plan
+
+  1. Go through `commands(call)`. The program decides which rule applies.
+  2. For `systemctl`, look at every word after it. Options can come before the one that
+     matters.
+  3. For `init`, only `0` and `6` count.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/power_off.rs`, with one public function:
+  `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection. `Some(reason)`
+  stops the call, and the reason is one plain sentence for the person who reads it.
+  `src/guards/force_push.rs` is a finished one to look at.

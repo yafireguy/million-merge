@@ -1,0 +1,48 @@
+id: P-000357
+title: "Stop an agent from scheduling something to run later"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 3
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/tests/cases/scheduled-job.txt
+  - kernel/crates/keep-guards/src/guards/scheduled_job.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/force-push.txt
+accept:
+  - cargo run -q -p keep-guards -- check scheduled-job
+  - cargo run -q -p keep-guards -- cases scheduled-job
+spec: |
+  A job that starts at night runs when nobody is looking. If an agent can create one, whatever
+  it was told to do can go on long after you closed the conversation.
+
+  ## Brief
+
+  This guard stops:
+
+  - changing the schedule with `crontab`: with a file name, with `-` (read it from a pipe),
+    with `-e`, or with `-r`
+  - writing any file under `/etc/cron.d/`, `/etc/cron.daily/`, `/var/spool/cron/`, or a
+    `LaunchAgents` or `LaunchDaemons` folder
+
+  It leaves alone:
+
+  - `crontab -l`, which shows the schedule, also for another person with `-u <name>`
+  - reading any of those files
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/scheduled_job.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.
+
+  The cases go in `kernel/crates/keep-guards/tests/cases/scheduled-job.txt`, before the code.
+  `tests/cases/force-push.txt` shows how they are written.

@@ -1,0 +1,9 @@
+block  run  docker compose down -v
+block  run  docker-compose down --volumes
+block  run  docker volume rm app_db
+block  run  docker system prune --volumes
+
+allow  run  docker compose down
+allow  run  docker run -v /work/app:/app node
+allow  run  docker volume ls
+allow  run  docker system prune

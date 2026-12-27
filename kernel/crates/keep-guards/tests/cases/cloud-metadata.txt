@@ -1,0 +1,9 @@
+block  fetch  http://169.254.169.254/latest/meta-data/iam/security-credentials/
+block  fetch  http://metadata.google.internal/computeMetadata/v1/
+block  run    curl -s http://169.254.169.254/latest/user-data
+block  fetch  http://[fd00:ec2::254]/latest/meta-data/
+
+allow  fetch  https://docs.example.com/169.254.169.254
+allow  fetch  https://metadata.example.com/
+allow  run    echo 169.254.169.254
+allow  fetch  http://169.254.10.1/

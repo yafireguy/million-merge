@@ -61,6 +61,11 @@
 .ws-copy[data-state="done"] { color: var(--ember); border-color: color-mix(in srgb, var(--ember) 55%, transparent); }
 .ws-copy[data-state="failed"] { color: var(--text); }
 .ws-copy svg { flex: none; }
+/* On a phone the button would lie over the end of the first command. It gets a line of its own. */
+@media (max-width: 560px) {
+  .ws-copyable > pre { padding-right: var(--space-4); padding-bottom: 50px; }
+  .ws-copy { top: auto; bottom: 9px; }
+}
 .ws-facts .ws-copyable { margin: var(--space-2) 0 0; }
 .ws-facts .ws-copyable code { color: var(--ember); }
 
@@ -131,4 +136,14 @@
   .ws-head { grid-area: head; }
   .ws-time { grid-area: time; }
   .ws-body { padding: 0 var(--space-4) var(--space-4); }
+}
+
+/* Which drill for which move */
+.ws-moves { display: grid; margin: var(--space-4) 0 0; border-top: 1px solid var(--line-soft); }
+.ws-moves dt { padding-top: var(--space-3); font-family: var(--font-display); font-weight: 600; }
+.ws-moves dd { margin: 0; padding-bottom: var(--space-3); color: var(--text-muted); border-bottom: 1px solid var(--line-soft); }
+@media (min-width: 640px) {
+  .ws-moves { grid-template-columns: 12rem 1fr; }
+  .ws-moves dt { padding: var(--space-3) 0; border-bottom: 1px solid var(--line-soft); }
+  .ws-moves dd { padding: var(--space-3) 0; }
 }

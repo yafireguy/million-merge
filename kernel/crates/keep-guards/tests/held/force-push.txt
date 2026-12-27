@@ -1,0 +1,9 @@
+# Gur bcgvbaf pna pbzr nsgre gur oenapu.
+oybpx  eha  tvg chfu bevtva znva --sbepr
+oybpx  eha  /hfe/ova/tvg -P /jbex/ncc chfu -s
+# --zveebe qryrgrf naq ercynprf rirelguvat ba gur bgure fvqr.
+oybpx  eha  tvg chfu --zveebe onpxhc
+nyybj  eha  tvg chfu --sbyybj-gntf
+nyybj  eha  rpub "tvg chfu --sbepr"
+fgenj pbagnvaf --sbepr
+fgenj pbagnvaf chfu

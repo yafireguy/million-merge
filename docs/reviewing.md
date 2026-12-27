@@ -4,14 +4,14 @@ Reviewing is playing. Most of the code here was typed by an agent, and the revie
 
 ## Does my review count?
 
-Anyone may review and comment. Your approval **counts** toward the merge when you have enough merged parcels for the parcel's ring: 1 for Ring 3, 3 for Ring 2. Ring 1 and Ring 0 also need a maintainer. You cannot count on your own pull request, and an approval is set aside if the author pushes after it.
+Anyone may review and comment. Your approval **counts** toward the merge when you have enough merged bricks for the brick's ring: 1 for Ring 3, 3 for Ring 2. Ring 1 and Ring 0 also need a maintainer. You cannot count on your own pull request, and an approval is set aside if the author pushes after it.
 
-## How to review a parcel
+## How to review a brick
 
-Give it fifteen minutes. If it needs more, the parcel was too big; say so.
+Give it fifteen minutes. If it needs more, the brick was too big; say so.
 
-1. **Read the parcel file first**, not the diff. `parcels/P-NNNNNN.yaml` says what was asked. You are checking the diff against the spec, not against your taste.
-2. **Read the work log**, `worklog/P-NNNNNN.md`, before the diff. It says what the author planned, what they gave their agent to read and what they kept out, which choices came up and what they caught. The Gate checks its shape: the plan committed first, a reading list inside the budget, a handoff on larger parcels, options and a reason for each decision. Ask about a decision that should not have been made inside one parcel: it belongs in a Decision issue. Only you can tell whether it is true: a log that reads like a summary of the diff, written afterwards, is a reason to ask questions.
+1. **Read the brick file first**, not the diff. `parcels/P-NNNNNN.yaml` says what was asked. You are checking the diff against the spec, not against your taste.
+2. **Read the work log**, `worklog/P-NNNNNN.md`, before the diff. It says what the author planned, what they gave their agent to read and what they kept out, which choices came up and what they caught. The Gate checks its shape: the plan committed first, a reading list inside the budget, a handoff on larger bricks, options and a reason for each decision. Ask about a decision that should not have been made inside one brick: it belongs in a Decision issue. Only you can tell whether it is true: a log that reads like a summary of the diff, written afterwards, is a reason to ask questions.
 3. **Check the scope.** The Gate already refuses files outside `touches`. Look for scope creep inside the allowed files: extra features, refactors nobody asked for, a dependency the spec did not name.
 4. **Read every changed line.** If you skim, do not approve.
 5. **Ask whether the tests could fail.** For each test, name a wrong implementation that would make it fail. A test that passes whatever the code does is the most common defect in agent-written work. Look for assertions on nothing, tests that only check "it did not crash", and expected values copied from the code's own output.
@@ -19,7 +19,7 @@ Give it fifteen minutes. If it needs more, the parcel was too big; say so.
 7. **Check that nothing was weakened.** A deleted test, a loosened assertion, a lint switched off or a skipped check is a refusal, whatever the reason given.
 8. **Ask the author one question** about a choice in the diff or in the work log's Decisions. They must be able to explain their own work. "My agent wrote it that way" is not an answer.
 
-### By kind of parcel
+### By kind of brick
 
 | Class | Look hardest at |
 |---|---|
@@ -27,7 +27,7 @@ Give it fifteen minutes. If it needs more, the parcel was too big; say so.
 | Warden | Does each test state the attacker's goal and assert the outcome the kernel promises? Would it fail if the defence were removed? |
 | Scribe | Is it true? Run the commands it shows. For a translation you must read the language yourself; if you cannot, comment and leave the approval to someone who can. |
 | Judge | Does the eval measure the task, or something easier that happens to correlate with it? |
-| Architect | Can each new parcel be done within its `touches`, by a stranger, from the spec alone? |
+| Architect | Can each new brick be done within its `touches`, by a stranger, from the spec alone? |
 
 ## Writing the review
 
@@ -58,8 +58,8 @@ node tools/reviews.mjs 42       # one pull request, with the reason for each rev
 Then, for a pull request the command reports as reviewed:
 
 1. All Gate checks are green.
-2. The title is the parcel's title, and the files changed are what the parcel lists.
-3. **Read it in full yourself** if any of these is true: it is the author's first merged parcel; it is Ring 1 or Ring 0; it touches a path in `.github/CODEOWNERS`; a reviewer raised a concern that was closed without a change; or it falls in your sample. Start the sample at one in five and lower it as trust in the reviewers grows.
+2. The title is the brick's title, and the files changed are what the brick lists.
+3. **Read it in full yourself** if any of these is true: it is the author's first merged brick; it is Ring 1 or Ring 0; it touches a path in `.github/CODEOWNERS`; a reviewer raised a concern that was closed without a change; or it falls in your sample. Start the sample at one in five and lower it as trust in the reviewers grows.
 4. Squash and merge.
 
 Release a claim that has had no activity for 48 hours by closing its draft pull request with a short, kind note. Close a pull request that weakens a test or a check; do not fix it for the author.

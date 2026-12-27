@@ -1,0 +1,11 @@
+[package]
+name = "keep-hook"
+description = "Runs the guards of Keep OS in front of the coding agent you use today: Claude Code or Codex."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+keep-guards = { path = "../keep-guards" }
+keep-kernel = { path = "../keep-kernel" }
+serde_json.workspace = true

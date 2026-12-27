@@ -30,8 +30,8 @@ spec: |
     on a wrong idea, and a misunderstanding caught in the plan costs nothing to fix. The
     plan is also something to check the diff against. Its limits: an approved plan is not a
     guarantee, and an agent can drift from it.
-  - **How Keep OS does it**: The game asks for a plan: step 3 of `../playing.md` and the first
-    section of `../../AGENTS.md`. The kernel has no plan mode. Its nearest pieces are an
+  - **How Keep OS does it**: The game asks for a plan: the Plan move in `../playing.md`, and
+    "Before you change anything" in `../../AGENTS.md`. The kernel has no plan mode. Its nearest pieces are an
     agent spawned with read-only capabilities, which cannot write whatever it decides, and
     `Decision::Ask` with an `Approver` in `../../kernel/crates/keep-kernel/src/policy.rs`.
     An interactive approval flow is pending and belongs to epic E-0002. Say so plainly.

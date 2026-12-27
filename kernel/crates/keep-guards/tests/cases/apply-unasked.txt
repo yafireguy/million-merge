@@ -1,0 +1,9 @@
+block  run  terraform apply -auto-approve
+block  run  tofu apply --auto-approve
+block  run  terraform apply -auto-approve=true
+block  run  pulumi up --yes
+
+allow  run  terraform plan
+allow  run  terraform apply
+allow  run  terraform apply -auto-approve=false
+allow  run  pulumi preview

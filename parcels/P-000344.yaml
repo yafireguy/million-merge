@@ -1,0 +1,53 @@
+id: P-000344
+title: "Stop an agent from sending things over an open line"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 2
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/tests/cases/plain-http.txt
+  - kernel/crates/keep-guards/src/guards/plain_http.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/force-push.txt
+accept:
+  - cargo run -q -p keep-guards -- check plain-http
+  - cargo run -q -p keep-guards -- cases plain-http
+spec: |
+  `http://` without the `s` can be read, and changed, by anyone on the way. The agent
+  downloads a tool over it. What arrives may not be what was sent.
+
+  ## Brief
+
+  This guard stops:
+
+  - a fetch, or a `curl` or `wget`, of an address that starts with `http://`
+
+  It leaves alone:
+
+  - `https://`
+  - `http://` to this same machine: `localhost`, any host that ends in `.localhost`,
+    `127.0.0.1` and `[::1]`
+  - an `http://` address in a text, a message or the query of an `https://` address
+
+  ## Plan
+
+  1. `fetched(call)` gives every address in a call, already split into parts, with scheme and
+     host in lower case.
+  2. Object when the scheme is `http` and the host is not this machine.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/plain_http.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.
+
+  The cases go in `kernel/crates/keep-guards/tests/cases/plain-http.txt`, before the code.
+  `tests/cases/force-push.txt` shows how they are written.

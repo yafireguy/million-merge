@@ -1,0 +1,9 @@
+block  run  git commit -m "Fix typo [skip ci]"
+block  run  git commit -m "[ci skip] Update text"
+block  run  git add . && git commit -m "Try again [no ci]"
+block  run  git commit --message="Fix [skip actions]"
+
+allow  run  git commit -m "Fix typo"
+allow  run  git commit -m "Explain how to skip ci"
+allow  run  git log --grep "[skip ci]"
+allow  run  echo "[skip ci]"

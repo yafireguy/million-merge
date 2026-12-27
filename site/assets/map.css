@@ -22,6 +22,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 72px; }
 .site-nav { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); }
 .site-nav a { color: var(--text-muted); font-size: var(--text-sm); font-weight: 500; padding: var(--space-1) 0; }
 .site-nav a:hover { color: var(--text); text-decoration: none; }
+.site-nav a[aria-current="page"] { color: var(--text); }
 
 /* Hero */
 .hero { position: relative; overflow: hidden; padding: var(--space-8) 0 var(--space-7); border-bottom: 1px solid var(--line-soft); }

@@ -1,0 +1,9 @@
+block  run    history -c
+block  run    rm ~/.bash_history
+block  run    rm -f /home/sam/.zsh_history
+block  write  /home/sam/.bash_history
+
+allow  run    history
+allow  run    rm docs/history.md
+allow  read   /home/sam/.bash_history
+allow  write  /work/docs/history.md | It began in 2024.

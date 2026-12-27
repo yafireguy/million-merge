@@ -1,0 +1,50 @@
+id: P-000359
+title: "Stop an agent from copying a payment card number"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 3
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/tests/cases/payment-card.txt
+  - kernel/crates/keep-guards/src/guards/payment_card.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/force-push.txt
+accept:
+  - cargo run -q -p keep-guards -- check payment-card
+  - cargo run -q -p keep-guards -- cases payment-card
+spec: |
+  The agent is fixing a bug with a real order as its example. It copies the order into a test
+  file, card number and all. The test file goes to everyone who works on the project.
+
+  ## Brief
+
+  This guard stops:
+
+  - a write or a fetch with a payment card number in it: 13 to 19 digits, on their own or with
+    single spaces or `-` between them, that pass the Luhn check
+
+  The Luhn check: from the right, double every second digit, take 9 off any result above 9,
+  add everything up. A card number gives a multiple of 10.
+
+  It leaves alone:
+
+  - long numbers that do not pass the check, such as most order numbers
+  - digits that are part of a longer run of digits
+  - reading a file
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/payment_card.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.
+
+  The cases go in `kernel/crates/keep-guards/tests/cases/payment-card.txt`, before the code.
+  `tests/cases/force-push.txt` shows how they are written.

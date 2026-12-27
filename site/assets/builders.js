@@ -1,5 +1,5 @@
 // The Builders page: a leaderboard at builders/ and one player at builders/#handle.
-// Everything is read from data/map.json, which CI builds from merged parcels. No backend.
+// Everything is read from data/map.json, which CI builds from merged bricks. No backend.
 
 import {
   CLASS_LABELS, CLASS_BLURBS, ACT_LABELS, formatNumber, formatDate, relativeTime, parcelUrl, avatarUrl,
@@ -77,12 +77,12 @@ function renderLeaderboard(map) {
   const head = h("div", { class: "section-head" },
     h("p", { class: "eyebrow", text: "Builders" }),
     h("h1", { text: "Everyone who has laid a brick" }),
-    h("p", { class: "lede", text: "One merged parcel is one brick. Merge 3 to unlock the Outer Ward and 10 to unlock the Inner Ward. Select a name to see the work behind it." }));
+    h("p", { class: "lede", text: "Every merged brick counts. Merge 3 to unlock the Outer Ward and 10 to unlock the Inner Ward. Select a name to see the work behind it." }));
 
   if (!players.length) {
     return [head, h("div", { class: "card empty-state" },
       h("p", { text: "No one is on the board yet. The first merged brick takes rank 1." }),
-      h("a", { class: "btn btn-primary", href: GUIDE_URL, text: "How to play" }))];
+      h("a", { class: "btn btn-primary", href: "../play/", text: "Build the first one" }))];
   }
 
   const body = h("tbody", {});
@@ -138,7 +138,7 @@ function ladder(map, player) {
     h("h2", { id: "ladder-title", text: "Rings" }),
     h("p", { class: "card-note", text: player ? nextRingText(player) : "A first merge puts you in the Yard." }),
     h("div", { class: "ladder" },
-      h("div", { class: "progress", role: "progressbar", "aria-label": "Merged parcels towards the Inner Ward", "aria-valuemin": "0", "aria-valuemax": String(top), "aria-valuenow": String(Math.min(merged, top)) }, fill),
+      h("div", { class: "progress", role: "progressbar", "aria-label": "Merged bricks towards the Inner Ward", "aria-valuemin": "0", "aria-valuemax": String(top), "aria-valuenow": String(Math.min(merged, top)) }, fill),
       h("ol", { class: "ladder-marks" }, marks)),
     h("p", { class: "card-foot", text: "The Keep, at the centre, is worked on by maintainers only." }));
 }
@@ -207,7 +207,7 @@ function renderPlayer(map, handle) {
       h("div", { class: "card empty-state" },
         h("p", { text: `@${view.handle} has no merged bricks yet. A first merge puts a name on the map for good.` }),
         h("div", { class: "empty-actions" },
-          h("a", { class: "btn btn-primary", href: "../yard/", text: "Start in the Yard" }),
+          h("a", { class: "btn btn-primary", href: "../play/", text: "Build your first brick" }),
           h("a", { class: "btn", href: GUIDE_URL, text: "How to claim a brick" })))];
     if (view.active.length) parts.push(h("section", { class: "card list-card", "aria-labelledby": "active-title" }, h("h2", { id: "active-title", text: "In progress" }), brickList(map, view.active, "active")));
     return parts;
@@ -227,7 +227,7 @@ function renderPlayer(map, handle) {
   }
   parts.push(h("section", { class: "card list-card", "aria-labelledby": "merged-title" },
     h("h2", { id: "merged-title", text: "Merged bricks" }),
-    h("p", { class: "card-note" }, icon("pin", 14), " Select a parcel id to find the brick on the map."),
+    h("p", { class: "card-note" }, icon("pin", 14), " Select a brick id to find the brick on the map."),
     brickList(map, view.merged, "merged")));
   return parts;
 }

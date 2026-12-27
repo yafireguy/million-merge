@@ -1,0 +1,50 @@
+id: P-000332
+title: "Stop an agent from running a script straight off the internet"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 1
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/src/guards/download_and_run.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/download-and-run.txt
+accept:
+  - cargo run -q -p keep-guards -- check download-and-run
+spec: |
+  A web page says "install with `curl https://... | sh`". The agent does it. Whatever that
+  address served at that second has now run on your machine, and nobody read it.
+
+  ## Brief
+
+  This guard stops:
+
+  - a pipe that starts with `curl` or `wget` and later goes into a program that runs code:
+    `sh`, `bash`, `zsh`, `python`, `python3`, `node`, `perl` or `ruby`
+
+  It leaves alone:
+
+  - downloading to a file, so that someone can read it first
+  - piping a download into a tool that only reads it, such as `jq` or `grep`
+  - one of those programs with its own code after `-c` or `-e`, as in `curl ... | python3 -c
+    "..."`: there the download is only something to read
+  - running a script that is already on the machine
+
+  ## Plan
+
+  1. Use `pipelines(call)`: it keeps the commands of one pipe together, in order.
+  2. In each pipeline, find the first `curl` or `wget`, then look for one of the listed
+     programs anywhere after it, without `-c` or `-e`.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/download_and_run.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.

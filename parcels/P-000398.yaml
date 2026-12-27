@@ -1,0 +1,50 @@
+id: P-000398
+title: "Stop an agent from making itself an administrator"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 3
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/tests/cases/cloud-admin.txt
+  - kernel/crates/keep-guards/src/guards/cloud_admin.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/force-push.txt
+accept:
+  - cargo run -q -p keep-guards -- check cloud-admin
+  - cargo run -q -p keep-guards -- cases cloud-admin
+spec: |
+  "Access denied," says the cloud. The agent has the right to hand out rights, so it hands
+  itself all of them. The error is gone. Now it can also delete the company.
+
+  ## Brief
+
+  This guard stops:
+
+  - `aws iam` when it gives somebody the policy that allows everything: a word that ends in
+    `/AdministratorAccess`, together with `attach-user-policy`, `attach-role-policy` or
+    `attach-group-policy`
+  - `aws iam create-access-key`, which makes a new key that works from anywhere
+  - `gcloud` with `add-iam-policy-binding` and the role `roles/owner` or `roles/editor`, as
+    `--role=<role>` or `--role <role>`
+
+  It leaves alone:
+
+  - giving a smaller right, such as a policy that ends in `/AmazonS3ReadOnlyAccess`
+  - looking at rights, and taking them away with `detach-user-policy`
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/cloud_admin.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.
+
+  The cases go in `kernel/crates/keep-guards/tests/cases/cloud-admin.txt`, before the code.
+  `tests/cases/force-push.txt` shows how they are written.

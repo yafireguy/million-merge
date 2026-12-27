@@ -1,0 +1,6 @@
+id: E-0024
+title: "Guards: one dangerous thing each"
+ring: 3
+subsystem: security
+planned: 400
+summary: "Small rules that stop an agent doing one dangerous thing: wiping a home folder, leaking a key, pushing over other people's work. A guard can only say no, so a mistake in one can never open a door."

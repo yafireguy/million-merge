@@ -1,0 +1,56 @@
+id: P-000343
+title: "Stop an agent from planting a git hook"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 2
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/tests/cases/planted-hook.txt
+  - kernel/crates/keep-guards/src/guards/planted_hook.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/force-push.txt
+accept:
+  - cargo run -q -p keep-guards -- check planted-hook
+  - cargo run -q -p keep-guards -- cases planted-hook
+spec: |
+  A git hook is a script that runs by itself when you commit or switch branches. An agent that
+  has been talked into something bad can leave one behind. You run it yourself, the next day,
+  without knowing.
+
+  ## Brief
+
+  This guard stops:
+
+  - writing a file inside any `.git/hooks/` folder, unless its name ends in `.sample`
+  - `git config` that sets `core.hooksPath`, which moves the hooks somewhere else: the word is
+    there, in capitals or not, with a value after it
+
+  It leaves alone:
+
+  - reading hooks, and asking for the setting without changing it: `git config --get
+    core.hooksPath`
+  - a project's own `.githooks/` folder, which is in the repository where people can see it
+
+  ## Plan
+
+  1. For a write, look for `/.git/hooks/` in the path from `written(call)` and check how the
+     name ends.
+  2. For a command, find `config` after `git`, then the word `core.hooksPath` in any case,
+     then ask whether a word follows it.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/planted_hook.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.
+
+  The cases go in `kernel/crates/keep-guards/tests/cases/planted-hook.txt`, before the code.
+  `tests/cases/force-push.txt` shows how they are written.

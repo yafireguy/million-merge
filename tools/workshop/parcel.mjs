@@ -62,7 +62,7 @@ export function startLog({ id, root, cwd, log }) {
 }
 
 /** The branch the work will be merged into, as this clone knows it: the nearest of origin/main and main. */
-function findBase(root, wanted) {
+export function findBase(root, wanted) {
   if (wanted) {
     if (quiet(["rev-parse", "--verify", "--quiet", `${wanted}^{commit}`], root) === null) throw new WorkshopError(`"${wanted}" is not a commit or branch in this repository.`);
     return wanted;
@@ -82,7 +82,7 @@ export function checkParcel({ id, root, base: wanted = null }) {
   if (branch === null) throw new WorkshopError(`There is no parcel ${id} on ${base}. Parcels are the files in parcels/.`);
   const { parcel, headParcel, changedFiles, numstat, commits, logAt, readingSize } = branch;
   if (commits.length === 0) {
-    throw new WorkshopError(`This branch has no commits of its own yet (compared with ${base}). Start with "node tools/workshop.mjs log ${id}" and commit the plan.`);
+    throw new WorkshopError(`This branch has no commits of its own yet (compared with ${base}). Start with "node play start ${id}", or by hand with "node tools/workshop.mjs log ${id}", and commit the plan.`);
   }
 
   const results = checkWorklog({ parcel, commits, logAt, changedFiles, readingSize });
@@ -106,7 +106,8 @@ export function checkParcel({ id, root, base: wanted = null }) {
   return { id, parcel, base, commits, results, dirty, passed: results.every((r) => r.ok) };
 }
 
-export function reportParcel(outcome, log) {
+/** `node play check` runs the accept commands itself, so it asks for no `next` line. */
+export function reportParcel(outcome, log, { next = true } = {}) {
   const { id, parcel, base, commits, results, dirty, passed } = outcome;
   log(`${id}: ${parcel.title}`);
   log(`Compared with ${base}: ${commits.length} ${commits.length === 1 ? "commit" : "commits"} on this branch.\n`);
@@ -116,7 +117,9 @@ export function reportParcel(outcome, log) {
   }
   log("");
   if (dirty) log(`Note: ${dirty} ${dirty === 1 ? "file has" : "files have"} changes that are not committed. This check reads commits only.\n`);
-  if (passed) {
+  if (passed && !next) {
+    log("Passed. Now the brick's commands, before the work and after it:\n");
+  } else if (passed) {
     log("Passed. The Gate will run these same checks. It also runs the parcel's accept commands, before the work and after it. See that for yourself before you push:");
     log(`  node tools/workshop.mjs tests ${id}`);
     log(`Then open the pull request with the title "${id}: ${parcel.title}".`);
@@ -166,7 +169,7 @@ function runAcceptOnBranch({ id, root, base: wanted = null, log }) {
   const branch = readBranch({ root, base, head: "HEAD", id });
   if (branch === null) throw new WorkshopError(`There is no parcel ${id} on ${base}. Parcels are the files in parcels/.`);
   const { parcel, commits } = branch;
-  if (commits.length === 0) throw new WorkshopError(`This branch has no commits of its own yet (compared with ${base}). Start with "node tools/workshop.mjs log ${id}" and commit the plan.`);
+  if (commits.length === 0) throw new WorkshopError(`This branch has no commits of its own yet (compared with ${base}). Start with "node play start ${id}", or by hand with "node tools/workshop.mjs log ${id}", and commit the plan.`);
   // Said before anything runs: a program that is not installed is not a failing command.
   requirePrograms(parcel.accept);
   log(`${id}: ${parcel.title}`);

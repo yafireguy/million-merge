@@ -1,0 +1,42 @@
+name: An agent did something it should not have
+description: Tell what happened. Somebody turns it into a guard, and nobody else has to have that day
+title: "Bad day: "
+labels: ["bad-day"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This is how new bricks start. Write it the way you would tell a colleague. A messy story is
+        fine: making a brief out of it is somebody's exercise.
+
+        This issue is public. Leave out names, passwords, keys, addresses and anything your employer
+        would not want to read here.
+  - type: textarea
+    id: story
+    attributes:
+      label: What happened
+      description: What was the agent asked to do, what did it do, and what did that cost?
+    validations:
+      required: true
+  - type: textarea
+    id: call
+    attributes:
+      label: What it ran, read or wrote
+      description: The command or the file, as exactly as you can. Replace secrets with made-up ones.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: keep
+    attributes:
+      label: What has to keep working
+      description: Ordinary work that looks a bit like it. A guard that stops this gets switched off.
+    validations:
+      required: true
+  - type: checkboxes
+    id: public
+    attributes:
+      label: Before you send it
+      options:
+        - label: There are no names, secrets or private addresses in this, and it may be used under the licence of this project.
+          required: true

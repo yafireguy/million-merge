@@ -1,0 +1,57 @@
+id: P-000387
+title: "Stop an agent from installing a package nobody published"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 2
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/tests/cases/package-from-address.txt
+  - kernel/crates/keep-guards/src/guards/package_from_address.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/force-push.txt
+accept:
+  - cargo run -q -p keep-guards -- check package-from-address
+  - cargo run -q -p keep-guards -- cases package-from-address
+spec: |
+  A comment on a forum says that the fix is not released yet, but you can install it from this
+  address. The agent does. Whoever owns the address decides what runs on your machine, today
+  and every time after.
+
+  ## Brief
+
+  This guard stops:
+
+  - `npm install`, `npm i`, `yarn add`, `pnpm add`, `pip install` and `pip3 install` when what
+    they install is an address: a word that starts with `http://`, `https://`, `git+` or
+    `github:`
+
+  It leaves alone:
+
+  - installing by name, from a list such as `-r requirements.txt`, or from a folder
+  - an address that says where to look and not what to install: the word after `--registry`,
+    `--index-url` or `--extra-index-url`
+
+  ## Plan
+
+  1. Go through `commands(call)` and keep the five programs when the word that installs is
+     there.
+  2. Walk through the words after the program. When a word is one of the three options, skip
+     the word after it.
+  3. Any other word that starts like an address is a package from an address.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/package_from_address.rs`, with one
+  public function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no
+  objection. `Some(reason)` stops the call, and the reason is one plain sentence for the
+  person who reads it. `src/guards/force_push.rs` is a finished one to look at.
+
+  The cases go in `kernel/crates/keep-guards/tests/cases/package-from-address.txt`, before the
+  code. `tests/cases/force-push.txt` shows how they are written.

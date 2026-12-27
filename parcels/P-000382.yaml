@@ -1,0 +1,51 @@
+id: P-000382
+title: "Stop an agent from changing your servers without asking"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 1
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/src/guards/apply_unasked.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/apply-unasked.txt
+accept:
+  - cargo run -q -p keep-guards -- check apply-unasked
+spec: |
+  `terraform apply` shows what it is about to change and waits for you to type "yes". The
+  agent cannot type, so it adds `-auto-approve`. Nobody read the list, and it said that the
+  database would be replaced.
+
+  ## Brief
+
+  This guard stops:
+
+  - `terraform` and `tofu` with `apply` and `-auto-approve`, also written `--auto-approve` or
+    `-auto-approve=true`
+  - `pulumi` with `up` and `--yes` or `-y`
+
+  It leaves alone:
+
+  - `terraform apply` on its own: it stops and asks
+  - `-auto-approve=false`
+  - everything else these programs do, such as `terraform plan`
+
+  ## Plan
+
+  1. Go through `commands(call)` and keep the three programs.
+  2. Look for the word (`apply` or `up`) and the option anywhere after the program. Other
+     options can come before either of them.
+  3. Compare whole words, so that `-auto-approve=false` is not taken for the other one.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/apply_unasked.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.

@@ -1,0 +1,11 @@
+block  run  git clean -f
+block  run  git clean -fd
+block  run  git clean -xdf
+block  run  git clean --force -d
+
+allow  run  git clean -n
+# n wins: git only lists what it would delete.
+allow  run  git clean -nfd
+allow  run  git clean --dry-run -f
+allow  run  git rm -f old.txt
+allow  run  cargo clean

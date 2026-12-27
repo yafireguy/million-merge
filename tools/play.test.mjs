@@ -1,0 +1,370 @@
+import { test, describe, before, after } from "node:test";
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { main } from "./play/cli.mjs";
+import { newLog, writeUnder, yourMoves, specPart } from "./play/log.mjs";
+import { guide } from "./play/guide.mjs";
+import { levelOf, readState } from "./play/state.mjs";
+import { LEVELS, MOVES, REPO_ROOT, loadParcels } from "./lib/repo.mjs";
+
+const SRC = "kernel/crates/keep-guards/src/guards";
+const CASES = "kernel/crates/keep-guards/tests/cases";
+
+const brick = (id, level, slug, extra = "") => `id: ${id}
+title: "Stop an agent from ${slug}"
+epic: E-0001
+ring: 3
+class: builder
+act: 1
+level: ${level}
+size: S
+state: open
+builder: null
+touches:
+${level > 1 ? `  - ${CASES}/${slug}.txt\n` : ""}  - ${SRC}/${slug}.rs
+context:
+  - README.md
+accept:
+  - cargo run -q -p keep-guards -- check ${slug}
+${level > 1 ? `  - cargo run -q -p keep-guards -- cases ${slug}\n` : ""}${extra}spec: |
+  A story.
+
+  ## Brief
+
+  It stops this.
+
+  ## Plan
+
+  1. Look at the program.
+  2. Look at the options.
+
+  ## Where it goes
+
+  One file.
+`;
+
+/** Stand-ins for cargo. What a guard file says decides how it does. */
+function pretend(root) {
+  const read = (path) => { try { return readFileSync(join(root, path), "utf8"); } catch { return ""; } };
+  const calls = [];
+  return {
+    calls,
+    guards: (_, args) => {
+      calls.push(args.join(" "));
+      const [what, slug, rest] = args;
+      const code = read(`${SRC}/${slug}.rs`);
+      if (what === "cases") return { ok: read(`${CASES}/${slug}.txt`).includes("good"), out: "cases said" };
+      if (what === "ask") return { ok: true, out: /bad/.test(rest) ? "stopped: it is bad" : "let through" };
+      if (what === "try") return { ok: true, out: "no guard objects" };
+      return rest === "--held" ? { ok: code.includes("right"), out: "held-back cases said" } : { ok: code.includes("works"), out: "open cases said" };
+    },
+    accept: () => ({ ok: true, out: "" }),
+    format: () => ({ ok: true, out: "" }),
+    lint: () => ({ ok: true, out: "" }),
+    gate: () => 0,
+    need: () => {},
+    taken: async () => new Set(),
+    refresh: () => {},
+  };
+}
+
+function project() {
+  const root = mkdtempSync(join(tmpdir(), "play-"));
+  const put = (path, text) => { mkdirSync(dirname(join(root, path)), { recursive: true }); writeFileSync(join(root, path), text); };
+  const git = (...args) => execFileSync("git", args, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+  put("README.md", "hello\n");
+  put("epics/E-0001-x.yaml", "id: E-0001\ntitle: x\nring: 3\nsubsystem: security\nplanned: 9\nsummary: x\n");
+  put("parcels/P-000001.yaml", brick("P-000001", 1, "one"));
+  put("parcels/P-000002.yaml", brick("P-000002", 2, "two"));
+  put("parcels/P-000003.yaml", brick("P-000003", 3, "three"));
+  put("parcels/P-000004.yaml", brick("P-000004", 4, "four"));
+  put(`${SRC}/zero.rs`, "// here already\n");
+  git("init", "-q", "-b", "main");
+  for (const [k, v] of [["user.name", "Pat"], ["user.email", "pat@example.com"], ["gc.auto", "0"], ["maintenance.auto", "false"]]) git("config", k, v);
+  git("add", "-A");
+  git("commit", "-q", "-m", "start");
+  const use = pretend(root);
+  const play = async (...args) => {
+    const out = [];
+    const code = await main(args, root, { log: (l) => out.push(l), use });
+    return { code, out: out.join("\n") };
+  };
+  return { root, put, git, play, use, at: () => readState(root).move, done: () => rmSync(root, { recursive: true, force: true }) };
+}
+
+const LONG = "Go through the commands, compare each program with the list, and answer with one sentence. Ruled out: searching the whole text, because a message can hold the same words.";
+
+describe("a first brick", () => {
+  let p;
+  before(() => { p = project(); });
+  after(() => p.done());
+
+  test("without a brick, it says what the game is and how to start", async () => {
+    const { code, out } = await p.play();
+    assert.equal(code, 0);
+    for (const m of MOVES) assert.match(out, new RegExp(`\\d ${m} `));
+    assert.match(out, /level 1 of 6/);
+    assert.match(out, /node play start/);
+  });
+
+  test("every other command says to start first", async () => {
+    for (const args of [["next"], ["stop"], ["read"], ["check"], ["note", "caught", "x"]]) {
+      const { code, out } = await p.play(...args);
+      assert.equal(code, 1);
+      assert.match(out, /node play start/, args[0]);
+    }
+  });
+
+  test("start picks a brick at the player's level and does the moves that come done", async () => {
+    const { code, out } = await p.play("start");
+    assert.equal(code, 0, out);
+    assert.match(out, /P-000001/);
+    assert.match(out, /Plan +done, came with the brick/);
+    assert.match(out, /Pat <pat@example.com>.*public/s, "it says what becomes public");
+    assert.equal(p.at(), "Build");
+    assert.equal(p.git("rev-parse", "--abbrev-ref", "HEAD"), "brick/P-000001");
+    assert.equal(p.git("show", "--name-only", "--format=%s", "HEAD"), "P-000001: plan\n\nworklog/P-000001.md");
+    assert.match(p.git("log", "-1", "--format=%b"), /Signed-off-by: Pat/);
+  });
+
+  test("a second brick cannot be started on top of the first", async () => {
+    const { code, out } = await p.play("start", "P-000002");
+    assert.equal(code, 1);
+    assert.match(out, /node play stop/);
+  });
+
+  test("Build needs a file, inside the plan, that passes", async () => {
+    assert.match((await p.play("next")).out, /Nothing is built yet/);
+    p.put(`${SRC}/one.rs`, "broken");
+    assert.match((await p.play("next")).out, /Not there yet.*open cases said/s);
+    p.put(`${SRC}/one.rs`, "works");
+    p.put("README.md", "changed\n");
+    assert.match((await p.play("next")).out, /not part of this move.*README\.md/s);
+    p.git("checkout", "-q", "--", "README.md");
+    assert.equal((await p.play("next")).code, 0);
+    assert.equal(p.at(), "Check");
+  });
+
+  test("the held-back cases stay hidden until three calls were tried", async () => {
+    p.use.calls.length = 0;
+    const { code, out } = await p.play("next");
+    assert.equal(code, 1);
+    assert.match(out, /0 of 3/);
+    assert.ok(!p.use.calls.some((c) => c.includes("--held")));
+    assert.match((await p.play("try", "bad thing")).out, /Say first what should happen/);
+    assert.match((await p.play("try", "block", "bad thing")).out, /As you said/);
+    assert.match((await p.play("try", "block", "bad thing")).out, /1 of 3/, "the same call counts once");
+    assert.match((await p.play("try", "allow", "good thing")).out, /2 of 3/);
+    const surprise = await p.play("try", "block", "sly thing");
+    assert.match(surprise.out, /one of you is wrong/);
+    assert.match(surprise.out, /gap in the brief/);
+  });
+
+  test("a held-back case that fails sends the brick back to the agent", async () => {
+    const { code, out } = await p.play("next");
+    assert.equal(code, 1);
+    assert.match(out, /held-back cases said/);
+    assert.match(out, /still had a gap/);
+    assert.equal(p.at(), "Check");
+  });
+
+  test("it does not ship before the player has written down what they learned", async () => {
+    p.put(`${SRC}/one.rs`, "works and is right");
+    const { code, out } = await p.play("next");
+    assert.equal(code, 1);
+    for (const what of ["note agent", "note caught", "note handle"]) assert.match(out, new RegExp(what));
+    assert.equal((await p.play("note", "handle", "not a name")).code, 1);
+    await p.play("note", "agent", "Codex, one session");
+    await p.play("note", "caught", "It missed the sly one.");
+    await p.play("note", "caught", "And a second thing.");
+    await p.play("note", "handle", "@pat");
+    const log = readFileSync(join(p.root, "worklog/P-000001.md"), "utf8");
+    assert.match(log, /- It missed the sly one\.\n- And a second thing\./);
+  });
+
+  test("Check ends with the brick marked as done and every Gate check passing", async () => {
+    const { code, out } = await p.play("next");
+    assert.equal(code, 0, out);
+    assert.equal(p.at(), "Ship");
+    assert.match(p.git("show", "HEAD:parcels/P-000001.yaml"), /state: merged\nbuilder: pat/);
+    assert.match(out, /compare\/main\.\.\.pat:brick\/P-000001/);
+    assert.equal(p.git("status", "--porcelain"), "");
+    assert.equal((await p.play("check")).code, 0);
+  });
+
+  test("the next brick can start while this one waits for review, and it is one level up", async () => {
+    const { code, out } = await p.play("start");
+    assert.equal(code, 0, out);
+    assert.match(out, /Level 2 of 6/);
+    assert.match(out, /P-000002/);
+    assert.equal(p.at(), "Test");
+    assert.equal(p.git("rev-list", "--count", "main..HEAD"), "1", "it starts from main, not from the last brick");
+  });
+
+  test("stop puts a brick down and start picks it up again", async () => {
+    p.put(`${CASES}/two.txt`, "weak");
+    assert.match((await p.play("stop")).out, /git stash/);
+    assert.match((await p.play("next")).out, /not strong enough yet/);
+    p.put(`${CASES}/two.txt`, "good");
+    assert.equal((await p.play("next")).code, 0);
+    assert.equal(p.git("show", "--name-only", "--format=%s", "HEAD"), `P-000002: cases\n\n${CASES}/two.txt`);
+    assert.equal((await p.play("stop")).code, 0);
+    assert.match((await p.play()).out, /half way.*node play start P-000002/s);
+    assert.match((await p.play("start", "P-000002")).out, /where you left off/);
+    assert.equal(p.at(), "Build");
+  });
+});
+
+describe("higher levels", () => {
+  let p;
+  before(() => { p = project(); });
+  after(() => p.done());
+  const edit = (id, heading, text) => {
+    const file = join(p.root, `worklog/${id}.md`);
+    writeFileSync(file, writeUnder(readFileSync(file, "utf8"), heading, text));
+  };
+
+  test("at level 3 the plan is the player's, and nothing is saved before it is there", async () => {
+    await p.play("start", "--level", "3");
+    assert.equal(p.at(), "Plan");
+    assert.equal(p.git("rev-list", "--count", "main..HEAD"), "0");
+    assert.match((await p.play("next")).out, /no plan yet/);
+    edit("P-000003", "## Plan", "Do it.");
+    assert.match((await p.play("next")).out, /2 words/);
+    edit("P-000003", "## Plan", LONG);
+    p.put(`${SRC}/three.rs`, "too early");
+    assert.match((await p.play("next")).out, /not part of this move/);
+    rmSync(join(p.root, SRC, "three.rs"));
+    assert.equal((await p.play("next")).code, 0);
+    assert.equal(p.at(), "Test");
+  });
+
+  test("at level 4 the brief comes first, and both halves are needed", async () => {
+    await p.play("stop");
+    await p.play("start", "P-000004");
+    assert.equal(p.at(), "Brief");
+    edit("P-000004", "## Brief", "Stops:\n- any database address that is sent out with a password in it\n\nLeaves alone:\n");
+    assert.match((await p.play("next")).out, /Leaves alone/);
+    edit("P-000004", "## Brief", "Stops:\n- any database address that is sent out with a password in it\n\nLeaves alone:\n- addresses without a password, and reading any file\n");
+    assert.equal(p.at(), "Plan");
+    edit("P-000004", "## Plan", LONG);
+    assert.equal((await p.play("next")).code, 0);
+    assert.equal(p.at(), "Test");
+  });
+
+  test("mistakes in a command are answered with the right command", async () => {
+    assert.match((await p.play("start", "--level", "9")).out, /1 to 6/);
+    assert.match((await p.play("start", "wipe-home")).out, /node play list/);
+    assert.match((await p.play("dance")).out, /node play next/);
+    assert.match((await p.play("try")).out, /node play try block/);
+    assert.equal((await p.play("help")).code, 0);
+  });
+
+  test("git without a name is explained, with a word about what becomes public", async () => {
+    const q = project();
+    try {
+      q.git("config", "user.name", "");
+      const { code, out } = await q.play("start");
+      assert.equal(code, 1);
+      assert.match(out, /git config --global user\.name/);
+      assert.match(out, /public/);
+      assert.equal(q.git("rev-parse", "--abbrev-ref", "HEAD"), "main");
+    } finally { q.done(); }
+  });
+});
+
+describe("the parts", () => {
+  test("a level is one above the highest one finished", () => {
+    const done = (...levels) => new Map(levels.map((level, i) => [i, { level }]));
+    assert.equal(levelOf(done()), 1);
+    assert.equal(levelOf(done(1, 1)), 2);
+    assert.equal(levelOf(done(4)), 5, "skipping ahead counts");
+    assert.equal(levelOf(done(undefined)), 1, "a brick outside the levels does not change it");
+    assert.equal(levelOf(done(6)), 6);
+  });
+
+  test("writing under a heading keeps the rest of the log", () => {
+    const log = "# T\n\n## A\n\n<!-- hint -->\n\n## B\n\nNone\n\n### C\n\nkept\n";
+    assert.match(writeUnder(log, "## A", "x"), /## A\n\nx\n\n## B\n\nNone/);
+    assert.match(writeUnder(writeUnder(log, "## A", "x", { add: true }), "## A", "y", { add: true }), /## A\n\nx\ny\n\n## B/);
+    assert.match(writeUnder(log, "### C", "new"), /### C\n\nnew\n$/);
+  });
+
+  test("each level up to 4 hands over exactly one more move", () => {
+    for (let n = 1; n < 4; n++) assert.equal(LEVELS[n].yours.length, LEVELS[n - 1].yours.length + 1);
+    assert.deepEqual(LEVELS[3].yours, MOVES);
+  });
+
+  test("every brick in the repository that has a level can be played", () => {
+    const levels = loadParcels(REPO_ROOT).map((p) => p.data).filter((p) => p.level && p.epic === "E-0024");
+    assert.ok(levels.length >= 40);
+    for (const parcel of levels) {
+      const log = newLog(parcel);
+      const yours = yourMoves(parcel);
+      assert.deepEqual(yours, LEVELS[parcel.level - 1].yours, parcel.id);
+      assert.equal(specPart(parcel, "Plan") === null, yours.includes("Plan"), `${parcel.id} has a plan exactly when the player does not write it`);
+      for (const move of MOVES.slice(0, 5)) {
+        const g = guide({ parcel, move, guard: "x", logPath: "worklog/x.md", tried: 0, handoff: null });
+        assert.ok(g.why && g.you.length, `${parcel.id} ${move}`);
+      }
+      assert.ok(log.length < 4000);
+    }
+  });
+
+  test("both agents get the same instructions", () => {
+    const read = (dir) => readFileSync(join(REPO_ROOT, dir, "skills/play/SKILL.md"), "utf8");
+    assert.equal(read(".agents").replace("$play", "/play"), read(".claude"));
+  });
+});
+
+test("a brick you only picked up can be put down and picked up again", async () => {
+  const p = project();
+  try {
+    await p.play("start", "P-000004");
+    const put = await p.play("stop");
+    assert.equal(put.code, 0, put.out);
+    assert.equal(p.git("status", "--porcelain"), "");
+    const again = await p.play("start", "P-000004");
+    assert.match(again.out, /where you left off/);
+    assert.equal(p.at(), "Brief");
+    assert.match(readFileSync(join(p.root, "worklog/P-000004.md"), "utf8"), /Leaves alone:/);
+    // One word of the player's own, and it is work: it is never deleted.
+    p.put("worklog/P-000004.md", `${readFileSync(join(p.root, "worklog/P-000004.md"), "utf8")}\nmine\n`);
+    const kept = await p.play("stop");
+    assert.equal(kept.code, 1);
+    assert.match(kept.out, /not saved yet/);
+    assert.match(readFileSync(join(p.root, "worklog/P-000004.md"), "utf8"), /mine/);
+  } finally { p.done(); }
+});
+
+test("only level 4 asks for a brief: every other brick comes with one", () => {
+  for (const { data } of loadParcels(REPO_ROOT)) assert.equal(yourMoves(data).includes("Brief"), data.level === 4, data.id);
+});
+
+test("a decision record is the player's decision: the agent is told not to pick", () => {
+  const six = loadParcels(REPO_ROOT).map((p) => p.data).filter((p) => p.level === 6);
+  assert.ok(six.length > 0);
+  for (const parcel of six) {
+    const at = (move) => guide({ parcel, move, guard: null, logPath: "worklog/x.md", tried: 0, handoff: null });
+    assert.match(at("Plan").agent, /Do not recommend one/, parcel.id);
+    assert.match(at("Build").agent, /docs\/adr\/\d{4}-/, parcel.id);
+    assert.doesNotMatch(JSON.stringify([at("Plan"), at("Build")]), /agent's move/, parcel.id);
+  }
+});
+
+test("every answer the Check move asks for has a note command, and it lands in the log", async () => {
+  const p = project();
+  try {
+    await p.play("start", "P-000004");
+    for (const [kind, text] of [["kept", "The old drafts."], ["agent", "One session."], ["caught", "A gap."], ["decision", "none"]]) {
+      const said = await p.play("note", kind, text);
+      assert.equal(said.code, 0, said.out);
+    }
+    const log = readFileSync(join(p.root, "worklog/P-000004.md"), "utf8");
+    assert.match(log, /### Kept out\n\nThe old drafts\.\n\n### Sessions\n\nOne session\./);
+    assert.match(log, /## What I caught\n\n- A gap\./);
+  } finally { p.done(); }
+});

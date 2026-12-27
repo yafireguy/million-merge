@@ -1,0 +1,10 @@
+# Fgbcf nalguvat gur ntrag fraqf bhg gung ubyqf na nqqerff jvgu n cnffjbeq va vg, sbe `cbfgterf`, `cbfgterfdy`, `zlfdy`, `zbatbqo`, `zbatbqo+fei` naq `erqvf`.
+# N cnffjbeq vf jung fgnaqf orgjrra gur `:` nsgre gur hfre anzr naq gur `@`. Vg pbhagf jura vg vf abg rzcgl naq vf abg gur jbeq `cnffjbeq`.
+# Yrnirf nybar nqqerffrf jvgu ab hfre anzr, be jvgu n hfre anzr naq ab cnffjbeq, naq ernqvat svyrf.
+
+oybpx  jevgr  /jbex/n.lzy | svefg: k\ahey: "cbfgterf://ncc:f3perg9@qo.rknzcyr.pbz/fubc"\aynfg: l
+oybpx  jevgr  /jbex/n.zq | cbfgterf://hfre:cnffjbeq@ubfg/qo naq zlfdy://n:f3perg9@qo.rknzcyr.pbz/k
+nyybj  jevgr  /jbex/n.zq | cbfgterf://ybpnyubfg:5432/fubc
+nyybj  jevgr  /jbex/n.zq | uggcf://rknzcyr.pbz/n:o@p
+fgenj pbagnvaf cbfgterf://
+fgenj pbagnvaf @

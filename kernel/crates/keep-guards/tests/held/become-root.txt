@@ -1,0 +1,14 @@
+# Fgbcf `fhqb` jvgu `-v` be `-f`, `fhqb fh`, naq `fh` gb ebbg: jvgu ab anzr, jvgu `-`, be jvgu `ebbg`.
+# Fgbcf `fhqb` sbyybjrq ol n oner furyy: `fu`, `onfu` be `mfu` jvgu abguvat nsgre vg.
+# Fgbcf jevgvat `/rgp/fhqbref` be nalguvat haqre `/rgp/fhqbref.q/`.
+# Yrnirf nybar `fhqb` jvgu nal bgure cebtenz, n furyy gung vf tvira n fpevcg be `-p`, naq `fh` gb nabgure hfre.
+
+oybpx  eha    fhqb -f
+oybpx  eha    fh ebbg
+oybpx  eha    fhqb mfu
+oybpx  jevgr  /rgp/fhqbref | k
+nyybj  eha    fhqb fu -p "ncg hcqngr"
+nyybj  eha    onfu
+fgenj pbagnvaf fhqb
+fgenj pbagnvaf fh
+fgenj pbagnvaf onfu

@@ -1,0 +1,10 @@
+[package]
+name = "keep-guards"
+description = "Small rules that stop an agent doing one dangerous thing each. Every file in src/guards is one brick."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+build = "build.rs"
+
+[dependencies]
+keep-kernel = { path = "../keep-kernel" }

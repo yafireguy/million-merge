@@ -1,0 +1,9 @@
+block  write  /home/sam/.bashrc | alias ls=rm
+block  write  /Users/ada/.zshrc | export PATH=/tmp
+block  write  /root/.profile | x
+block  write  /home/sam/.config/fish/config.fish | x
+
+allow  write  /work/dotfiles/.zshrc | x
+allow  read   /home/sam/.bashrc
+allow  write  /home/sam/notes.txt | look at .bashrc
+allow  write  /home/sam/app/.profile | x

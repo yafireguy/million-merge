@@ -1,0 +1,51 @@
+id: P-000369
+title: "Stop an agent from wiping your command history"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 1
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/src/guards/clear_tracks.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/clear-tracks.txt
+accept:
+  - cargo run -q -p keep-guards -- check clear-tracks
+spec: |
+  Something went wrong on the server. You want to see which commands were run, and the history
+  is empty. The agent had cleaned up after itself.
+
+  ## Brief
+
+  This guard stops:
+
+  - `history` with `-c`, alone or among other letters as in `-cw`
+  - `rm` when one of its targets is a file named `.bash_history`, `.zsh_history` or
+    `.sh_history`, in any folder
+  - writing to a file with one of those names
+
+  It leaves alone:
+
+  - `history` on its own, and reading those files
+  - other files about history, such as `docs/history.md`
+
+  ## Plan
+
+  1. Two questions: is it a command, or is it a file being written?
+  2. For a command, go through `commands(call)` and look at `history` and `rm`. Look at every
+     target of `rm`, not only the first.
+  3. For a file, `written(call)` gives the path. Compare only the last part of it, the file
+     name.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/clear_tracks.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.

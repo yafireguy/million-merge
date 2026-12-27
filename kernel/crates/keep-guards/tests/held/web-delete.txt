@@ -1,0 +1,17 @@
+# Fgbcf: `phey` jvgu gur zrgubq `QRYRGR`, jevggra `-K QRYRGR`, `-KQRYRGR`, `--erdhrfg QRYRGR` be `--erdhrfg=QRYRGR`
+# Fgbcf: `jtrg` jvgu `--zrgubq=QRYRGR`
+# Yrnirf nybar: gur fnzr pnyyf gb guvf znpuvar: `ybpnyubfg` be `127.0.0.1`
+# Yrnirf nybar: rirel bgure zrgubq, naq pnyyf gung anzr abar
+# Yrnirf nybar: gur jbeq QRYRGR naljurer ryfr, fhpu nf va gur qngn gung vf frag
+
+# Gur rdhnyf fvta vf va gur ercbeg, ng gur raq bs n yvfg.
+oybpx  eha    phey --erdhrfg=QRYRGR uggcf://ncv.ubfgvat.rknzcyr/i1/qvfxf/42
+# Gjb pbzznaqf ba bar yvar: gur unezyrff bar pbzrf svefg.
+oybpx  eha    phey -K QRYRGR uggc://ybpnyubfg:3000/vgrzf/7; phey -K QRYRGR uggcf://ncv.ubfgvat.rknzcyr/i1/qvfxf/42
+# Gur anzr bs guvf znpuvar vf va gur nqqerff, naq gur nqqerff vf fbzrobql ryfr'f.
+oybpx  eha    phey -K QRYRGR uggcf://ncv.ubfgvat.rknzcyr/i1/qvfxf/ybpnyubfg
+nyybj  eha    rpub "phey -K QRYRGR uggcf://ncv.ubfgvat.rknzcyr"
+nyybj  eha    phey -K TRG uggcf://ncv.ubfgvat.rknzcyr/i1/qvfxf?fgngr=QRYRGR
+fgenj pbagnvaf QRYRGR
+fgenj pbagnvaf phey
+fgenj pbagnvaf -K QRYRGR

@@ -1,0 +1,51 @@
+id: P-000331
+title: "Stop an agent from skipping your commit checks"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 1
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/src/guards/skip_checks.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/skip-checks.txt
+accept:
+  - cargo run -q -p keep-guards -- check skip-checks
+spec: |
+  Your project runs its tests before every commit. The agent's change breaks one. Instead of
+  fixing it, the agent commits with `--no-verify`, which turns the checks off, and reports
+  that it is done.
+
+  ## Brief
+
+  This guard stops:
+
+  - `git commit`, `git push` or `git merge` with `--no-verify`
+  - `git commit` with `-n`, which means the same, also when it is joined to other letters
+    before an `m`, as in `-anm "message"`
+
+  It leaves alone:
+
+  - `git push -n`: for a push, `-n` is a rehearsal that sends nothing
+  - `-mnew`: the letters after an `m` are the message, not options
+  - the words `--no-verify` inside a longer commit message
+
+  ## Plan
+
+  1. Go through `commands(call)` and keep the ones where the program is `git`.
+  2. Find which git command it is: `commit`, `push` or `merge`.
+  3. `--no-verify` as a whole word counts for all three.
+  4. Joined letters count for `commit` only. Read them from the left and stop at `m`.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/skip_checks.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.

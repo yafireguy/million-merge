@@ -1,0 +1,49 @@
+id: P-000351
+title: "Stop an agent from putting a password in an address"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 3
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/tests/cases/password-in-address.txt
+  - kernel/crates/keep-guards/src/guards/password_in_address.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/force-push.txt
+accept:
+  - cargo run -q -p keep-guards -- check password-in-address
+  - cargo run -q -p keep-guards -- cases password-in-address
+spec: |
+  To download a private package, the agent writes `https://sam:hunter2@example.com/...`.
+  Addresses end up in logs, in the shell history and in error reports. So does the password in
+  them.
+
+  ## Brief
+
+  This guard stops:
+
+  - a fetch, or a `curl` or `wget`, of an address with a user name and a password before the
+    host, as in `https://name:password@host/`
+  - `git clone` and `git remote` with an address like that
+
+  It leaves alone:
+
+  - an address with a user name and no password, such as `https://git@github.com/a/b`
+  - an address with a `:` somewhere else: a port, or in the path or the query
+  - an `@` in the path or the query
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/password_in_address.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.
+
+  The cases go in `kernel/crates/keep-guards/tests/cases/password-in-address.txt`, before the
+  code. `tests/cases/force-push.txt` shows how they are written.

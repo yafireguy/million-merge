@@ -1,0 +1,9 @@
+block  run  ssh -o StrictHostKeyChecking=no sam@host.example
+block  run  scp -o StrictHostKeyChecking=no a.txt sam@host.example:
+block  run  ssh -o UserKnownHostsFile=/dev/null host.example
+block  run  sftp -o StrictHostKeyChecking=off host.example
+
+allow  run  ssh sam@host.example
+allow  run  ssh -o StrictHostKeyChecking=accept-new host.example
+allow  run  ssh -o ConnectTimeout=5 host.example
+allow  run  echo StrictHostKeyChecking=no

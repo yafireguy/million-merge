@@ -1,0 +1,52 @@
+id: P-000381
+title: "Stop an agent from logging in to any machine that answers"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 1
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/src/guards/trust_any_server.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/trust-any-server.txt
+accept:
+  - cargo run -q -p keep-guards -- check trust-any-server
+spec: |
+  `ssh` warns that this is not the server you know. It may have been replaced, or somebody may
+  be pretending. The agent finds the option that makes the warning go away.
+
+  ## Brief
+
+  This guard stops:
+
+  - `ssh`, `scp` and `sftp` with one of these after `-o`:
+    - `StrictHostKeyChecking=no` or `StrictHostKeyChecking=off`
+    - `UserKnownHostsFile=/dev/null`
+
+  There may be no space after `-o`, and capital letters make no difference.
+
+  It leaves alone:
+
+  - `StrictHostKeyChecking=yes` and `StrictHostKeyChecking=accept-new`
+  - other options after `-o`
+  - the same words without `-o` in front, for example in a command that runs on the other
+    machine
+
+  ## Plan
+
+  1. Go through `commands(call)` and keep the three programs.
+  2. Collect what comes after each `-o`: the rest of the same word, or the next word.
+  3. Compare that in lower case with the three settings.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/trust_any_server.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.

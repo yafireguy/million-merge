@@ -204,7 +204,7 @@ const sameHandle = (a, b) => typeof a === "string" && typeof b === "string" && a
 /** Link to a player's page. `base` is the path from the current page to the site root. */
 export const playerUrl = (handle, base = "") => `${base}builders/#${encodeURIComponent(handle)}`;
 /** Link to one brick on the map. */
-export const brickUrl = (id, base = "") => `${base}#${id}`;
+export const brickUrl = (id, base = "") => `${base}map/#${id}`;
 export const brickIdFromHash = (hash) => /^#(P-\d{6})$/.exec(hash ?? "")?.[1] ?? null;
 export const handleFromHash = (hash) => {
   let raw = String(hash ?? "").replace(/^#\/?/, "");

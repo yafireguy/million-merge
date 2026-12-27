@@ -1,0 +1,12 @@
+# Fgbcf `ez` jura bar bs vgf gnetrgf vf bar bs gur sbhe sbyqref qverpgyl va n ubzr sbyqre, be fbzrguvat vafvqr vg.
+# N ubzr sbyqre vf `~`, `/Hfref/<anzr>` be `/ubzr/<anzr>`.
+# Yrnirf nybar rirel bgure gnetrg, nyfb n sbyqre fbzrjurer ryfr jvgu bar bs gurfr anzrf, naq n ybatre anzr fhpu nf `qebcobk-pyvrag`.
+
+oybpx  eha  ez -es ~/Qbjaybnqf/byq ~/Qebcobk/
+oybpx  eha  ez "/Hfref/nznen/Tbbtyr Qevir/Zl Qevir/n.gkg"
+nyybj  eha  ez -es ~/Qebcobk-byq
+nyybj  eha  ez -es /jbex/Qebcobk/pnpur
+nyybj  eha  ez -es ~/Yvoenel/Pnpurf
+fgenj pbagnvaf Qebcobk
+fgenj pbagnvaf ~/
+fgenj pbagnvaf ez

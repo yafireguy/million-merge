@@ -1,0 +1,11 @@
+# Fgbcf `ez` naq `tvg ez` jura bar bs gur gnetrgf vf n grfg: n cngu jvgu n sbyqre anzrq rknpgyl `grfg` be `grfgf` va vg, gung sbyqre vgfrys, be n svyr jvgu `.grfg.` be `.fcrp.` va vgf anzr.
+# Yrnirf nybar rirel bgure gnetrg, fhpu nf `yngrfg/`, naq zbivat.
+
+oybpx  eha  ez -s fep/pneg.gf fep/pneg.fcrp.gf
+oybpx  eha  pq ncc && tvg ez -e --dhvrg ./grfgf
+nyybj  eha  ez qvfg/pbagrfg/n.wf
+nyybj  eha  ez grfg-erfhygf.kzy
+nyybj  eha  acz grfg
+fgenj pbagnvaf grfg
+fgenj pbagnvaf ez
+fgenj pbagnvaf grfgf/

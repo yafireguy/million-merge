@@ -9,7 +9,7 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { join, dirname, relative, resolve } from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { loadEpics, loadParcels, RINGS, RING_THRESHOLDS, CLASSES, REPO_ROOT } from "./lib/repo.mjs";
+import { loadEpics, loadParcels, RINGS, RING_THRESHOLDS, CLASSES, REPO_ROOT, isTeamBrick } from "./lib/repo.mjs";
 import { mergedCounts, reviewVerdict, reviewerNeed } from "./lib/reviews.mjs";
 import { readSponsorLedger } from "./lib/sponsors.mjs";
 
@@ -124,6 +124,7 @@ export function normalise(root, epicFiles, parcelFiles) {
       ring: epic.ring,
       cls: d.class ?? null,
       act: d.act ?? null,
+      level: d.level ?? null,
       size: d.size ?? null,
       state,
       builder: d.builder ?? null,
@@ -462,7 +463,7 @@ export function buildMapData({ epics, parcels, ledger, prs = [], boot = [], main
     const [x, y] = ledger.parcels[p.id];
     const b = {
       id: p.id, title: p.title, x, y, ring: p.ring, epic: p.epic, subsystem: e.subsystem,
-      class: p.cls, act: p.act, size: p.size, state: "open",
+      class: p.cls, act: p.act, level: p.level, size: p.size, state: "open",
       builder: null, claimant: null, pr: null, prUrl: null, mergedAt: null, review: null,
     };
     if (p.state === "merged") {
@@ -537,7 +538,7 @@ function normaliseBoot(list, file) {
 
 /** Full pipeline. Returns what should be written; does not touch the disk. */
 export function run({ root = REPO_ROOT, allocate: doAllocate = false, prs = null, boot = null, git } = {}) {
-  const { epics, parcels } = normalise(root, loadEpics(root), loadParcels(root));
+  const { epics, parcels } = normalise(root, loadEpics(root), loadParcels(root).filter((p) => !isTeamBrick(p.data?.id)));
   const { ledger: existing, text: oldText } = readLedger(root);
   const { ledger, missing } = allocate({ epics, parcels }, existing, { allocate: doAllocate });
   if (missing.length) {

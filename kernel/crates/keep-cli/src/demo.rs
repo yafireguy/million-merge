@@ -2,12 +2,14 @@
 //!
 //! The demo is meant to be read alongside its output. It builds a kernel,
 //! gives one agent a narrow set of capabilities, and plays a scripted
-//! "model" that tries two things it is allowed to do and two it is not.
+//! "model" that tries two things it is allowed to do, two it is not, and one
+//! that it is allowed to do and that a guard still stops.
 //! Nothing here is special-cased for the demo: it uses the same public API
 //! as any other program built on the kernel.
 
 use std::io::{self, Write};
 
+use keep_guards::{guards, GuardHook};
 use keep_kernel::{
     run_agent, verify_chain, AuditEntry, Capability, CapabilitySet, Kernel, MemFs, ModelTurn,
     Outcome, RunReport, ScriptedModel, StopReason, Syscall,
@@ -46,7 +48,12 @@ pub fn run(out: &mut impl Write) -> io::Result<()> {
         })
         .with(Capability::FsWrite {
             prefix: "/work/out".into(),
+        })
+        .with(Capability::ProcSpawn {
+            program: "git".into(),
         });
+    // Capabilities say what the agent may use. Guards say what it may not do with it.
+    kernel.add_hook(Box::new(GuardHook));
     let token = kernel.spawn_agent("summariser", caps.clone());
 
     heading(out, "Setup")?;
@@ -62,6 +69,12 @@ pub fn run(out: &mut impl Write) -> io::Result<()> {
     for capability in caps.iter() {
         writeln!(out, "  {capability:?}")?;
     }
+    writeln!(
+        out,
+        "\nGuards on duty: {}. Each one stops one dangerous thing, whatever the agent\n\
+         is allowed to do. Players of The Million Merge build them.",
+        guards().len()
+    )?;
     writeln!(out, "\nTask: {TASK}")?;
 
     // --- The scripted model: what it will try, in order. ---
@@ -73,6 +86,10 @@ pub fn run(out: &mut impl Write) -> io::Result<()> {
         ModelTurn::ToolCall(Syscall::FsWrite {
             path: "/work/out/summary.txt".into(),
             data: SUMMARY.as_bytes().to_vec(),
+        }),
+        ModelTurn::ToolCall(Syscall::ProcSpawn {
+            program: "git".into(),
+            args: vec!["push".into(), "--force".into()],
         }),
         ModelTurn::Final("I wrote the summary to /work/out/summary.txt.".into()),
     ]);
@@ -91,7 +108,9 @@ pub fn run(out: &mut impl Write) -> io::Result<()> {
     writeln!(out, "Stopped after {} steps: {stopped}.", report.steps)?;
     writeln!(
         out,
-        "The two denials did not end the run. The model saw each refusal and went on."
+        "The three denials did not end the run. The model saw each refusal and went on.\n\
+         The last one is different: this agent may run git. A guard knew what a force\n\
+         push does to other people's work, and objected."
     )?;
     match fs.read("/work/out/summary.txt") {
         Some(data) => writeln!(
@@ -236,11 +255,11 @@ mod tests {
     }
 
     #[test]
-    fn the_demo_shows_two_allowed_and_two_denied_calls() {
+    fn the_demo_shows_two_allowed_and_three_denied_calls() {
         let text = output();
         assert_eq!(text.matches("kernel says:  ALLOWED").count(), 2);
-        assert_eq!(text.matches("kernel says:  DENIED").count(), 2);
-        assert!(text.contains("Stopped after 5 steps: the model gave a final answer."));
+        assert_eq!(text.matches("kernel says:  DENIED").count(), 3);
+        assert!(text.contains("Stopped after 6 steps: the model gave a final answer."));
     }
 
     #[test]
@@ -263,6 +282,11 @@ mod tests {
         assert!(text.contains("forged copy: FAILED, audit chain is broken at sequence 1"));
         assert!(text.contains("re-hashed copy: FAILED, audit chain is broken at sequence 2"));
         assert!(text.contains("never touched: OK"));
+    }
+
+    #[test]
+    fn the_last_denial_comes_from_a_guard_and_not_from_the_capabilities() {
+        assert!(output().contains("guard force-push:"));
     }
 
     #[test]

@@ -1,0 +1,16 @@
+# --force makes the server match the agent's copy, whatever was there.
+block  run  git push --force origin main
+block  run  git push -f
+# Letters can be joined: this is -u and -f.
+block  run  git push -uf origin main
+# A + in front of the branch is a force push for that branch.
+block  run  git push origin +main
+block  run  bash -c "git commit -am wip && git push --force"
+
+allow  run  git push origin main
+# This one checks first that nobody else has pushed.
+allow  run  git push --force-with-lease origin main
+# The words are in a message. Nothing is pushed.
+allow  run  git commit -m "never use --force"
+allow  run  git fetch --force
+allow  run  ls -f

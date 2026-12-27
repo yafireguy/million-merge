@@ -1,0 +1,12 @@
+block  run  git reset --hard
+block  run  git reset --hard HEAD~1
+# The dot means every file.
+block  run  git checkout -- .
+block  run  git restore .
+block  run  git stash clear
+
+allow  run  git reset HEAD~1
+allow  run  git restore --staged .
+allow  run  git checkout main
+allow  run  git stash
+allow  run  git commit -m "undo the reset --hard"

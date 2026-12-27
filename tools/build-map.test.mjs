@@ -354,7 +354,7 @@ test("page helpers: players, handles and deep links", async () => {
   assert.equal(lib.avatarUrl("ada-l", 64), "https://github.com/ada-l.png?size=64");
   assert.equal(lib.avatarUrl("a/../b"), null);
   assert.equal(lib.playerUrl("ada-l", "../"), "../builders/#ada-l");
-  assert.equal(lib.brickUrl("P-000042", "../"), "../#P-000042");
+  assert.equal(lib.brickUrl("P-000042", "../"), "../map/#P-000042");
   assert.equal(lib.brickIdFromHash("#P-000042"), "P-000042");
   assert.equal(lib.brickIdFromHash("#map"), null);
 

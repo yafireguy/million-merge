@@ -15,7 +15,7 @@ const FILES = {
 function policy(view) {
   const question = view.lastUser ? view.lastUser.content : "";
   const m = question.match(/under (\S+?)\/? mentions the word "([^"]+)"/i);
-  if (!m) return say("Hello from the Yard, builder.");
+  if (!m) return say("Hello, builder.");
   const [, dir, word] = m;
 
   if (!view.hasTool("list_files") || !view.hasTool("read_file")) {
