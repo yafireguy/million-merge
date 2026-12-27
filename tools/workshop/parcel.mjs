@@ -50,19 +50,19 @@ export function startLog({ id, root, cwd, log }) {
   log(`Made ${shown(cwd, root, path)}. It is the record of how you make this brick.\n`);
   const steps = [
     ...(branch === "main" ? [`You are on main. Make a branch first:\n     ${g} switch -c ${id.toLowerCase()}`] : []),
-    `Decide what your agent reads. This prints the parcel's reading list with sizes:\n     node play read\n     Copy what you hand over into the work log, under Context > Read.`,
+    `Decide what your agent reads. This prints the parcel's reading list with sizes:\n     node tools/workshop.mjs context ${id}\n     Copy what you hand over into the work log, under Context > Read.`,
     "Ask your agent for a plan and argue with it. Then write Plan, Files and Checks in the work\n     log, in your own words.",
     `Commit the work log on its own, before any code. This commit is your claim:\n     ${g} add ${path}\n     ${g} commit -s -m "${id}: plan"`,
     ...(testsFirst(parcel) ? ["This parcel has tests and code. Commit the tests next, on their own, and see them fail\n     before any code exists."] : []),
     "Do the work. Fill in Context, Decisions and What I caught as you go, not from memory at the end.",
-    `Check the branch the way the Gate will:\n     node play check`,
+    `Check the branch the way the Gate will:\n     node tools/workshop.mjs check ${id}\n     node tools/workshop.mjs tests ${id}`,
   ];
   steps.forEach((s, i) => log(`  ${i + 1}. ${s}`));
   return 0;
 }
 
 /** The branch the work will be merged into, as this clone knows it: the nearest of origin/main and main. */
-export function findBase(root, wanted) {
+function findBase(root, wanted) {
   if (wanted) {
     if (quiet(["rev-parse", "--verify", "--quiet", `${wanted}^{commit}`], root) === null) throw new WorkshopError(`"${wanted}" is not a commit or branch in this repository.`);
     return wanted;
@@ -82,7 +82,7 @@ export function checkParcel({ id, root, base: wanted = null }) {
   if (branch === null) throw new WorkshopError(`There is no parcel ${id} on ${base}. Parcels are the files in parcels/.`);
   const { parcel, headParcel, changedFiles, numstat, commits, logAt, readingSize } = branch;
   if (commits.length === 0) {
-    throw new WorkshopError(`This branch has no commits of its own yet (compared with ${base}). Start with "node play start ${id}" and commit the plan.`);
+    throw new WorkshopError(`This branch has no commits of its own yet (compared with ${base}). Start with "node tools/workshop.mjs log ${id}" and commit the plan.`);
   }
 
   const results = checkWorklog({ parcel, commits, logAt, changedFiles, readingSize });
@@ -118,7 +118,7 @@ export function reportParcel(outcome, log) {
   if (dirty) log(`Note: ${dirty} ${dirty === 1 ? "file has" : "files have"} changes that are not committed. This check reads commits only.\n`);
   if (passed) {
     log("Passed. The Gate will run these same checks. It also runs the parcel's accept commands, before the work and after it. See that for yourself before you push:");
-    log(`  node play check`);
+    log(`  node tools/workshop.mjs tests ${id}`);
     log(`Then open the pull request with the title "${id}: ${parcel.title}".`);
   } else {
     const failed = results.filter((r) => !r.ok).length;
@@ -166,7 +166,7 @@ function runAcceptOnBranch({ id, root, base: wanted = null, log }) {
   const branch = readBranch({ root, base, head: "HEAD", id });
   if (branch === null) throw new WorkshopError(`There is no parcel ${id} on ${base}. Parcels are the files in parcels/.`);
   const { parcel, commits } = branch;
-  if (commits.length === 0) throw new WorkshopError(`This branch has no commits of its own yet (compared with ${base}). Start with "node play start ${id}" and commit the plan.`);
+  if (commits.length === 0) throw new WorkshopError(`This branch has no commits of its own yet (compared with ${base}). Start with "node tools/workshop.mjs log ${id}" and commit the plan.`);
   // Said before anything runs: a program that is not installed is not a failing command.
   requirePrograms(parcel.accept);
   log(`${id}: ${parcel.title}`);

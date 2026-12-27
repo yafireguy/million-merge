@@ -29,20 +29,6 @@ export const SIZES = { S: 100, M: 300 };
 export const RING_THRESHOLDS = { 3: 0, 2: 3, 1: 10, 0: Infinity };
 export const PARCEL_STATES = ["open", "merged"];
 
-/**
- * The six moves every brick goes through, in order, and the six levels. At level 1 most of
- * the moves come done. Each level hands the player one more (ADR 0026).
- */
-export const MOVES = ["Brief", "Plan", "Test", "Build", "Check", "Ship"];
-export const LEVELS = [
-  { level: 1, name: "Check what the agent built", yours: ["Build", "Check", "Ship"] },
-  { level: 2, name: "Write the cases", yours: ["Test", "Build", "Check", "Ship"] },
-  { level: 3, name: "Make the plan", yours: ["Plan", "Test", "Build", "Check", "Ship"] },
-  { level: 4, name: "Write the brief", yours: MOVES },
-  { level: 5, name: "Keep a long job on track", yours: MOVES },
-  { level: 6, name: "Decide in writing", yours: MOVES },
-];
-
 function loadYamlDir(dir) {
   if (!existsSync(dir)) return [];
   return readdirSync(dir)
