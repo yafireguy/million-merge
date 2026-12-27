@@ -13,6 +13,9 @@ export const worklogPath = (id) => `${WORKLOG_DIR}/${id}.md`;
 
 /** Filled in before any code: the first commit of the pull request is these and nothing else. */
 export const PLAN_PARTS = ["Plan", "Files", "Checks"];
+/** At level 4 a brick comes with a report of what went wrong and no brief. The brief is part of the plan then. */
+export const writesBrief = (parcel) => parcel.level === 4;
+const planParts = (parcel) => (writesBrief(parcel) ? ["Brief", ...PLAN_PARTS] : PLAN_PARTS);
 /** A log is a record, not a transcript. */
 export const MAX_CHARS = 20_000;
 
@@ -115,7 +118,7 @@ const HANDOFF_PART = `
      conversation. It has to be committed before your last code commit. -->
 `;
 
-/** The empty work log `node tools/workshop.mjs log P-NNNNNN` writes. Comments do not count as content. */
+/** The empty work log `node play start P-NNNNNN` writes. Comments do not count as content. */
 export function worklogTemplate(parcel) {
   const budget = BUDGET[parcel.size] ?? BUDGET.M;
   return `# ${parcel.id}: work log
@@ -148,7 +151,7 @@ ${parcel.touches.map((t) => `       ${t}`).join("\n")} -->
 ### Read
 
 <!-- Every file you give the agent to read before it starts, one per line, as code.
-     "node tools/workshop.mjs context ${parcel.id}" prints the parcel's list with sizes.
+     "node play read" prints the parcel's list with sizes.
      The budget for this parcel is about ${count(budget)} tokens. If you go over, add a line
      here that starts with "Over budget:" and says why the agent needed it. -->
 
@@ -178,6 +181,26 @@ ${needsHandoff(parcel) ? HANDOFF_PART : ""}
 <!-- What the agent got wrong, or tried and you stopped, and how you noticed. Write
      "Nothing" only if you read the whole diff and found nothing. -->
 `;
+}
+
+/* -------------------------------------------------------------------- brief */
+
+/** A brief says both halves in enough words to act on. */
+const BRIEF_WORDS = 8;
+
+/** What is wrong with a brief the player wrote, as sentences. Empty when it is fine. */
+export function briefProblems(log) {
+  const halves = { stops: "", alone: "" };
+  let current = null;
+  for (const line of written(section(sections(log), "Brief")).split("\n")) {
+    const start = /^\W*(stops|leaves alone)\b\W*(.*)$/i.exec(line);
+    if (start) current = start[1].toLowerCase() === "stops" ? "stops" : "alone";
+    if (current) halves[current] += ` ${start ? start[2] : line}`;
+  }
+  const problems = [];
+  if (words(halves.stops) < BRIEF_WORDS) problems.push('Under "Stops:", say which calls this stops. Name the programs, files or addresses.');
+  if (words(halves.alone) < BRIEF_WORDS) problems.push('Under "Leaves alone:", say which ordinary work has to keep working. This half is the one people forget.');
+  return problems;
 }
 
 /* ---------------------------------------------------------------- decisions */
@@ -238,7 +261,7 @@ export function checkWorklog({ parcel, commits, logAt, changedFiles, readingSize
 
   const t1 = `The work log is there: ${path}`;
   if (log === null) {
-    return [fail(t1, `There is no ${path} on this branch. Make one with "node tools/workshop.mjs log ${parcel.id}", fill in the plan, and commit it before any code.`)];
+    return [fail(t1, `There is no ${path} on this branch. Make one with "node play start ${parcel.id}", fill in the plan, and commit it before any code.`)];
   }
   if (log.length > MAX_CHARS) {
     return [fail(t1, `It is ${count(log.length)} characters long. Keep it under ${count(MAX_CHARS)}: it is a record of what you decided, not a transcript of the session.`)];
@@ -254,17 +277,20 @@ export function checkWorklog({ parcel, commits, logAt, changedFiles, readingSize
     results.push(fail(t2, `At the first commit the work log was already ${count(firstLog.length)} characters long. A plan fits in far less than ${count(MAX_CHARS)}.`));
     return results;
   }
-  const emptyAtFirst = firstLog === null ? [] : PLAN_PARTS.filter((p) => !written(section(sections(firstLog), p)));
+  const halfBrief = writesBrief(parcel) && firstLog !== null ? briefProblems(firstLog) : [];
+  const emptyAtFirst = firstLog === null ? [] : planParts(parcel).filter((p) => !written(section(sections(firstLog), p)));
   if (!first.files.includes(path) || firstLog === null) {
     results.push(fail(t2, `The first commit${first.subject ? ` ("${first.subject}")` : ""} does not contain the work log. It changed:\n${list(first.files)}\nThe first commit of a parcel is the plan alone. That is the cheapest moment to find out the plan is wrong.`));
   } else if (alongside.length) {
     results.push(fail(t2, `The first commit holds the plan and other files together:\n${list(alongside)}\nThe plan has to stand on its own first, before any code exists.`));
   } else if (emptyAtFirst.length) {
     results.push(fail(t2, `At the first commit these parts of the plan were still empty: ${emptyAtFirst.join(", ")}.`));
+  } else if (halfBrief.length) {
+    results.push(fail(t2, `At the first commit the brief was not finished. ${halfBrief.join(" ")}`));
   } else if (!filesOf(firstLog).length) {
     results.push(fail(t2, "At the first commit, \"Files\" named no file. List each one as code, for example `kernel/crates/keep-kernel/src/audit.rs`."));
   } else if (!readOf(firstLog).length) {
-    results.push(fail(t2, `At the first commit, "Context" had no reading list. Decide what the agent reads before it plans: under "### Read", list each file as code. "node tools/workshop.mjs context ${parcel.id}" prints the parcel's list.`));
+    results.push(fail(t2, `At the first commit, "Context" had no reading list. Decide what the agent reads before it plans: under "### Read", list each file as code. "node play read" prints the parcel's list.`));
   } else results.push(pass(t2));
 
   // 2. The plan stays inside the parcel.
@@ -308,7 +334,7 @@ export function checkWorklog({ parcel, commits, logAt, changedFiles, readingSize
   const total = reading.reduce((sum, r) => sum + tokensOf(r.bytes ?? 0), 0);
   const excuse = /^\s*(?:[-*]\s*)?\**over budget\**\s*:\s*\**\s*(.+)$/im.exec(plain(section(sections(log), "Context")));
   if (!reading.length) {
-    results.push(fail(t6, `Under "Context", "### Read" names no file. List what you gave the agent to read, one file per line, as code. "node tools/workshop.mjs context ${parcel.id}" prints the parcel's list with sizes.`));
+    results.push(fail(t6, `Under "Context", "### Read" names no file. List what you gave the agent to read, one file per line, as code. "node play read" prints the parcel's list with sizes.`));
   } else if (unreal.length) {
     results.push(fail(t6, `These are in the reading list but are not files or folders in this repository:\n${list(unreal)}`));
   } else if (total > budget && !(excuse && words(excuse[1]) >= 5)) {
@@ -343,7 +369,7 @@ export function checkWorklog({ parcel, commits, logAt, changedFiles, readingSize
   // 8. Every part is filled in by the time the work is handed over.
   const t9 = "The log is finished";
   const missing = [
-    ...[...PLAN_PARTS, "Decisions", "What I caught"].filter((p) => !written(section(sections(log), p))),
+    ...[...planParts(parcel), "Decisions", "What I caught"].filter((p) => !written(section(sections(log), p))),
     ...["Kept out", "Sessions"].filter((p) => !written(context.get(p.toLowerCase()) ?? "")).map((p) => `Context > ${p}`),
   ];
   results.push(missing.length

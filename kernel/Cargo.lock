@@ -72,6 +72,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "keep-guards"
+version = "0.1.0"
+dependencies = [
+ "keep-kernel",
+]
+
+[[package]]
 name = "keep-kernel"
 version = "0.1.0"
 dependencies = [
