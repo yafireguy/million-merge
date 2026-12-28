@@ -1,0 +1,52 @@
+id: P-000448
+title: "Notice when agents wait for each other for ever"
+epic: E-0007
+ring: 1
+class: builder
+act: 8
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-agents/src/waiting.rs
+  - kernel/crates/keep-agents/tests/waiting.rs
+context:
+  - kernel/crates/keep-agents/src/lib.rs
+  - docs/adr/0028-parts-before-wiring.md
+accept:
+  - cargo test -p keep-agents --test waiting
+  - cargo test --workspace
+spec: |
+  The planner waits for the reviewer. The reviewer waits for the tester. The tester has a
+  question for the planner, and waits. Nothing is broken, nobody reports an error, and
+  nothing will ever happen again.
+
+      pub struct Waits { .. }
+      impl Waits {
+          pub fn new() -> Self;
+          pub fn wait(&mut self, who: AgentId, on: AgentId) -> Result<(), WaitError>;
+          pub fn done(&mut self, who: AgentId) -> bool;
+          pub fn gone(&mut self, agent: AgentId) -> Vec<AgentId>;
+      }
+      pub enum WaitError { Circle { agents: Vec<AgentId> }, Already { on: AgentId } }
+
+  - An agent waits for one other at a time. A second one is `Already`, with the first.
+  - If `on` waits for somebody who waits, and so on, and that leads back to `who`, it is a
+    `Circle`. `agents` is the way round: it starts with `who`, then `on`, and has each agent
+    once.
+  - To wait for yourself is a circle of one.
+  - A wait that is refused is not kept. The agent can do something else.
+  - `done` ends the wait of `who`, and says whether there was one.
+  - `gone` is for an agent that has stopped. Its own wait ends. Everybody who waited for it
+    is returned, sorted, and does not wait any more: somebody has to tell them.
+
+  Tests: a chain of three is fine; the circle that closes it, in the right order; the same
+  wait after `done`; itself; two waits at once; an agent that two others waited for.
+
+  ## Where it goes
+
+  The code goes in `kernel/crates/keep-agents/src/waiting.rs`. It becomes the module
+  `keep_agents::waiting` by being there: no other file changes. Start it with a line `//!` that says
+  what it is for. The tests go in `kernel/crates/keep-agents/tests/waiting.rs`, before the code.
+
+  This is a part, and nothing in Keep OS calls it yet (ADR 0028).

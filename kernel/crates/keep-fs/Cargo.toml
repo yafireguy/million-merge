@@ -1,0 +1,11 @@
+[package]
+name = "keep-fs"
+description = "Filesystems made out of other filesystems: layered, read-only, joined."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+build = "../../parts.rs"
+
+[dependencies]
+keep-kernel = { path = "../keep-kernel" }
+thiserror.workspace = true

@@ -1,0 +1,53 @@
+id: P-000433
+title: "Tell a public address from a private one"
+epic: E-0010
+ring: 2
+class: builder
+act: 9
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-net/src/public.rs
+  - kernel/crates/keep-net/tests/public.rs
+context:
+  - kernel/crates/keep-net/src/lib.rs
+  - docs/adr/0028-parts-before-wiring.md
+accept:
+  - cargo test -p keep-net --test public
+  - cargo test --workspace
+spec: |
+  An agent may fetch pages. One of the addresses it is given is `169.254.169.254`. In most
+  clouds that is the machine's own settings page, and it hands out keys to anybody who can
+  reach it. "The internet" has to mean the internet, and not everything this machine can see.
+
+      pub fn is_public(address: IpAddr) -> bool;
+
+  `IpAddr` is in `std::net`. Its own `is_global` is not in stable Rust, so this is a list.
+
+  For IPv4, these are not public, and all others are:
+
+      0.0.0.0/8       10.0.0.0/8      100.64.0.0/10   127.0.0.0/8     169.254.0.0/16
+      172.16.0.0/12   192.0.0.0/24    192.0.2.0/24    192.88.99.0/24  192.168.0.0/16
+      198.18.0.0/15   198.51.100.0/24 203.0.113.0/24  224.0.0.0/4     240.0.0.0/4
+
+  For IPv6 it is the other way round: only `2000::/3` is public, and in it these are not:
+
+      2001::/23       2001:db8::/32   3fff::/20
+
+  An IPv6 address can carry an IPv4 address, and then that one counts, by the rules above:
+
+  - `::ffff:0:0/96` and `64:ff9b::/96` have it in the last 32 bits
+  - `2002::/16` has it in the 32 bits after the first 16
+
+  Tests: the first and the last address of a range, and the one before and after it;
+  `8.8.8.8` and `2606:4700:4700::1111`; `::1`, `fe80::1`, `fc00::1`; a private and a public
+  IPv4 address in each of the three wrappings.
+
+  ## Where it goes
+
+  The code goes in `kernel/crates/keep-net/src/public.rs`. It becomes the module
+  `keep_net::public` by being there: no other file changes. Start it with a line `//!` that says
+  what it is for. The tests go in `kernel/crates/keep-net/tests/public.rs`, before the code.
+
+  This is a part, and nothing in Keep OS calls it yet (ADR 0028).

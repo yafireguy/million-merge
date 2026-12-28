@@ -1,0 +1,56 @@
+id: P-000412
+title: "Read one MCP message, strictly"
+epic: E-0014
+ring: 2
+class: builder
+act: 2
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-mcp/src/message.rs
+  - kernel/crates/keep-mcp/tests/message.rs
+context:
+  - kernel/crates/keep-mcp/src/lib.rs
+  - docs/adr/0028-parts-before-wiring.md
+accept:
+  - cargo test -p keep-mcp --test message
+  - cargo test --workspace
+spec: |
+  Everything a server says is a JSON-RPC 2.0 message: a request, a notification (a request
+  that wants no answer), a result or an error. A message that could be read as two of them
+  is how one reader is made to disagree with the next. So there is one reader, and it
+  accepts only what is clear.
+
+      pub enum Message {
+          Request { id: Id, method: String, params: Option<Value> },
+          Notification { method: String, params: Option<Value> },
+          Result { id: Id, result: Value },
+          Error { id: Option<Id>, code: i64, message: String },
+      }
+      pub fn read(line: &str) -> Result<Message, MessageError>;
+
+  `Id` is in `lib.rs`. `MessageError` is yours: its text says what was wrong, for the person
+  who has to fix the server.
+
+  - One JSON object and nothing after it. A list of messages is refused with its own error,
+    because older servers may send one.
+  - `jsonrpc` is the text `"2.0"`.
+  - `method` is text and not empty. With an `id` it is a request, without one a notification.
+  - `params`, if it is there, is an object.
+  - An `id` is a whole number or text. `null`, a fraction and a list are refused, except that
+    an error may have no `id` or `null`: the server could not read which request it was.
+  - Exactly one of `method`, `result` and `error` is there.
+  - `error` is an object with a whole number `code` and a text `message`.
+  - Other fields are ignored.
+
+  Tests: one of each kind; each rule broken once; a request and an answer in one message;
+  text after the object; an `id` of `1` and of `"1"` are not the same.
+
+  ## Where it goes
+
+  The code goes in `kernel/crates/keep-mcp/src/message.rs`. It becomes the module
+  `keep_mcp::message` by being there: no other file changes. Start it with a line `//!` that says
+  what it is for. The tests go in `kernel/crates/keep-mcp/tests/message.rs`, before the code.
+
+  This is a part, and nothing in Keep OS calls it yet (ADR 0028).

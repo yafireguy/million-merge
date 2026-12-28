@@ -1,0 +1,51 @@
+id: P-000421
+title: "Keep the start and the end of a long output"
+epic: E-0011
+ring: 2
+class: builder
+act: 2
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-proc/src/output.rs
+  - kernel/crates/keep-proc/tests/output.rs
+context:
+  - kernel/crates/keep-proc/src/lib.rs
+  - docs/adr/0028-parts-before-wiring.md
+accept:
+  - cargo test -p keep-proc --test output
+  - cargo test --workspace
+spec: |
+  A build prints forty thousand lines. The first ones say what it is doing and the last ones
+  say what went wrong. The middle is of no use to anybody, and must not fill the memory
+  while the program runs or the model's context after it.
+
+      pub struct Output { .. }
+      impl Output {
+          pub fn new(max_bytes: usize) -> Self;
+          pub fn push(&mut self, bytes: &[u8]);
+          pub fn total(&self) -> usize;
+          pub fn text(&self) -> String;
+      }
+
+  - It keeps the first `max_bytes / 2` bytes and the last `max_bytes / 2`, and never holds
+    more than `max_bytes`, however much comes and however large the pieces are.
+  - `total` is the number of bytes that came in.
+  - If nothing was lost, `text` is the whole output.
+  - Otherwise it is the start, a line of its own `[39120 bytes left out]`, and the end.
+  - The two cuts must not split a character. The bytes of a half character at a cut are left
+    out and counted, so that start, number and end add up to `total`.
+  - Bytes that were never text become `U+FFFD`, as in `String::from_utf8_lossy`.
+
+  Tests: short output; output of exactly the allowed size; one byte more; the same text in
+  one piece and byte by byte; a cut inside a character on both sides; bytes that are not
+  text; a limit of 0.
+
+  ## Where it goes
+
+  The code goes in `kernel/crates/keep-proc/src/output.rs`. It becomes the module
+  `keep_proc::output` by being there: no other file changes. Start it with a line `//!` that says
+  what it is for. The tests go in `kernel/crates/keep-proc/tests/output.rs`, before the code.
+
+  This is a part, and nothing in Keep OS calls it yet (ADR 0028).

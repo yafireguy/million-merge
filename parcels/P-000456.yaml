@@ -1,0 +1,54 @@
+id: P-000456
+title: "Find what the model has read twice"
+epic: E-0005
+ring: 1
+class: builder
+act: 4
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-context/src/stale.rs
+  - kernel/crates/keep-context/tests/stale.rs
+context:
+  - kernel/crates/keep-context/src/lib.rs
+  - docs/adr/0028-parts-before-wiring.md
+  - kernel/crates/keep-kernel/src/agent.rs
+  - kernel/crates/keep-kernel/src/syscall.rs
+accept:
+  - cargo test -p keep-context --test stale
+  - cargo test --workspace
+spec: |
+  An agent reads a file, changes it and reads it again. Now the conversation holds the file
+  twice, and the first one is wrong. It takes room, and sooner or later the model quotes the
+  old version. This finds results that something later has made out of date.
+
+      pub fn stale(talk: &[Message]) -> Vec<usize>;
+
+  The answer is the places of those results, in order. In a conversation made by `run_agent`
+  in `keep-kernel`, a call is a `Role::Assistant` message with the text of
+  `Syscall::summary`, for example `fs.read path="/work/a"`, and the next message is its
+  `Role::Tool` result.
+
+  - Only results of `fs.read` and `fs.list` can be out of date.
+  - One is out of date if the same call comes again later.
+  - An `fs.read` is also out of date if a later `fs.write` has the same path:
+    `fs.write path="/work/a" bytes=12`. That does not hold for an `fs.list`.
+  - A later call counts only if it worked. A result that starts with `error:` is a failure,
+    and then the old answer is still the best there is.
+  - A call without a `Role::Tool` message right behind it has no result, and does not count.
+  - Compare the text as it stands. The path is quoted in it, so a path with ` bytes=` in it
+    is not the end of the path.
+  - What the user or the system wrote is never a call.
+
+  Tests: read twice and three times; read, write, read; write and no second read; a second
+  read that failed; another path that starts the same; a list; a path with ` bytes=` in it;
+  a user who writes `fs.read path="/work/a"`.
+
+  ## Where it goes
+
+  The code goes in `kernel/crates/keep-context/src/stale.rs`. It becomes the module
+  `keep_context::stale` by being there: no other file changes. Start it with a line `//!` that says
+  what it is for. The tests go in `kernel/crates/keep-context/tests/stale.rs`, before the code.
+
+  This is a part, and nothing in Keep OS calls it yet (ADR 0028).

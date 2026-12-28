@@ -21,6 +21,10 @@ involved anywhere: the "model" in the tests and the demo is a fixed script.
 kernel/
   crates/keep-kernel/   the library
   crates/keep-cli/      the `keep` command (demo and self-checks)
+  crates/keep-guards/   small rules that each stop one dangerous thing
+  crates/keep-hook/     the same guards in front of Claude Code and Codex
+  crates/keep-*/        parts of the inner rings that nothing calls yet (ADR 0028)
+  parts.rs              finds the parts, so that a new one is one new file
 ```
 
 Modules in `keep-kernel`:

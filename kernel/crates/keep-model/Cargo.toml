@@ -1,0 +1,11 @@
+[package]
+name = "keep-model"
+description = "Reads what a model provider sends back over the network."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+build = "../../parts.rs"
+
+[dependencies]
+serde_json.workspace = true
+thiserror.workspace = true

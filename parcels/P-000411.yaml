@@ -1,0 +1,52 @@
+id: P-000411
+title: "Split what an MCP server sends into messages"
+epic: E-0014
+ring: 2
+class: builder
+act: 2
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-mcp/src/lines.rs
+  - kernel/crates/keep-mcp/tests/lines.rs
+context:
+  - kernel/crates/keep-mcp/src/lib.rs
+  - docs/adr/0028-parts-before-wiring.md
+accept:
+  - cargo test -p keep-mcp --test lines
+  - cargo test --workspace
+spec: |
+  An MCP server on the same machine writes one message on each line. What arrives is not
+  lines but pieces: half a message, or three at once. A server can also send a line that
+  never ends, and fill the memory of whoever is waiting for the rest of it.
+
+      pub struct Lines { .. }
+      impl Lines {
+          pub fn new(max_bytes: usize) -> Self;
+          pub fn push(&mut self, bytes: &[u8]) -> Result<Vec<String>, LineError>;
+          pub fn finish(self) -> Result<(), LineError>;
+      }
+      pub enum LineError { TooLong { max: usize }, NotText, Unfinished, Stopped }
+
+  - `push` returns every line that is complete now, without its `\n`. A `\r` in front of
+    the `\n` goes too. Empty lines are skipped.
+  - A line of more than `max_bytes` is `TooLong` as soon as that is known, and not only
+    when its end arrives.
+  - A line that is not UTF-8 is `NotText`. A character may be split over two pieces, so
+    look at whole lines.
+  - After an error every later `push` returns `Stopped`. Nobody knows any more what the
+    rest belongs to.
+  - `finish` returns `Unfinished` if half a line is left.
+
+  Tests: one byte at a time gives the same as all at once; three lines in one piece; `é`
+  split over two pieces; a line of the longest allowed length and one byte more, without
+  an end; nothing gets through after an error.
+
+  ## Where it goes
+
+  The code goes in `kernel/crates/keep-mcp/src/lines.rs`. It becomes the module
+  `keep_mcp::lines` by being there: no other file changes. Start it with a line `//!` that says
+  what it is for. The tests go in `kernel/crates/keep-mcp/tests/lines.rs`, before the code.
+
+  This is a part, and nothing in Keep OS calls it yet (ADR 0028).

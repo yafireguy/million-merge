@@ -1,0 +1,54 @@
+id: P-000446
+title: "Give each agent a mailbox that can be full"
+epic: E-0007
+ring: 1
+class: builder
+act: 8
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-agents/src/mailbox.rs
+  - kernel/crates/keep-agents/tests/mailbox.rs
+context:
+  - kernel/crates/keep-agents/src/lib.rs
+  - docs/adr/0028-parts-before-wiring.md
+accept:
+  - cargo test -p keep-agents --test mailbox
+  - cargo test --workspace
+spec: |
+  One agent writes faster than another one reads. Without a limit the letters pile up until
+  the memory is gone. With a limit and nothing else, one agent that never stops fills the
+  box and keeps all the others out.
+
+      pub struct Mailbox { .. }
+      impl Mailbox {
+          pub fn new(places: usize, max_bytes: usize) -> Self;
+          pub fn put(&mut self, letter: Letter) -> Result<(), MailError>;
+          pub fn take(&mut self) -> Option<Letter>;
+          pub fn len(&self) -> usize;
+          pub fn is_empty(&self) -> bool;
+      }
+      pub enum MailError { TooLong { max: usize }, Full, YouHaveEnough }
+
+  `Letter` is in `lib.rs`.
+
+  - `take` returns the oldest letter.
+  - `max_bytes` is for the text of one letter. More is `TooLong`: trying again will not help.
+  - No sender may have more than half of the places, rounded up. One more is `YouHaveEnough`:
+    wait until some are read.
+  - With every place taken, `put` returns `Full`. The checks run in this order: `TooLong`,
+    `Full`, `YouHaveEnough`.
+  - A letter that is refused changes nothing, and the sender hears about it. Never drop a
+    letter in silence, not the new one and not the oldest.
+
+  Tests: the order; the longest letter and one byte more; two senders and a box with 3
+  places; room again after `take`; a box with no places.
+
+  ## Where it goes
+
+  The code goes in `kernel/crates/keep-agents/src/mailbox.rs`. It becomes the module
+  `keep_agents::mailbox` by being there: no other file changes. Start it with a line `//!` that says
+  what it is for. The tests go in `kernel/crates/keep-agents/tests/mailbox.rs`, before the code.
+
+  This is a part, and nothing in Keep OS calls it yet (ADR 0028).

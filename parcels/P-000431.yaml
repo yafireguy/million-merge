@@ -1,0 +1,48 @@
+id: P-000431
+title: "Run only the driver file that was approved"
+epic: E-0008
+ring: 2
+class: builder
+act: 9
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-host/src/approved.rs
+  - kernel/crates/keep-host/tests/approved.rs
+context:
+  - kernel/crates/keep-host/src/lib.rs
+  - docs/adr/0028-parts-before-wiring.md
+  - docs/adr/0002-drivers-are-wasm-components.md
+accept:
+  - cargo test -p keep-host --test approved
+  - cargo test --workspace
+spec: |
+  Somebody read this driver and approved it. What runs a month later has to be the same
+  file, byte for byte. A name and a version number do not show that. A fingerprint does.
+
+      pub fn fingerprint(bytes: &[u8]) -> String;
+      pub fn check(bytes: &[u8], approved: &str) -> Result<(), NotApproved>;
+      pub enum NotApproved {
+          BadFingerprint,
+          Changed { approved: String, found: String },
+      }
+
+  - A fingerprint is a SHA-256, as 64 characters `0-9` and `a-f`.
+  - `approved` has to be exactly that. Empty, shorter, in capitals or with a space at the
+    end is `BadFingerprint`. Do not repair it, and never read an empty one as "any file":
+    that is what a missing line in a settings file would turn into.
+  - Another file is `Changed`. Its text shows both, so that a person can compare them with
+    what the author published.
+
+  Tests: the fingerprint of `abc`, which is known: `ba7816bf 8f01cfea 414140de 5dae2223
+  b00361a3 96177a9c b410ff61 f20015ad` without the spaces; one bit changed; an empty file;
+  each kind of bad fingerprint.
+
+  ## Where it goes
+
+  The code goes in `kernel/crates/keep-host/src/approved.rs`. It becomes the module
+  `keep_host::approved` by being there: no other file changes. Start it with a line `//!` that says
+  what it is for. The tests go in `kernel/crates/keep-host/tests/approved.rs`, before the code.
+
+  This is a part, and nothing in Keep OS calls it yet (ADR 0028).

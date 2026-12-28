@@ -1,0 +1,54 @@
+id: P-000432
+title: "Compare what a driver imports with what it declared"
+epic: E-0008
+ring: 2
+class: builder
+act: 9
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-host/src/imports.rs
+  - kernel/crates/keep-host/tests/imports.rs
+context:
+  - kernel/crates/keep-host/src/lib.rs
+  - docs/adr/0028-parts-before-wiring.md
+  - docs/adr/0002-drivers-are-wasm-components.md
+accept:
+  - cargo test -p keep-host --test imports
+  - cargo test --workspace
+spec: |
+  A WebAssembly component lists the interfaces it wants from outside. The manifest says what
+  it needs in our words. If the file imports `wasi:sockets` and the manifest names no host,
+  one of the two is wrong, and a person should know before the driver runs.
+
+      pub struct Undeclared { pub import: String, pub why: &'static str }
+      pub fn undeclared(imports: &[&str], manifest: &Manifest) -> Vec<Undeclared>;
+
+  `Manifest` is in `lib.rs`. An import looks like `wasi:filesystem/types@0.2.3`: a package,
+  a `/`, an interface, and sometimes `@` and a version.
+
+  - `wasi:io`, `wasi:clocks`, `wasi:random` and `wasi:cli` need nothing in the manifest.
+  - `wasi:filesystem` needs something in `read` or `write`.
+  - `wasi:sockets` and `wasi:http` need something in `hosts`.
+  - Any other package is not known, and that is a reason to stop. So is an import without a
+    package or an interface. Default deny: what we cannot name we do not hand out.
+  - Compare the whole package: `wasi:filesystem-extra/x` is not `wasi:filesystem`. Capitals
+    count.
+  - The version makes no difference here.
+  - The answer has the imports as they were written, in their order. `why` tells a person
+    what to do: add the need to the manifest, or do not trust the file.
+
+  This compares two promises. It does not hold the driver to them: the host does that when
+  it hands out the imports.
+
+  Tests: every known package with and without its need; with a version and without; an
+  unknown package and one with a longer name; `""`, `wasi:io` and `/types`.
+
+  ## Where it goes
+
+  The code goes in `kernel/crates/keep-host/src/imports.rs`. It becomes the module
+  `keep_host::imports` by being there: no other file changes. Start it with a line `//!` that says
+  what it is for. The tests go in `kernel/crates/keep-host/tests/imports.rs`, before the code.
+
+  This is a part, and nothing in Keep OS calls it yet (ADR 0028).

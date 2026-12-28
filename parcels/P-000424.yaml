@@ -1,0 +1,51 @@
+id: P-000424
+title: "Take the terminal tricks out of a program's output"
+epic: E-0011
+ring: 2
+class: builder
+act: 9
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-proc/src/plain.rs
+  - kernel/crates/keep-proc/tests/plain.rs
+context:
+  - kernel/crates/keep-proc/src/lib.rs
+  - docs/adr/0028-parts-before-wiring.md
+accept:
+  - cargo test -p keep-proc --test plain
+  - cargo test --workspace
+spec: |
+  Output can hold commands for the terminal: change a colour, move the cursor, erase the
+  line above. So a program can print "3 files deleted" and wipe it out before anybody reads
+  it. What a person approves and a model reads has to be the text that was printed.
+
+      pub fn plain(text: &str) -> String;
+
+  ESC is the character 1B, `U+` numbers are in hex.
+
+  - `ESC [` starts a sequence that ends with the first character from `@` to `~`. It goes.
+  - `ESC ]` and `ESC P`, `ESC X`, `ESC ^`, `ESC _` start a longer one. It ends with `ESC \`
+    or with the character 07, and it goes, together with what is in it.
+  - `ESC` and any characters from space to `/`, then one from `0` to `~`: gone.
+  - U+009B is another way to write `ESC [`, and U+009D, U+0090, U+0098, U+009E and U+009F
+    are `ESC ]`, `ESC P`, `ESC X`, `ESC ^` and `ESC _`.
+  - A sequence that never ends does not swallow the rest: only its start goes, `ESC [` for
+    example, and everything after it stays readable. Otherwise one character could hide all
+    that follows.
+  - `\r\n` becomes `\n`. A `\r` alone becomes `\n` too: a terminal would write the next text
+    over the last one, and here both stay visible.
+  - Every other control character goes, except `\n` and `\t`.
+
+  Tests: colours; a link (`ESC ]8;;https://example.com ESC \`) keeps its text; each start in
+  both spellings; a sequence without an end; a line written over; a backspace; text without
+  tricks comes back as it was.
+
+  ## Where it goes
+
+  The code goes in `kernel/crates/keep-proc/src/plain.rs`. It becomes the module
+  `keep_proc::plain` by being there: no other file changes. Start it with a line `//!` that says
+  what it is for. The tests go in `kernel/crates/keep-proc/tests/plain.rs`, before the code.
+
+  This is a part, and nothing in Keep OS calls it yet (ADR 0028).

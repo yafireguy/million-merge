@@ -1,0 +1,44 @@
+id: P-000457
+title: "Cut a long text into pages"
+epic: E-0005
+ring: 1
+class: builder
+act: 4
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-context/src/pages.rs
+  - kernel/crates/keep-context/tests/pages.rs
+context:
+  - kernel/crates/keep-context/src/lib.rs
+  - docs/adr/0028-parts-before-wiring.md
+accept:
+  - cargo test -p keep-context --test pages
+  - cargo test --workspace
+spec: |
+  A log file has two million characters and the model can take twenty thousand. So it gets
+  pages, and asks for the next one when it needs it. If the pages do not add up to the file,
+  the agent will look for a line that fell between two of them.
+
+      pub fn pages(text: &str, max_chars: usize) -> Vec<&str>;
+
+  - Put together in order, the pages are the text, byte for byte.
+  - A page has at most `max_chars` characters, and is never empty.
+  - A page ends behind the last new line that fits. Only a line that is longer than a whole
+    page is cut in the middle, and then the page is full.
+  - A cut is between two characters. Characters are counted, not bytes.
+  - A `max_chars` of 0 counts as 1. There is no page that small.
+  - An empty text has no pages.
+
+  Tests: lines that fit exactly; a line longer than a page, between short ones; no new line
+  at all; multi-byte characters; 0; an empty text; and for many sizes, that the pages add up
+  to the text and none is too long.
+
+  ## Where it goes
+
+  The code goes in `kernel/crates/keep-context/src/pages.rs`. It becomes the module
+  `keep_context::pages` by being there: no other file changes. Start it with a line `//!` that says
+  what it is for. The tests go in `kernel/crates/keep-context/tests/pages.rs`, before the code.
+
+  This is a part, and nothing in Keep OS calls it yet (ADR 0028).

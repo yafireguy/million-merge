@@ -1,0 +1,56 @@
+id: P-000454
+title: "Choose what stays when a conversation is too long"
+epic: E-0005
+ring: 1
+class: builder
+act: 4
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-context/src/keep.rs
+  - kernel/crates/keep-context/tests/keep.rs
+context:
+  - kernel/crates/keep-context/src/lib.rs
+  - docs/adr/0028-parts-before-wiring.md
+  - kernel/crates/keep-kernel/src/agent.rs
+accept:
+  - cargo test -p keep-context --test keep
+  - cargo test --workspace
+spec: |
+  The context window is full and something has to go. If it is the oldest part, the agent
+  forgets what it was asked to do. If it is the answer to a call and not the call, the model
+  sees a result out of nowhere, and many providers refuse such a conversation.
+
+      pub fn keep(
+          talk: &[Message],
+          pinned: &[usize],
+          max_chars: usize,
+      ) -> Result<Vec<usize>, TooSmall>;
+      pub struct TooSmall { pub needed: usize, pub max: usize }
+
+  The answer is the places of the messages that stay, in order. `Message` and `Role` come from
+  `keep-kernel`.
+
+  - A message and all `Role::Tool` messages right behind it are one group. A group stays or
+    goes as a whole.
+  - These groups always stay: the one with the first `Role::User` message, which is the task;
+    every one with a `Role::System` message; every one with a message in `pinned`.
+  - Then the others, from the newest back, as long as they fit. Stop at the first that does
+    not, also if an older one is small enough: a talk with a hole in the recent part reads as
+    if something never happened.
+  - The size is the number of characters in `content`.
+  - If the groups that have to stay are larger than `max_chars`, the answer is `TooSmall`,
+    with what they need. Do not drop one of them in silence.
+  - A number in `pinned` that is not a place in the talk is ignored.
+
+  Tests: everything fits; the task and the newest stay; a call and its two results; a pinned
+  result keeps its call; a small old group behind a large one; `TooSmall`; an empty talk.
+
+  ## Where it goes
+
+  The code goes in `kernel/crates/keep-context/src/keep.rs`. It becomes the module
+  `keep_context::keep` by being there: no other file changes. Start it with a line `//!` that says
+  what it is for. The tests go in `kernel/crates/keep-context/tests/keep.rs`, before the code.
+
+  This is a part, and nothing in Keep OS calls it yet (ADR 0028).

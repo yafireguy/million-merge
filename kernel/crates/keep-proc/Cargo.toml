@@ -1,0 +1,11 @@
+[package]
+name = "keep-proc"
+description = "Everything that has to be right before a program starts and after it stops. Starts nothing itself."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+build = "../../parts.rs"
+
+[dependencies]
+keep-kernel = { path = "../keep-kernel" }
+thiserror.workspace = true

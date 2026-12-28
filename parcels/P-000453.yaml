@@ -1,0 +1,46 @@
+id: P-000453
+title: "Share a budget without losing any of it"
+epic: E-0006
+ring: 1
+class: builder
+act: 8
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-agents/src/share.rs
+  - kernel/crates/keep-agents/tests/share.rs
+context:
+  - kernel/crates/keep-agents/src/lib.rs
+  - docs/adr/0028-parts-before-wiring.md
+accept:
+  - cargo test -p keep-agents --test share
+  - cargo test --workspace
+spec: |
+  A lead agent has 100,000 tokens and three helpers. A third for each is 33,333, and one
+  token is gone. With money and with a thousand helpers that adds up, and a check that says
+  "the parts have to make up the whole" fails for no good reason.
+
+      pub fn share(total: u64, weights: &[u32]) -> Vec<u64>;
+
+  - One part for each weight, in the same order. A weight of 2 gets twice what a weight of 1
+    gets, as near as whole numbers allow.
+  - The parts always add up to `total`, exactly.
+  - First everybody gets their part rounded down. What is left goes out one at a time, to
+    those who lost the most by the rounding. If two lost the same, the earlier one is first.
+  - A weight of 0 gets 0, always.
+  - If all weights are 0, or there are none, nobody can be given anything. Then every part is
+    0, and the doc comment says that this is the one case in which they do not add up.
+  - `total` can be `u64::MAX`. Nothing overflows.
+
+  Tests: 100 for three equal ones; weights 1, 2 and 4; more agents than there is to share;
+  a weight of 0 among others; all 0 and none at all; the largest total; and the sum, for many
+  totals and weights.
+
+  ## Where it goes
+
+  The code goes in `kernel/crates/keep-agents/src/share.rs`. It becomes the module
+  `keep_agents::share` by being there: no other file changes. Start it with a line `//!` that says
+  what it is for. The tests go in `kernel/crates/keep-agents/tests/share.rs`, before the code.
+
+  This is a part, and nothing in Keep OS calls it yet (ADR 0028).

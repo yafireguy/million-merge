@@ -1,0 +1,51 @@
+id: P-000422
+title: "Check a program's arguments before it starts"
+epic: E-0011
+ring: 2
+class: builder
+act: 2
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-proc/src/args.rs
+  - kernel/crates/keep-proc/tests/args.rs
+context:
+  - kernel/crates/keep-proc/src/lib.rs
+  - docs/adr/0028-parts-before-wiring.md
+accept:
+  - cargo test -p keep-proc --test args
+  - cargo test --workspace
+spec: |
+  A check reads the argument `notes.txt\0.sh` and sees a script. The operating system stops
+  at the NUL byte and hands over `notes.txt`. When the checker and the program see different
+  arguments, the check is worth nothing. The same goes for a list so long that the system
+  refuses it half way through a job.
+
+      pub fn check_args(program: &str, args: &[String], max_bytes: usize) -> Result<(), ArgError>;
+      pub enum ArgError {
+          NoProgram,
+          LooksLikeAnOption { program: String },
+          Nul { at: usize },
+          TooLong { bytes: usize, max: usize },
+      }
+
+  - An empty `program` is `NoProgram`.
+  - A `program` that starts with `-` is `LooksLikeAnOption`: a shell or a wrapper in front
+    of it would read it as a setting of its own.
+  - A NUL byte anywhere is `Nul`. `at` is 0 for the program, 1 for the first argument.
+  - The size is the bytes of the program and of every argument, and one more for each: that
+    is what the operating system counts. More than `max_bytes` is `TooLong`.
+  - An empty argument is fine. Many programs need one.
+  - The checks run in this order, and the first problem is the answer.
+
+  Tests: an ordinary call; an empty argument; each error; the largest size that fits and one
+  byte more; multi-byte characters count as bytes.
+
+  ## Where it goes
+
+  The code goes in `kernel/crates/keep-proc/src/args.rs`. It becomes the module
+  `keep_proc::args` by being there: no other file changes. Start it with a line `//!` that says
+  what it is for. The tests go in `kernel/crates/keep-proc/tests/args.rs`, before the code.
+
+  This is a part, and nothing in Keep OS calls it yet (ADR 0028).

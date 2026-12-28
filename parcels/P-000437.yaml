@@ -1,0 +1,60 @@
+id: P-000437
+title: "Read a model's answer while it streams in"
+epic: E-0012
+ring: 2
+class: builder
+act: 2
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-model/src/events.rs
+  - kernel/crates/keep-model/tests/events.rs
+context:
+  - kernel/crates/keep-model/src/lib.rs
+  - docs/adr/0028-parts-before-wiring.md
+accept:
+  - cargo test -p keep-model --test events
+  - cargo test --workspace
+spec: |
+  Most providers send an answer in pieces, as server-sent events: lines of text over one
+  long connection. The network cuts them anywhere, in the middle of a word or of a
+  character. If the connection breaks, the answer is not finished, and that must not look
+  like an answer that ends there.
+
+      pub struct Event { pub kind: String, pub data: String }
+      pub struct Events { .. }
+      impl Events {
+          pub fn new(max_bytes: usize) -> Self;
+          pub fn push(&mut self, bytes: &[u8]) -> Result<Vec<Event>, TooLong>;
+          pub fn is_open(&self) -> bool;
+      }
+
+  The rules come from the HTML standard, "Server-sent events":
+
+  - A line ends with `\r\n`, `\n` or `\r`. An empty line ends the event.
+  - `field: value`: the first `:` counts, and one space behind it goes. A line without a `:`
+    is a field with an empty value. A line that starts with a `:` is a comment.
+  - Several `data` lines are joined with `\n`. `event` sets the kind, which is `message`
+    otherwise. Ignore all other fields. Names are compared exactly.
+  - An event without any `data` line is not reported, and its kind is forgotten.
+  - U+FEFF at the very start of the stream is skipped.
+
+  And two of our own:
+
+  - An event of more than `max_bytes`, counted over all its lines, is `TooLong`, also before
+    it ends. After that every `push` returns `TooLong`.
+  - `is_open` says whether something came after the last complete event. If the stream ends
+    then, the answer was cut off.
+
+  Tests: a stream in one piece and byte by byte gives the same, with all three line ends and
+  a `\r\n` cut in two; `data` lines joined; comments; `data:` with two spaces; an event with
+  only a kind; the limit; `is_open` in the middle and at the end.
+
+  ## Where it goes
+
+  The code goes in `kernel/crates/keep-model/src/events.rs`. It becomes the module
+  `keep_model::events` by being there: no other file changes. Start it with a line `//!` that says
+  what it is for. The tests go in `kernel/crates/keep-model/tests/events.rs`, before the code.
+
+  This is a part, and nothing in Keep OS calls it yet (ADR 0028).

@@ -1,0 +1,50 @@
+id: P-000458
+title: "Find the page that has the answer"
+epic: E-0005
+ring: 1
+class: builder
+act: 4
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-context/src/recall.rs
+  - kernel/crates/keep-context/tests/recall.rs
+context:
+  - kernel/crates/keep-context/src/lib.rs
+  - docs/adr/0028-parts-before-wiring.md
+accept:
+  - cargo test -p keep-context --test recall
+  - cargo test --workspace
+spec: |
+  What does not fit into the context is put away in pages. When the agent has a question
+  about it later, it needs the right page back, without reading all of them. No model is
+  needed for that: a page that has the rare words of the question is a good guess.
+
+      pub fn best(pages: &[&str], question: &str, how_many: usize) -> Vec<usize>;
+
+  The answer is the places of the pages, the best one first.
+
+  - A word is a run of letters and digits, as `char::is_alphanumeric` says, and capitals do
+    not count: `Port` is `port`. `keep-kernel` is two words.
+  - Each different word of the question that is on a page is worth something there, once,
+    however often it comes up on the page or in the question.
+  - A word is worth more the fewer pages have it: the number of all pages divided by the
+    number of pages that have it. So a word that is on every page is worth 1.
+  - Add with whole numbers, not with `f64`: use 1000 times that value, rounded down. The same
+    question must give the same answer on every machine.
+  - Pages worth the same come in the order they have.
+  - A page without any word of the question is not in the answer. Neither is anything beyond
+    `how_many`.
+
+  Tests: a rare word beats two common ones; a word many times on one page; capitals and
+  punctuation; words with accents; the order of equal pages; nothing found; no question, no
+  pages and `how_many` of 0.
+
+  ## Where it goes
+
+  The code goes in `kernel/crates/keep-context/src/recall.rs`. It becomes the module
+  `keep_context::recall` by being there: no other file changes. Start it with a line `//!` that says
+  what it is for. The tests go in `kernel/crates/keep-context/tests/recall.rs`, before the code.
+
+  This is a part, and nothing in Keep OS calls it yet (ADR 0028).

@@ -1,0 +1,52 @@
+id: P-000427
+title: "Compare what a driver needs with what you allow"
+epic: E-0008
+ring: 2
+class: builder
+act: 3
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-host/src/needs.rs
+  - kernel/crates/keep-host/tests/needs.rs
+context:
+  - kernel/crates/keep-host/src/lib.rs
+  - docs/adr/0028-parts-before-wiring.md
+  - kernel/crates/keep-kernel/src/capability.rs
+accept:
+  - cargo test -p keep-host --test needs
+  - cargo test --workspace
+spec: |
+  A manifest says what a driver needs. A set of capabilities says what somebody allows. The
+  kernel understands only the second. So one has to be turned into the other, and if
+  something is missing a person should hear all of it at once, before the driver starts.
+
+      pub fn capabilities(manifest: &Manifest) -> CapabilitySet;
+      pub fn missing(manifest: &Manifest, allowed: &CapabilitySet) -> Vec<Capability>;
+
+  `Manifest` is in `lib.rs`.
+
+  - `read` becomes `FsRead`, `write` becomes `FsWrite`, `hosts` `NetConnect` and `programs`
+    `ProcSpawn`, one capability for each entry and nothing else. A path to write is not a
+    path to read.
+  - Secrets have no capability. They are not mentioned here.
+  - `missing` returns what the manifest needs and `allowed` does not cover, in the order of
+    the set.
+  - A folder that is allowed covers what is in it: with `FsRead` on `/work`, a driver that
+    reads `/work/docs` misses nothing. The other way round it does. `path_within` in
+    `keep-kernel` compares whole parts of a path, so `/work` does not cover `/workspace`.
+  - Hosts are compared without regard to capitals, programs exactly. That is what the
+    kernel does.
+  - More kinds of capability will come. One you do not know covers nothing.
+
+  Tests: each kind; write without read; a folder inside, around and next to an allowed one;
+  several things missing at once; an empty manifest needs nothing.
+
+  ## Where it goes
+
+  The code goes in `kernel/crates/keep-host/src/needs.rs`. It becomes the module
+  `keep_host::needs` by being there: no other file changes. Start it with a line `//!` that says
+  what it is for. The tests go in `kernel/crates/keep-host/tests/needs.rs`, before the code.
+
+  This is a part, and nothing in Keep OS calls it yet (ADR 0028).

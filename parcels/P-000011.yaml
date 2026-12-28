@@ -13,10 +13,12 @@ touches:
   - kernel/crates/keep-kernel/src/driver.rs
   - kernel/crates/keep-kernel/src/agent.rs
   - kernel/crates/keep-kernel/tests/fs_delete.rs
+  - kernel/crates/keep-guards/src/call.rs
 context:
   - docs/adr/0003-everything-is-a-syscall.md
   - kernel/crates/keep-kernel/src/syscall.rs
   - kernel/crates/keep-kernel/src/capability.rs
+  - kernel/crates/keep-guards/src/call.rs
 accept:
   - cargo test -p keep-kernel --test fs_delete
   - cargo test --workspace
@@ -30,6 +32,8 @@ spec: |
     being allowed to delete: destructive actions get their own grant.
   - `MemFs` deletes exactly one file. Deleting a path that has files beneath it but is
     not itself a file is an error, not a recursive delete.
+  - The guards look at calls too. `texts` in `keep-guards/src/call.rs` lists every call by
+    name, so it needs a line for this one. A delete sends nothing anywhere.
 
   Tests in `tests/fs_delete.rs`: granted and denied cases; write access alone is not
   enough; unclean paths are denied; a sibling with a longer name is untouched; the

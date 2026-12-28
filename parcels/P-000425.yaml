@@ -1,0 +1,50 @@
+id: P-000425
+title: "Decide when a program has run long enough"
+epic: E-0011
+ring: 2
+class: builder
+act: 2
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-proc/src/deadline.rs
+  - kernel/crates/keep-proc/tests/deadline.rs
+context:
+  - kernel/crates/keep-proc/src/lib.rs
+  - docs/adr/0028-parts-before-wiring.md
+accept:
+  - cargo test -p keep-proc --test deadline
+  - cargo test --workspace
+spec: |
+  A program that waits for a key nobody will press runs for ever, and the agent waits with
+  it. Stopping it at once loses its work. So it is asked first, and killed if it does not
+  listen. This part only decides. Somebody else holds the clock and sends the signal.
+
+      pub struct Limits { pub quiet_ms: u64, pub total_ms: u64, pub grace_ms: u64 }
+      pub struct Times { pub started: u64, pub last_output: u64, pub asked: Option<u64> }
+      pub enum Step { Wait { ms: u64 }, Ask, Kill }
+      pub fn step(limits: &Limits, times: &Times, now: u64) -> Step;
+
+  All times are in milliseconds on one clock.
+
+  - Not asked yet: `Ask` once it has run for `total_ms`, or has printed nothing for
+    `quiet_ms`. Otherwise `Wait` until the first of the two would happen.
+  - Asked: `Kill` once `grace_ms` have passed since then. Otherwise `Wait` for the rest. New
+    output does not change that: a program that prints for ever would never stop.
+  - A program that has not printed anything yet has been quiet since it started, also if
+    `last_output` is 0.
+  - `Wait` is never for 0 ms. That would be a loop that burns a whole processor.
+  - If `now` is before one of the times, no time has passed since. A clock can be set back,
+    and that must not kill anything or panic.
+
+  Tests: each step and the millisecond before it; both limits, whichever comes first; output
+  moves the quiet limit and not the total; a clock that was set back.
+
+  ## Where it goes
+
+  The code goes in `kernel/crates/keep-proc/src/deadline.rs`. It becomes the module
+  `keep_proc::deadline` by being there: no other file changes. Start it with a line `//!` that says
+  what it is for. The tests go in `kernel/crates/keep-proc/tests/deadline.rs`, before the code.
+
+  This is a part, and nothing in Keep OS calls it yet (ADR 0028).

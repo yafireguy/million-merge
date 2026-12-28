@@ -42,7 +42,13 @@ What you decide along the way is kept in the brick's **work log**, `worklog/P-NN
 
 Finish one brick at a level and the next `node play start` takes you up. To start higher, or go back down: `node play start --level 3`. Levels are advice and nobody checks them.
 
-There are also bricks outside the levels: kernel work, drivers, documentation, translations, attacks. They take the same moves. Find them on [the map](https://themillionmerge.com/map/) and start one by its number: `node play start P-000042`. Each says what kind of work it is:
+### After the levels: the core
+
+When you have finished level 6, `node play start` hands out pieces of the core: code for the Outer Ward, and for the Inner Ward once you have ten bricks. You do not have to wait for that. After three bricks, `node play start --core` gives you one, and `node play list --core` shows them all.
+
+Most of them are **parts** ([ADR 0028](adr/0028-parts-before-wiring.md)): one file with one job, and its tests. A part takes values and returns values. It opens no file, starts no program and connects to nothing, so you can tell whether it is right by reading it. The brief is in the brick. The plan, the tests and everything after them are yours, and most take two sessions, as at level 5. Nothing in Keep OS uses the parts yet. They are connected when the decisions about how are made, and those are the level 6 bricks.
+
+There are also bricks outside the levels and the core: documentation, translations, attacks. They take the same moves. Find them on [the map](https://themillionmerge.com/map/) and start one by its number: `node play start P-000042`. Each says what kind of work it is:
 
 | Class | Work |
 |---|---|
@@ -58,6 +64,7 @@ There are also bricks outside the levels: kernel work, drivers, documentation, t
 |---|---|
 | `node play` | Where am I, and what is my move? |
 | `node play start [P-id] [--level n]` | Pick up a brick |
+| `node play start --core` | Pick up a piece of the core, after three bricks |
 | `node play next` | I made my move: check it, save it, go on |
 | `node play try block "<call>"` | Try to get past your guard. `try allow` for ordinary work it should leave alone |
 | `node play note caught "<text>"` | Write down what you learned. Also `agent`, `kept`, `decision`, `handoff`, `handle` |

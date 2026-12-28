@@ -1,0 +1,10 @@
+[package]
+name = "keep-net"
+description = "Decides whether an address is safe to connect to. Connects to nothing itself."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+build = "../../parts.rs"
+
+[dependencies]
+thiserror.workspace = true

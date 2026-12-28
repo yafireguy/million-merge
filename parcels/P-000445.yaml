@@ -1,0 +1,46 @@
+id: P-000445
+title: "Show what an agent changed"
+epic: E-0009
+ring: 2
+class: builder
+act: 2
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-fs/src/changes.rs
+  - kernel/crates/keep-fs/tests/changes.rs
+context:
+  - kernel/crates/keep-fs/src/lib.rs
+  - docs/adr/0028-parts-before-wiring.md
+  - kernel/crates/keep-kernel/src/driver.rs
+accept:
+  - cargo test -p keep-fs --test changes
+  - cargo test --workspace
+spec: |
+  The agent says that it fixed one file. Before you believe that, you want a list of every
+  file that is not as it was. A picture of the files before and one after give it to you.
+
+      pub struct Snapshot { .. }
+      impl Snapshot { pub fn of(files: &MemFs) -> Self; }
+      pub struct Changes { pub added: Vec<String>, pub changed: Vec<String>, pub removed: Vec<String> }
+      pub fn compare(before: &Snapshot, after: &Snapshot) -> Changes;
+
+  - `Snapshot::of` copies what the files hold now. A clone of a `MemFs` is no copy: it is a
+    second handle on the same files, and before and after would always be equal. Read the
+    documentation of `MemFs`.
+  - `compare` returns paths, sorted.
+  - A file is `changed` if its bytes differ. Written again with the same bytes, it is not.
+  - A file that is now empty is `changed`. It is not `removed`.
+  - The order in which files were written does not matter.
+
+  Tests: one file of each kind at once; the snapshot stays as it was while the files change;
+  the same bytes again; a file that becomes empty; two empty filesystems.
+
+  ## Where it goes
+
+  The code goes in `kernel/crates/keep-fs/src/changes.rs`. It becomes the module
+  `keep_fs::changes` by being there: no other file changes. Start it with a line `//!` that says
+  what it is for. The tests go in `kernel/crates/keep-fs/tests/changes.rs`, before the code.
+
+  This is a part, and nothing in Keep OS calls it yet (ADR 0028).

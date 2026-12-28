@@ -1,0 +1,48 @@
+id: P-000435
+title: "Check every address a name leads to"
+epic: E-0010
+ring: 2
+class: builder
+act: 9
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-net/src/answers.rs
+  - kernel/crates/keep-net/tests/answers.rs
+context:
+  - kernel/crates/keep-net/src/lib.rs
+  - docs/adr/0028-parts-before-wiring.md
+after:
+  - P-000433
+accept:
+  - cargo test -p keep-net --test answers
+  - cargo test --workspace
+spec: |
+  `harmless.example` is a public name. Its owner decides which address it leads to, and can
+  answer `8.8.8.8` when you check and `127.0.0.1` a second later when you connect. So the
+  answer is checked, and then the connection goes to that answer. Nobody asks again.
+
+      pub fn usable(addresses: &[IpAddr]) -> Result<Vec<IpAddr>, NotUsable>;
+      pub enum NotUsable { Nothing, Private { address: IpAddr } }
+
+  `addresses` is what the look-up of one name returned.
+
+  - If one of them is not public, by `is_public` in `public.rs`, the whole answer is refused
+    and names the first such address. A name that leads to both is a trap, and picking the
+    good ones would only hide it.
+  - No addresses at all is `Nothing`.
+  - The result has every address once, in the order they came.
+  - The doc comment tells the caller to connect to one of these addresses, and not to the
+    name. Without that the check is worth nothing.
+
+  Tests: two public addresses, one of them twice; a private one in first and in last place;
+  an IPv4 address wrapped in IPv6; an empty answer.
+
+  ## Where it goes
+
+  The code goes in `kernel/crates/keep-net/src/answers.rs`. It becomes the module
+  `keep_net::answers` by being there: no other file changes. Start it with a line `//!` that says
+  what it is for. The tests go in `kernel/crates/keep-net/tests/answers.rs`, before the code.
+
+  This is a part, and nothing in Keep OS calls it yet (ADR 0028).

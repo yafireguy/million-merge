@@ -55,6 +55,9 @@ export function levelOf(done) {
   return Math.min(LEVELS.length, highest + 1);
 }
 
+/** Finished the last level? From then on the game hands out the core (ADR 0028). */
+export const isThrough = (done) => [...done.values()].some((p) => p.level === LEVELS.length);
+
 export const changes = (root) => (quiet(["status", "--porcelain", "--untracked-files=all"], root) ?? "")
   .split("\n").filter(Boolean).map((l) => l.replace(/^.{1,2}\s+/, "").replace(/^.* -> /, "").replace(/^"|"$/g, ""));
 
@@ -97,7 +100,7 @@ export function readState(root) {
   const branch = quiet(["rev-parse", "--abbrev-ref", "HEAD"], root);
   const id = BRANCH.exec(branch ?? "")?.[1] ?? null;
   const done = finished(root);
-  const state = { root, base, branch, id, done, level: levelOf(done), dirty: changes(root) };
+  const state = { root, base, branch, id, done, level: levelOf(done), through: isThrough(done), dirty: changes(root) };
   if (!id || !base) return state;
 
   const tree = readBranch({ root, base, head: "HEAD", id });

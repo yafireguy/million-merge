@@ -1,0 +1,55 @@
+id: P-000420
+title: "Find a program only in the folders you trust"
+epic: E-0011
+ring: 2
+class: builder
+act: 2
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-proc/src/find.rs
+  - kernel/crates/keep-proc/tests/find.rs
+context:
+  - kernel/crates/keep-proc/src/lib.rs
+  - docs/adr/0028-parts-before-wiring.md
+  - kernel/crates/keep-kernel/src/capability.rs
+accept:
+  - cargo test -p keep-proc --test find
+  - cargo test --workspace
+spec: |
+  "Run `git`" means: look through a list of folders and take the first `git` you see. If one
+  of those folders is empty or relative, that is the folder the agent happens to work in,
+  and a file called `git` in a downloaded project is what runs.
+
+      pub fn find(
+          name: &str,
+          folders: &[&str],
+          is_program: impl Fn(&str) -> bool,
+      ) -> Result<String, FindError>;
+      pub enum FindError {
+          BadName { name: String },
+          BadFolder { folder: String },
+          NotFound { name: String },
+      }
+
+  - `is_program` says whether there is a program at a path. This function never looks at the
+    disk itself.
+  - The folders are tried in order. The answer is the full path of the first match.
+  - `name` is a name and not a path: it is not empty, not `.` or `..`, and has no `/` and no
+    NUL in it. Otherwise it is `BadName`.
+  - Every folder has to be a clean absolute path. `is_clean_absolute` in `keep-kernel` knows
+    the rules. All folders are checked before the search starts: a bad one is an error also
+    when the program is in a folder before it.
+  - `/` is a folder like any other: `git` in it is `/git`.
+
+  Tests: the first of two matches; each kind of bad name; an empty and a relative folder at
+  the end of the list; no match; no folders at all.
+
+  ## Where it goes
+
+  The code goes in `kernel/crates/keep-proc/src/find.rs`. It becomes the module
+  `keep_proc::find` by being there: no other file changes. Start it with a line `//!` that says
+  what it is for. The tests go in `kernel/crates/keep-proc/tests/find.rs`, before the code.
+
+  This is a part, and nothing in Keep OS calls it yet (ADR 0028).

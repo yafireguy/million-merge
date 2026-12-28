@@ -99,8 +99,12 @@ export function guide(state) {
         }
         : {
           why: "A test that has never failed proves nothing. So the tests come first, and you see them fail.",
-          you: ["Decide with your agent what the tests must show, and let it write only the tests.", "Read them. Would they notice if the work were wrong?"],
-          agent: `Write only the tests that ${logPath} describes, in the test files this brick may change. No other code yet.`,
+          you: [
+            `Read which tests the brick asks for: parcels/${id}.yaml. Add at least one of your own: what would you try first, to break this?`,
+            "Let your agent write the tests, and only the tests.",
+            "Read them. Would they notice if the work were wrong?",
+          ],
+          agent: `Read parcels/${id}.yaml and ${logPath}. Write only the tests: those the brick asks for, and mine. Put them in the test files this brick may change. No other code yet.`,
         };
     case "Build":
       if (handoff && !handoff.committed) {
@@ -144,6 +148,7 @@ export function guide(state) {
           : "The commands pass. Now read the change as if somebody else had sent it to you.",
         you: [
           ...(guard ? [] : ["Read the whole diff: git diff main. Ask your agent about any line you could not explain to a stranger."]),
+          ...(!guard && testsFirst(parcel) ? ["Think of one more input that no test has. Say what should come out. Then have your agent run it, and see."] : []),
           `If something is wrong, send it back to your agent. Say what goes wrong and ${guard ? "with which call" : "where you saw it"}. Let it find the line.`,
           "Write down what you learned, in your own words:",
           "    node play note agent \"which agent you used, and how many sessions\"",

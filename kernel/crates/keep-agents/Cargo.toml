@@ -1,0 +1,11 @@
+[package]
+name = "keep-agents"
+description = "What it takes to run more than one agent: turns, limits and messages between them."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+build = "../../parts.rs"
+
+[dependencies]
+keep-kernel = { path = "../keep-kernel" }
+thiserror.workspace = true

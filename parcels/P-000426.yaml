@@ -1,0 +1,57 @@
+id: P-000426
+title: "Read a driver's manifest, strictly"
+epic: E-0008
+ring: 2
+class: builder
+act: 2
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-host/src/manifest.rs
+  - kernel/crates/keep-host/tests/manifest.rs
+context:
+  - kernel/crates/keep-host/src/lib.rs
+  - docs/adr/0028-parts-before-wiring.md
+  - docs/adr/0002-drivers-are-wasm-components.md
+  - kernel/crates/keep-kernel/src/capability.rs
+accept:
+  - cargo test -p keep-host --test manifest
+  - cargo test --workspace
+spec: |
+  A driver comes with a manifest: a JSON file that says what it needs. A person reads it and
+  says yes. So it must not be possible to write one that reads as one thing and means
+  another. A field with a typing error must not be ignored either: then the driver asks for
+  something and nobody hears about it.
+
+      pub fn read(json: &str) -> Result<Manifest, ManifestError>;
+
+      {"name": "pdf-text", "read": ["/work"], "write": [], "hosts": [], "programs": [],
+       "secrets": []}
+
+  `Manifest` is in `lib.rs`. `ManifestError` is yours: its text names the field and what is
+  wrong with it.
+
+  - Only `name` has to be there. A missing list is empty. Any other field is an error, and
+    so is a field that comes twice.
+  - `name`: 1 to 64 characters `a-z`, `0-9` and `-`, and not `-` first.
+  - `read` and `write`: clean absolute paths, as `is_clean_absolute` in `keep-kernel` says.
+    `/` is refused: a driver that needs the whole disk has to say what it needs it for.
+  - `hosts`: `a-z`, `0-9`, `-` and `.`, with something before and after every `.`. No `*`,
+    no port, no capitals.
+  - `programs`: a clean absolute path, or a name without `/`. No spaces and no control
+    characters.
+  - `secrets`: names of `A-Z`, `0-9` and `_`. A secret itself has other characters in it, so
+    one that was pasted here by mistake does not get through. The error must not repeat it.
+  - Every list comes out sorted and without doubles.
+
+  Tests: the smallest and a full manifest; an unknown field and one that comes twice; each
+  rule broken once; the error for a secret does not contain it.
+
+  ## Where it goes
+
+  The code goes in `kernel/crates/keep-host/src/manifest.rs`. It becomes the module
+  `keep_host::manifest` by being there: no other file changes. Start it with a line `//!` that says
+  what it is for. The tests go in `kernel/crates/keep-host/tests/manifest.rs`, before the code.
+
+  This is a part, and nothing in Keep OS calls it yet (ADR 0028).

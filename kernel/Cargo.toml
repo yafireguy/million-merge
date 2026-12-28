@@ -1,6 +1,21 @@
 [workspace]
 resolver = "2"
-members = ["crates/keep-kernel", "crates/keep-guards", "crates/keep-hook", "crates/keep-cli"]
+members = [
+  "crates/keep-kernel",
+  "crates/keep-guards",
+  "crates/keep-hook",
+  "crates/keep-cli",
+  # Parts of the inner rings: one file for each brick, found by parts.rs. See ADR 0028.
+  "crates/keep-agents",
+  "crates/keep-context",
+  "crates/keep-fs",
+  "crates/keep-host",
+  "crates/keep-mcp",
+  "crates/keep-model",
+  "crates/keep-net",
+  "crates/keep-proc",
+  "crates/keep-sandbox",
+]
 
 [workspace.package]
 version = "0.1.0"

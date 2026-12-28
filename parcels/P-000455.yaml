@@ -1,0 +1,48 @@
+id: P-000455
+title: "Tell the model what was left out"
+epic: E-0005
+ring: 1
+class: builder
+act: 4
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-context/src/gaps.rs
+  - kernel/crates/keep-context/tests/gaps.rs
+context:
+  - kernel/crates/keep-context/src/lib.rs
+  - docs/adr/0028-parts-before-wiring.md
+  - kernel/crates/keep-kernel/src/agent.rs
+accept:
+  - cargo test -p keep-context --test gaps
+  - cargo test --workspace
+spec: |
+  Twenty messages were taken out of the middle of a conversation. The model does not know
+  that. It says "as you can see I have not read that file yet" and reads it again, or it
+  makes something up to fill the hole. One line tells it that there is one.
+
+      pub fn with_gaps(talk: &[Message], kept: &[usize]) -> Vec<Message>;
+
+  `kept` holds the places of the messages that stay. `Message` and `Role` come from
+  `keep-kernel`.
+
+  - The answer has the messages that stay, unchanged and in the order of the talk.
+  - Where messages are missing there is one `Role::System` message instead of all of them:
+    `[3 messages were left out here, 1240 characters]`. One of them is `1 message was`, and
+    one character is `1 character`.
+  - That holds for a gap at the start and at the end too.
+  - `kept` can be in any order, name a place twice, or one that is not there. That changes
+    nothing: it says which messages stay, and not where.
+  - Nothing missing means nothing added.
+
+  Tests: a gap at the start, in the middle and at the end; one message of one character;
+  nothing kept; everything kept; `kept` in a mess; characters and not bytes are counted.
+
+  ## Where it goes
+
+  The code goes in `kernel/crates/keep-context/src/gaps.rs`. It becomes the module
+  `keep_context::gaps` by being there: no other file changes. Start it with a line `//!` that says
+  what it is for. The tests go in `kernel/crates/keep-context/tests/gaps.rs`, before the code.
+
+  This is a part, and nothing in Keep OS calls it yet (ADR 0028).

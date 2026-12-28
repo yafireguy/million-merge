@@ -1,0 +1,48 @@
+id: P-000442
+title: "Make any filesystem read-only"
+epic: E-0009
+ring: 2
+class: builder
+act: 2
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-fs/src/read_only.rs
+  - kernel/crates/keep-fs/tests/read_only.rs
+context:
+  - kernel/crates/keep-fs/src/lib.rs
+  - docs/adr/0028-parts-before-wiring.md
+  - kernel/crates/keep-kernel/src/driver.rs
+  - kernel/crates/keep-kernel/src/syscall.rs
+accept:
+  - cargo test -p keep-fs --test read_only
+  - cargo test --workspace
+spec: |
+  A review agent needs to look at everything and to change nothing. Its capabilities already
+  say so. A second wall behind them costs a few lines and holds when somebody grants too
+  much by mistake.
+
+      pub struct ReadOnly<D> { .. }
+      impl<D: Driver> ReadOnly<D> { pub fn new(inner: D) -> Self; }
+      impl<D: Driver> Driver for ReadOnly<D> { .. }
+
+  - `FsRead` and `FsList` go through to the inner driver.
+  - Every other call fails with `SyscallError::Driver`: the driver is `read-only`, and the
+    reason names the call. The inner driver never sees it.
+  - `handles` answers as the inner driver does. That is the point of this brick: the kernel
+    gives a call to the first driver that says yes. If this one said no to a write, the
+    kernel would hand it to the next, which may write.
+  - More kinds of call will come. A new one is refused here until somebody decides that it
+    only reads.
+
+  Tests: reading and listing work; a write fails and changes nothing; with a second
+  filesystem registered behind it in a `Kernel`, a write reaches neither of them.
+
+  ## Where it goes
+
+  The code goes in `kernel/crates/keep-fs/src/read_only.rs`. It becomes the module
+  `keep_fs::read_only` by being there: no other file changes. Start it with a line `//!` that says
+  what it is for. The tests go in `kernel/crates/keep-fs/tests/read_only.rs`, before the code.
+
+  This is a part, and nothing in Keep OS calls it yet (ADR 0028).

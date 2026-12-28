@@ -1,0 +1,50 @@
+id: P-000438
+title: "Decide when to ask a model again"
+epic: E-0012
+ring: 2
+class: builder
+act: 2
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-model/src/retry.rs
+  - kernel/crates/keep-model/tests/retry.rs
+context:
+  - kernel/crates/keep-model/src/lib.rs
+  - docs/adr/0028-parts-before-wiring.md
+accept:
+  - cargo test -p keep-model --test retry
+  - cargo test --workspace
+spec: |
+  "Too many requests" is no reason to give up, and asking again at once makes it worse. A
+  wrong key stays wrong however often it is tried. The difference is in the status code, and
+  in a header with which the provider says how long to wait.
+
+      pub fn wait_ms(tries: u32, status: u16, retry_after: Option<&str>, max_ms: u64) -> Option<u64>;
+
+  `tries` is how often it was tried so far, from 1. The answer is how long to wait before the
+  next try, and `None` means: give up and say why.
+
+  - Worth another try: 408, 429, 500, 502, 503, 504 and 529. Every other code is `None`.
+  - The wait is 1 second after the first try, then 2, 4, 8 and so on, but never more than
+    `max_ms`. It must not overflow, whatever `tries` is.
+  - `retry_after` is the header `Retry-After`. If it is a whole number, it is in seconds, and
+    the wait is that or our own, whichever is longer.
+  - If the provider asks for more than `max_ms`, the answer is `None`. To ask earlier than we
+    were told to is what gets a key blocked.
+  - A `Retry-After` that is not a whole number, a date for example, counts as if it were not
+    there. Spaces around the number do not matter.
+  - The doc comment tells the caller to add a little time by chance, so that a hundred agents
+    do not all come back in the same second.
+
+  Tests: the row 1, 2, 4, 8 and its limit; `tries` of 0 and of `u32::MAX`; each kind of code;
+  a longer and a shorter `Retry-After`, one above the limit, and a date.
+
+  ## Where it goes
+
+  The code goes in `kernel/crates/keep-model/src/retry.rs`. It becomes the module
+  `keep_model::retry` by being there: no other file changes. Start it with a line `//!` that says
+  what it is for. The tests go in `kernel/crates/keep-model/tests/retry.rs`, before the code.
+
+  This is a part, and nothing in Keep OS calls it yet (ADR 0028).

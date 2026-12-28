@@ -1,0 +1,49 @@
+id: P-000419
+title: "Give a program a clean environment"
+epic: E-0011
+ring: 2
+class: builder
+act: 2
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-proc/src/env.rs
+  - kernel/crates/keep-proc/tests/env.rs
+context:
+  - kernel/crates/keep-proc/src/lib.rs
+  - docs/adr/0028-parts-before-wiring.md
+accept:
+  - cargo test -p keep-proc --test env
+  - cargo test --workspace
+spec: |
+  A program inherits the environment of whoever starts it. That is where keys live:
+  `AWS_SECRET_ACCESS_KEY`, `GITHUB_TOKEN`. It is also a way to run code: a program started
+  with `LD_PRELOAD` loads a file of somebody's choice before its own first line.
+
+      pub fn clean_env(
+          from: &[(String, String)],
+          keep: &[&str],
+      ) -> Result<Vec<(String, String)>, EnvError>;
+      pub enum EnvError { LoadsCode { name: String }, Bad { name: String } }
+
+  - Only names listed in `keep` get through. Capitals count: `Path` is not `PATH`.
+  - A name in `keep` that makes programs load code is `LoadsCode`, also when it is not set
+    in `from`: whoever wrote the list should hear about it now. These are the names that
+    start with `LD_` or `DYLD_`, and `BASH_ENV`, `ENV`, `NODE_OPTIONS`, `PERL5OPT`,
+    `PYTHONSTARTUP` and `RUBYOPT`.
+  - A name in `keep` that is empty or has a `=` or a NUL in it is `Bad`. So is a name whose
+    value would get through and has a NUL in it.
+  - A name that is there twice in `from` gets through once, with its first value.
+  - The result is sorted by name.
+
+  Tests: a key stays behind; an unset name is no error; each group of refused names; the
+  same name twice; a NUL in a value that is kept, and in one that is not.
+
+  ## Where it goes
+
+  The code goes in `kernel/crates/keep-proc/src/env.rs`. It becomes the module
+  `keep_proc::env` by being there: no other file changes. Start it with a line `//!` that says
+  what it is for. The tests go in `kernel/crates/keep-proc/tests/env.rs`, before the code.
+
+  This is a part, and nothing in Keep OS calls it yet (ADR 0028).

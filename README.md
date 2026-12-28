@@ -51,6 +51,8 @@ On your first brick most of the moves come done, and you learn the one that matt
 
 At **level 5** you keep a longer job on track over two sessions. At **level 6** you settle a question that binds everybody after you, in a written decision and not in code.
 
+**After the levels** you build the core: pieces of Keep OS itself, such as reading what a tool server sends, deciding what a driver may do, or keeping agents from waiting for each other for ever. It opens after three merged bricks, and its inner part after ten.
+
 The first four levels build **guards**: small rules that each stop an agent doing one dangerous thing, such as wiping a home folder, leaking a key, or pushing over a teammate's work. A guard can only say no, so a beginner's mistake cannot open a door.
 
 The full rules are in [docs/playing.md](docs/playing.md).

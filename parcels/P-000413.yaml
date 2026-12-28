@@ -1,0 +1,49 @@
+id: P-000413
+title: "Match an MCP server's answers to your questions"
+epic: E-0014
+ring: 2
+class: builder
+act: 2
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-mcp/src/pending.rs
+  - kernel/crates/keep-mcp/tests/pending.rs
+context:
+  - kernel/crates/keep-mcp/src/lib.rs
+  - docs/adr/0028-parts-before-wiring.md
+accept:
+  - cargo test -p keep-mcp --test pending
+  - cargo test --workspace
+spec: |
+  Several questions can be open at once, and answers come back in any order. The `id` says
+  which is which, and the server writes it. A server that sends an answer nobody asked for,
+  or the same one twice, must not have it taken for the answer to something else.
+
+      pub struct Pending { .. }
+      impl Pending {
+          pub fn new(max: usize) -> Self;
+          pub fn ask(&mut self, method: &str) -> Result<Id, PendingError>;
+          pub fn answered(&mut self, id: &Id) -> Result<String, PendingError>;
+          pub fn give_up(&mut self, id: &Id) -> bool;
+      }
+      pub enum PendingError { TooMany { max: usize }, NotAsked }
+
+  - `ask` gives out `Id::Number` from 1 up and never the same one twice, also after an answer.
+  - `answered` returns the method that was asked, and closes the question. An `id` that is
+    not open is `NotAsked`: never given out, answered before, or given up.
+  - `Id::Text("1")` is not `Id::Number(1)`.
+  - With `max` questions open, `ask` returns `TooMany` and nothing changes.
+  - `give_up` is for a question nobody waits for any more. It says whether it was open.
+
+  Tests: answers in another order; an answer twice; an answer after giving up; text instead
+  of a number; the limit, and room again after an answer.
+
+  ## Where it goes
+
+  The code goes in `kernel/crates/keep-mcp/src/pending.rs`. It becomes the module
+  `keep_mcp::pending` by being there: no other file changes. Start it with a line `//!` that says
+  what it is for. The tests go in `kernel/crates/keep-mcp/tests/pending.rs`, before the code.
+
+  This is a part, and nothing in Keep OS calls it yet (ADR 0028).

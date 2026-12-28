@@ -1,0 +1,53 @@
+id: P-000450
+title: "Give every agent its turn"
+epic: E-0006
+ring: 1
+class: builder
+act: 8
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-agents/src/turns.rs
+  - kernel/crates/keep-agents/tests/turns.rs
+context:
+  - kernel/crates/keep-agents/src/lib.rs
+  - docs/adr/0028-parts-before-wiring.md
+accept:
+  - cargo test -p keep-agents --test turns
+  - cargo test --workspace
+spec: |
+  Five agents share one model account, and one of them always has something to ask. The other
+  four should not have to wait until it is finished. Everybody who is ready gets a turn before
+  anybody gets a second one.
+
+      pub struct Turns { .. }
+      impl Turns {
+          pub fn new() -> Self;
+          pub fn add(&mut self, agent: AgentId) -> bool;
+          pub fn take(&mut self) -> Option<AgentId>;
+          pub fn pause(&mut self, agent: AgentId) -> bool;
+          pub fn resume(&mut self, agent: AgentId) -> bool;
+          pub fn remove(&mut self, agent: AgentId) -> bool;
+      }
+
+  - `take` returns the agent whose turn it is, and puts it at the end of the row.
+  - `add` puts a new agent at the end. An agent that is there already, paused or not, is not
+    added again and keeps its place. Otherwise adding twice would mean two turns.
+  - A paused agent gets no turns. `resume` puts it at the end of the row: a pause must not
+    be a way to get to the front.
+  - Every method says whether it changed something. To pause a paused agent does not, and
+    neither does resuming one that is not paused or not there.
+  - With nobody ready, `take` returns `None`.
+
+  Tests: three agents in turn; one added in the middle of a round; added twice; paused and
+  resumed; removed while it is next; nobody ready; and one long run of mixed calls in which
+  no agent that is always ready is ever two turns ahead of another such agent.
+
+  ## Where it goes
+
+  The code goes in `kernel/crates/keep-agents/src/turns.rs`. It becomes the module
+  `keep_agents::turns` by being there: no other file changes. Start it with a line `//!` that says
+  what it is for. The tests go in `kernel/crates/keep-agents/tests/turns.rs`, before the code.
+
+  This is a part, and nothing in Keep OS calls it yet (ADR 0028).

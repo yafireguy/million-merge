@@ -1,0 +1,57 @@
+id: P-000440
+title: "Write Linux sandbox settings from an agent's capabilities"
+epic: E-0013
+ring: 2
+class: builder
+act: 9
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-sandbox/src/bubblewrap.rs
+  - kernel/crates/keep-sandbox/tests/bubblewrap.rs
+context:
+  - kernel/crates/keep-sandbox/src/lib.rs
+  - docs/adr/0028-parts-before-wiring.md
+  - kernel/crates/keep-kernel/src/capability.rs
+accept:
+  - cargo test -p keep-sandbox --test bubblewrap
+  - cargo test --workspace
+spec: |
+  On Linux, `bwrap` (bubblewrap) starts a program that sees only the folders it is given.
+  The kernel already knows which those are: they are in the agent's capabilities. Nobody
+  should have to write them down a second time, because the two lists would drift apart.
+
+      pub fn settings(allowed: &CapabilitySet) -> Settings;
+
+  `Settings` is in `lib.rs`: `lines` are the arguments for `bwrap`, `notes` are for a person.
+
+  - Always first: `--unshare-all`, `--die-with-parent`, `--new-session`, `--clearenv`. With
+    no capabilities that is all.
+  - `FsRead` becomes `--ro-bind`, the path, and the path again. `FsWrite` becomes `--bind`
+    with the path twice. Each argument is a line of its own.
+  - `bwrap` applies them in order, and a later one covers an earlier one. So sort all of them
+    by path, readers and writers together: a folder comes before what is in it.
+  - A path in both kinds is there once, as `--bind`. A path to read that is inside a folder
+    to write is left out: `--ro-bind` would take the writing away again.
+  - `--bind` lets a program read as well. For each path to write that no `FsRead` covers,
+    a note says so.
+  - `bwrap` opens the whole network or none of it. So it stays closed, and one note says that
+    the hosts cannot be reached from inside.
+  - A path that is not clean and absolute grants nothing in the kernel. Leave it out.
+  - `ProcSpawn`, `ClockRead` and every kind that comes later change nothing here. A kind you
+    do not know opens nothing.
+
+  This writes text. It starts nothing, and it does not add `/usr` or what else the program
+  itself needs: that is the caller's to decide.
+
+  Tests: no capabilities; reading and writing, with a folder inside another in both
+  directions; the same path in both kinds; the notes; a path with `..`.
+
+  ## Where it goes
+
+  The code goes in `kernel/crates/keep-sandbox/src/bubblewrap.rs`. It becomes the module
+  `keep_sandbox::bubblewrap` by being there: no other file changes. Start it with a line `//!` that says
+  what it is for. The tests go in `kernel/crates/keep-sandbox/tests/bubblewrap.rs`, before the code.
+
+  This is a part, and nothing in Keep OS calls it yet (ADR 0028).

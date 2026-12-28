@@ -15,6 +15,7 @@ An ADR records one decision that shapes the project: what we chose, why, and wha
 | [0025](0025-sponsor-logo-plates.md) | A sponsor may put a logo on a plate, a fixed rectangle of blocks | Proposed |
 | [0026](0026-six-moves-and-levels.md) | The game is six moves on a real brick, one more of them yours at each level | Proposed |
 | [0027](0027-guards-outside-keep-os.md) | Guards also run in front of the agents people use today, and teams may play in a private copy | Proposed |
+| [0028](0028-parts-before-wiring.md) | The inner rings are built as parts first, and wired together when the decisions are made | Proposed |
 
 ## Open decisions
 

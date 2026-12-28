@@ -1,0 +1,48 @@
+id: P-000414
+title: "Refuse MCP tools that take each other's name"
+epic: E-0014
+ring: 2
+class: builder
+act: 2
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-mcp/src/names.rs
+  - kernel/crates/keep-mcp/tests/names.rs
+context:
+  - kernel/crates/keep-mcp/src/lib.rs
+  - docs/adr/0028-parts-before-wiring.md
+accept:
+  - cargo test -p keep-mcp --test names
+  - cargo test --workspace
+spec: |
+  A person approved `read_file` from a server they trust. A second server offers
+  `Read-File`. In a permission prompt the two look like the same tool, and to a model they
+  are close enough. A server must not be able to borrow a name.
+
+      pub fn check_names(new: &[&str], taken: &[&str]) -> Result<(), NameError>;
+      pub enum NameError {
+          Bad { name: String },
+          Same { name: String, other: String },
+      }
+
+  - A name has 1 to 128 characters: `A-Z`, `a-z`, `0-9`, `_`, `-` and `.`. The protocol
+    recommends this. We insist on it, because everything else is a way to look like another
+    name. The first one that breaks it is `Bad`.
+  - Two names are the same if only capitals and `_`, `-`, `.` differ: `read_file`,
+    `Read-File` and `readfile` are one name.
+  - No name in `new` may be the same as one in `taken` or as an earlier one in `new`.
+    `other` is the name that was there first.
+  - The error text shows a strange name with `{:?}`, so that it cannot hide in a log.
+
+  Tests: ordinary names; an empty one, 128 and 129 characters; a space, a Cyrillic letter
+  that looks like a Latin one; each way to be the same; the same within one server.
+
+  ## Where it goes
+
+  The code goes in `kernel/crates/keep-mcp/src/names.rs`. It becomes the module
+  `keep_mcp::names` by being there: no other file changes. Start it with a line `//!` that says
+  what it is for. The tests go in `kernel/crates/keep-mcp/tests/names.rs`, before the code.
+
+  This is a part, and nothing in Keep OS calls it yet (ADR 0028).

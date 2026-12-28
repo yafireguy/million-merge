@@ -1,0 +1,11 @@
+[package]
+name = "keep-sandbox"
+description = "Turns what an agent may do into the settings of the operating system's own sandboxes."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+build = "../../parts.rs"
+
+[dependencies]
+keep-kernel = { path = "../keep-kernel" }
+thiserror.workspace = true

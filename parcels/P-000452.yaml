@@ -1,0 +1,53 @@
+id: P-000452
+title: "Limit how often an agent may ask"
+epic: E-0006
+ring: 1
+class: builder
+act: 8
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-agents/src/pace.rs
+  - kernel/crates/keep-agents/tests/pace.rs
+context:
+  - kernel/crates/keep-agents/src/lib.rs
+  - docs/adr/0028-parts-before-wiring.md
+accept:
+  - cargo test -p keep-agents --test pace
+  - cargo test --workspace
+spec: |
+  An agent may ask a model sixty times a minute. Sixty in the first second and then nothing is
+  not what anybody meant, and neither is exactly one each second. So there is a store: it
+  fills up slowly, holds a few, and each question takes one out.
+
+      pub struct Pace { .. }
+      impl Pace {
+          pub fn new(store: u32, per_minute: u32) -> Self;
+          pub fn take(&mut self, now_ms: u64) -> Result<(), u64>;
+      }
+
+  - The store is full at the start. It holds `store` and gets `per_minute` back every minute,
+    evenly and not all at once.
+  - `take` takes one out. If there is none, nothing is taken, and the error is the number of
+    milliseconds after which one will be there: to ask again exactly then succeeds, and one
+    millisecond earlier it does not.
+  - Count in whole numbers. A `f64` gets a little wrong each time, and after a month nobody
+    knows how much.
+  - With `per_minute` 0 the store never fills again, and the wait is `u64::MAX`. With `store`
+    0 it is `u64::MAX` too: nothing can ever be in it.
+  - A clock can be set back. Then no time has passed, and the time that was counted before is
+    not counted a second time.
+  - Nothing overflows, whatever the numbers are.
+
+  Tests: a full store and one more; the wait, to the millisecond; it never holds more than
+  `store` after a long time; a clock that goes back and comes again; 0 for each number; the
+  largest numbers.
+
+  ## Where it goes
+
+  The code goes in `kernel/crates/keep-agents/src/pace.rs`. It becomes the module
+  `keep_agents::pace` by being there: no other file changes. Start it with a line `//!` that says
+  what it is for. The tests go in `kernel/crates/keep-agents/tests/pace.rs`, before the code.
+
+  This is a part, and nothing in Keep OS calls it yet (ADR 0028).

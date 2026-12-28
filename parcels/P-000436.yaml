@@ -1,0 +1,48 @@
+id: P-000436
+title: "Refuse a header that smuggles in another one"
+epic: E-0010
+ring: 2
+class: builder
+act: 9
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-net/src/header.rs
+  - kernel/crates/keep-net/tests/header.rs
+context:
+  - kernel/crates/keep-net/src/lib.rs
+  - docs/adr/0028-parts-before-wiring.md
+accept:
+  - cargo test -p keep-net --test header
+  - cargo test --workspace
+spec: |
+  Headers are separated by line ends. If a value has a line end in it, what follows is a
+  header of its own, or a whole second request. And some headers are not the caller's to
+  set: `Host` says which site is meant, and it was the address that was checked.
+
+      pub fn check_header(name: &str, value: &str) -> Result<(), HeaderError>;
+      pub enum HeaderError {
+          BadName { name: String },
+          BadValue { name: String },
+          NotYours { name: String },
+      }
+
+  - A name has at least one character, and only letters, digits and ``!#$%&'*+-.^_`|~``. That
+    is the rule of HTTP (RFC 9110, "token").
+  - A value has no control characters except the tab.
+  - These are set by whoever makes the connection, and are `NotYours` in any mix of capitals:
+    `host`, `content-length`, `transfer-encoding`, `connection`, `upgrade`, `te`, `trailer`,
+    `keep-alive`, `expect`, and every name that starts with `proxy-`.
+  - The text of an error shows the name with `{:?}` and never the value: that is often a key.
+
+  Tests: ordinary headers, one with an empty value; a line end in the name and in the value;
+  a space and a `:` in the name; `Host` in three spellings; the value is not in the error.
+
+  ## Where it goes
+
+  The code goes in `kernel/crates/keep-net/src/header.rs`. It becomes the module
+  `keep_net::header` by being there: no other file changes. Start it with a line `//!` that says
+  what it is for. The tests go in `kernel/crates/keep-net/tests/header.rs`, before the code.
+
+  This is a part, and nothing in Keep OS calls it yet (ADR 0028).

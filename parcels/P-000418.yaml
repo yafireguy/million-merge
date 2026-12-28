@@ -1,0 +1,54 @@
+id: P-000418
+title: "Turn an MCP tool's answer into text for the model"
+epic: E-0014
+ring: 2
+class: builder
+act: 2
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-mcp/src/answer.rs
+  - kernel/crates/keep-mcp/tests/answer.rs
+context:
+  - kernel/crates/keep-mcp/src/lib.rs
+  - docs/adr/0028-parts-before-wiring.md
+accept:
+  - cargo test -p keep-mcp --test answer
+  - cargo test --workspace
+spec: |
+  A tool answers with a list of things: text, pictures, sound, links, files. A model that
+  reads text needs one text out of that, not longer than there is room for. And the server
+  must not be able to dress up its answer as something the system said.
+
+      pub struct Answer { pub text: String, pub failed: bool, pub left_out: usize }
+      pub fn answer(result: &Value, max_chars: usize) -> Result<Answer, AnswerError>;
+
+  `result` is the `result` of a `tools/call` request. `AnswerError` is yours.
+
+  - `content` is a list. Each item has a `type`, and becomes a part. Parts are joined with a
+    new line:
+    - `text`: its `text`
+    - `image` and `audio`: `[image "image/png", not shown]`, with the `mimeType`
+    - `resource_link`: `[link "file:///a.txt"]`, with the `uri`
+    - `resource`: the `text` in its `resource`, or `[file "file:///a.bin", not text]`
+    - anything else: `["video", not shown]`. New types will come, and are no error.
+  - What stands in brackets is written with `{:?}`, so that a new line or a quote in a `uri`
+    cannot close the bracket and go on as if it were text of ours.
+  - If `content` is missing or empty and there is a `structuredContent`, the text is that
+    value as JSON. If there is neither, it is an error.
+  - An item without a `type`, a text item without `text` or an `isError` that is not true or
+    false is an error. A missing `isError` means false.
+  - Text of more than `max_chars` characters is cut there, and `left_out` says how many
+    characters are gone. The caller tells the model.
+
+  Tests: each type; a `uri` with a quote and a new line; both ways to have no `content`; a
+  cut in text with multi-byte characters; each error.
+
+  ## Where it goes
+
+  The code goes in `kernel/crates/keep-mcp/src/answer.rs`. It becomes the module
+  `keep_mcp::answer` by being there: no other file changes. Start it with a line `//!` that says
+  what it is for. The tests go in `kernel/crates/keep-mcp/tests/answer.rs`, before the code.
+
+  This is a part, and nothing in Keep OS calls it yet (ADR 0028).

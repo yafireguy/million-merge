@@ -276,6 +276,106 @@ describe("higher levels", () => {
   });
 });
 
+describe("the way into the core", () => {
+  const part = (id, ring, after = "") => `id: ${id}
+title: "Part ${id.at(-1)}"
+epic: E-0002
+ring: ${ring}
+class: builder
+act: 1
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-x/src/part.rs
+  - kernel/crates/keep-x/tests/part.rs
+context:
+  - README.md
+${after}accept:
+  - cargo test -p keep-x --test part
+spec: |
+  A part.
+`;
+  /** A player with this many merged bricks, the last one at `level`. */
+  const player = (merged, level) => {
+    const p = project();
+    p.git("config", "play.handle", "pat");
+    for (let n = 1; n <= merged; n++) {
+      const id = `P-0001${String(n).padStart(2, "0")}`;
+      p.put(`parcels/${id}.yaml`, brick(id, n === merged ? level : 1, `old-${n}`).replace("state: open\nbuilder: null", "state: merged\nbuilder: Pat"));
+    }
+    p.put("parcels/P-000005.yaml", part("P-000005", 2));
+    p.put("parcels/P-000006.yaml", part("P-000006", 1));
+    p.put("parcels/P-000007.yaml", part("P-000007", 0));
+    p.put("parcels/P-000008.yaml", part("P-000008", 2, "after:\n  - P-000005\n"));
+    p.git("add", "-A");
+    p.git("commit", "-q", "-m", "more");
+    return p;
+  };
+
+  test("it is closed at first, and says when it opens", async () => {
+    const p = player(1, 1);
+    try {
+      assert.match((await p.play("start", "--core")).out, /opens after 3 finished bricks\. You have 1\./);
+      assert.match((await p.play("list")).out, /The core of Keep OS\n {2}opens after 3 finished bricks/);
+      assert.doesNotMatch((await p.play()).out, /--core/);
+      assert.match((await p.play("start", "--core", "--level", "2")).out, /not both/);
+    } finally {
+      p.done();
+    }
+  });
+
+  test("after three bricks it is an offer, and the levels go on", async () => {
+    const p = player(3, 3);
+    try {
+      assert.match((await p.play()).out, /level 4 of 6[^]*open to you as well[^]*node play start --core/);
+      const list = (await p.play("list", "--core")).out;
+      assert.match(list, /P-000005/);
+      assert.match(list, /The Inner Ward\n {2}opens after 10 finished bricks\. You have 3\./);
+      assert.doesNotMatch(list, /P-000006|P-000007|P-000008/);
+      const { out } = await p.play("start", "--core");
+      assert.match(out, /a piece of the core: the Outer Ward/);
+      assert.match(out, /Your move: Plan/);
+      assert.doesNotMatch(out, /Note:/);
+      assert.equal(p.git("rev-parse", "--abbrev-ref", "HEAD"), "brick/P-000005");
+    } finally {
+      p.done();
+    }
+  });
+
+  test("after the last level it is what start hands out, the deepest ring first", async () => {
+    for (const [merged, id] of [[4, "P-000005"], [10, "P-000006"]]) {
+      const p = player(merged, 6);
+      try {
+        assert.match((await p.play()).out, /all 6 levels\. From here on you build the core/);
+        await p.play("start");
+        assert.equal(p.git("rev-parse", "--abbrev-ref", "HEAD"), `brick/${id}`);
+        await p.play("stop");
+        await p.play("start", "--level", "4");
+        assert.equal(p.git("rev-parse", "--abbrev-ref", "HEAD"), "brick/P-000004", "the levels stay open");
+      } finally {
+        p.done();
+      }
+    }
+  });
+
+  test("bricks that are finished and not merged count for the game and not for the Gate, and it says so", async () => {
+    const p = player(3, 3);
+    try {
+      const file = "parcels/P-000101.yaml";
+      p.put(file, readFileSync(join(p.root, file), "utf8").replace("state: merged\nbuilder: Pat", "state: open\nbuilder: null"));
+      p.git("commit", "-q", "-am", "not merged after all");
+      p.git("switch", "-q", "-c", "brick/P-000101");
+      p.put(file, readFileSync(join(p.root, file), "utf8").replace("state: open\nbuilder: null", "state: merged\nbuilder: pat"));
+      p.git("commit", "-q", "-am", "done here");
+      p.git("switch", "-q", "main");
+      assert.match((await p.play("start", "--core")).out, /asks for 3 merged bricks, and 2 of yours are\s+merged so far/);
+    } finally {
+      p.done();
+    }
+  });
+});
+
 describe("the parts", () => {
   test("a level is one above the highest one finished", () => {
     const done = (...levels) => new Map(levels.map((level, i) => [i, { level }]));
@@ -312,6 +412,19 @@ describe("the parts", () => {
       }
       assert.ok(log.length < 4000);
     }
+  });
+
+  test("every part of the core is one new file with its own tests, in a crate that finds it", () => {
+    const parts = loadParcels(REPO_ROOT).map((p) => p.data).filter((p) => p.context.includes("docs/adr/0028-parts-before-wiring.md"));
+    assert.ok(parts.length >= 40);
+    for (const p of parts) {
+      const [, crate, name] = /^kernel\/crates\/(keep-[a-z]+)\/src\/([a-z_]+)\.rs$/.exec(p.touches[0]) ?? assert.fail(p.id);
+      assert.deepEqual(p.touches.slice(1), [`kernel/crates/${crate}/tests/${name}.rs`], p.id);
+      assert.deepEqual(p.accept, [`cargo test -p ${crate} --test ${name}`, "cargo test --workspace"], p.id);
+      assert.match(readFileSync(join(REPO_ROOT, "kernel/crates", crate, "Cargo.toml"), "utf8"), /^build = "\.\.\/\.\.\/parts\.rs"$/m, p.id);
+      assert.ok(p.ring === 1 || p.ring === 2, p.id);
+    }
+    assert.equal(new Set(parts.map((p) => p.touches[0])).size, parts.length, "no two bricks write the same file");
   });
 
   test("both agents get the same instructions", () => {

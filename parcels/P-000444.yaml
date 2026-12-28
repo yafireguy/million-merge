@@ -1,0 +1,56 @@
+id: P-000444
+title: "Join several filesystems into one"
+epic: E-0009
+ring: 2
+class: builder
+act: 2
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-fs/src/mounts.rs
+  - kernel/crates/keep-fs/tests/mounts.rs
+context:
+  - kernel/crates/keep-fs/src/lib.rs
+  - docs/adr/0028-parts-before-wiring.md
+  - kernel/crates/keep-kernel/src/driver.rs
+  - kernel/crates/keep-kernel/src/capability.rs
+accept:
+  - cargo test -p keep-fs --test mounts
+  - cargo test --workspace
+spec: |
+  The kernel gives a call to the first driver that can do that kind of call. With two
+  filesystems, the second one never gets anything. So one driver has to stand in front and
+  send each call to the right place: `/work` here, `/work/secrets` there.
+
+      pub struct Mounts { .. }
+      impl Mounts {
+          pub fn new() -> Self;
+          pub fn mount(self, at: &str, driver: Box<dyn Driver>) -> Result<Self, MountError>;
+      }
+      impl Driver for Mounts { .. }
+      pub enum MountError { BadPath { at: String }, Taken { at: String } }
+
+  - A call goes to the driver whose path covers the path of the call. If several do, the
+    longest one gets it: a file in `/work/secrets` never goes to the driver at `/work`.
+  - `path_within` in `keep-kernel` compares whole parts of a path: `/workspace` is not in
+    `/work`.
+  - The driver gets the call as it is, with the full path.
+  - A path that no driver covers fails with `SyscallError::Driver`: the driver is `mounts`,
+    and the reason says that nothing is mounted there. It must not go to another driver.
+  - `at` has to be a clean absolute path, otherwise `BadPath`. The same one twice is `Taken`.
+  - It handles `FsRead`, `FsWrite` and `FsList`, and no other call. A call of another kind
+    that arrives all the same fails in the same way.
+  - A list shows what the one driver there has. Folders where something else is mounted are
+    not added. Say so in the doc comment.
+
+  Tests: two drivers, one inside the other's path, in both orders of mounting; a name that
+  only starts the same; a path nobody has; `/` as a mount; each `MountError`.
+
+  ## Where it goes
+
+  The code goes in `kernel/crates/keep-fs/src/mounts.rs`. It becomes the module
+  `keep_fs::mounts` by being there: no other file changes. Start it with a line `//!` that says
+  what it is for. The tests go in `kernel/crates/keep-fs/tests/mounts.rs`, before the code.
+
+  This is a part, and nothing in Keep OS calls it yet (ADR 0028).

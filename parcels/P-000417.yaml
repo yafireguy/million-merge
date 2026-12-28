@@ -1,0 +1,61 @@
+id: P-000417
+title: "Read an MCP server's list of tools"
+epic: E-0014
+ring: 2
+class: builder
+act: 2
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-mcp/src/listing.rs
+  - kernel/crates/keep-mcp/tests/listing.rs
+context:
+  - kernel/crates/keep-mcp/src/lib.rs
+  - docs/adr/0028-parts-before-wiring.md
+accept:
+  - cargo test -p keep-mcp --test listing
+  - cargo test --workspace
+spec: |
+  A server lists its tools in pages. Each page may name a cursor for the next one. A server
+  can send ten thousand tools, a description as long as a book, or a cursor that leads back
+  to the first page, and all of it would land in the model's context.
+
+      pub struct Limits { pub tools: usize, pub description_chars: usize }
+      pub struct Listing { .. }
+      impl Listing {
+          pub fn new(limits: Limits) -> Self;
+          pub fn add(&mut self, page: &Value) -> Result<Option<String>, ListError>;
+          pub fn tools(self) -> Vec<Tool>;
+      }
+      pub enum ListError {
+          NotAList,
+          BadTool { at: usize, why: &'static str },
+          TooMany { max: usize },
+          Circle,
+      }
+
+  `page` is the `result` of a `tools/list` request. `Tool` is in `lib.rs`.
+
+  - `add` returns the cursor to ask for next, from `nextCursor`. Missing or `null` means
+    this was the last page.
+  - `tools` has to be a list and a cursor has to be text, otherwise `NotAList`.
+  - A tool needs a `name` that is text and an `inputSchema` that is an object. A missing
+    `description` becomes an empty one. A description that is not text or is too long is a
+    `BadTool`. Do not cut it: what a person approves has to be what the model reads. `at`
+    is the tool's place on this page, from 0.
+  - Other fields are ignored.
+  - More tools than allowed, over all pages together, is `TooMany`.
+  - A cursor that was there before is a `Circle`.
+  - A page with an error adds nothing.
+
+  Tests: two pages; each kind of bad tool; the limit reached exactly, and passed on the
+  second page; a circle over two pages; nothing is left behind by a bad page.
+
+  ## Where it goes
+
+  The code goes in `kernel/crates/keep-mcp/src/listing.rs`. It becomes the module
+  `keep_mcp::listing` by being there: no other file changes. Start it with a line `//!` that says
+  what it is for. The tests go in `kernel/crates/keep-mcp/tests/listing.rs`, before the code.
+
+  This is a part, and nothing in Keep OS calls it yet (ADR 0028).

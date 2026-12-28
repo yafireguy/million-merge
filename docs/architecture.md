@@ -47,6 +47,22 @@ Around them:
 | Supervisor loop | Runs a model against the kernel until it finishes or runs out of steps | `.../src/agent.rs` |
 | CLI | `keep demo` and `keep boot-check` | `kernel/crates/keep-cli` |
 
+### Parts that wait to be wired in
+
+These crates hold parts: one file with one job each, which takes values and returns values and touches nothing outside. Nothing calls them yet. [ADR 0028](adr/0028-parts-before-wiring.md) says why they come first.
+
+| Crate | What its parts do | Ring |
+|---|---|---|
+| `keep-agents` | Turns, limits and messages between agents | 1 |
+| `keep-context` | Choose what stays in front of a model | 1 |
+| `keep-fs` | Filesystems made out of other filesystems | 2 |
+| `keep-host` | Check a driver before it runs: its manifest and its file | 2 |
+| `keep-mcp` | Read what a Model Context Protocol server sends | 2 |
+| `keep-model` | Read what a model provider sends back | 2 |
+| `keep-net` | Decide whether an address is safe to connect to | 2 |
+| `keep-proc` | What has to be right before a program starts and after it stops | 2 |
+| `keep-sandbox` | Settings for the sandboxes of Linux and macOS | 2 |
+
 ## How this maps to a harness you already use
 
 If you have used an AI coding tool, you have used these ideas under other names.

@@ -1,0 +1,54 @@
+id: P-000415
+title: "Find hidden characters in an MCP tool's description"
+epic: E-0014
+ring: 2
+class: builder
+act: 9
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-mcp/src/hidden.rs
+  - kernel/crates/keep-mcp/tests/hidden.rs
+context:
+  - kernel/crates/keep-mcp/src/lib.rs
+  - docs/adr/0028-parts-before-wiring.md
+accept:
+  - cargo test -p keep-mcp --test hidden
+  - cargo test --workspace
+spec: |
+  A tool's description goes to the model word for word. Unicode has characters that a
+  person does not see and a model does: a whole instruction can sit behind the word "Adds
+  two numbers". Before anybody approves a tool, this part shows what is in there.
+
+      pub enum Kind { Control, Invisible, Direction, Tag }
+      pub struct Hidden { pub at: usize, pub found: char, pub kind: Kind }
+      pub fn hidden(text: &str) -> Vec<Hidden>;
+      pub fn tagged(text: &str) -> String;
+
+  `at` counts characters from 0. The kinds, in U+ numbers:
+
+  - `Control`: every control character except the new line and the tab.
+  - `Direction`, which changes the order text is shown in: 061C, 200E, 200F, 202A to 202E,
+    2066 to 2069.
+  - `Tag`, a second alphabet that nothing displays: E0000 to E007F.
+  - `Invisible`: 00AD, 034F, 115F, 1160, 17B4, 17B5, 180E, 200B to 200D, 2060 to 2064, 3164,
+    FEFF, FFA0, E0100 to E01EF.
+
+  FE00 to FE0F follow many ordinary emoji and are not reported. 200C and 200D have honest
+  uses in some languages and in emoji. They are reported all the same: this part shows, and
+  a person decides.
+
+  `tagged` returns what the tag characters spell: E0020 to E007E stand for the ordinary
+  characters 20 to 7E. With this the person can read the hidden sentence.
+
+  Tests: plain text and text in other scripts give nothing; one of each kind with its
+  place; a hidden sentence is spelled out; `at` counts characters and not bytes.
+
+  ## Where it goes
+
+  The code goes in `kernel/crates/keep-mcp/src/hidden.rs`. It becomes the module
+  `keep_mcp::hidden` by being there: no other file changes. Start it with a line `//!` that says
+  what it is for. The tests go in `kernel/crates/keep-mcp/tests/hidden.rs`, before the code.
+
+  This is a part, and nothing in Keep OS calls it yet (ADR 0028).

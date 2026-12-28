@@ -1,0 +1,51 @@
+id: P-000430
+title: "Tell a driver file from anything else"
+epic: E-0008
+ring: 2
+class: builder
+act: 2
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-host/src/component.rs
+  - kernel/crates/keep-host/tests/component.rs
+context:
+  - kernel/crates/keep-host/src/lib.rs
+  - docs/adr/0028-parts-before-wiring.md
+  - docs/adr/0002-drivers-are-wasm-components.md
+accept:
+  - cargo test -p keep-host --test component
+  - cargo test --workspace
+spec: |
+  Before the host hands a file to a WebAssembly runtime, it looks at the first eight bytes.
+  There are two kinds of WebAssembly file, and only one is a component that keeps to its
+  imports in the way ADR 0002 needs. The most common mistake of an author is to send the
+  other kind, so that one gets an answer of its own.
+
+      pub fn check(bytes: &[u8], max_bytes: usize) -> Result<(), FileError>;
+      pub enum FileError {
+          TooLarge { bytes: usize, max: usize },
+          NotWasm,
+          CoreModule,
+          OtherVersion { version: u16, layer: u16 },
+      }
+
+  - Four bytes `00 61 73 6D`, then a version and a layer, two bytes each, low byte first.
+  - A component is version `0D` and layer `1`: `00 61 73 6D 0D 00 01 00`.
+  - A core module is version `1` and layer `0`. The text of `CoreModule` tells the author to
+    build a component instead.
+  - Any other pair is `OtherVersion`. The format of components is not final, so the version
+    will go up one day.
+  - The size comes first: nothing of a file that is too large is looked at.
+  - Fewer than eight bytes, or other ones at the start, is `NotWasm`.
+
+  Tests: each answer; an empty file; seven bytes; the largest size allowed and one more.
+
+  ## Where it goes
+
+  The code goes in `kernel/crates/keep-host/src/component.rs`. It becomes the module
+  `keep_host::component` by being there: no other file changes. Start it with a line `//!` that says
+  what it is for. The tests go in `kernel/crates/keep-host/tests/component.rs`, before the code.
+
+  This is a part, and nothing in Keep OS calls it yet (ADR 0028).

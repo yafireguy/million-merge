@@ -1,0 +1,52 @@
+id: P-000443
+title: "Let an agent work on a copy of the files"
+epic: E-0009
+ring: 2
+class: builder
+act: 2
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-fs/src/overlay.rs
+  - kernel/crates/keep-fs/tests/overlay.rs
+context:
+  - kernel/crates/keep-fs/src/lib.rs
+  - docs/adr/0028-parts-before-wiring.md
+  - kernel/crates/keep-kernel/src/driver.rs
+  - kernel/crates/keep-kernel/src/syscall.rs
+accept:
+  - cargo test -p keep-fs --test overlay
+  - cargo test --workspace
+spec: |
+  You want to see what an agent would do to a project before it does it. So it gets the real
+  files to read, and everything it writes lands in a layer on top. Afterwards the layer holds
+  the changes and nothing but the changes.
+
+      pub struct Overlay<D> { .. }
+      impl<D: Driver> Overlay<D> { pub fn new(below: D, changes: MemFs) -> Self; }
+      impl<D: Driver> Driver for Overlay<D> { .. }
+
+  `MemFs` is a handle: the caller keeps a clone of `changes` and looks into it afterwards.
+
+  - `FsWrite` goes into `changes`. `below` never sees one.
+  - `FsRead` looks in `changes` first. If the file is not there, it goes to `below`.
+  - An empty file in `changes` is a file: it is read as empty, and not looked up below.
+  - `FsList` has the names of both, sorted, each once. If `below` cannot list the folder and
+    `changes` has something in it, the names are those of `changes`. If neither has it, the
+    answer is the one from `below`.
+  - It handles those three calls and no others. If one arrives all the same, it fails with
+    `SyscallError::Driver`, with `overlay` as the driver, and does not go to `below`.
+  - Errors from `below` are passed on as they are.
+
+  Tests: a write is read back and `below` is as before; a file from below; a file replaced by
+  an empty one; a folder with names in both layers, one of them the same; `changes` holds
+  exactly what was written; a missing file; a `below` that fails on every list.
+
+  ## Where it goes
+
+  The code goes in `kernel/crates/keep-fs/src/overlay.rs`. It becomes the module
+  `keep_fs::overlay` by being there: no other file changes. Start it with a line `//!` that says
+  what it is for. The tests go in `kernel/crates/keep-fs/tests/overlay.rs`, before the code.
+
+  This is a part, and nothing in Keep OS calls it yet (ADR 0028).

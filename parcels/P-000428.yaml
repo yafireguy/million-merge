@@ -1,0 +1,51 @@
+id: P-000428
+title: "Show what a new version of a driver asks for on top"
+epic: E-0008
+ring: 2
+class: builder
+act: 3
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-host/src/wider.rs
+  - kernel/crates/keep-host/tests/wider.rs
+context:
+  - kernel/crates/keep-host/src/lib.rs
+  - docs/adr/0028-parts-before-wiring.md
+  - kernel/crates/keep-kernel/src/capability.rs
+accept:
+  - cargo test -p keep-host --test wider
+  - cargo test --workspace
+spec: |
+  Version 1 reads one folder and you say yes. Version 2 also wants the network, in a list of
+  twelve lines of which eleven are as before. Nobody reads twelve lines again. They do read
+  one, if it is the one that is new.
+
+      pub enum Ask {
+          Read(String), Write(String), Host(String), Program(String), Secret(String),
+      }
+      pub fn wider(approved: &Manifest, new: &Manifest) -> Vec<Ask>;
+
+  `Manifest` is in `lib.rs`.
+
+  - The answer holds everything the new version may do and the approved one may not, in the
+    order of the fields in `Manifest`. Empty means: nothing to ask, go on.
+  - A path is new if no approved path of the same kind covers it. `path_within` in
+    `keep-kernel` knows what covers what. `/work/docs` is not new after `/work`. `/work` is
+    new after `/work/docs`.
+  - Hosts, programs and secrets are new if they are not in the approved list.
+  - Reading does not cover writing and writing does not cover reading.
+  - If the names differ it is another driver, and nothing was approved: everything is new.
+  - Asking for less is never a reason to ask a person.
+
+  Tests: the same manifest; each kind; a folder inside and around the approved one; one
+  that moved from `write` to `read`; another name; less than before.
+
+  ## Where it goes
+
+  The code goes in `kernel/crates/keep-host/src/wider.rs`. It becomes the module
+  `keep_host::wider` by being there: no other file changes. Start it with a line `//!` that says
+  what it is for. The tests go in `kernel/crates/keep-host/tests/wider.rs`, before the code.
+
+  This is a part, and nothing in Keep OS calls it yet (ADR 0028).

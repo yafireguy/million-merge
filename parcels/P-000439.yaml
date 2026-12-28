@@ -1,0 +1,60 @@
+id: P-000439
+title: "Put a tool call together from its pieces"
+epic: E-0012
+ring: 2
+class: builder
+act: 2
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-model/src/calls.rs
+  - kernel/crates/keep-model/tests/calls.rs
+context:
+  - kernel/crates/keep-model/src/lib.rs
+  - docs/adr/0028-parts-before-wiring.md
+accept:
+  - cargo test -p keep-model --test calls
+  - cargo test --workspace
+spec: |
+  A model that streams sends its tool calls in pieces too: first the name, then the arguments
+  as bits of JSON, `{"pa`, `th":"/wo`, `rk"}`. Two calls can be under way at the same time.
+  Half a call must never run: `rm` with half its arguments is another command.
+
+      pub struct Call { pub id: String, pub name: String, pub args: Value }
+      pub struct Calls { .. }
+      impl Calls {
+          pub fn new(max_bytes: usize) -> Self;
+          pub fn start(&mut self, index: usize, id: &str, name: &str) -> Result<(), CallError>;
+          pub fn add(&mut self, index: usize, piece: &str) -> Result<(), CallError>;
+          pub fn finish(&mut self, index: usize) -> Result<Call, CallError>;
+          pub fn unfinished(&self) -> Vec<usize>;
+      }
+      pub enum CallError {
+          NotStarted { index: usize },
+          StartedTwice { index: usize },
+          TooLong { max: usize },
+          NotAnObject { name: String },
+      }
+
+  - `index` is the number the provider gives a call within one answer.
+  - `add` puts a piece behind those that came before. Pieces of different calls may be mixed.
+  - `finish` reads the whole text. It has to be one JSON object. No text at all means `{}`:
+    some providers send nothing for a tool without arguments.
+  - A call that is finished is gone. Another `add` or `finish` is `NotStarted`, and so is one
+    whose `finish` failed.
+  - `max_bytes` is for the arguments of all open calls together. A piece that goes over it
+    is `TooLong`, and is not kept.
+  - `unfinished` returns the calls that are still open, in order. If the stream ends and it
+    is not empty, those calls must not run.
+
+  Tests: one call in many pieces, cut inside a word; two calls mixed; no arguments; half an
+  object; a list instead of an object; each error; the limit over two calls.
+
+  ## Where it goes
+
+  The code goes in `kernel/crates/keep-model/src/calls.rs`. It becomes the module
+  `keep_model::calls` by being there: no other file changes. Start it with a line `//!` that says
+  what it is for. The tests go in `kernel/crates/keep-model/tests/calls.rs`, before the code.
+
+  This is a part, and nothing in Keep OS calls it yet (ADR 0028).

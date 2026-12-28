@@ -1,0 +1,52 @@
+id: P-000423
+title: "Say in words how a program ended"
+epic: E-0011
+ring: 2
+class: builder
+act: 2
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-proc/src/status.rs
+  - kernel/crates/keep-proc/tests/status.rs
+context:
+  - kernel/crates/keep-proc/src/lib.rs
+  - docs/adr/0028-parts-before-wiring.md
+accept:
+  - cargo test -p keep-proc --test status
+  - cargo test --workspace
+spec: |
+  A program ends with 137 and the model guesses. It tries the same thing again, or starts to
+  look for a bug in the code. 137 means that something killed it, most often because the
+  memory ran out. One sentence saves ten steps.
+
+      pub fn explain(code: Option<i32>, signal: Option<i32>) -> String;
+
+  `code` is the exit code, and `signal` the number of the signal that stopped the program.
+  The system reports one of the two. The answer is one sentence without a full stop:
+
+  - code 0: `finished without an error`
+  - code 126: `the shell found the program but could not run it`
+  - code 127: `the shell could not find the program`
+  - code 129 to 159: a shell reports a signal this way, as 128 and the number. The answer is
+    that of the signal, with ` (exit code 137)` behind it.
+  - any other code: `finished with exit code 3`. Not "failed": for `grep`, 1 means that
+    nothing was found.
+  - a signal: `stopped by signal 15 (TERM)`. The names that are the same on Linux and macOS:
+    1 HUP, 2 INT, 3 QUIT, 4 ILL, 6 ABRT, 8 FPE, 9 KILL, 11 SEGV, 13 PIPE, 14 ALRM, 15 TERM.
+    Any other number stands alone: `stopped by signal 10`. It means different things on
+    different systems.
+  - signal 9 has a hint: `stopped by signal 9 (KILL), often because the memory or the time
+    ran out`, on one line.
+  - neither: `ended, and the system did not say how`. With both, the signal counts.
+
+  Tests: each line above; 128, 159 and 160; a negative code.
+
+  ## Where it goes
+
+  The code goes in `kernel/crates/keep-proc/src/status.rs`. It becomes the module
+  `keep_proc::status` by being there: no other file changes. Start it with a line `//!` that says
+  what it is for. The tests go in `kernel/crates/keep-proc/tests/status.rs`, before the code.
+
+  This is a part, and nothing in Keep OS calls it yet (ADR 0028).

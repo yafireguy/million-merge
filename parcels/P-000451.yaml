@@ -1,0 +1,50 @@
+id: P-000451
+title: "Notice when an agent does the same thing over and over"
+epic: E-0006
+ring: 1
+class: builder
+act: 8
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-agents/src/circles.rs
+  - kernel/crates/keep-agents/tests/circles.rs
+context:
+  - kernel/crates/keep-agents/src/lib.rs
+  - docs/adr/0028-parts-before-wiring.md
+accept:
+  - cargo test -p keep-agents --test circles
+  - cargo test --workspace
+spec: |
+  An agent runs the tests, reads the error, changes nothing and runs the tests. It can do
+  that all night, and it costs money each time. A limit on steps ends it late. This notices
+  it early, also when the circle has more than one step.
+
+      pub struct Circles { .. }
+      impl Circles {
+          pub fn new(times: usize) -> Self;
+          pub fn seen(&mut self, step: &str) -> Option<usize>;
+      }
+
+  - `seen` is called with every step the agent takes, as text. The caller decides what is in
+    the text. If two steps should count as different, their texts have to differ.
+  - The answer is how many steps the circle has: `Some(1)` for the same step again and again,
+    `Some(2)` for test, read, test, read. `None` if there is no circle.
+  - There is a circle of `n` steps if the last `n` steps were done `times` times in a row. We
+    look for circles of 1 to 4 steps, and the shortest one is the answer.
+  - `times` below 2 counts as 2: doing something once is no circle.
+  - It goes on answering while the circle goes on. A different step ends it.
+  - It remembers no more than it needs: four times `times` steps.
+
+  Tests: the same step up to `times` and once less; circles of 2 and of 4 steps, one of 5
+  that is not found; something else in between; `a a b a a b` with `times` 2 is 3; memory
+  stays small over many steps.
+
+  ## Where it goes
+
+  The code goes in `kernel/crates/keep-agents/src/circles.rs`. It becomes the module
+  `keep_agents::circles` by being there: no other file changes. Start it with a line `//!` that says
+  what it is for. The tests go in `kernel/crates/keep-agents/tests/circles.rs`, before the code.
+
+  This is a part, and nothing in Keep OS calls it yet (ADR 0028).

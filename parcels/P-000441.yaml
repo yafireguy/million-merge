@@ -1,0 +1,60 @@
+id: P-000441
+title: "Write a macOS sandbox profile from an agent's capabilities"
+epic: E-0013
+ring: 2
+class: builder
+act: 9
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-sandbox/src/seatbelt.rs
+  - kernel/crates/keep-sandbox/tests/seatbelt.rs
+context:
+  - kernel/crates/keep-sandbox/src/lib.rs
+  - docs/adr/0028-parts-before-wiring.md
+  - kernel/crates/keep-kernel/src/capability.rs
+accept:
+  - cargo test -p keep-sandbox --test seatbelt
+  - cargo test --workspace
+spec: |
+  macOS has a sandbox of its own, called Seatbelt. It reads a profile: a small text with one
+  rule on each line. A path is written in quotes there. A folder with a quote in its name
+  could close them and add a rule, `(allow network*)` for example.
+
+      pub fn settings(allowed: &CapabilitySet) -> Settings;
+
+  `Settings` is in `lib.rs`: `lines` is the profile, `notes` are for a person.
+
+      (version 1)
+      (deny default)
+      (allow file-read* (subpath "/work"))
+      (allow file-write* (subpath "/work/out"))
+      (allow process-exec (literal "/usr/bin/git"))
+
+  - The first two lines are always there. Then reading, writing and programs, in the order of
+    the set.
+  - In a path, `"` and `\` get a `\` in front.
+  - A path with a control character has no line. A note says so, and shows it with `{:?}`.
+  - A path to a file or folder that is not clean and absolute grants nothing in the kernel.
+    Leave it out.
+  - A program without a clean absolute path, like `git`, has no line. A note says that the
+    profile needs its full path.
+  - Seatbelt can open the network for one port and not for one host. So it stays closed, and
+    one note names the hosts that cannot be reached.
+  - Any other kind of capability opens nothing, and has no line and no note.
+  - Writing does not allow reading, as in the kernel.
+
+  This writes text. It starts nothing. A program needs more than this to run, its libraries
+  for example, and the caller adds that.
+
+  Tests: no capabilities; the profile above; a quote and a backslash; a path that tries to
+  add a rule makes one line; a new line; `git`; two hosts and one note.
+
+  ## Where it goes
+
+  The code goes in `kernel/crates/keep-sandbox/src/seatbelt.rs`. It becomes the module
+  `keep_sandbox::seatbelt` by being there: no other file changes. Start it with a line `//!` that says
+  what it is for. The tests go in `kernel/crates/keep-sandbox/tests/seatbelt.rs`, before the code.
+
+  This is a part, and nothing in Keep OS calls it yet (ADR 0028).

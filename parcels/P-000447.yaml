@@ -1,0 +1,53 @@
+id: P-000447
+title: "Decide which agents may write to each other"
+epic: E-0007
+ring: 1
+class: builder
+act: 8
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-agents/src/contacts.rs
+  - kernel/crates/keep-agents/tests/contacts.rs
+context:
+  - kernel/crates/keep-agents/src/lib.rs
+  - docs/adr/0028-parts-before-wiring.md
+  - kernel/crates/keep-kernel/src/capability.rs
+accept:
+  - cargo test -p keep-agents --test contacts
+  - cargo test --workspace
+spec: |
+  An agent that reads the web may be told by a page to pass something on. If it can write to
+  every other agent, one bad page reaches all of them. So who may write to whom is a grant,
+  like everything else in Keep OS.
+
+      pub struct Contacts { .. }
+      impl Contacts {
+          pub fn new() -> Self;
+          pub fn allow(&mut self, from: AgentId, to: AgentId);
+          pub fn withdraw(&mut self, from: AgentId, to: AgentId) -> bool;
+          pub fn check(&self, letter: &Letter) -> Result<(), String>;
+      }
+
+  `Letter` is in `lib.rs`.
+
+  - At the start nobody may write to anybody.
+  - A grant goes one way. If 1 may write to 2, that says nothing about 2 and 1. An answer
+    needs a grant of its own.
+  - It does not travel either: 1 to 2 and 2 to 3 is not 1 to 3.
+  - An agent may not write to itself, also if somebody has allowed it.
+  - `withdraw` takes effect at once, and says whether there was something to withdraw.
+  - The reason in `check` names both agents and what is missing. It never repeats the text
+    of the letter.
+
+  Tests: nothing allowed; one way and not the other; over a third agent; after withdrawing;
+  to itself; the text is not in the reason.
+
+  ## Where it goes
+
+  The code goes in `kernel/crates/keep-agents/src/contacts.rs`. It becomes the module
+  `keep_agents::contacts` by being there: no other file changes. Start it with a line `//!` that says
+  what it is for. The tests go in `kernel/crates/keep-agents/tests/contacts.rs`, before the code.
+
+  This is a part, and nothing in Keep OS calls it yet (ADR 0028).

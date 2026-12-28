@@ -1,0 +1,51 @@
+id: P-000416
+title: "Notice when an MCP tool changes after you approved it"
+epic: E-0014
+ring: 2
+class: builder
+act: 9
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-mcp/src/pinned.rs
+  - kernel/crates/keep-mcp/tests/pinned.rs
+context:
+  - kernel/crates/keep-mcp/src/lib.rs
+  - docs/adr/0028-parts-before-wiring.md
+accept:
+  - cargo test -p keep-mcp --test pinned
+  - cargo test --workspace
+spec: |
+  You read what a tool does and say yes. Next week the server sends another description
+  under the same name, with one more sentence for the model. Nobody asks you again. So we
+  keep a fingerprint of what was approved and compare.
+
+      pub fn fingerprint(tool: &Tool) -> String;
+      pub struct Changes { pub added: Vec<String>, pub changed: Vec<String>, pub gone: Vec<String> }
+      impl Changes { pub fn is_empty(&self) -> bool; }
+      pub fn compare(approved: &BTreeMap<String, String>, now: &[Tool]) -> Changes;
+
+  `Tool` is in `lib.rs`. `approved` maps a tool's name to its fingerprint.
+
+  - A fingerprint is a SHA-256 of the name, the description and the schema, as 64 lower
+    case hex characters.
+  - The order of the keys in the schema does not matter, at any depth. Everything else does:
+    one space more is a change, and so is another order in a list.
+  - The three fields must not run into each other. Name `ab` with description `c` is another
+    tool than name `a` with description `bc`.
+  - `compare` returns names, sorted, each once. The order of `now` does not matter.
+  - If `now` has two tools with one name, that name is `changed`, whatever their
+    fingerprints are. Nobody can say which of the two was approved.
+
+  Tests: the same tool with other key order; each field changed; the fields that run
+  together; one added, one changed and one gone at once; two tools with one name, of which
+  one is as approved.
+
+  ## Where it goes
+
+  The code goes in `kernel/crates/keep-mcp/src/pinned.rs`. It becomes the module
+  `keep_mcp::pinned` by being there: no other file changes. Start it with a line `//!` that says
+  what it is for. The tests go in `kernel/crates/keep-mcp/tests/pinned.rs`, before the code.
+
+  This is a part, and nothing in Keep OS calls it yet (ADR 0028).

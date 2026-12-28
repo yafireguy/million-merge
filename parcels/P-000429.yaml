@@ -1,0 +1,57 @@
+id: P-000429
+title: "Say in plain words what a driver may do"
+epic: E-0008
+ring: 2
+class: builder
+act: 3
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-host/src/summary.rs
+  - kernel/crates/keep-host/tests/summary.rs
+context:
+  - kernel/crates/keep-host/src/lib.rs
+  - docs/adr/0028-parts-before-wiring.md
+  - docs/adr/0002-drivers-are-wasm-components.md
+accept:
+  - cargo test -p keep-host --test summary
+  - cargo test --workspace
+spec: |
+  The person who says yes to a driver is often not the one who can read a manifest. And the
+  dangerous part is not in any one line: reading files is fine, reaching the network is
+  fine, and the two together can send every file away.
+
+      pub fn summary(manifest: &Manifest) -> Vec<String>;
+
+  `Manifest` is in `lib.rs`. One sentence each, in this order:
+
+      It can read: /work, /work/notes
+      It can create and replace files in: /out
+      It can reach: api.example.com
+      It can start: git
+      It is given these secrets: API_KEY
+      It can read files and reach the network, so it could send those files away.
+      It can start programs, and what they do is not limited by this list.
+
+  - For an empty list, the first four say what it cannot do instead: `It cannot read any
+    files.`, `It cannot change any files.`, `It cannot reach the network.`, `It cannot start
+    any programs.` Without secrets there is no line about them.
+  - The sixth line is there if there is something to send away, which is a file it reads or
+    a secret it is given, and a host to send it to. With only secrets it says `It is given
+    secrets and can reach the network, so it could send them away.` With both, only the line
+    about files.
+  - The last line is there if it can start a program.
+  - An entry with a character other than letters, digits and `/ . _ -` is shown with `{:?}`:
+    a comma or a new line in a path must not look like another entry.
+
+  Tests: an empty manifest; a full one; secrets and a host without files; files without a
+  host; a path with a comma and one with a new line.
+
+  ## Where it goes
+
+  The code goes in `kernel/crates/keep-host/src/summary.rs`. It becomes the module
+  `keep_host::summary` by being there: no other file changes. Start it with a line `//!` that says
+  what it is for. The tests go in `kernel/crates/keep-host/tests/summary.rs`, before the code.
+
+  This is a part, and nothing in Keep OS calls it yet (ADR 0028).
