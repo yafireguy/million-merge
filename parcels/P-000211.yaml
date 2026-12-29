@@ -19,9 +19,9 @@ spec: |
   Write `workshop/drills/03-plan-first/codex.md`: drill 03 of the Workshop, "Plan first",
   step by step with Codex.
 
-  Do the drill first, with Codex and no other agent, until `node tools/workshop.mjs check
-  03` passes. These notes are the record of that run. Notes put together from documentation,
-  or from memory of other work, help nobody.
+  Do the drill first, with Codex and no other agent, until `node play drill check 03`
+  passes. These notes are the record of that run. Notes put together from documentation, or
+  from memory of other work, help nobody.
 
   The file starts with the title `# Drill 03 with Codex` and has exactly these three level-2
   headings, in this order:

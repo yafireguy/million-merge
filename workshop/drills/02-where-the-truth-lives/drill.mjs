@@ -323,7 +323,7 @@ export default {
   minutes: 35,
   attempts: { "first-try": "Add the denied command" },
   handIn: "`AGENTS.md`: short, with the test command, where the truth is and what is off limits",
-  takeaway: "You wrote where the truth is once, and every session that opens this folder now starts from it. This repository's own AGENTS.md does that job for parcels. Hold it to what you held yours to: it stays short, it points at files, and a path in it that no longer exists is a bug.",
+  takeaway: "You wrote where the truth is once, and every session that opens this folder now starts from it. This repository's own AGENTS.md does that job for bricks. Hold it to what you held yours to: it stays short, it points at files, and a path in it that no longer exists is a bug.",
   /** With work done and no AGENTS.md, the player is most likely looking at the comparison run. */
   hint({ work, results }) {
     if (readWork(work, NOTE) !== null || !commitsSinceStart(work).length) return null;

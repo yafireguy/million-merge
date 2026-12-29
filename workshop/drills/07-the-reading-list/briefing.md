@@ -45,9 +45,9 @@ tokens**: that is everything you tell the agent to read before it starts.
 
    Leave the branch `first-try` as it is. Your work goes on `main`.
 2. Run the check before you write anything, in the terminal you started the drill
-   from (or paste the full line that `start` printed, which works from any folder):
+   from (or paste the full line printed below the briefing, which works from any folder):
 
-       node tools/workshop.mjs check 07
+       node play drill check 07
 
    Most lines fail, which is expected. Look at the budget line: it lists the largest files
    in the folder with their sizes.
@@ -120,6 +120,6 @@ described, the check says so, and you know which file reached the agent that sho
 have. If every line passed, look at the numbers: the work came out right on a few thousand
 tokens out of 74,000. More would not have made it better.
 
-A real parcel asks for the same thing. Its work log has a part named "Context" with "Read"
+A brick of the core asks for the same thing. Its work log has a part named "Context" with "Read"
 and "Kept out", the reading list is committed with the plan before any code, and the Gate
 adds up the sizes against a budget in the same way.

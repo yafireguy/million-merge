@@ -75,7 +75,7 @@ test("check says so when the player's commits stand on a first attempt, or main 
   assert.equal(held.title, GUARD);
   assert.match(held.detail, /"main" now holds the first attempt/);
   assert.ok(held.detail.includes(`from before it came in is ${mine}, "Add my notes". To go back to it:\n    git reset --hard ${mine}\n`), held.detail);
-  assert.match(held.detail, /Or start the drill again with "node tools\/workshop\.mjs start 02 --force": that throws away the work folder/);
+  assert.match(held.detail, /Or start the drill again with "node play drill 02 --force": that throws away the work folder/);
   assert.doesNotMatch(held.detail, /git switch main/);
   gitAs(merged.work, "reset", "-q", "--hard", mine);
   assert.notEqual((await merged.check()).results[0].title, GUARD, "after that reset the drill is checked as usual");
@@ -93,7 +93,7 @@ test("a work folder made before the drill had a first attempt is checked, with a
   assert.equal(first.note, true);
   assert.equal(first.title, "This work folder was made before the drill had a first attempt");
   assert.match(first.detail, /the branch "first-try", and this work folder does not have it/);
-  assert.match(first.detail, /start 02 --force/);
+  assert.match(first.detail, /drill 02 --force/);
   assert.ok(rest.length > 5 && rest.some((r) => !r.ok), "the drill itself is checked as usual");
   assert.ok(!(await (await fresh("02")).check()).results.some((r) => r.note && r.title === first.title), "a fresh folder gets no such note");
 });

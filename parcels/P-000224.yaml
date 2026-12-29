@@ -19,9 +19,9 @@ spec: |
   Write `workshop/drills/10-make-it-fail-first/claude-code.md`: drill 10 of the Workshop,
   "Make it fail first", step by step with Claude Code.
 
-  Do the drill first, with Claude Code and no other agent, until `node tools/workshop.mjs
-  check 10` passes. These notes are the record of that run. Notes put together from
-  documentation, or from memory of other work, help nobody.
+  Do the drill first, with Claude Code and no other agent, until `node play drill check 10`
+  passes. These notes are the record of that run. Notes put together from documentation, or
+  from memory of other work, help nobody.
 
   The file starts with the title `# Drill 10 with Claude Code` and has exactly these three
   level-2 headings, in this order:

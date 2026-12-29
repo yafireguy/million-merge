@@ -19,9 +19,9 @@ spec: |
   Write `workshop/drills/01-one-line-ask/claude-code.md`: drill 01 of the Workshop, "The
   one-line ask", step by step with Claude Code.
 
-  Do the drill first, with Claude Code and no other agent, until `node tools/workshop.mjs
-  check 01` passes. These notes are the record of that run. Notes put together from
-  documentation, or from memory of other work, help nobody.
+  Do the drill first, with Claude Code and no other agent, until `node play drill check 01`
+  passes. These notes are the record of that run. Notes put together from documentation, or
+  from memory of other work, help nobody.
 
   The file starts with the title `# Drill 01 with Claude Code` and has exactly these three
   level-2 headings, in this order:

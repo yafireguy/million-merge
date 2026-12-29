@@ -500,7 +500,7 @@ export default {
   minutes: 65,
   attempts: { "first-try-by-agent": "By agent: the section, its tests, and the command", "first-try-by-hour": "By hour: the section, its tests, and the command" },
   handIn: "Parcel notes with separate files, one branch each, merged",
-  takeaway: "You have now written parcels: each one says what to do, which files it may touch and how to tell it is done, and no file belongs to two of them. That is why the whole of The Million Merge is cut into parcels. A parcel's `spec`, `touches`, `accept` and `after` are your four headings, and they are what lets many players and agents work at the same time without their merges colliding.",
+  takeaway: "You have now written bricks: each one says what to do, which files it may touch and how to tell it is done, and no file belongs to two of them. The whole of The Million Merge is cut that way. A brick's `spec`, `touches`, `accept` and `after` are your four headings, and they are what lets many players and agents work at the same time without their merges colliding.",
   /** The reference solution is not a straight line: three branches from the split, then the command on a branch made after they are merged. */
   solve({ lay, commit, git: run }) {
     const merge = (branch) => run("merge", "-q", "--no-ff", "--no-verify", "-m", `Merge parcel ${branch}`, branch);

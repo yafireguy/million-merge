@@ -77,9 +77,9 @@ folder.**
 6. Read what it did. Run the new command on `samples/small.jsonl` and hold the output next
    to `docs/cli.md`.
 7. Commit the work, then run the check, in the terminal you started the drill
-   from (or paste the full line that `start` printed, which works from any folder):
+   from (or paste the full line printed below the briefing, which works from any folder):
 
-       node tools/workshop.mjs check 02
+       node play drill check 02
 
 ## What the check looks at
 
@@ -120,4 +120,4 @@ stale document in this folder did: a path in it stops being right and nobody not
 is why the check looks up every path, and why it is worth doing the same by hand now and
 then.
 
-This repository has an `AGENTS.md` too. It is what your agent reads before every parcel.
+This repository has an `AGENTS.md` too. It is what your agent reads before every brick.

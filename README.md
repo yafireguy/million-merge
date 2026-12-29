@@ -95,7 +95,7 @@ Agents read our files, run our commands and use our accounts. **Keep OS** is the
 - [The map](https://themillionmerge.com/map/): every brick, open or merged, on the way to a million
 - [Builders](https://themillionmerge.com/builders/): who has built what
 - [Review queue](https://themillionmerge.com/review/): bricks waiting for a second pair of eyes. How to review: [docs/reviewing.md](docs/reviewing.md)
-- [Practice](https://themillionmerge.com/workshop/): twelve optional drills, for a move you want to get better at
+- [The Workshop](https://themillionmerge.com/workshop/): twelve drills, five of them for skills that no level teaches. The game offers those after a level: `node play drill`
 - [Inside an agent](https://themillionmerge.com/yard/): build a small agent in the browser and see how one works. Also optional
 
 ## What is in this repository
@@ -109,7 +109,7 @@ take-home/    The skill that node play take copies into your own project
 epics/, map/  Areas of work, and who owns which cell of the map
 docs/         The rules, how the pieces fit, the decision records
 site/         The website
-workshop/     The practice drills
+workshop/     The drills behind node play drill
 tools/        The checks, the map builder and the code behind node play
 sponsors/     The public ledger of sponsored blocks
 ```

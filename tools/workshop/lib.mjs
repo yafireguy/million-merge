@@ -99,7 +99,7 @@ export async function loadDrills() {
 export async function findDrill(id) {
   const wanted = String(id ?? "").replace(/^0+(?=\d)/, "");
   const drill = (await loadDrills()).find((d) => d.id.replace(/^0+(?=\d)/, "") === wanted || d.slug === id);
-  if (!drill) throw new WorkshopError(`there is no drill "${id}". Run "node tools/workshop.mjs" to list them.`);
+  if (!drill) throw new WorkshopError(`there is no drill "${id}". Run "node play drill" to list them.`);
   return drill;
 }
 
@@ -138,7 +138,7 @@ export function isWorkFolder(dir) {
  */
 export function startDrill(drill, work, { force = false } = {}) {
   if (existsSync(work) && readdirSync(work).length > 0) {
-    if (!force) throw new WorkshopError(`${work} already exists. Add --force to throw it away and start again.`);
+    if (!force) throw new WorkshopError(`${work} already exists: you have started this drill before.\nTo go on, open that folder in your coding tool. The briefing again: node play drill brief ${drill.id}\nTo throw that folder away and start fresh: node play drill ${drill.id} --force`);
     if (!isWorkFolder(work)) throw new WorkshopError(`${work} was not made by the Workshop, so it will not be deleted. Remove it yourself or pick another folder with --dir.`);
     rmSync(work, { recursive: true, force: true });
   }
@@ -195,7 +195,7 @@ export function attemptUnderfoot(drill, work) {
   const on = git(work, "rev-parse", "--abbrev-ref", "HEAD").out.trim();
   const names = inside.map((branch) => `"${branch}"`).join(" and ");
   const untouched = inside.length === 1 && on === inside[0] && git(work, "rev-parse", "HEAD").out === git(work, "rev-parse", `${attemptTag(inside[0])}^{commit}`).out;
-  const again = `node tools/workshop.mjs start ${drill.id} --force`;
+  const again = `node play drill ${drill.id} --force`;
   // Git will not change branch in the middle of a merge that stopped, so that merge is given up first.
   const merging = git(work, "rev-parse", "-q", "--verify", "MERGE_HEAD").ok;
   const back = `${merging ? "    git merge --abort\n" : ""}    git switch main`;

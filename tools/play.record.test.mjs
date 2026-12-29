@@ -57,10 +57,11 @@ let root;
 let git;
 let commit;
 const put = (path, text) => { mkdirSync(dirname(join(root, path)), { recursive: true }); writeFileSync(join(root, path), text); };
+let passed = {};
 const play = async (...args) => {
   const out = [];
   const use = {
-    need: () => {}, refresh: () => {}, taken: async () => { throw new Error("a team does not ask the public project"); },
+    need: () => {}, refresh: () => {}, drills: () => passed, taken: async () => { throw new Error("a team does not ask the public project"); },
     buildHook: () => ({ ok: true, out: "" }),
     hook: (_, a) => ({
       ok: true,
@@ -161,6 +162,20 @@ test("your own page holds what is on this machine, and says that it is no certif
   assert.match(pat.out, new RegExp(`https://github.com/${PUBLIC_REPO}/blob/main/worklog/P-000001.md`));
   assert.match(pat.out, /with 2 calls\. One did not do what was expected\./);
   assert.match(pat.out, /not a certificate/);
+  assert.doesNotMatch(pat.out, /Workshop/);
+});
+
+test("your own page lists the drills you passed, also before a first finished brick", async () => {
+  git("config", "play.handle", "nobody-yet");
+  try {
+    passed = { "11": { passed: "2026-12-29" }, "06": { passed: "2026-12-29" }, "05": { passed: "2026-12-29" } };
+    const { code, out } = await play("me");
+    assert.equal(code, 0, out);
+    assert.match(out, /0 bricks[^]*## In the Workshop[^]*on this machine:\n\n- Set a limit your agent cannot argue with\n- Change old code without breaking it\n- 1 drill on a move from the levels, made harder\n/);
+  } finally {
+    passed = {};
+    git("config", "--unset", "play.handle");
+  }
 });
 
 test("every level says what a person can do after it", () => {

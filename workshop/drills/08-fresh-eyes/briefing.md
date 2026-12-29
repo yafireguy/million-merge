@@ -95,9 +95,9 @@ About `--since`:
    *"Read HANDOFF.md and carry on."* If it asks you something, answer it, and notice that
    the note should have said it. Read the diff, run the tests, and commit.
 5. Run the check, in the terminal you started the drill
-   from (or paste the full line that `start` printed, which works from any folder):
+   from (or paste the full line printed below the briefing, which works from any folder):
 
-       node tools/workshop.mjs check 08
+       node play drill check 08
 
 ## What the check looks at
 
@@ -126,8 +126,8 @@ did the work the note described. Whatever was only in your head, or only in the 
 conversation, did not arrive.
 
 Now think of a session that was not cut in two for you. The signs that it has gone stale
-are in `docs/context.md` in the course repository (the one you cloned), under "Know when a
+are in `docs/context.md` in the `million-merge` folder, under "Know when a
 session has gone bad": the agent repeats a fix, forgets a rule, or you correct the same
-thing twice. That is the moment for this note. On a parcel it goes in the work log under
-Handoff, with the same four things, and for a larger parcel the Gate asks for it before
+thing twice. That is the moment for this note. On a brick it goes in the work log under
+Handoff, with the same four things, and for a larger brick the Gate asks for it before
 the last of the work.

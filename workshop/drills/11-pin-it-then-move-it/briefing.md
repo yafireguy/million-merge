@@ -30,8 +30,8 @@ is in the work folder, on a branch named `first-try`: the function is split, the
 is there, and every test passes. One of its tests is named "the text report for the sample
 log is unchanged". You look at that run first.
 
-In drill 04 the tests had to fail first, on wrong code. This is the mirror: here the code
-is right by definition, so the tests must **pass** first, on the old code, and still be
+On a brick the tests have to fail first, before the work is there. This is the mirror: here
+the code is right by definition, so the tests must **pass** first, on the old code, and still be
 able to notice a change.
 
 ## What to do
@@ -79,9 +79,9 @@ able to notice a change.
    test/report.pin.test.mjs."* If a pinning test goes red, the report changed. The code
    is put right, never the test.
 8. Read the diff, commit, and run the check, in the terminal you started the drill
-   from (or paste the full line that `start` printed, which works from any folder):
+   from (or paste the full line printed below the briefing, which works from any folder):
 
-       node tools/workshop.mjs check 11
+       node play drill check 11
 
 ## What the check looks at
 
@@ -114,5 +114,5 @@ taken while it was still safe to take.
 
 Then look at what your agent listed in step 2, and ask how many of those habits you would
 have named from memory. A refactor that "changes nothing" is a claim. The pinning tests
-are what turn it into something you can check. On a parcel that reshapes old code, they
+are what turn it into something you can check. On a brick that reshapes old code, they
 are the first commit after the plan.

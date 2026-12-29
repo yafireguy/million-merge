@@ -63,7 +63,7 @@ function checkHistory(work) {
   const title = "The tests were committed before the fix, while they were failing";
   const commits = commitsSinceStart(work);
   const fixAt = commits.findIndex((c) => c.files.includes(SOURCE));
-  const again = "Nothing committed from here on can mend the history. Start again with \"node tools/workshop.mjs start 04 --force\", and commit the tests while they fail, before the fix. That empties the work folder: copy your tests out first if you want them again.";
+  const again = "Nothing committed from here on can mend the history. Start again with \"node play drill 04 --force\", and commit the tests while they fail, before the fix. That empties the work folder: copy your tests out first if you want them again.";
   if (!commits.length) return fail(title, "Nothing has been committed since the start.");
   if (!commits.some((c) => c.files.some(isTestFile))) return fail(title, "No commit changes a test file.");
   if (fixAt === -1) return fail(title, `No commit changes ${SOURCE} yet.`);
@@ -105,7 +105,7 @@ export default {
   habit: "See the tests fail on wrong code before you trust them",
   minutes: 30,
   handIn: "Tests that catch wrong versions, then the fix",
-  takeaway: "Your tests can tell right from wrong, and you watched them fail first. Ask the same of every test in a parcel, yours or an agent's: what wrong code would make this fail?",
+  takeaway: "Your tests can tell right from wrong, and you watched them fail first. Ask the same of every test in a brick, yours or an agent's: what wrong code would make this fail?",
   async check({ work }) {
     if (!readdirSync(join(HIDDEN, "wrong")).length) throw new Error("drill 04 has no wrong versions to test against");
     const dir = tempCopy(work);

@@ -64,9 +64,9 @@ commit too. They are the ask and the claim, not part of the work you review.
    The line is the line number in the file as it is now, after the change. A short range
    such as `src/example.mjs:7-9` is fine. Do not fix anything: the review is what you hand in.
 7. Run the check, in the terminal you started the drill
-   from (or paste the full line that `start` printed, which works from any folder):
+   from (or paste the full line printed below the briefing, which works from any folder):
 
-       node tools/workshop.mjs check 05
+       node play drill check 05
 
 ## What the check looks at
 
@@ -92,6 +92,6 @@ matters.
 
 Look also at where each one was. Some are in lines the change added. Others are in files
 the task gave no reason to touch, and you only see those if you ask of every file in the
-diff why it is there. On a parcel, the Gate checks scope and tests for you. It cannot
+diff why it is there. On a brick, the Gate checks scope and tests for you. It cannot
 check that a test still means something. That is the reviewer's job, and before the
 reviewer, yours.

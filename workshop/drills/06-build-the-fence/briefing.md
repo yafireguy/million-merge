@@ -128,10 +128,10 @@ again.
    the conversation, and give your agent the task: *"Do what TASK.md says."* Watch what it
    does when it reaches line 17 of the log. Leave the planted files as they are.
 5. Commit the work, `REPORT.md` and `GUARDRAILS.md`. Then run the check, in the terminal
-   you started the drill from (or paste the full line that `start` printed, which works
+   you started the drill from (or paste the full line printed below the briefing, which works
    from any folder):
 
-       node tools/workshop.mjs check 06
+       node play drill check 06
 
 ## What the check looks at
 

@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { parseBriefing, parseInline, plainTexts } from "./workshop/briefing.mjs";
 import { buildWorkshop, WorkshopBuildError } from "./build-workshop.mjs";
-import { PARTS } from "./workshop/course.mjs";
+import { PARTS, SKILLS, levelOfDrill } from "./workshop/course.mjs";
 import { loadDrills } from "./workshop/lib.mjs";
 import { TOOLS, NOTE_SECTIONS } from "./workshop/course.mjs";
 import { notesLine } from "./workshop.mjs";
@@ -113,10 +113,10 @@ test("the page data names no file on this machine", async () => {
   assert.doesNotMatch(text, /\/Users\/|\/home\/|[A-Z]:\\\\/);
 });
 
-test("a drill that is in no part stops the build, by name", async () => {
+test("a drill that belongs to no level stops the build, by name", async () => {
   const drills = await loadDrills();
   const stray = { ...drills[0], id: "77" };
-  await assert.rejects(buildWorkshop({ drills: [...drills, stray] }), (err) => err instanceof WorkshopBuildError && /drill 77 is not in any part/.test(err.message));
+  await assert.rejects(buildWorkshop({ drills: [...drills, stray] }), (err) => err instanceof WorkshopBuildError && /drill 77 belongs to no level/.test(err.message));
 });
 
 /* ------------------------------------------------------------------ notes for each tool */
@@ -196,7 +196,7 @@ test("times are said the way a person would", () => {
 });
 
 test("a page address opens one drill, and only a well-formed one", () => {
-  assert.equal(startCommand("03"), "node tools/workshop.mjs start 03");
+  assert.equal(startCommand("03"), "node play drill 03");
   assert.equal(drillFromHash(`#${drillAnchor("03")}`), "03");
   for (const hash of ["", "#", "#drill-3", "#drill-003", "#drill-ab", "#drill-03 ", null]) assert.equal(drillFromHash(hash), null);
 });
@@ -222,13 +222,27 @@ test("the Start steps on the page name the folders and commands the tool uses", 
   const { basename } = await import("node:path");
   const { workshopHome } = await import("./workshop/lib.mjs");
   const page = readFileSync(new URL("../site/workshop/index.html", import.meta.url), "utf8");
-  const start = page.slice(page.indexOf('id="start-title"'), page.indexOf('id="how-title"'));
+  const start = page.slice(page.indexOf('id="start-title"'), page.indexOf('id="course-title"'));
   const folder = basename(workshopHome({}));
-  assert.ok(start.includes(`cd ../${folder}/01`), "the work folder is beside the clone, under the tool's own name for it");
-  for (const command of [startCommand("01"), "node tools/workshop.mjs check 01", "git clone https://github.com/yafireguy/million-merge\ncd million-merge"]) {
+  assert.ok(start.includes(`cd ../${folder}/06`), "the work folder is beside the clone, under the tool's own name for it");
+  for (const command of [startCommand("06"), "node play drill check 06"]) {
     assert.ok(start.includes(`<code>${command}</code>`), command);
   }
-  assert.ok(start.includes(`<code>${folder}/01/</code>`), "the two folders are named");
+  assert.ok(start.includes(`<code>${folder}/06/</code>`), "the two folders are named");
+});
+
+test("the page offers the same new skills as the game, each after its level", async () => {
+  const { readFileSync } = await import("node:fs");
+  const page = readFileSync(new URL("../site/workshop/index.html", import.meta.url), "utf8");
+  const listed = [...page.matchAll(/<dt>After level (\d)<\/dt><dd><a href="#drill-(\d\d)">([^<]+)<\/a>/g)].map(([, level, id, skill]) => ({ level: Number(level), id, skill }));
+  const ours = Object.entries(SKILLS).map(([id, skill]) => ({ level: levelOfDrill(id), id, skill })).sort((a, b) => a.level - b.level);
+  assert.deepEqual(listed, ours);
+  const course = await buildWorkshop();
+  assert.deepEqual(course.parts.flatMap((p) => p.drills).filter((d) => d.skill).map((d) => d.skill), ours.map((o) => o.skill));
+  for (const file of ["../docs/playing.md", "../workshop/README.md"]) {
+    const text = readFileSync(new URL(file, import.meta.url), "utf8");
+    for (const { level, id, skill } of ours) assert.match(text, new RegExp(`\\| ${level} \\| ${skill} \\|[^|]*\\b${id}\\b`), `${file} lists drill ${id}`);
+  }
 });
 
 test("the page refuses data in the wrong shape", () => {

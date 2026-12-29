@@ -22,7 +22,7 @@ three pieces were then built, each in a session of its own and on a branch of it
 passes. Nobody has put the two together yet. You do that first, and then you make the cut
 again.
 
-This is the last drill, and it ends where the game begins.
+Every brick you have built was cut out of something bigger in this way. At the end you see how.
 
 ## What to do
 
@@ -63,9 +63,10 @@ This is the last drill, and it ends where the game begins.
    one piece owns it and the others do without, or a piece of its own owns it and comes
    after the others. Ask also whether each piece can be tested when the other pieces do
    not exist yet.
-4. Write the split down in a folder called `parcels/` at the top of the work folder. One
-   Markdown file per piece, at least three, each in this shape. Write them yourself: the
-   agent proposes, and you decide where the cuts go.
+4. Write the split down in a folder called `parcels/` at the top of the work folder. A note
+   that hands one piece to one session is a parcel. The game keeps its bricks in a folder of
+   the same name. Make one Markdown file per piece, at least three, each in this shape.
+   Write them yourself: the agent proposes, and you decide where the cuts go.
 
        # By agent
 
@@ -113,9 +114,9 @@ This is the last drill, and it ends where the game begins.
 8. Do the same for every parcel. A parcel with an "After" starts when the parcels it names
    are merged, and its branch starts from `main` as it is then.
 9. Run the check, in the terminal you started the drill
-   from (or paste the full line that `start` printed, which works from any folder):
+   from (or paste the full line printed below the briefing, which works from any folder):
 
-       node tools/workshop.mjs check 12
+       node play drill check 12
 
 If you rarely use branches: a branch is a line of commits with a name.
 `git switch -c by-agent` starts one where you are, and what you commit next goes on it
@@ -167,7 +168,7 @@ left over is found late, by whoever merges last.
 Notice also what the split gave each session: a short note, two or three files, one
 command to run. None of them needed the whole task in its head.
 
-You have now written parcels. Open any file in `parcels/` in The Million Merge and you
+You have now written bricks. Open any file in `parcels/` in The Million Merge and you
 will find the same four things: `spec` is your What, `touches` is your Touches, `accept` is
 your Done when, and `after` is your After. The whole project is cut that way for the same
 reason your digest was: so that many people and many agents can work at the same time, and

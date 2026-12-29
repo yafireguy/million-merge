@@ -436,7 +436,7 @@ export default {
   habit: "Make the hard choice yourself, in writing, before the code",
   minutes: 35,
   handIn: "A decision record with the options and your choice, then code that matches it",
-  takeaway: "The choice was yours, it was written before the code, and the code does what it says. On a parcel the small choices go in the Decisions part of your work log. One that is too big for the parcel becomes a Decision issue, never a line of code that nobody chose.",
+  takeaway: "The choice was yours, it was written before the code, and the code does what it says. On a brick the small choices go in the Decisions part of your work log. One that is too big for the brick becomes a Decision issue, never a line of code that nobody chose.",
   async check({ work }) {
     const record = readRecord(work);
     const dir = tempCopy(work);

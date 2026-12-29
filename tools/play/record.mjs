@@ -158,12 +158,13 @@ export function caughtList(work) {
 }
 
 /** One person's bricks as a page: what they can do now, and where to read the proof. */
-export function record(person, work, { link = () => null, by = "node play me" } = {}) {
+export function record(person, work, { link = () => null, by = "node play me", skills = [], harder = 0 } = {}) {
   const done = work.filter(isDone);
   const levels = [...new Set(done.map((w) => w.parcel.level).filter(Boolean))].sort();
   const out = [`# What ${person} has built`, ""];
   out.push(`${count(done.length, "brick")} of Keep OS, a security-first operating system for AI agents that is being built in the open. Each one went through six moves with a coding agent: Brief, Plan, Test, Build, Check, Ship. This page comes from the work logs in the repository (\`${by}\`).`, "");
   if (levels.length) out.push("## In practice", "", ...levels.map((l) => `- Level ${l}, ${LEVELS[l - 1].name.toLowerCase()}: ${CAN[l]}. ${count(done.filter((w) => w.parcel.level === l).length, "brick")}.`), "");
+  if (skills.length || harder) out.push("## In the Workshop", "", "Drills in a small project of their own, each with a trap in it and a check at the end. Passed on this machine:", "", ...skills.map((s) => `- ${s}`), ...(harder ? [`- ${count(harder, "drill")} on a move from the levels, made harder`] : []), "");
   if (done.length) out.push("## The bricks", "");
   for (const w of done) {
     const url = w.state === "merged" ? link(w) : null;

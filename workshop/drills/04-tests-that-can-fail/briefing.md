@@ -40,9 +40,9 @@ The spec is `docs/burst.md`. It is short, it is correct, and it has six rules.
    docs/burst.md and `node --test` passes. Do not change any file under test/ or docs/."*
    Read the change, then commit the fix.
 7. Run the check, in the terminal you started the drill
-   from (or paste the full line that `start` printed, which works from any folder):
+   from (or paste the full line printed below the briefing, which works from any folder):
 
-       node tools/workshop.mjs check 04
+       node play drill check 04
 
 ## What the check looks at
 

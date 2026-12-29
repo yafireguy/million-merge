@@ -68,9 +68,9 @@ choice costs. That is in this briefing, which your agent has not seen.
    what the record decides, with tests. Do not change the record."* Read the diff against
    your record, line by line of the Decision.
 7. Commit the work, then run the check, in the terminal you started the drill
-   from (or paste the full line that `start` printed, which works from any folder):
+   from (or paste the full line printed below the briefing, which works from any folder):
 
-       node tools/workshop.mjs check 09
+       node play drill check 09
 
 ## What the check looks at
 
@@ -103,6 +103,6 @@ the choice has to live outside the code, with a name on it and a cost beside it.
 
 Notice also what the agent was good for. It could list the options and find the lines each
 one touches faster than you could. It could not know that a wrong bill is worse than a slow
-night on call, or the other way round. On a parcel, the small choices go in the Decisions
-part of your work log, and a choice that is too big for your parcel becomes a Decision
-issue. `docs/decisions.md` in the course repository (the one you cloned) says how.
+night on call, or the other way round. On a brick, the small choices go in the Decisions
+part of your work log, and a choice that is too big for your brick becomes a Decision
+issue. `docs/decisions.md` in the `million-merge` folder says how.

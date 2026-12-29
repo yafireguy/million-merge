@@ -19,9 +19,9 @@ spec: |
   Write `workshop/drills/11-pin-it-then-move-it/codex.md`: drill 11 of the Workshop, "Pin
   it, then move it", step by step with Codex.
 
-  Do the drill first, with Codex and no other agent, until `node tools/workshop.mjs check
-  11` passes. These notes are the record of that run. Notes put together from documentation,
-  or from memory of other work, help nobody.
+  Do the drill first, with Codex and no other agent, until `node play drill check 11`
+  passes. These notes are the record of that run. Notes put together from documentation, or
+  from memory of other work, help nobody.
 
   The file starts with the title `# Drill 11 with Codex` and has exactly these three level-2
   headings, in this order:

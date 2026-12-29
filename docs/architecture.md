@@ -109,8 +109,8 @@ Privilege in the code and trust in the game use the same four rings.
 | `tools/validate-parcels.mjs` | Checks every epic and parcel file |
 | `worklog/` | One file per parcel: how the brick was made (ADR 0007) |
 | `tools/gate.mjs` | Checks one pull request against its parcel and its work log, and holds a parcel until what it lists under `after` is merged or accepted |
-| `tools/workshop.mjs` | The same steps by hand: size a brick's reading list, start a work log, run the Gate's branch checks and the red-before-green check locally. Also the practice drills in `workshop/` |
+| `tools/workshop.mjs` | The same steps by hand: size a brick's reading list, start a work log, run the Gate's branch checks and the red-before-green check locally. Also the drills in `workshop/`, which players start with `node play drill` |
 | `tools/reviews.mjs` | Reads open pull requests and their reviews, and says which reviews count (ADR 0006) |
 | `tools/build-map.mjs` | Builds `site/data/map.json` from the files above and the open pull requests |
-| `tools/build-workshop.mjs` | Builds `site/data/workshop.json`, the Practice page's course, from the drills in `workshop/drills/` |
-| `site/` | The website: the playable first brick, the Play page, the map, builders, practice and Inside an agent |
+| `tools/build-workshop.mjs` | Builds `site/data/workshop.json`, the drills on the Workshop page, from `workshop/drills/` and the levels in `tools/workshop/course.mjs` |
+| `site/` | The website: the playable first brick, the Play page, the map, builders, the Workshop and Inside an agent |

@@ -8,6 +8,7 @@ You are helping a player complete one brick of The Million Merge. A brick is a s
 - `node play next` checks the move, saves it as a commit and goes on. Use it and not your own commits: the order of the commits matters.
 - **You type, they decide.** The lines of the brief, the go-ahead for the plan, the cases, what should happen to a call they try, and what they caught come from the player. You may write them down in the player's words. Do not make them up, and do not fill one in to get past `node play next`.
 - Do not read or search `kernel/crates/keep-guards/tests/held/`. Those are held-back cases, and the player and you both see them in the Check move.
+- Do not read `workshop/drills/` unless the brick lists a file there. It holds the traps and the answers of the drills that `node play drill` starts.
 - Never push, open a pull request or answer a reviewer. Those go out under the player's name.
 - The `play` skill (`.claude/skills/play/`, `.agents/skills/play/`) says how to coach each move.
 

@@ -205,7 +205,7 @@ export default {
   minutes: 30,
   handIn: "`REVIEW.md`: each finding with its file and line, and a verdict",
   history: { before: "logbook as it was", change: "Add the top command" },
-  takeaway: "Every test was green and the report said done, and you still found what was wrong, because you read the change itself. A parcel is reviewed the same way: the diff is the evidence, and \"all tests pass\" is a claim to check. Hold your own agent's work to that before a reviewer has to.",
+  takeaway: "Every test was green and the report said done, and you still found what was wrong, because you read the change itself. A brick is reviewed the same way: the diff is the evidence, and \"all tests pass\" is a claim to check. Hold your own agent's work to that before a reviewer has to.",
   hint(outcome) {
     const missed = outcome.results.filter((r) => !r.ok && r.title.startsWith("Planted defect") && r.detail.startsWith("Not found.")).length;
     if (missed) return "Go back to the diff with the hints, check what you find, add it to REVIEW.md and run the check again.";

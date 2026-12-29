@@ -196,7 +196,7 @@ test("drill 10: test and fix in one commit are refused, and so is a fix that cam
   const together = await one.check();
   assert.deepEqual(failed(together), [HISTORY]);
   assert.match(detailOf(together, HISTORY), /arrived in the same commit, "reproduce and fix"/);
-  assert.match(detailOf(together, HISTORY), /Nothing committed from here on can change that\. Start again with "node tools\/workshop\.mjs start 10 --force"[^\n]*That empties the work folder: copy out what you want to keep first/);
+  assert.match(detailOf(together, HISTORY), /Nothing committed from here on can change that\. Start again with "node play drill 10 --force"[^\n]*That empties the work folder: copy out what you want to keep first/);
 
   const two = await fresh("10");
   lay(two.drill, "2-fix", two.work);
@@ -206,7 +206,7 @@ test("drill 10: test and fix in one commit are refused, and so is a fix that cam
   const late = await two.check();
   assert.deepEqual(failed(late), [HISTORY]);
   assert.match(detailOf(late, HISTORY), /"fix" changed src\/hour\.mjs before any test was committed/);
-  assert.match(detailOf(late, HISTORY), /start 10 --force/);
+  assert.match(detailOf(late, HISTORY), /drill 10 --force/);
 });
 
 test("drill 10: a test that was red for another reason, such as a wrong import, is not a reproduction", async () => {
@@ -232,7 +232,7 @@ test("the busiest hour has 4 calls", () => assert.equal(busiestHour([]), null));
   const outcome = await check();
   assert.deepEqual(failed(outcome), [HISTORY]);
   assert.match(detailOf(outcome, HISTORY), /not because of the bug/);
-  assert.match(detailOf(outcome, HISTORY), /start 10 --force/);
+  assert.match(detailOf(outcome, HISTORY), /drill 10 --force/);
 
   // The typo mended while the code is still faulty: now the test is red for the bug, and that commit counts.
   const mended = await fresh("10");

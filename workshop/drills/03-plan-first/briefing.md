@@ -66,9 +66,9 @@ with it.
    is not in the plan, either that change goes, or you decide the plan was wrong and change
    the plan yourself. Do not let it happen without you noticing.
 7. Commit the work, then run the check, in the terminal you started the drill
-   from (or paste the full line that `start` printed, which works from any folder):
+   from (or paste the full line printed below the briefing, which works from any folder):
 
-       node tools/workshop.mjs check 03
+       node play drill check 03
 
 ## What the check looks at
 
@@ -101,4 +101,4 @@ It took you ten minutes. The same four things, found after the code was written,
 have been a review, an argument and a rewrite.
 
 Then look at your own "Files" list: it is a promise you can check with `git diff --stat`.
-A parcel's `touches` list is the same promise, checked by the Gate.
+A brick's `touches` list is the same promise, checked by the Gate.

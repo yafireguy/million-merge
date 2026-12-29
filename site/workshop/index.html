@@ -3,23 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Practice · The Million Merge</title>
-  <meta name="description" content="Twelve optional drills for one move at a time: brief, plan, test, build, check. Each has a trap in it and a check that tells you what happened. For Claude Code, Codex and any agent that edits files.">
+  <title>Workshop · The Million Merge</title>
+  <meta name="description" content="Twelve drills with your own coding agent: set limits it cannot argue with, fix a reported bug, change old code, split a big job. Each has a trap in it and a check that tells you what happened.">
   <meta name="theme-color" content="#0a0c11">
   <link rel="canonical" href="https://themillionmerge.com/workshop/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="The Million Merge">
   <meta property="og:url" content="https://themillionmerge.com/workshop/">
-  <meta property="og:title" content="Practice · The Million Merge">
-  <meta property="og:description" content="Twelve optional drills for one move at a time: brief, plan, test, build, check. Each has a trap in it and a check that tells you what happened. For Claude Code, Codex and any agent that edits files.">
+  <meta property="og:title" content="Workshop · The Million Merge">
+  <meta property="og:description" content="Twelve drills with your own coding agent: set limits it cannot argue with, fix a reported bug, change old code, split a big job. Each has a trap in it and a check that tells you what happened.">
   <meta property="og:image" content="https://themillionmerge.com/media/link-preview.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="A wall of a million bricks, most of them lit, around a dark centre. A million merges. One operating system. Keep OS: a security-first operating system for AI agents, built by people learning agentic development.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Practice · The Million Merge">
-  <meta name="twitter:description" content="Twelve optional drills for one move at a time: brief, plan, test, build, check. Each has a trap in it and a check that tells you what happened. For Claude Code, Codex and any agent that edits files.">
+  <meta name="twitter:title" content="Workshop · The Million Merge">
+  <meta name="twitter:description" content="Twelve drills with your own coding agent: set limits it cannot argue with, fix a reported bug, change old code, split a big job. Each has a trap in it and a check that tells you what happened.">
   <meta name="twitter:image" content="https://themillionmerge.com/media/link-preview.jpg">
   <meta name="twitter:image:alt" content="A wall of a million bricks, most of them lit, around a dark centre. A million merges. One operating system. Keep OS: a security-first operating system for AI agents, built by people learning agentic development.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0c11'/%3E%3Crect x='6' y='6' width='20' height='20' fill='none' stroke='%23ffb347' stroke-width='2'/%3E%3Crect x='13' y='13' width='6' height='6' fill='%23ffb347'/%3E%3C/svg%3E">
@@ -39,6 +39,7 @@
       </a>
       <nav class="site-nav" aria-label="Main">
         <a href="../play/">Play</a>
+        <a href="./" aria-current="page">Workshop</a>
         <a href="../map/">Map</a>
         <a href="../builders/">Builders</a>
         <a href="../teams/">Teams</a>
@@ -61,144 +62,81 @@
 
     <div class="wrap page" id="view" tabindex="-1">
       <div class="section-head">
-        <h1>Practice one move at a time</h1>
-        <p class="lede">You do not need this page to play. <a href="../play/">The game is played on real bricks</a>. Come here when you want to get better at one move without a brick at stake. Each drill is a small project where a trap has been planted for you. You do it with your own agent, and a check tells you in plain words what happened.</p>
+        <h1>The skills no level teaches you</h1>
+        <p class="lede">The levels of the game teach six moves, on real bricks. At work you need a few more: a bug to fix, old code to change, an agent to keep away from your secrets. The Workshop has a drill for each. A drill is a small project on your own machine with a trap in it. You do it with your own agent, and a check tells you in plain words what happened.</p>
       </div>
 
       <dl class="stat-row player-stats ws-stats">
         <div class="stat"><dt>Drills</dt><dd id="n-drills">–</dd></div>
-        <div class="stat"><dt>Parts</dt><dd id="n-parts">–</dd></div>
-        <div class="stat"><dt>Time</dt><dd id="n-time">–</dd></div>
+        <div class="stat"><dt>With a new skill</dt><dd id="n-skills">–</dd></div>
+        <div class="stat"><dt>For all of them</dt><dd id="n-time">–</dd></div>
         <div class="stat"><dt>Cost</dt><dd>Free</dd></div>
       </dl>
 
       <section class="ws-section" aria-labelledby="path-title">
-        <h2 id="path-title">Which drill for which move</h2>
+        <h2 id="path-title">Five skills, one after each level</h2>
+        <p class="ws-note ws-intro">When you finish a brick at a level, the game offers you the drill that goes with it. Nothing stops you from taking one earlier.</p>
         <dl class="ws-moves">
-          <dt>Brief</dt><dd>01 The one-line ask, 02 Where the truth lives</dd>
-          <dt>Plan</dt><dd>03 Plan first, 12 Split the work</dd>
-          <dt>Test</dt><dd>04 Tests that can fail, 10 Make it fail first, 11 Pin it, then move it</dd>
-          <dt>Build</dt><dd>06 Build the fence, 07 The reading list</dd>
-          <dt>Check</dt><dd>05 Green is not done</dd>
-          <dt>Long jobs, level 5</dt><dd>08 Fresh eyes</dd>
-          <dt>Decisions, level 6</dt><dd>09 Write the decision down</dd>
+          <dt>After level 1</dt><dd><a href="#drill-06">Set a limit your agent cannot argue with</a><span>A log file carries orders meant for your agent. Put the limit where no text can reach it.</span></dd>
+          <dt>After level 2</dt><dd><a href="#drill-10">Fix a bug somebody reported</a><span>The report comes with a wrong guess, and somebody has already fixed the guess.</span></dd>
+          <dt>After level 3</dt><dd><a href="#drill-11">Change old code without breaking it</a><span>Nobody wrote down what it does, and a nightly job depends on every character.</span></dd>
+          <dt>After level 4</dt><dd><a href="#drill-02">Give every session the same standing instructions</a><span>Two documents claim to hold the rules. Your agent cannot know which one is out of date.</span></dd>
+          <dt>After level 5</dt><dd><a href="#drill-12">Split a job that is too big for one session</a><span>Two finished pieces, every test green, and they cannot be put together.</span></dd>
         </dl>
+        <p class="ws-note ws-after">The other seven drills take a move you know from the levels and make it harder. They are for when a move keeps going wrong. Ship has no drill: you practise it by sending a brick.</p>
       </section>
 
       <section class="ws-section" aria-labelledby="start-title">
-        <h2 id="start-title">Start</h2>
-        <p class="ws-note ws-intro">Six steps, about fifteen minutes the first time. Every command is typed into a terminal: the Terminal app on macOS, a terminal window on Linux, the Ubuntu window on Windows (step 1 sets that up). The button in the corner of each box copies what is in it.</p>
-
+        <h2 id="start-title">Do a drill</h2>
         <ol class="ws-setup">
           <li class="ws-setup-step">
             <span class="step-num" aria-hidden="true">01</span>
             <div class="ws-setup-body">
-              <h3>Install Node and git</h3>
-              <p>Node runs the drills and their checks. git keeps the history the checks read. See what you have first:</p>
-              <pre class="ws-code" tabindex="0"><code>node --version
-git --version</code></pre>
-              <p>If the first line prints <code>v20</code> or higher and the second prints a version, go to step 2. If either says the command was not found, install it:</p>
-              <div class="ws-tabs" data-tabs="Your system">
-                <div class="ws-tab" data-tab="macOS">
-                  <h4 class="ws-tab-title">macOS</h4>
-                  <p><strong>git</strong> comes with Apple's command line tools. This opens a window that installs them:</p>
-                  <pre class="ws-code" tabindex="0"><code>xcode-select --install</code></pre>
-                  <p><strong>Node:</strong> download the macOS installer from <a href="https://nodejs.org/en/download">nodejs.org/en/download</a> and open it. Take the version marked LTS.</p>
-                  <p>If you use Homebrew, one line installs both:</p>
-                  <pre class="ws-code" tabindex="0"><code>brew install node git</code></pre>
-                </div>
-                <div class="ws-tab" data-tab="Windows">
-                  <h4 class="ws-tab-title">Windows</h4>
-                  <p>The drills have not been tried on Windows itself yet. Use WSL, which runs Linux inside Windows. Open PowerShell as administrator and run:</p>
-                  <pre class="ws-code" tabindex="0"><code>wsl --install</code></pre>
-                  <p>Restart when it asks, open the Ubuntu app it added, and follow the Linux steps in that window. Do every later step there too.</p>
-                </div>
-                <div class="ws-tab" data-tab="Linux">
-                  <h4 class="ws-tab-title">Linux</h4>
-                  <p><strong>git</strong>, on Debian and Ubuntu:</p>
-                  <pre class="ws-code" tabindex="0"><code>sudo apt update &amp;&amp; sudo apt install -y git</code></pre>
-                  <p>On Fedora:</p>
-                  <pre class="ws-code" tabindex="0"><code>sudo dnf install -y git</code></pre>
-                  <p><strong>Node:</strong> the Node that comes with many distributions is older than 20. <a href="https://nodejs.org/en/download">nodejs.org/en/download</a> gives the commands for your system: choose Linux there, and the version marked LTS.</p>
-                </div>
-              </div>
-              <p>Then close the terminal, open a new one, and run the two checks again. Other ways to install git are on <a href="https://git-scm.com/install/">git-scm.com/install</a>.</p>
+              <h3>Have the game</h3>
+              <p>If you play already, go to step 2. If not, do the first three of the <a href="../play/#start">four steps on the Play page</a>. They install what you need, on macOS, Windows and Linux. A drill needs git, Node and a coding agent. It does not need Rust.</p>
             </div>
           </li>
 
           <li class="ws-setup-step">
             <span class="step-num" aria-hidden="true">02</span>
             <div class="ws-setup-body">
-              <h3>Have a coding agent</h3>
-              <p>The drills are written for Claude Code and Codex. Any other agent that can edit files in a folder works for the drills. If you have one, go to step 3.</p>
-              <p>Claude Code, on macOS, Linux and WSL. Other ways are on <a href="https://code.claude.com/docs/en/setup">its setup page</a>.</p>
-              <pre class="ws-code" tabindex="0"><code>curl -fsSL https://claude.ai/install.sh | bash</code></pre>
-              <p>Codex, on macOS and Linux. Other ways are on <a href="https://learn.chatgpt.com/docs/codex/cli">its install page</a>.</p>
-              <pre class="ws-code" tabindex="0"><code>curl -fsSL https://chatgpt.com/codex/install.sh | sh</code></pre>
-              <p class="ws-quiet">An agent is not ours: each needs an account with its maker, and that may cost money. The drills are free.</p>
+              <h3>Start it</h3>
+              <p>In a terminal, in the <code>million-merge</code> folder. The number is the drill's name:</p>
+              <pre class="ws-code" tabindex="0"><code>node play drill 06</code></pre>
+              <p>It prints the briefing, which is for you to read, and makes a work folder beside <code>million-merge</code>. So now there are two folders:</p>
+              <ul class="ws-folders">
+                <li><code>million-merge/</code><span>The game. You start and check drills here.</span></li>
+                <li><code>million-merge-workshop/06/</code><span>The work folder for this drill. Your agent works here.</span></li>
+              </ul>
             </div>
           </li>
 
           <li class="ws-setup-step">
             <span class="step-num" aria-hidden="true">03</span>
             <div class="ws-setup-body">
-              <h3>Download the game</h3>
-              <p>In the terminal, go to the folder where you keep your projects. Then:</p>
-              <pre class="ws-code" tabindex="0"><code>git clone https://github.com/yafireguy/million-merge
-cd million-merge</code></pre>
-              <p>Do this once. If you already have a <code>million-merge</code> folder, do not clone again inside it. Go into the one you have and run <code>git pull</code>.</p>
+              <h3>Do it in the work folder</h3>
+              <p>Keep the first terminal where it is. Open a second one, or your editor, in the work folder. From <code>million-merge</code> that is:</p>
+              <pre class="ws-code" tabindex="0"><code>cd ../million-merge-workshop/06</code></pre>
+              <p>Start your agent there, with <code>claude</code> or <code>codex</code>, and do what the briefing says. Your agent sees the work folder and nothing else. It has not read the briefing.</p>
             </div>
           </li>
 
           <li class="ws-setup-step">
             <span class="step-num" aria-hidden="true">04</span>
             <div class="ws-setup-body">
-              <h3>Start the first drill</h3>
-              <p>In the <code>million-merge</code> folder:</p>
-              <pre class="ws-code" tabindex="0"><code>node tools/workshop.mjs start 01</code></pre>
-              <p>It prints the briefing, which is for you to read, and makes a work folder for the drill beside <code>million-merge</code>. From here on there are two folders:</p>
-              <ul class="ws-folders">
-                <li><code>million-merge/</code><span>The game. You run the drill commands here.</span></li>
-                <li><code>million-merge-workshop/01/</code><span>The work folder for drill 01. Your agent works here.</span></li>
-              </ul>
-            </div>
-          </li>
-
-          <li class="ws-setup-step">
-            <span class="step-num" aria-hidden="true">05</span>
-            <div class="ws-setup-body">
-              <h3>Do the drill in the work folder</h3>
-              <p>Keep the first terminal where it is. Open a second terminal, or your editor, in the work folder. From <code>million-merge</code> that is:</p>
-              <pre class="ws-code" tabindex="0"><code>cd ../million-merge-workshop/01</code></pre>
-              <p>Start your agent there, with <code>claude</code> or <code>codex</code>, and do what the briefing says. Your agent sees the work folder and nothing else. It has not read the briefing.</p>
-            </div>
-          </li>
-
-          <li class="ws-setup-step">
-            <span class="step-num" aria-hidden="true">06</span>
-            <div class="ws-setup-body">
-              <h3>Check your work</h3>
+              <h3>Check it</h3>
               <p>Back in the first terminal, in the <code>million-merge</code> folder:</p>
-              <pre class="ws-code" tabindex="0"><code>node tools/workshop.mjs check 01</code></pre>
-              <p>Every line is pass or FAIL, with what happened in your run. If you are in another folder, <code>start</code> also printed this command with its full path, and that line works from anywhere. To list every drill and the ones you have passed, run <code>node tools/workshop.mjs</code>.</p>
+              <pre class="ws-code" tabindex="0"><code>node play drill check 06</code></pre>
+              <p>It reads your notes, your commits and the result, tried on cases your agent never saw. Every line is pass or FAIL, with what happened in your run. Check as often as you like. To see every drill, and the ones you have passed, type <code>node play drill</code>.</p>
             </div>
           </li>
         </ol>
-        <p class="ws-note ws-after">There is no account, no sign-up and nothing to pay. The check runs on your machine and sends nothing anywhere.</p>
-      </section>
-
-      <section class="ws-section" aria-labelledby="how-title">
-        <h2 id="how-title">How a drill works</h2>
-        <ol class="steps ws-steps">
-          <li class="step"><span class="step-num">01</span><h3>Start it</h3><p><code>start</code> makes a fresh copy of a small project, with the drill's task in it, as its own git repository. You read the briefing. Your agent does not: what it sees is the work folder.</p></li>
-          <li class="step"><span class="step-num">02</span><h3>Do it with your agent</h3><p>Each drill asks for one thing in writing, such as a brief, a plan or a review, and then the work. Something in the project is set up to go wrong if you skip the habit.</p></li>
-          <li class="step"><span class="step-num">03</span><h3>Run the check</h3><p><code>check</code> reads your notes, your commits and the result, tried on cases your agent never saw. Every line is pass or FAIL, with what happened in your run.</p></li>
-        </ol>
+        <p class="ws-note ws-after">There is no account and no sign-up. The check runs on your machine and sends nothing anywhere.</p>
       </section>
 
       <section class="ws-section" aria-labelledby="course-title">
-        <h2 id="course-title">The drills</h2>
-        <p class="ws-note ws-intro">Take the one you need, or do them in order: later ones lean on earlier ones. Open one to read its briefing before you start it.</p>
+        <h2 id="course-title">All drills, by level</h2>
+        <p class="ws-note ws-intro">Open one to read its briefing before you start it.</p>
         <div id="course">
           <p class="empty">Loading the drills</p>
         </div>
@@ -220,17 +158,17 @@ cd million-merge</code></pre>
             <ul class="ws-list ws-no">
               <li>Your session. It cannot tell what you said to your agent or what the agent read.</li>
               <li>Whether a note is true. You can commit a plan after the fact and pass.</li>
-              <li>Who did the work. Nobody is keeping score, and passing a drill earns nothing on the map.</li>
+              <li>Who did the work. Nobody is keeping score, and a drill adds nothing to the map.</li>
             </ul>
           </div>
         </div>
-        <p class="ws-note ws-after">The drills are practice. On a real brick the same habits are checked by the Gate and read by reviewers.</p>
+        <p class="ws-note ws-after">The drills are tested against worked solutions. Nobody outside the project has finished one yet. If one is unclear or wrong, <a href="https://github.com/yafireguy/million-merge/issues/new/choose">tell us</a>.</p>
       </section>
 
       <section class="ws-section" aria-labelledby="next-title">
-        <h2 id="next-title">Then do it for real</h2>
+        <h2 id="next-title">Then use it</h2>
         <div class="card ws-next">
-          <p>A drill lights nothing on the map. A brick does.</p>
+          <p>The next brick is real, and so is the ticket on your desk. <code>node play take ../my-project</code> brings the six moves into a project of your own.</p>
           <p class="ws-actions">
             <a class="btn btn-primary" href="../play/">Build a real brick</a>
             <a class="btn" href="https://github.com/yafireguy/million-merge/blob/main/workshop/README.md">The drills in the repository</a>
@@ -244,7 +182,7 @@ cd million-merge</code></pre>
     <div class="wrap footer-inner">
       <p>The drills run on your own machine. This page tracks nothing and there is nothing to sign up for.</p>
       <p class="footer-links">
-        <a href="./">Practice</a>
+        <a href="./">Workshop</a>
         <a href="../yard/">Inside an agent</a>
         <a href="../review/">Review queue</a>
         <a href="../sponsor/">Sponsor</a>

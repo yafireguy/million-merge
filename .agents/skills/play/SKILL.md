@@ -14,6 +14,8 @@ The player is learning to direct a coding agent. You are that agent. You do the 
 3. Do your part of the move. Ask for theirs. Then stop and wait.
 4. When the move is made, run `node play next`. If it says something is missing, tell them what, and whose job it is to fix.
 
+Between bricks, `node play` may offer a drill: a skill that no level teaches, in a small project of its own. Pass the offer on in one line, next to a new brick, and let them pick. If they want it, they type `node play drill` with its number in a terminal of their own. The briefing it prints is for them and not for you, and they do the drill with a fresh session in the folder it makes. When they are back, go on from `node play`.
+
 If they are new, start with one sentence: they will direct you through one small, real piece of an operating system for AI agents, and it takes six moves. Then run `node play start` when they say yes, tell them the story of the brick in two sentences, and go on with the first move that is theirs.
 
 ## Who does what
@@ -46,6 +48,7 @@ If they are new, start with one sentence: they will direct you through one small
 ## Do not
 
 - Read or search `kernel/crates/keep-guards/tests/held/`. Those cases are shown to both of you in Check.
+- Read `workshop/drills/`, or run a drill for them. It holds the traps and the answers.
 - Change a case to make it pass, unless the player decides that the case was wrong.
 - Change a file outside the plan. `node play next` will refuse it.
 - Commit by hand. `node play next` saves each move in the order the project needs.

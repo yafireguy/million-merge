@@ -1,7 +1,7 @@
 import { test, describe, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { main } from "./play/cli.mjs";
@@ -67,6 +67,7 @@ function pretend(root) {
     gate: () => 0,
     need: () => {},
     taken: async () => new Map(),
+    drills: () => ({}),
     refresh: () => {},
   };
 }
@@ -604,6 +605,67 @@ spec: |
       p.git("commit", "-q", "-am", "done here");
       p.git("switch", "-q", "main");
       assert.match((await p.play("start", "--core")).out, /asks for 3 merged bricks, and 2 of yours are\s+merged so far/);
+    } finally {
+      p.done();
+    }
+  });
+});
+
+describe("the Workshop", () => {
+  /** A player whose bricks are merged, one for each of these levels. */
+  const player = (...levels) => {
+    const p = project();
+    p.git("config", "play.handle", "pat");
+    levels.forEach((level, n) => p.put(`parcels/P-00020${n}.yaml`, brick(`P-00020${n}`, level, `old-${n}`).replace("state: open\nbuilder: null", "state: merged\nbuilder: Pat")));
+    p.git("add", "-A");
+    p.git("commit", "-q", "--allow-empty", "-m", "more");
+    return p;
+  };
+
+  test("after a level, the game offers the skill that no level teaches, until it is passed", async () => {
+    const fresh = player();
+    const one = player(1);
+    const two = player(1, 2);
+    try {
+      assert.doesNotMatch((await fresh.play()).out, /drill/, "a first brick comes first");
+      const { out } = await one.play();
+      assert.match(out, /level 2 of 6[^]*set\s+a\s+limit\s+your\s+agent\s+cannot\s+argue\s+with[^]*\n {4}node play drill 06$/);
+      one.use.drills = () => ({ "06": { passed: "2026-12-29" } });
+      assert.doesNotMatch((await one.play()).out, /drill/);
+      two.use.drills = () => ({ "06": { passed: "2026-12-29" } });
+      assert.match((await two.play()).out, /node play drill 10$/);
+      two.use.drills = () => ({});
+      assert.equal((await two.play()).out.match(/node play drill/g).length, 1, "one at a time");
+      await one.play("start");
+      one.use.drills = () => ({});
+      assert.doesNotMatch((await one.play()).out, /drill/, "not in the middle of a brick");
+    } finally {
+      for (const p of [fresh, one, two]) p.done();
+    }
+  });
+
+  test("a page about yourself needs a brick or a drill", async () => {
+    const p = player();
+    try {
+      assert.match((await p.play("me")).out, /nothing to show yet[^]*node play start/);
+      p.use.drills = () => ({ "06": { passed: "2026-12-29" } });
+      assert.match((await p.play("me")).out, /In the Workshop[^]*- Set a limit your agent cannot argue with\n/);
+    } finally {
+      p.done();
+    }
+  });
+
+  test("a drill is started from the game, and a brick's number is not one", async () => {
+    const p = player();
+    try {
+      const { code, out } = await p.play("drill", "log", "P-000002");
+      assert.equal(code, 1);
+      assert.match(out, /numbers of their own[^]*node play start P-000328/);
+      assert.ok(!existsSync(join(p.root, "worklog")), "nothing was made");
+      const list = await p.play("drill");
+      assert.equal(list.code, 0);
+      assert.match(list.out, /Level 1: Check what the agent built\n +(?:new|done) +06/);
+      assert.match((await p.play("help")).out, /node play drill \[number\]/);
     } finally {
       p.done();
     }

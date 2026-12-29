@@ -167,7 +167,7 @@ function checkHistory(work) {
   const early = (fixAt === -1 ? commits : commits.slice(0, fixAt)).filter((c) => c.files.some(isTestFile));
   if (!early.length && !fix) return fail(title, "No commit changes a test file yet. The first thing to commit is a test that fails because of the bug.");
   if (!early.length) {
-    const restart = "\nNothing committed from here on can change that. Start again with \"node tools/workshop.mjs start 10 --force\", and commit the failing test before anything under src/ or bin/ changes. That empties the work folder: copy out what you want to keep first, such as a test.";
+    const restart = "\nNothing committed from here on can change that. Start again with \"node play drill 10 --force\", and commit the failing test before anything under src/ or bin/ changes. That empties the work folder: copy out what you want to keep first, such as a test.";
     const code = fix.files.filter(isCode).slice(0, 4).join(", ");
     return fail(title, fix.files.some(isTestFile)
       ? `The first test and the first change to the code (${code}) arrived in the same commit, "${fix.subject}". Then nothing shows that the test ever failed. A test that was never seen failing may not be testing the bug at all.${restart}`
@@ -177,7 +177,7 @@ function checkHistory(work) {
   // Red is not enough: a test that cannot find its import is red too. The test must fail with the
   // fault in the code and stop failing once the fault is gone, in the check's own correct version of
   // the file or in the player's finished work.
-  const again = fix ? `\nThe fix is already in the history, and nothing committed from here on can change that. Start again with "node tools/workshop.mjs start 10 --force", and commit the test while it fails for the reason in the report. That empties the work folder: copy out what you want to keep first, such as a test.` : "";
+  const again = fix ? `\nThe fix is already in the history, and nothing committed from here on can change that. Start again with "node play drill 10 --force", and commit the test while it fails for the reason in the report. That empties the work folder: copy out what you want to keep first, such as a test.` : "";
   let other = null;
   for (const commit of early.slice(0, 4)) {
     const then = copyAt(work, commit.sha);
@@ -363,7 +363,7 @@ export default {
   minutes: 40,
   attempts: { "first-try": "Fix busiest adding up the same hour of two days" },
   handIn: "A failing test and `DIAGNOSIS.md` naming the cause, then the fix",
-  takeaway: "You saw the bug fail in a test before the code changed, and you fixed it where it lived, not where it showed. A parcel that fixes a bug needs the same two things: a test that was red for the reported reason, and a cause you can name to your reviewer.",
+  takeaway: "You saw the bug fail in a test before the code changed, and you fixed it where it lived, not where it showed. A brick that fixes a bug needs the same two things: a test that was red for the reported reason, and a cause you can name to your reviewer.",
   async check({ work, drill }) {
     const start = startCopy(work);
     const dir = tempCopy(work);

@@ -27,7 +27,9 @@ The first parcels were also a poor place to start. A newcomer had to understand 
 
 **The agent types, the player decides.** Agent instructions may let an agent write the player's words into a file. They tell it not to compose them.
 
-**Three words.** Player-facing text uses brick, move and level. "Parcel" stays in file names, code and earlier records. The drills become optional practice for a move, and the browser tutorial becomes "Inside an agent". "The Yard" is only the name of Ring 3.
+**Three words.** Player-facing text uses brick, move and level. "Parcel" stays in file names, code and earlier records. The browser tutorial becomes "Inside an agent". "The Yard" is only the name of Ring 3.
+
+**Drills belong to levels.** Six levels teach six moves, and some skills do not fit in a small brick: setting limits for an agent, fixing a reported bug, changing old code, standing instructions, splitting a big job. The game offers one drill for each after levels 1 to 5, and never requires one. The other drills take a move from a level and make it harder.
 
 ## Consequences
 

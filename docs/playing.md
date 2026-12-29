@@ -7,6 +7,7 @@ Found a way to break Keep OS? Read [SECURITY.md](../SECURITY.md) before you post
 - [A brick, start to finish](#a-brick-start-to-finish)
 - [Levels](#levels)
 - [Beside the levels: attacks and evals](#beside-the-levels-attacks-and-evals)
+- [Between the levels: the Workshop](#between-the-levels-the-workshop)
 - [When somebody else has the same brick](#when-somebody-else-has-the-same-brick)
 - [Commands](#commands)
 - [On your own work](#on-your-own-work)
@@ -68,6 +69,22 @@ There are also bricks for documentation and translations. They take the same mov
 | Scribe | Writes documentation, translations and decision records |
 | Architect | Splits an area of work into new bricks for others |
 
+## Between the levels: the Workshop
+
+Six levels teach six moves. At work you need a few skills more, and a small brick cannot show them. So after a brick at each of the first five levels, `node play` offers a drill:
+
+| After level | The skill | Drill |
+|---|---|---|
+| 1 | Set a limit your agent cannot argue with | `node play drill 06` |
+| 2 | Fix a bug somebody reported | `node play drill 10` |
+| 3 | Change old code without breaking it | `node play drill 11` |
+| 4 | Give every session the same standing instructions | `node play drill 02` |
+| 5 | Split a job that is too big for one session | `node play drill 12` |
+
+A drill is a small project in a folder of its own, beside this one, with a trap in it. You do it with your agent, and `node play drill check` with the number says what happened. Seven more drills take a move you know and make it harder. `node play drill` lists them all, and [the Workshop page](https://themillionmerge.com/workshop/) shows every briefing.
+
+No drill is required, for a level or for a brick. What you pass is kept on your own machine and shows in `node play me`.
+
 ## When somebody else has the same brick
 
 `node play start` leaves out every brick that somebody has a pull request open for. Between your start and your Ship somebody can still be quicker. Only one of you can be merged, and the first open pull request has the brick.
@@ -92,6 +109,7 @@ To hold a brick from the start, open a draft pull request with the plan in it. [
 | `node play check` | Everything the Gate will check, in full |
 | `node play list` | The bricks you can pick. Also `--core`, `--attack`, `--eval` |
 | `node play stop` | Put this brick down for now |
+| `node play drill [number]` | The Workshop: skills that no level teaches. Also `drill check` and `drill brief` |
 | `node play me` | What you have built, tried and caught, as a page you can show |
 | `node play team` | What a team has built and caught together: [Play it as a team](teams.md) |
 | `node play brick` | Make a new brick out of something that went wrong: [Writing a brick](writing-bricks.md) |

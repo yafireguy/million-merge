@@ -19,6 +19,8 @@ It is free and open source (Apache-2.0). No company has run it with a team yet. 
 
 Levels 1 to 4 are one short brick each. Do one of each before you go to 5.
 
+A small brick cannot show everything. After levels 1 to 5 the game offers a drill for a skill that is missing: setting limits an agent cannot argue with, fixing a reported bug, changing old code, standing instructions for every session, and splitting a job that is too big. A drill takes 35 to 65 minutes. `node play drill` lists them, and they are described on [the Workshop page](https://themillionmerge.com/workshop/).
+
 ## Two ways to run it
 
 **In the open.** People play like everybody else, under their own GitHub names. Their bricks become part of Keep OS, and their plans and notes are public. There is nothing to set up. Send them to <https://themillionmerge.com/play/>.
@@ -58,12 +60,12 @@ If somebody cannot install the tools, or you have half an hour and a room full o
 
 ## Four weeks
 
-| Week | Bricks | Talk about |
-| --- | --- | --- |
-| 1 | Levels 1 and 2 | What the cases missed, and why they missed it |
-| 2 | Level 3 | What people ruled out in the plan, and whether it was right |
-| 3 | Level 4, everybody the same report | Put the briefs next to each other. They will not say the same thing |
-| 4 | None. `node play take ../your-project`, then `/six-moves` on a real ticket | What was different without the checks |
+| Week | Bricks | Drills, if there is time | Talk about |
+| --- | --- | --- | --- |
+| 1 | Levels 1 and 2 | `06`, set a limit | What the cases missed, and why they missed it |
+| 2 | Level 3 | `10`, a reported bug | What people ruled out in the plan, and whether it was right |
+| 3 | Level 4, everybody the same report | `02`, standing instructions | Put the briefs next to each other. They will not say the same thing |
+| 4 | None. `node play take ../your-project`, then `/six-moves` on a real ticket | `11`, old code | What was different without the checks |
 
 Week 4 is the one that matters. The command adds one skill file to a project of yours, for Claude Code and Codex. It walks people through the same six moves on their own work.
 
@@ -107,7 +109,7 @@ All of it is read from the work logs, which everybody on the team can read. Noth
 
 ## Questions your security team will ask
 
-**What runs on people's machines?** Git, Node, the Rust compiler, and the coding agent you already allow. The game itself is a few small scripts in `tools/play/` with one dependency, a YAML reader. It asks for no rights and installs nothing outside the folder, except the packages Rust downloads to build.
+**What runs on people's machines?** Git, Node, the Rust compiler, and the coding agent you already allow. The game itself is a few small scripts in `tools/play/` with one dependency, a YAML reader. It asks for no rights and installs nothing outside the folder, except the packages Rust downloads to build. A drill makes a work folder beside it.
 
 **What goes over the network?** `git` talks to your copy. In a team's copy the game asks nobody else anything. There is no account, no tracking and no server of ours. What the coding agent sends to its provider is between you and them, the same as on any other day.
 

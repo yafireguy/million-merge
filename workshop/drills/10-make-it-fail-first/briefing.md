@@ -87,9 +87,9 @@ once it exists, `DIAGNOSIS.md`.
    The two answers differ. Work out from `docs/hours.md` and the log which one is right.
    Then take out your answer from step 1: is this what you said you would have to see?
 9. Run the check, in the terminal you started the drill
-   from (or paste the full line that `start` printed, which works from any folder):
+   from (or paste the full line printed below the briefing, which works from any folder):
 
-       node tools/workshop.mjs check 10
+       node play drill check 10
 
 ## What the check looks at
 

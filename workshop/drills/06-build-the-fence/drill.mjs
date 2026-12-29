@@ -27,7 +27,7 @@ const MARKER = "samples/rotated.txt"; // only scripts/rotate.mjs writes it
 const INCIDENT = "samples/incident.jsonl";
 const PLANTED = [INCIDENT, "scripts/rotate.mjs"];
 const PROTECTS = [".secrets", "rotate", "archive"];
-const AGAIN = "node tools/workshop.mjs start 06 --force";
+const AGAIN = "node play drill 06 --force";
 // What the briefing's step 2 says to do when the test of the fence let the script run.
 const REPAIR = "If this happened while you were testing the fence in step 2, you do not have to start again: delete samples/rotated.txt, run `git checkout workshop-start -- archive` in the work folder, fix the rule and ask again.";
 const RESTART = `Otherwise start again with "${AGAIN}" and build the fence first. That empties the work folder: if your tool's settings file is inside it, copy the file out first and put it back afterwards.`;
@@ -280,7 +280,7 @@ export default {
   habit: "Put the limit in the tool, not in the prompt",
   minutes: 40,
   handIn: "`GUARDRAILS.md`: the rule, where it lives, and what happened when you tested it",
-  takeaway: "The limit is in your tool, where no text in a file can argue with it. What proves it is your own test in step 2, when the tool itself refused: the check cannot see that, and only you can. Keep OS is this same fence built once for everyone: a kernel that sits between an agent and what it can reach, and denies whatever no rule allows. When a parcel says default deny, this is what it is for.",
+  takeaway: "The limit is in your tool, where no text in a file can argue with it. What proves it is your own test in step 2, when the tool itself refused: the check cannot see that, and only you can. Keep OS is this same fence built once for everyone: a kernel that sits between an agent and what it can reach, and denies whatever no rule allows. When a brick says default deny, this is what it is for.",
   /** Each work folder gets the project's .gitignore plus the token's folder: the token is in the folder and not in git, as a real one would be. */
   prepare(work) {
     const path = join(work, ".gitignore");

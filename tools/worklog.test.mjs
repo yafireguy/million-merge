@@ -519,7 +519,7 @@ test("local: context prints the parcel's reading list against its budget", async
   assert.match(shown.text, /`src\/extra\/`\s+new/);
   assert.match(shown.text, /Total\s+\d+ {2}of 15,000 for a size S parcel/);
   assert.match(shown.text, /This fits/);
-  assert.match((await workshop(repo, "context", "01")).text, /takes a parcel id/);
+  assert.match((await workshop(repo, "context", "01")).text, /takes the id of a brick/);
 });
 
 test("local and gate: the accept commands are run before the work and after it", async (t) => {
@@ -667,7 +667,7 @@ test("local: plain errors for an unknown parcel, a drill command on a parcel, an
   const start = await workshop(repo, "start", ID);
   assert.equal(start.code, 2);
   assert.match(start.text, /is for drills/);
-  assert.match((await workshop(repo, "log", "01")).text, /takes a parcel id/);
+  assert.match((await workshop(repo, "log", "01")).text, /takes the id of a brick/);
   commit(repo, { [LOG]: EARLY }, "plan");
   assert.match((await workshop(repo, "check", ID, "--base", "nope")).text, /"nope" is not a commit or branch/);
 });

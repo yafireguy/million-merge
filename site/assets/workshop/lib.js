@@ -10,7 +10,7 @@ export function timeLabel(minutes) {
 }
 
 /** The command that starts a drill, as the player types it from the root of their clone. */
-export const startCommand = (id) => `node tools/workshop.mjs start ${id}`;
+export const startCommand = (id) => `node play drill ${id}`;
 
 /** The id an element for a drill carries, so a link can point at one drill. */
 export const drillAnchor = (id) => `drill-${id}`;

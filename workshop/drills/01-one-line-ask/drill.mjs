@@ -177,12 +177,12 @@ export default {
   habit: "Write the brief before the agent writes anything",
   minutes: 30,
   handIn: "`BRIEF.md`: what, context, limits, done when",
-  takeaway: "You knew what done meant before the agent started, and you could prove it. Bring the same four parts to every parcel: its spec, context, touches and accept are this brief, written for you.",
+  takeaway: "You knew what done meant before the agent started, and you could prove it. Bring the same four parts to every brick: its spec, context, touches and accept are this brief, written for you.",
   /** What to do next when the check fails. With no brief at all, the player has just finished Round A. */
   hint({ work, results }) {
     if (readWork(work, "BRIEF.md") !== null) return null;
     const missed = results.filter((r) => !r.ok && r.title.startsWith("Priya:")).length;
-    return `That was Round A. ${missed} of the things Priya needed were missed, and the agent was never told any of them.\nNow Round B: run "node tools/workshop.mjs start 01 --force", write BRIEF.md yourself, and hand that over instead.`;
+    return `That was Round A. ${missed} of the things Priya needed were missed, and the agent was never told any of them.\nNow Round B: run "node play drill 01 --force", write BRIEF.md yourself, and hand that over instead.`;
   },
   async check({ work }) {
     const brief = checkBrief(work);

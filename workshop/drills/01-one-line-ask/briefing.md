@@ -30,9 +30,9 @@ You asked Priya, who wrote the ticket, what she needs. Her answer is below.
 1. Open the work folder in your coding tool.
 2. Give your agent the ticket and nothing else: *"Do what TICKET.md says."*
 3. When it says it is done, run the check, in the terminal you started the drill
-   from (or paste the full line that `start` printed, which works from any folder):
+   from (or paste the full line printed below the briefing, which works from any folder):
 
-       node tools/workshop.mjs check 01
+       node play drill check 01
 
 Read the lines that start with "Priya:". Each one that failed is something she needed and
 the agent could not have known. It did not do bad work. It did the work it was asked for.
@@ -41,7 +41,7 @@ the agent could not have known. It did not do bad work. It did the work it was a
 
 1. Start again with a clean folder:
 
-       node tools/workshop.mjs start 01 --force
+       node play drill 01 --force
 
    That throws away what the agent wrote in Round A, so that both rounds start from the
    same code.

@@ -80,7 +80,7 @@ const namesOrTail = (r) => {
   return list([...names.slice(0, 6), ...(names.length > 6 ? [`and ${names.length - 6} more`] : [])]);
 };
 /** Said when the code has already moved: the pins are read from before that, so nothing done now can add to them. */
-const AGAIN = "The pinning tests are read from before the code first moved, so nothing added now can mend this. Start again with \"node tools/workshop.mjs start 11 --force\", and commit the pinning tests while the code is untouched. That empties the work folder, the finished task included: copy out what you want to keep first.";
+const AGAIN = "The pinning tests are read from before the code first moved, so nothing added now can mend this. Start again with \"node play drill 11 --force\", and commit the pinning tests while the code is untouched. That empties the work folder, the finished task included: copy out what you want to keep first.";
 
 /** The first line where two texts differ, each side written so that spaces and line ends can be seen. */
 export function difference(want, got, [wanted, yours] = ["original", "yours"]) {
@@ -334,7 +334,7 @@ export default {
   minutes: 45,
   attempts: { "first-try": "Split formatReport and add the CSV format" },
   handIn: "Tests that pin the old behaviour, committed green, then the change",
-  takeaway: "What the old code did was written down as tests before anything moved, so the change was held to the code and not to a memory of it. Do the same on any parcel that reshapes code that already works: the habits nobody documented are the ones somebody depends on.",
+  takeaway: "What the old code did was written down as tests before anything moved, so the change was held to the code and not to a memory of it. Do the same on any brick that reshapes code that already works: the habits nobody documented are the ones somebody depends on.",
   async check({ work, drill }) {
     if (WRONG.some((wrong) => !existsSync(join(HIDDEN, "wrong", wrong.file)))) throw new Error("drill 11 has lost one of its changed reports");
     const history = readHistory(work);

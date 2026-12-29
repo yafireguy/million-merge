@@ -20,6 +20,7 @@ main:focus { outline: none; }
 .wordmark:hover { text-decoration: none; }
 .site-nav { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); }
 .site-nav a { color: var(--text-muted); font-size: var(--text-sm); font-weight: 500; padding: var(--space-1) 0; }
+@media (max-width: 520px) { .site-nav { column-gap: 12px; } }
 .site-nav a:hover, .site-nav a[aria-current="page"] { color: var(--text); text-decoration: none; }
 .site-nav a[aria-current="page"] { box-shadow: 0 2px 0 var(--ember); }
 .site-footer { border-top: 1px solid var(--line-soft); padding: var(--space-6) 0; margin-top: var(--space-8); color: var(--text-muted); font-size: var(--text-sm); }

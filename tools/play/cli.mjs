@@ -10,6 +10,7 @@
 //   node play note caught "<text>"  write down what you learned
 //   node play list                  the bricks you can pick
 //   node play stop                  put this brick down for now
+//   node play drill [06]            the Workshop: skills that no level teaches, in a small project
 //   node play me                    what you have built, as a page to show
 //   node play protect               run the guards in front of your own agent
 //   node play lookback              what the guards would have stopped in your past sessions
@@ -28,7 +29,9 @@ import { CannotRunError, checkAfter, requirePrograms, sizeAt } from "../gate.mjs
 import { LEVELS, MOVES, RINGS, RING_THRESHOLDS, isTeamBrick, loadParcels } from "../lib/repo.mjs";
 import { briefProblems, checkWorklog, isTestPath, subsections } from "../lib/worklog.mjs";
 import { checkParcel, reportParcel, runTests, showContext } from "../workshop/parcel.mjs";
-import { WorkshopError, section, sections, written } from "../workshop/lib.mjs";
+import { levelOfDrill, nextSkill, SKILLS } from "../workshop/course.mjs";
+import { WorkshopError, readProgress, section, sections, written } from "../workshop/lib.mjs";
+import { main as workshop } from "../workshop.mjs";
 import { DRAFTS, addBrick, nameTaken, nextId, prove, readDraft, template } from "./brick.mjs";
 import { IN_SHORT, LESSON, guide } from "./guide.mjs";
 import { newLog, writeUnder } from "./log.mjs";
@@ -51,6 +54,7 @@ node play list                  the bricks you can pick
 node play read                  what your agent should read for this brick, with sizes
 node play check                 everything the Gate will check, in full
 node play stop                  put this brick down for now
+node play drill [number]        the Workshop: skills that no level teaches, in a small project of their own
 node play me                    what you have built and caught, as a page you can show
 node play protect               let the guards watch your own agent, in any project
 node play lookback              what the guards would have stopped in your past sessions
@@ -97,6 +101,8 @@ export const programs = {
       return new Map();
     }
   },
+  /** The drills passed on this machine, by number. */
+  drills: () => readProgress(),
   refresh: (root, what = ["main"]) => spawnSync("git", ["fetch", "-q", "origin", ...what], { cwd: root, timeout: 15_000, env: { ...process.env, GIT_TERMINAL_PROMPT: "0" } }),
 };
 
@@ -141,7 +147,7 @@ function showWhere(state, log) {
   log("\nWhen you are done:\n    node play next");
 }
 
-function showLobby(state, log) {
+function showLobby(state, log, use) {
   const level = LEVELS[state.level - 1];
   const done = state.done.size;
   log("The Million Merge\n");
@@ -164,6 +170,14 @@ function showLobby(state, log) {
     .map((b) => BRANCH.exec(b)?.[1]).filter((id) => id && !state.done.has(id));
   if (open.length) log(`\nYou put ${open.length === 1 ? "a brick" : "some bricks"} down half way. To go on:\n${open.map((id) => `    node play start ${id}`).join("\n")}`);
   log(`\n${open.length ? "Or pick up a new one" : "Pick up a brick"}:\n    node play start`);
+  offerDrill(state, log, use);
+}
+
+/** After a level, the skill that belongs to it and that no brick teaches. One at a time, and never before a first brick. */
+function offerDrill(state, log, use) {
+  const highest = Math.max(0, ...[...state.done.values()].map((p) => p.level ?? 0));
+  const next = nextSkill(highest, use.drills());
+  if (next) log(`\n${wrap(`Or learn a skill that no level teaches and that you will need at work: ${next.skill[0].toLowerCase()}${next.skill.slice(1)}. It is a drill, in a small project of its own:`)}\n    node play drill ${next.id}`);
 }
 
 /** Has somebody else sent this brick? Null when not, and when there is no way to tell. */
@@ -552,7 +566,7 @@ function writeLog(root, parcel) {
 async function play(state, log, use, { spec = false } = {}) {
   const rival = state.move === "Ship" ? await rivalOf(state, use) : null;
   if (rival) showRival(state, rival, log);
-  else if (!state.id) showLobby(state, log);
+  else if (!state.id) showLobby(state, log, use);
   else {
     if (spec) log(`${state.parcel.spec.split(/^## Where it goes/m)[0].trim().split("\n").map((l) => `  | ${l}`.trimEnd()).join("\n")}\n`);
     showWhere(state, log);
@@ -698,14 +712,17 @@ function stop(state, log) {
 }
 
 /** What this player has done, on this machine and in the project. */
-function me(state, log) {
+function me(state, log, use) {
   const { root, base } = state;
   const handle = quiet(["config", "play.handle"], root);
   const who = handle || quiet(["config", "user.name"], root) || "you";
   const mine = base ? workIn(root, base, { mine: who }).filter((w) => w.person.toLowerCase() === who.toLowerCase()) : [];
-  if (!mine.length) throw new Stop("There is nothing to show yet. Pick up a brick:\n    node play start");
+  const passed = use.drills();
+  if (!mine.length && !Object.keys(passed).length) throw new Stop("There is nothing to show yet. Pick up a brick:\n    node play start");
   const home = homeOf(root);
-  log(record(who, mine, { link: (w) => home.github && `https://github.com/${home.github}/blob/main/worklog/${w.id}.md` }));
+  const skills = Object.keys(SKILLS).filter((id) => passed[id]).sort((a, b) => levelOfDrill(a) - levelOfDrill(b)).map((id) => SKILLS[id]);
+  const harder = Object.keys(passed).filter((id) => !SKILLS[id] && levelOfDrill(id)).length;
+  log(record(who, mine, { skills, harder, link: (w) => home.github && `https://github.com/${home.github}/blob/main/worklog/${w.id}.md` }));
   return 0;
 }
 
@@ -903,6 +920,11 @@ export async function main(argv, root, { log = console.log, use = programs } = {
   const [command = "", ...args] = argv;
   try {
     if (["help", "--help", "-h"].includes(command)) { log(HELP); return 0; }
+    // A drill has nothing to do with the brick in hand, so it starts whatever state that is in.
+    if (command === "drill") {
+      if (args.some((a) => /^P-\d/i.test(a))) throw new Stop("Drills have numbers of their own. This lists them:\n    node play drill\nFor a brick:\n    node play start P-000328");
+      return await workshop(args, { root, log, error: log });
+    }
     const state = readState(root);
     switch (command) {
       case "": return await play(state, log, use);
@@ -912,7 +934,7 @@ export async function main(argv, root, { log = console.log, use = programs } = {
       case "note": return note(state, args, log);
       case "list": return showList(state, args, log);
       case "stop": return stop(state, log);
-      case "me": return me(state, log);
+      case "me": return me(state, log, use);
       case "team": return team(state, args, log, use);
       case "take": return take(state, args, log);
       case "lookback": return lookback(state, args, log, use);

@@ -1,10 +1,10 @@
-// The Workshop page: the course, drill by drill. The words about the Workshop are in the HTML.
+// The Workshop page: the drills, level by level. The words about the Workshop are in the HTML.
 // The drills come from data/workshop.json, which CI builds from workshop/drills/ in the
 // repository, so the page shows exactly what the command line runs. Nothing is tracked here:
 // which drills you have passed is kept on your own machine by the command line.
 
 import { timeLabel, startCommand, drillAnchor, drillFromHash, isCourse, safeHref } from "./workshop/lib.js";
-import { copyButtons, copyable, h, systemTabs } from "./setup.js";
+import { copyButtons, copyable, h } from "./setup.js";
 
 const DATA_URL = "../data/workshop.json";
 const $ = (id) => document.getElementById(id);
@@ -51,11 +51,10 @@ function renderNotes(drill) {
 
 function renderDrill(drill) {
   const summary = h("summary", {},
-    h("span", { class: "ws-num", text: drill.id }),
     h("span", { class: "ws-head" },
-      h("h4", { text: drill.title }),
-      h("span", { class: "ws-habit", text: drill.habit })),
-    h("span", { class: "ws-time", text: timeLabel(drill.minutes) }));
+      h("h4", {}, drill.skill ?? drill.title, drill.skill ? h("span", { class: "ws-new", text: "New skill" }) : null),
+      h("span", { class: "ws-habit", text: drill.skill ? `${drill.title}: ${drill.habit[0].toLowerCase()}${drill.habit.slice(1)}` : drill.habit })),
+    h("span", { class: "ws-time", text: `Drill ${drill.id}, ${timeLabel(drill.minutes)}` }));
 
   const body = h("div", { class: "ws-body" },
     h("dl", { class: "ws-facts" },
@@ -72,23 +71,23 @@ function renderCourse(course) {
   toolNames = (course.tools ?? []).join(" and ") || "your tool";
   const root = $("course");
   root.replaceChildren(...course.parts.map((part) => h("section", { class: "ws-part", "aria-labelledby": `part-${part.number}` },
-    h("p", { class: "eyebrow", text: `Part ${part.number}` }),
+    h("p", { class: "eyebrow", text: `Level ${part.number}` }),
     h("h3", { id: `part-${part.number}`, text: part.title }),
     h("p", { class: "ws-about", text: part.about }),
     h("div", { class: "ws-drills" }, part.drills.map(renderDrill)))));
 
   $("n-drills").textContent = String(course.drills);
   $("n-time").textContent = timeLabel(course.minutes).replace(/^about /, "");
-  $("n-parts").textContent = String(course.parts.length);
+  $("n-skills").textContent = String(course.parts.flatMap((part) => part.drills).filter((d) => d.skill).length);
 }
 
-/** Open the drill the address points at, and bring it into view. */
-function openFromHash() {
+/** Open the drill the address points at, and bring it into view: at once when the page opens, gliding after a click. */
+function openFromHash({ behavior = "auto" } = {}) {
   const id = drillFromHash(location.hash);
   const el = id && $(drillAnchor(id));
   if (!el) return;
   el.open = true;
-  el.scrollIntoView({ block: "start" });
+  el.scrollIntoView({ block: "start", behavior });
 }
 
 /* ------------------------------------------------------------------ loading */
@@ -101,7 +100,7 @@ async function load() {
     const course = await res.json();
     if (!isCourse(course)) throw new Error("The course data is not in the shape this page expects.");
     renderCourse(course);
-    openFromHash();
+    openFromHash({ behavior: "instant" });
   } catch (err) {
     $("load-error-detail").textContent = `${err.message} The drills are also listed in the repository, in workshop/README.md.`;
     $("load-error").hidden = false;
@@ -109,8 +108,7 @@ async function load() {
   }
 }
 
-systemTabs();
 copyButtons();
 $("retry").addEventListener("click", load);
-window.addEventListener("hashchange", openFromHash);
+window.addEventListener("hashchange", () => openFromHash());
 load();

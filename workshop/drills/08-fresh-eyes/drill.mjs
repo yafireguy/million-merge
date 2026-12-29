@@ -358,7 +358,7 @@ export default {
   habit: "End the session, hand off in writing, start clean",
   minutes: 40,
   handIn: "`HANDOFF.md`, committed between the two halves: state, decisions, next, checks",
-  takeaway: "The note carried the work from one session to the next, and the second session needed nothing else. On a parcel the same four things go in the work log under Handoff: where things stand, what was decided, what is left, and the command that checks it. Write it before a session goes stale, not after.",
+  takeaway: "The note carried the work from one session to the next, and the second session needed nothing else. On a brick the same four things go in the work log under Handoff: where things stand, what was decided, what is left, and the command that checks it. Write it before a session goes stale, not after.",
   async check({ work }) {
     const logs = hiddenLogs();
     const logsDir = mkdtempSync(join(tmpdir(), "workshop-logs-"));

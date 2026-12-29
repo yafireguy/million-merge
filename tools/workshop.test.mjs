@@ -10,8 +10,9 @@ import {
   PROJECT_DIR, START_TAG, WorkshopError, applySolution, codeIn, commitAll, commitsSinceStart, findDrill, git, isWorkFolder, loadDrills,
   nodeTest, planFiles, section, sections, startDrill, tail, testCommand, uncommitted, written, workFolderAt, nearbyWork, instructionsAbove,
 } from "./workshop/lib.mjs";
-import { checkDrill, commandFrom, main } from "./workshop.mjs";
-import { PARTS, partOf } from "./workshop/course.mjs";
+import { checkDrill, commandFrom, drillCommandFrom, main } from "./workshop.mjs";
+import { PARTS, SKILLS, levelOfDrill, nextSkill } from "./workshop/course.mjs";
+import { LEVELS } from "./lib/repo.mjs";
 import { detailOf, edit, failed, fresh as freshWith, has, home, lay, put } from "./workshop/testing.mjs";
 import { FAULTS, FIRST_PLAN, answered } from "../workshop/drills/03-plan-first/drill.mjs";
 import { WRONG } from "../workshop/drills/04-tests-that-can-fail/drill.mjs";
@@ -120,21 +121,24 @@ test("printed commands work from the folder the player is in", async () => {
   const from = (cwd) => ({ env, cwd, log: (line) => out.push(String(line)), error: (line) => out.push(String(line)) });
   const root = join(PROJECT_DIR, "..", "..");
 
+  assert.equal(drillCommandFrom(root), "node play drill");
+  assert.equal(drillCommandFrom(join(root, "..")), `node ${basename(root)}/play drill`);
+  assert.equal(drillCommandFrom(join(root, "..", "million-merge-workshop", "10")), `node ${join(root, "play")} drill`, "from a work folder, the full path: it is right in any folder");
   assert.equal(commandFrom(root), "node tools/workshop.mjs");
   assert.equal(commandFrom(join(root, "..")), `node ${basename(root)}/tools/workshop.mjs`);
   assert.equal(commandFrom(join(root, "tools")), "node workshop.mjs");
   assert.equal(commandFrom(join(root, "workshop", "project")), "node ../../tools/workshop.mjs");
   assert.equal(commandFrom(join(root, "..", "million-merge-workshop", "10")), `node ${join(root, "tools", "workshop.mjs")}`, "from a work folder, the full path: it is right in any folder");
 
-  await main(["start", "01"], from(join(root, "..")));
+  await main(["01"], from(join(root, "..")));
   const text = out.join("\n");
-  assert.ok(text.includes(`node ${basename(root)}/tools/workshop.mjs check 01`), "the briefing and the closing line are rewritten");
-  assert.ok(text.includes(`node ${basename(root)}/tools/workshop.mjs start 01 --force`));
-  assert.ok(!text.includes("node tools/workshop.mjs"));
+  assert.ok(text.includes(`node ${basename(root)}/play drill check 01`), "the briefing and the closing line are rewritten");
+  assert.ok(text.includes(`node ${basename(root)}/play drill 01 --force`));
+  assert.ok(!text.includes("node play") && !text.includes("tools/workshop.mjs"));
 
   out.length = 0;
   assert.equal(await main(["check", "03"], from(join(root, "tools"))), 2);
-  assert.match(out[0], /Run "node workshop\.mjs start 03" first/);
+  assert.match(out[0], /Run "node \.\.\/play drill 03" first/);
 });
 
 test("a work folder in a place of the player's own is named in every line that starts or checks its drill", async () => {
@@ -144,25 +148,25 @@ test("a work folder in a place of the player's own is named in every line that s
   const mine = join(home, "my own place", "02");
   const dir = `--dir ${JSON.stringify(mine)}`;
   assert.equal(await main(["start", "02", "--dir", mine], io), 0);
-  assert.ok(out.join("\n").includes(`node tools/workshop.mjs check 02 ${dir}`), "the briefing's own check line names the folder");
-  assert.doesNotMatch(out.join("\n"), /workshop\.mjs check 02(?! --dir)/);
+  assert.ok(out.join("\n").includes(`node play drill check 02 ${dir}`), "the briefing's own check line names the folder");
+  assert.doesNotMatch(out.join("\n"), /drill check 02(?! --dir)/);
 
   // Advice to start again must not empty the usual folder in place of this one.
   git(mine, "branch", "-q", "-D", "first-try");
   git(mine, "tag", "-d", "workshop-first-try");
   out.length = 0;
   assert.equal(await main(["check", "02", "--dir", mine], io), 1);
-  assert.ok(out.join("\n").includes(`node tools/workshop.mjs start 02 --force ${dir}`), out.join("\n"));
-  assert.doesNotMatch(out.join("\n"), /start 02 --force(?! --dir)/);
+  assert.ok(out.join("\n").includes(`node play drill 02 --force ${dir}`), out.join("\n"));
+  assert.doesNotMatch(out.join("\n"), /drill 02 --force(?! --dir)/);
   assert.ok(!existsSync(join(env.WORKSHOP_HOME, "02")), "nothing was made in the usual place");
 
   out.length = 0;
   assert.equal(await main(["check", "02", "--dir", join(home, "nowhere")], io), 2);
-  assert.ok(out[0].includes(`Run "node tools/workshop.mjs start 02 --dir ${join(home, "nowhere")}" first`), out[0]);
+  assert.ok(out[0].includes(`Run "node play drill 02 --dir ${join(home, "nowhere")}" first`), out[0]);
 
   out.length = 0;
   assert.equal(await main(["start", "02"], io), 0);
-  assert.doesNotMatch(out.join("\n"), /(?:check|start) 02[^\n]*--dir/, "the usual place needs no --dir");
+  assert.doesNotMatch(out.join("\n"), /(?:check|drill) 02[^\n]*--dir/, "the usual place needs no --dir");
 });
 
 test("a crash is shown by its message, and a test file that failed as a whole is marked", () => {
@@ -188,7 +192,7 @@ test("start ends with lines that can be pasted from any folder", async () => {
   assert.equal(await main(["start", "01"], io), 0);
   const text = out.join("\n");
   const work = join(env.WORKSHOP_HOME, "01");
-  const command = fileURLToPath(new URL("./workshop.mjs", import.meta.url));
+  const command = `${fileURLToPath(new URL("../play", import.meta.url))} drill`;
   assert.ok(text.includes(`Your work folder: ${work}`));
   assert.ok(text.includes(`cd ${JSON.stringify(work)}`), "a folder with a space in its name is quoted");
   assert.ok(text.includes(`node ${command} check 01`), "the check line carries the full path of the command");
@@ -286,10 +290,13 @@ test("every drill has what the checker needs", async () => {
     assert.ok(d.title.length <= 24 && d.minutes > 0);
     const text = readFileSync(join(d.dir, "briefing.md"), "utf8");
     assert.ok(text.startsWith(`# Drill ${d.id}: ${d.title}\n`), `${d.id} briefing starts with its title`);
-    assert.ok(text.includes(`node tools/workshop.mjs check ${d.id}`));
+    assert.ok(text.includes(`node play drill check ${d.id}`));
     for (const heading of ["## The situation", "## What the check looks at", "## What to notice"]) assert.ok(text.includes(heading), `${d.id} briefing has "${heading}"`);
     assert.ok(existsSync(join(d.dir, "solution")));
-    assert.ok(partOf(d.id), `drill ${d.id} is in a part of the course`);
+    assert.ok(levelOfDrill(d.id), `drill ${d.id} belongs to a level`);
+    assert.doesNotMatch(text, /tools\/workshop\.mjs/, `${d.id} briefing uses the game's own command`);
+    // Drill 12 is about cutting work into parcels, and says what a parcel is.
+    if (d.id !== "12") assert.doesNotMatch(text, /\bparcels?\b/i, `${d.id} briefing speaks of bricks`);
   }
 });
 
@@ -299,6 +306,23 @@ test("the course names only drills that exist, each once", () => {
   const built = new Set(DRILLS.map((d) => d.id));
   for (const id of listed) assert.ok(built.has(id), `the course lists drill ${id}, which is not built`);
   for (const p of PARTS) assert.ok(p.title && p.about);
+});
+
+test("the drills follow the levels of the game, and a new skill comes first in its level", () => {
+  assert.deepEqual(PARTS.map((p) => p.title), LEVELS.map((l) => l.name));
+  const first = Object.keys(SKILLS).map((id) => PARTS[levelOfDrill(id) - 1].drills[0]);
+  assert.deepEqual(first.sort(), Object.keys(SKILLS).sort());
+  assert.equal(new Set(Object.keys(SKILLS).map(levelOfDrill)).size, Object.keys(SKILLS).length, "one new skill at a level");
+  assert.equal(levelOfDrill("77"), null);
+});
+
+test("the next skill is the first one that is not passed, up to the player's level", () => {
+  assert.equal(nextSkill(0), null, "nobody is sent to a drill before a first brick");
+  assert.equal(nextSkill(1).id, "06");
+  assert.equal(nextSkill(4).id, "06", "somebody who went on without it is still asked");
+  assert.equal(nextSkill(1, { "06": {} }), null, "the skill of level 2 waits for level 2");
+  assert.equal(nextSkill(2, { "06": {} }).id, "10");
+  assert.equal(nextSkill(6, Object.fromEntries(Object.keys(SKILLS).map((id) => [id, {}]))), null);
 });
 
 for (const id of DRILLS.map((d) => d.id)) {
@@ -405,7 +429,7 @@ try {
   const io = { env: { WORKSHOP_HOME: home }, cwd: join(PROJECT_DIR, "..", ".."), log: (line) => out.push(String(line)), error: (line) => out.push(String(line)) };
   assert.equal(await main(["check", "01", "--dir", work], io), 1);
   assert.match(out.at(-1), /That was Round A\. [3-6] of the things Priya needed were missed/);
-  assert.match(out.at(-1), /node tools\/workshop\.mjs start 01 --force/);
+  assert.match(out.at(-1), /node play drill 01 --force/);
 });
 
 /* ------------------------------------------------------------------ drill 03 */
@@ -615,8 +639,8 @@ test("drill 04: tests and fix in one commit are refused, and so are tests commit
   commitAll(two.work, "real tests, too late");
   const green = await two.check();
   assert.deepEqual(failed(green), ["The tests were committed before the fix, while they were failing"]);
-  assert.match(detailOf(green, "committed before the fix"), /At "more tests" the function was still wrong and every test passed\. The tests were still hollow when you committed them\.\n.*start 04 --force/);
-  assert.match(detailOf(together, "committed before the fix"), /start 04 --force/);
+  assert.match(detailOf(green, "committed before the fix"), /At "more tests" the function was still wrong and every test passed\. The tests were still hollow when you committed them\.\n.*drill 04 --force/);
+  assert.match(detailOf(together, "committed before the fix"), /drill 04 --force/);
 
   // A green commit that only tidies the tests is no fault, as long as they are red before the fix.
   const three = await fresh("04");

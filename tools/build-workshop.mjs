@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// Builds site/data/workshop.json: the course as the site's Workshop page shows it. Everything in
+// Builds site/data/workshop.json: the drills as the site's Workshop page shows them. Everything in
 // it comes from the drills themselves (workshop/drills/*/drill.mjs and briefing.md) and from the
-// order in tools/workshop/course.mjs, so the page cannot drift from what the command line runs.
+// levels in tools/workshop/course.mjs, so the page cannot drift from what the command line runs.
 //
 //   node tools/build-workshop.mjs [--out <file>] [--check]
 //
@@ -10,7 +10,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { PARTS, TOOLS, NOTE_SECTIONS } from "./workshop/course.mjs";
+import { PARTS, SKILLS, TOOLS, NOTE_SECTIONS } from "./workshop/course.mjs";
 import { REPO_ROOT, briefing, loadDrills, toolNotes } from "./workshop/lib.mjs";
 import { parseBriefing, parseInline, plainTexts } from "./workshop/briefing.mjs";
 
@@ -55,7 +55,7 @@ export async function buildWorkshop({ drills } = {}) {
   const all = drills ?? await loadDrills();
   const byId = new Map(all.map((d) => [d.id, d]));
   const listed = new Set(PARTS.flatMap((p) => p.drills));
-  for (const d of all) if (!listed.has(d.id)) throw new WorkshopBuildError(`drill ${d.id} is not in any part of the course (tools/workshop/course.mjs)`);
+  for (const d of all) if (!listed.has(d.id)) throw new WorkshopBuildError(`drill ${d.id} belongs to no level (tools/workshop/course.mjs)`);
 
   const parts = PARTS.map((part, at) => ({
     number: at + 1,
@@ -70,6 +70,7 @@ export async function buildWorkshop({ drills } = {}) {
         id: d.id,
         slug: d.slug,
         title: d.title,
+        ...(SKILLS[d.id] ? { skill: SKILLS[d.id] } : {}),
         habit: d.habit,
         minutes: d.minutes,
         handIn: parseInline(d.handIn),
@@ -99,7 +100,7 @@ async function main(argv) {
     mkdirSync(dirname(out), { recursive: true });
     writeFileSync(out, `${JSON.stringify(course)}\n`);
   }
-  console.log(`workshop: ${course.drills} drills in ${course.parts.length} parts, about ${Math.round(course.minutes / 30) / 2} hours${check ? "" : `, written to ${relative(process.cwd(), out) || out}`}`);
+  console.log(`workshop: ${course.drills} drills for ${course.parts.length} levels, about ${Math.round(course.minutes / 30) / 2} hours${check ? "" : `, written to ${relative(process.cwd(), out) || out}`}`);
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

@@ -545,7 +545,7 @@ export default {
   minutes: 35,
   attempts: { "first-try": "Add the sessions command" },
   handIn: "`CONTEXT.md`: what to read, what to keep out and why, inside a token budget",
-  takeaway: "You decided what your agent read before it read anything, and a small part of the folder was enough to get the work right. A parcel's work log asks for the same two lists under Context, Read and Kept out, and the Gate adds up the same four bytes to a token.",
+  takeaway: "You decided what your agent read before it read anything, and a small part of the folder was enough to get the work right. A brick's work log asks for the same two lists under Context, Read and Kept out, and the Gate adds up the same four bytes to a token.",
   /** `start` adds the two files that are better made than stored. The same bytes every time. */
   prepare(work) {
     mkdirSync(join(work, "docs"), { recursive: true });
@@ -558,7 +558,7 @@ export default {
     const first = commitsSinceStart(work)[0];
     if (!first) return readWork(work, "CONTEXT.md") === null ? "Nothing is wrong yet: this is the folder as you were given it. The budget line shows where the tokens are. Write CONTEXT.md, commit it on its own, and only then start the session." : null;
     if (first.files.includes("CONTEXT.md") && !first.files.some(isCode)) return null;
-    return "The order of the commits cannot be put right afterwards. To do the drill as it is meant, run \"node tools/workshop.mjs start 07 --force\", write CONTEXT.md, and commit it before the session starts. That empties the work folder.";
+    return "The order of the commits cannot be put right afterwards. To do the drill as it is meant, run \"node play drill 07 --force\", write CONTEXT.md, and commit it before the session starts. That empties the work folder.";
   },
   async check({ work, drill }) {
     return onceInFull([...checkContext(work, drill), ...checkResult(work)]);

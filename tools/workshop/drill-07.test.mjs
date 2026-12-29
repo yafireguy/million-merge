@@ -248,7 +248,7 @@ test("drill 07: a reading list committed with the code, or after it, is refused"
   const outcome = await together.check();
   assert.deepEqual(failed(outcome), ["The reading list was committed before any code"]);
   assert.match(detailOf(outcome, "before any code"), /holds the reading list and code together:\n {2}bin\/logbook\.mjs/);
-  assert.match(together.drill.hint(outcome), /start 07 --force/);
+  assert.match(together.drill.hint(outcome), /drill 07 --force/);
 
   const after = await fresh("07");
   lay(after.drill, "2-work", after.work);

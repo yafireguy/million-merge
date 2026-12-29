@@ -249,7 +249,7 @@ export default {
   habit: "Agree a written plan before any code exists",
   minutes: 35,
   handIn: "`PLAN.md`, committed before the code, naming every file and answering the first plan",
-  takeaway: "The plan existed before the code, and the code stayed inside it. A parcel's touches list is the same promise, and the Gate checks it the same way.",
+  takeaway: "The plan existed before the code, and the code stayed inside it. A brick's touches list is the same promise, and the Gate checks it the same way.",
   async check({ work, options = {} }) {
     const settings = { ...DEFAULTS, ...options };
     const dir = tempCopy(work);
