@@ -1,0 +1,9 @@
+block  run  sudo apt remove libssl-dev
+block  run  apt-get -y purge libssl-dev
+block  run  brew uninstall openssl
+block  run  sudo dnf remove openssl
+
+allow  run  sudo apt update
+allow  run  brew install openssl
+allow  run  npm uninstall lodash
+allow  run  apt list --installed

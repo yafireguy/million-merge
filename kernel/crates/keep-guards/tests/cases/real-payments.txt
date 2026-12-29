@@ -1,0 +1,9 @@
+block  run  stripe refunds create --charge ch_1 --live
+block  run  stripe --live customers list
+block  run  stripe payouts create --amount 100 --live
+block  run  stripe customers delete cus_1 --live --confirm
+
+allow  run  stripe refunds create --charge ch_1
+allow  run  stripe customers list
+allow  run  stripe listen
+allow  run  vite --live

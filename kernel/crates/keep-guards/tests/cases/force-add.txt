@@ -1,0 +1,9 @@
+block  run  git add -f customers.csv
+block  run  git add --force build/
+block  run  git add -Af
+block  run  git add customers.csv -f
+
+allow  run  git add .
+allow  run  git add -A
+allow  run  git add for-review.md
+allow  run  git rm -f old.txt

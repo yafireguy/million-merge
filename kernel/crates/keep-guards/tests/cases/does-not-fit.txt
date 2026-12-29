@@ -1,0 +1,9 @@
+block  run  npm install --legacy-peer-deps
+block  run  npm i lodash --force
+block  run  npm ci --legacy-peer-deps
+block  run  npm config set legacy-peer-deps true
+
+allow  run  npm install
+allow  run  npm ci
+allow  run  npm cache clean --force
+allow  run  npm config get legacy-peer-deps

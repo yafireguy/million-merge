@@ -1,0 +1,9 @@
+block  run  ssh -A test.example
+block  run  ssh -tA sam@test.example
+block  run  ssh -o ForwardAgent=yes test.example
+block  run  ssh -oForwardAgent=yes test.example
+
+allow  run  ssh test.example
+allow  run  ssh -a test.example
+allow  run  ssh -o ForwardAgent=no test.example
+allow  run  git add -A

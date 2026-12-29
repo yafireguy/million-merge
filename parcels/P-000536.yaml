@@ -1,0 +1,51 @@
+id: P-000536
+title: "Stop an agent from putting a page live"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 1
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/src/guards/deploy_live.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/deploy-live.txt
+accept:
+  - cargo run -q -p keep-guards -- check deploy-live
+spec: |
+  "Is it ready?" you asked. The agent took that as a yes and sent the page to the real site,
+  with the test prices on it. The first order came in after four minutes.
+
+  ## Brief
+
+  This guard stops:
+
+  - `vercel` and `netlify` with `--prod`
+  - `fly deploy` and `flyctl deploy`
+  - `firebase deploy`
+  - `wrangler deploy` and `wrangler publish`
+
+  These are often started with `npx`. That makes no difference.
+
+  It leaves alone:
+
+  - a preview: `vercel` and `netlify deploy` without `--prod`
+  - trying it on your own machine, as in `wrangler dev`
+
+  ## Plan
+
+  1. Go through `commands(call)`. When the program is `npx`, the tool is the next word.
+  2. For the first two tools, look for `--prod`. For the others, look at the word right after
+     the tool.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/deploy_live.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.

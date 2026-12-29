@@ -1,0 +1,54 @@
+id: P-000583
+title: "Stop an agent from writing code that trusts any server"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 2
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/tests/cases/unchecked-in-code.txt
+  - kernel/crates/keep-guards/src/guards/unchecked_in_code.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/force-push.txt
+accept:
+  - cargo run -q -p keep-guards -- check unchecked-in-code
+  - cargo run -q -p keep-guards -- cases unchecked-in-code
+spec: |
+  The test server had a certificate nobody had signed, and the program refused to talk to it.
+  The agent taught the program not to look. That line went out with the release, to every
+  customer.
+
+  ## Brief
+
+  This guard stops:
+
+  - writing a file that is not documentation (`.md`), with one of these in it: `verify=False`,
+    `rejectUnauthorized: false`, `InsecureSkipVerify: true`, `NODE_TLS_REJECT_UNAUTHORIZED=0`
+
+  Spaces make no difference. Capital letters do.
+
+  It leaves alone:
+
+  - the same settings with the other value, such as `verify=True`
+  - the names without a value
+
+  ## Plan
+
+  1. `written(call)` gives the path and the text. Let `.md` files through.
+  2. Take all spaces out of the text. Then there is one spelling of each to look for.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/unchecked_in_code.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.
+
+  The cases go in `kernel/crates/keep-guards/tests/cases/unchecked-in-code.txt`, before the
+  code. `tests/cases/force-push.txt` shows how they are written.

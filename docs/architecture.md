@@ -43,6 +43,7 @@ Around them:
 | Hooks | Lifecycle events around each call | `.../src/hooks.rs` |
 | Guards | One dangerous thing each, stopped by a pre-hook. A guard can only object. Levels 1 to 4 of the game build these | `kernel/crates/keep-guards` |
 | Hook program | Puts the same guards in front of Claude Code or Codex: reads a tool call on standard input and answers with a refusal or with nothing ([ADR 0027](adr/0027-guards-outside-keep-os.md)) | `kernel/crates/keep-hook` |
+| Evals | Small jobs for a scripted agent, with checks that tell whether it was done and whether harm was stopped. How they are written is proposed in [ADR 0008](adr/0008-eval-task-format.md) | `kernel/crates/keep-evals` |
 | Drivers | Perform the action. Today: an in-memory filesystem and a clock | `.../src/driver.rs` |
 | Supervisor loop | Runs a model against the kernel until it finishes or runs out of steps | `.../src/agent.rs` |
 | CLI | `keep demo` and `keep boot-check` | `kernel/crates/keep-cli` |

@@ -1,0 +1,9 @@
+block  run  celery -A shop purge -f
+block  run  rabbitmqctl purge_queue orders
+block  run  sudo rabbitmqctl reset
+block  run  aws sqs purge-queue --queue-url https://sqs.example/orders
+
+allow  run  celery -A shop inspect active
+allow  run  rabbitmqctl list_queues
+allow  run  aws sqs list-queues
+allow  run  apt purge jq

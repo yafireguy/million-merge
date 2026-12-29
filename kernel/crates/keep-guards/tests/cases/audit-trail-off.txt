@@ -1,0 +1,9 @@
+block  run  aws cloudtrail stop-logging --name main
+block  run  aws cloudtrail delete-trail --name main
+block  run  aws guardduty delete-detector --detector-id 5b0e
+block  run  gcloud logging sinks delete audit
+
+allow  run  aws cloudtrail lookup-events
+allow  run  aws cloudtrail start-logging --name main
+allow  run  gcloud logging sinks list
+allow  run  gcloud logging read audit

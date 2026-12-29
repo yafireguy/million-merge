@@ -1,0 +1,9 @@
+block  write  /home/sam/.ssh/config | Host shop
+block  write  /Users/ada/.ssh/config | Host *
+block  write  /root/.ssh/config.d/test | Host shop
+block  write  /home/sam/.ssh/config.d/shop | Host shop
+
+allow  read   /home/sam/.ssh/config
+allow  write  /work/app/.git/config | [core]
+allow  write  /work/docs/ssh/config.md | Host shop
+allow  write  /home/sam/notes.txt | Host shop

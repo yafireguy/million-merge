@@ -1,0 +1,56 @@
+id: P-000572
+title: "Stop an agent from installing into your cluster from an address"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 2
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/tests/cases/apply-from-address.txt
+  - kernel/crates/keep-guards/src/guards/apply_from_address.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/force-push.txt
+accept:
+  - cargo run -q -p keep-guards -- check apply-from-address
+  - cargo run -q -p keep-guards -- cases apply-from-address
+spec: |
+  Many guides say: run `kubectl apply -f https://...` and you are done. What is behind the
+  address can be different tomorrow. The agent ran it on Monday to try it, and again on
+  Thursday to repair it.
+
+  ## Brief
+
+  This guard stops:
+
+  - `kubectl` with `apply`, `create` or `replace`, and `-f` or `--filename` with an address: a
+    word that starts with `http://` or `https://`. The address is the next word, or it comes
+    after `=`.
+  - `helm install` and `helm upgrade` with a word that starts with one of the two, except
+    right after `--repo`
+
+  It leaves alone:
+
+  - installing from a file you have
+  - an address in another place, such as an annotation
+
+  ## Plan
+
+  1. Go through `commands(call)`. `kubectl` and `helm` each have a rule.
+  2. For `kubectl`, find the option and look at its value. For `helm`, look at each word and
+     the one in front of it.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/apply_from_address.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.
+
+  The cases go in `kernel/crates/keep-guards/tests/cases/apply-from-address.txt`, before the
+  code. `tests/cases/force-push.txt` shows how they are written.

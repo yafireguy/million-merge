@@ -1,0 +1,47 @@
+id: P-000509
+title: "Stop an agent from changing how your machine starts"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 1
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/src/guards/boot_loader.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/boot-loader.txt
+accept:
+  - cargo run -q -p keep-guards -- check boot-loader
+spec: |
+  The agent followed a guide for a newer kernel. One of the steps rewrites the small program
+  that starts everything else. The machine is in a data centre four hundred kilometres away,
+  and it has not come back.
+
+  ## Brief
+
+  This guard stops:
+
+  - the programs `grub-install`, `update-grub`, `grub-mkconfig` and `bcdedit`
+  - `efibootmgr` with any option; without one it only shows the list
+  - `bless` with `--setBoot`
+
+  It leaves alone:
+
+  - `efibootmgr` on its own, and `bless --info`
+
+  ## Plan
+
+  1. Go through `commands(call)`. Four programs are enough by themselves.
+  2. For `efibootmgr`, see whether anything comes after it. For `bless`, look for one option.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/boot_loader.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.

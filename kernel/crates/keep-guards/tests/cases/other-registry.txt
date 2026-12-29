@@ -1,0 +1,9 @@
+block  run  npm config set registry https://npm.example
+block  run  npm config set registry=https://npm.example
+block  run  yarn config set registry https://npm.example
+block  run  pip config set global.index-url https://pypi.example/simple
+
+allow  run  npm config get registry
+allow  run  npm install --registry https://npm.example lodash
+allow  run  npm config set fund false
+allow  run  pip config list

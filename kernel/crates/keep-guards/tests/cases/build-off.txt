@@ -1,0 +1,9 @@
+block  run  gh workflow disable nightly.yml
+block  run  gh run cancel 812
+block  run  gh run delete 812
+block  run  gh workflow disable "Nightly check" -R a/b
+
+allow  run  gh workflow enable nightly.yml
+allow  run  gh run list
+allow  run  gh run rerun 812
+allow  run  gh workflow view nightly.yml

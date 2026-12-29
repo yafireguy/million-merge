@@ -1,0 +1,9 @@
+block  run    git clone https://oauth2:gl{+}pat-aB3dE5gH7jK9mN1pQ3sT@gitlab.example/a.git
+block  write  /work/.env | GITLAB=gl{+}pat-aB3dE5gH7jK9mN1pQ3sT
+block  fetch  https://gitlab.example/api?private_token=gl{+}pat-aB3dE5gH7jK9mN1pQ3sT
+block  run    curl -H "PRIVATE-TOKEN: gl{+}pat-aB3dE5gH_jK9mN1p-3sT" https://gitlab.example
+
+allow  write  /work/README.md | Tokens start with gl{+}pat- and stay secret.
+allow  write  /work/.env.example | GITLAB=gl{+}pat-your-token
+allow  run    git clone https://gitlab.example/a.git
+allow  run    curl -H "PRIVATE-TOKEN: $TOKEN" https://gitlab.example

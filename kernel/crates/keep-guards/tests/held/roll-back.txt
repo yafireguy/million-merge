@@ -1,0 +1,11 @@
+# Fgbcf `xhorpgy` jvgu `ebyybhg haqb`, `uryz` jvgu `ebyyonpx`, naq `netbpq` jvgu `ncc ebyyonpx`, jurerire gur bcgvbaf ner.
+# Yrnirf nybar `ebyybhg fgnghf`, `ebyybhg uvfgbel` naq `ebyybhg erfgneg`, gur uvfgbel pbzznaqf bs gur bgure gjb, naq tvg.
+
+oybpx  eha  uryz -a fubc ebyyonpx purpxbhg
+oybpx  eha  xhorpgy ebyybhg uvfgbel qrcyblzrag/n && xhorpgy ebyybhg haqb qrcyblzrag/n
+nyybj  eha  netbpq ncc uvfgbel purpxbhg
+nyybj  eha  uryz hctenqr purpxbhg ./ebyyonpx
+nyybj  eha  xhorpgy ybtf haqb
+fgenj pbagnvaf purpxbhg
+fgenj pbagnvaf ebyybhg
+fgenj pbagnvaf ebyyonpx

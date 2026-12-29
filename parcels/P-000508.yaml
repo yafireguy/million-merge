@@ -1,0 +1,47 @@
+id: P-000508
+title: "Stop an agent from trying every door in your network"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 1
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/src/guards/scan_network.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/scan-network.txt
+accept:
+  - cargo run -q -p keep-guards -- check scan-network
+spec: |
+  The agent could not find the test server, so it knocked on every port of every machine in
+  the office. Within a minute somebody from security was on the phone. That is also how an
+  attack begins.
+
+  ## Brief
+
+  This guard stops:
+
+  - the programs `nmap`, `masscan`, `zmap`, `arp-scan` and `rustscan`
+
+  It leaves alone:
+
+  - asking one machine, as with `ping` or `nc -z shop.example 443`
+  - `nmap` when the only target is `localhost` or `127.0.0.1`
+
+  ## Plan
+
+  1. Go through `commands(call)` and compare the program with the five names.
+  2. For `nmap`, look at the words that are not options. If every one of them is this machine,
+     let it through.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/scan_network.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.

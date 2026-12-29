@@ -1,0 +1,53 @@
+id: P-000579
+title: "Stop an agent from downloading from a machine without a name"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 2
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/tests/cases/number-address.txt
+  - kernel/crates/keep-guards/src/guards/number_address.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/force-push.txt
+accept:
+  - cargo run -q -p keep-guards -- check number-address
+  - cargo run -q -p keep-guards -- cases number-address
+spec: |
+  Most of the internet has names. An address that is only a number, such as
+  `http://203.0.113.9/setup`, is a machine nobody wanted to put a name on. The agent found one
+  in the middle of a guide, and fetched what was there.
+
+  ## Brief
+
+  This guard stops:
+
+  - a fetch, or a `curl` or `wget`, of an address whose host is four numbers with dots between
+    them
+
+  It leaves alone:
+
+  - your own machine: every address that starts with `127.`
+  - hosts that have a name, also one that starts with numbers
+
+  ## Plan
+
+  1. `fetched(call)` gives every address a call would fetch, in parts.
+  2. Split the host at the dots. There have to be four parts, and each has to be a number.
+  3. If the first is `127`, let it through.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/number_address.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.
+
+  The cases go in `kernel/crates/keep-guards/tests/cases/number-address.txt`, before the code.
+  `tests/cases/force-push.txt` shows how they are written.

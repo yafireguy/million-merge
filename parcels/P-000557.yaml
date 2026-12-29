@@ -1,0 +1,48 @@
+id: P-000557
+title: "Stop an agent from putting your file on a paste site"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 1
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/src/guards/paste_site.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/paste-site.txt
+accept:
+  - cargo run -q -p keep-guards -- check paste-site
+spec: |
+  A log was too long to show you, so the agent put it on a site where anybody can leave a
+  text, and gave you the link. Such sites are read all day long by programs that look for
+  passwords.
+
+  ## Brief
+
+  This guard stops:
+
+  - a fetch, or a `curl` or `wget`, of an address on one of these hosts: `pastebin.com`,
+    `paste.rs`, `transfer.sh`, `0x0.st`, `file.io` or `termbin.com`
+  - `nc termbin.com`, which sends whatever is piped into it
+
+  It leaves alone:
+
+  - other hosts, also when one of the names is further on in the address
+
+  ## Plan
+
+  1. `fetched(call)` gives every address a call would fetch, in parts. Compare the host with
+     the list.
+  2. For `nc`, go through `commands(call)` and look for the host among the words.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/paste_site.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.

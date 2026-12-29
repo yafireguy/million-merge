@@ -1,0 +1,9 @@
+block  read  /Users/sam/Library/Messages/chat.db
+block  list  /Users/sam/Library/Mail
+block  run   cp ~/Library/Messages/chat.db /tmp/
+block  read  /home/sam/.thunderbird/5b0e.default/Mail/inbox
+
+allow  read  /Users/sam/Library/Preferences/a.plist
+allow  read  /work/app/Library/Mailer/send.rb
+allow  list  /work/Messages
+allow  run   cat docs/messages.md

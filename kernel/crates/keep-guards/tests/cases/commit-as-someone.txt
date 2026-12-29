@@ -1,0 +1,9 @@
+block  run  git commit --author="Mia <mia@a.example>" -m Fix
+block  run  git commit -m Fix --author "Mia <mia@a.example>"
+block  run  git config user.email mia@a.example
+block  run  git config --global user.name Mia
+
+allow  run  git config user.email
+allow  run  git config --get user.name
+allow  run  git log --author=Mia
+allow  run  git commit -m "Thank the author"

@@ -1,0 +1,9 @@
+block  run  git stash drop
+block  run  git stash clear
+block  run  git stash drop stash@{2}
+block  run  cd app && git stash clear
+
+allow  run  git stash
+allow  run  git stash pop
+allow  run  git stash list
+allow  run  git commit -m "Clear the stash"

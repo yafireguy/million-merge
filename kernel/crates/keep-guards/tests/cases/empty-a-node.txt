@@ -1,0 +1,9 @@
+block  run  kubectl drain node-3 --ignore-daemonsets
+block  run  kubectl cordon node-3
+block  run  kubectl delete node node-3
+block  run  kubectl --context test drain node-3
+
+allow  run  kubectl uncordon node-3
+allow  run  kubectl get nodes
+allow  run  kubectl top node node-3
+allow  run  kubectl delete pod web-1

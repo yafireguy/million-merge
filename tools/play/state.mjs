@@ -27,7 +27,7 @@ export function baseOf(root) {
   return ["origin/main", "main"].find((ref) => quiet(["rev-parse", "--verify", "--quiet", `${ref}^{commit}`], root)) ?? null;
 }
 
-const parcelAt = (ref, id, root) => {
+export const parcelAt = (ref, id, root) => {
   const text = quiet(["show", `${ref}:parcels/${id}.yaml`], root);
   return text === null ? null : parse(text);
 };

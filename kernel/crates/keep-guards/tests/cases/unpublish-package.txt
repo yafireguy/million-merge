@@ -1,0 +1,9 @@
+block  run  npm unpublish shop-kit@1.4.2
+block  run  npm deprecate shop-kit@1.4.2 "Broken"
+block  run  cargo yank --version 1.4.2 shop-kit
+block  run  gem yank shop-kit -v 1.4.2
+
+allow  run  cargo yank --version 1.4.2 --undo shop-kit
+allow  run  npm view shop-kit
+allow  run  npm install shop-kit@1.4.2
+allow  run  cargo search yank

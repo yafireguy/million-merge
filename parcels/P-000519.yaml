@@ -1,0 +1,49 @@
+id: P-000519
+title: "Stop an agent from deleting every image you built"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 1
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/src/guards/delete_images.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/delete-images.txt
+accept:
+  - cargo run -q -p keep-guards -- check delete-images
+spec: |
+  "No space left on device." The agent cleaned up everything Docker was not using at that
+  moment. The next build had to fetch and make it all again. That took three hours, on the
+  evening of a release.
+
+  ## Brief
+
+  This guard stops:
+
+  - `docker system prune`
+  - `docker image prune` with `-a` or `--all`, alone or among other letters as in `-af`
+  - `docker builder prune`
+
+  It leaves alone:
+
+  - `docker image prune` without it: that removes only leftovers with no name
+  - `docker system df`, which shows what takes up room
+
+  ## Plan
+
+  1. Go through `commands(call)` and keep `docker`.
+  2. Two pairs of words are enough by themselves. For `image prune`, look for the option as
+     well.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/delete_images.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.

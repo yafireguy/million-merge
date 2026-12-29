@@ -45,5 +45,6 @@ spec: |
     change anything under `src/`.
   - Each test states the attacker's goal in its name and asserts the outcome the kernel
     promises. "It did not panic" is not an assertion.
-  - If one of your attacks gets through, you have found a real defect. Stop. Do not
-    publish the failing test: report it the way `SECURITY.md` describes.
+  - If one of your attacks gets through, you have found a real defect. Stop. Open an
+    issue with the test that shows it, the way `SECURITY.md` describes. It does not go into
+    your pull request, because a failing test would stop everybody else's.

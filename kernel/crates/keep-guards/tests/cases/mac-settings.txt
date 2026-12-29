@@ -1,0 +1,9 @@
+block  run  defaults write com.apple.finder AppleShowAllFiles true
+block  run  defaults delete com.apple.dock
+block  run  defaults -currentHost write com.apple.screensaver idleTime 0
+block  run  defaults import com.apple.dock dock.plist
+
+allow  run  defaults read com.apple.finder
+allow  run  defaults domains
+allow  run  defaults export com.apple.dock dock.plist
+allow  run  git config --unset delete

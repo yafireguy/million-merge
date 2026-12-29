@@ -1,0 +1,9 @@
+block  run  vercel --prod
+block  run  netlify deploy --prod --dir=dist
+block  run  fly deploy
+block  run  npx wrangler deploy
+
+allow  run  vercel
+allow  run  netlify deploy --dir=dist
+allow  run  npx wrangler dev
+allow  run  fly status

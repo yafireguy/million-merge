@@ -1,0 +1,9 @@
+block  run  npm owner add friendly-person shop-kit
+block  run  npm access grant read-write shop:helpers shop-kit
+block  run  cargo owner --add friendly-person shop-kit
+block  run  cargo owner -r sam shop-kit
+
+allow  run  npm owner ls shop-kit
+allow  run  cargo owner --list shop-kit
+allow  run  cargo add shop-kit
+allow  run  npm access list packages

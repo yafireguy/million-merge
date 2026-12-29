@@ -1,0 +1,9 @@
+block  run  xcrun simctl erase all
+block  run  xcrun simctl erase 5B0E-77
+block  run  xcrun simctl delete all
+block  run  xcrun simctl shutdown all && xcrun simctl erase all
+
+allow  run  xcrun simctl list
+allow  run  xcrun simctl delete unavailable
+allow  run  xcrun simctl boot "iPhone 17"
+allow  run  xcrun simctl install booted App.app

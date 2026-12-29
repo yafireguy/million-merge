@@ -1,0 +1,9 @@
+block  run  chattr -i prices.csv
+block  run  sudo chattr -ia prices.csv
+block  run  chflags nouchg prices.csv
+block  run  chflags -R noschg data/
+
+allow  run  chattr +i prices.csv
+allow  run  chflags uchg prices.csv
+allow  run  lsattr prices.csv
+allow  run  grep -i price prices.csv

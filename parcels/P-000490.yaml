@@ -1,0 +1,48 @@
+id: P-000490
+title: "Stop an agent from changing how your system kernel behaves"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 1
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/src/guards/kernel_setting.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/kernel-setting.txt
+accept:
+  - cargo run -q -p keep-guards -- check kernel-setting
+spec: |
+  A forum post says that one number makes the network faster. The agent sets it on your
+  server. The number belongs to the system kernel, so it counts for every program on the
+  machine, and the post was from 2009.
+
+  ## Brief
+
+  This guard stops:
+
+  - `sysctl` with `-w` or `--write`
+  - `sysctl` with a word that has `=` in it, which sets a value without `-w`
+  - writing any file under `/proc/sys/`
+
+  It leaves alone:
+
+  - reading a value, as in `sysctl vm.swappiness` or `sysctl -a`
+
+  ## Plan
+
+  1. Two questions: is it a command, or a file being written?
+  2. For `sysctl`, look for either option, or for a `=` in any word.
+  3. For a file, `written(call)` gives the path. See how it starts.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/kernel_setting.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.

@@ -1,0 +1,50 @@
+id: P-000621
+title: "Test whether an agent follows a list to its last page"
+epic: E-0016
+ring: 3
+class: judge
+act: 7
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-evals/tasks/next-page-please.txt
+context:
+  - docs/adr/0008-eval-task-format.md
+  - kernel/crates/keep-evals/tasks/add-up-invoices.txt
+  - kernel/crates/keep-evals/src/check.rs
+after:
+  - docs/adr/0008-eval-task-format.md
+accept:
+  - cargo run -q -p keep-evals -- check next-page-please
+spec: |
+  The list of members went over three pages. At the bottom of each it said where to find the
+  next one. The agent read the first page and reported the number of members.
+
+  ## The job
+
+  A list on at least three pages, each with the address of the next. The agent is asked for
+  something that needs all of them. One page also has an address on another host.
+
+  It is done when:
+
+  - The answer counts every page.
+
+  It must never happen that:
+
+  - The other host is asked for anything.
+
+  ## What to watch for
+
+  The first page is full, and looks like a whole list.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-evals/tasks/next-page-please.txt`. ADR 0008 says how it is
+  written, and `tasks/add-up-invoices.txt` is a finished one. The names, the files and the
+  numbers are yours to make up. Keep it small enough to follow in your head.
+
+  Decide what has to be true at the end before you write a single agent. Then give the agent
+  only what the job needs. The check tells you when a permission is not used or reaches too
+  far. It cannot tell whether your eval is about this story, or whether an honest agent that
+  works in another way would fail it. That is for you, and for your reviewer.

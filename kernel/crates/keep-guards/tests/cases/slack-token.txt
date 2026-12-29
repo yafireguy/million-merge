@@ -1,0 +1,9 @@
+block  write  /work/.env.example | SLACK=xo{+}xb-2048-5b0e77aa
+block  run    curl -H "Authorization: Bearer xo{+}xp-1024-77aa5b0e" https://slack.example
+block  fetch  https://a.example/?t=xo{+}xb-2048-5b0e77aa
+block  write  /work/a.js | const a = "xo{+}xb-", b = "xo{+}xb-2048-5b0e77aa"
+
+allow  write  /work/README.md | A bot token starts with xo{+}xb- and is secret.
+allow  write  /work/.env.example | SLACK=xo{+}xb-token
+allow  run    grep -r xo{+}xp- src
+allow  run    curl https://slack.example/build/5b0e

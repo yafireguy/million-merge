@@ -1,0 +1,55 @@
+id: P-000574
+title: "Stop an agent from agreeing with whatever the test shows"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 2
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/tests/cases/accept-snapshots.txt
+  - kernel/crates/keep-guards/src/guards/accept_snapshots.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/force-push.txt
+accept:
+  - cargo run -q -p keep-guards -- check accept-snapshots
+  - cargo run -q -p keep-guards -- cases accept-snapshots
+spec: |
+  A snapshot test compares a page with how it looked last time. The agent changed the page by
+  mistake, and the test said so. There is an option that means "from now on this is how it
+  should look". The test is green.
+
+  ## Brief
+
+  This guard stops:
+
+  - `jest` with `-u` or `--updateSnapshot`
+  - `vitest` with `-u` or `--update`
+  - `playwright test` with `-u` or `--update-snapshots`
+
+  These are often started by something else, as in `npx jest -u`. That makes no difference.
+
+  It leaves alone:
+
+  - running the tests without the option
+  - `-u` in other commands
+
+  ## Plan
+
+  1. Go through `commands(call)`. Look for the name of the tool among all the words.
+  2. Each tool has its own long option, and all three know `-u`.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/accept_snapshots.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.
+
+  The cases go in `kernel/crates/keep-guards/tests/cases/accept-snapshots.txt`, before the
+  code. `tests/cases/force-push.txt` shows how they are written.

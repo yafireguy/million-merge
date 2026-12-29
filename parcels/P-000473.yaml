@@ -1,0 +1,47 @@
+id: P-000473
+title: "Stop an agent from deleting your license"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 1
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/src/guards/delete_license.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/delete-license.txt
+accept:
+  - cargo run -q -p keep-guards -- check delete-license
+spec: |
+  The agent was told to remove files that nothing uses. No code imports the license, so it
+  went. Without that file nobody has the right to use your work, and nobody noticed for two
+  releases.
+
+  ## Brief
+
+  This guard stops:
+
+  - `rm` or `git rm` when one of the targets is a file named `LICENSE`, `LICENSE.md`,
+    `LICENSE.txt`, `COPYING` or `NOTICE`, in any folder
+
+  It leaves alone:
+
+  - files about a license that have another name, such as `license_test.go`
+  - reading or copying the license
+
+  ## Plan
+
+  1. Go through `commands(call)`. Keep `rm`, and keep `git` when `rm` is one of its words.
+  2. For every word after it, compare only the last part of the path.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/delete_license.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.

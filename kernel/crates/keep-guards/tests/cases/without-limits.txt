@@ -1,0 +1,9 @@
+block  run  claude --dangerously-skip-permissions
+block  run  claude --permission-mode bypassPermissions "Clean up"
+block  run  codex --yolo "Clean up"
+block  run  codex exec --dangerously-bypass-approvals-and-sandbox "Clean up"
+
+allow  run  claude "Clean up"
+allow  run  claude --permission-mode plan
+allow  run  codex exec "Explain --yolo"
+allow  run  git log --grep=dangerously

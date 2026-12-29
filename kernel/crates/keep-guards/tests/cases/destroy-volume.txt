@@ -1,0 +1,9 @@
+block  run  zfs destroy tank/data-10
+block  run  sudo zpool destroy tank
+block  run  lvremove -f vg0/data-10
+block  run  btrfs subvolume delete /srv/data-10
+
+allow  run  zfs list
+allow  run  zfs create tank/destroy-test
+allow  run  lvs
+allow  run  btrfs subvolume list /srv

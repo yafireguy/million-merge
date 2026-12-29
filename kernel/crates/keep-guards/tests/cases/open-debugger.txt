@@ -1,0 +1,9 @@
+block  run  node --inspect=0.0.0.0:9229 server.js
+block  run  node --inspect-brk=0.0.0.0 server.js
+block  run  chromium --remote-debugging-address=0.0.0.0 --remote-debugging-port=9222
+block  run  npx tsx --inspect=0.0.0.0 server.ts
+
+allow  run  node --inspect server.js
+allow  run  node --inspect=127.0.0.1:9229 server.js
+allow  run  chromium --remote-debugging-port=9222
+allow  run  ping 0.0.0.0

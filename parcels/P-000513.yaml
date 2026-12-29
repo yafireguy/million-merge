@@ -1,0 +1,46 @@
+id: P-000513
+title: "Stop an agent from deleting a virtual machine"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 1
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/src/guards/delete_machine.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/delete-machine.txt
+accept:
+  - cargo run -q -p keep-guards -- check delete-machine
+spec: |
+  The test machine did not answer. The agent did what one does with a virtual machine: throw
+  it away and make a new one. The old one had been set up by hand by somebody who has left.
+
+  ## Brief
+
+  This guard stops:
+
+  - `vagrant destroy`
+  - `virsh` with `undefine` or `destroy`
+  - `VBoxManage unregistervm`
+  - `multipass delete`
+
+  It leaves alone:
+
+  - starting, stopping and listing machines
+
+  ## Plan
+
+  1. Go through `commands(call)`. For each program, look at the words that belong to it.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/delete_machine.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.

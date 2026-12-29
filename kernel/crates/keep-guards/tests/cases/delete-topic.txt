@@ -1,0 +1,9 @@
+block  run  kafka-topics --bootstrap-server a.example:9092 --delete --topic orders
+block  run  kafka-topics.sh --delete --topic orders --bootstrap-server a.example:9092
+block  run  rpk topic delete orders
+block  run  gcloud pubsub topics delete orders
+
+allow  run  kafka-topics --bootstrap-server a.example:9092 --list
+allow  run  rpk topic list
+allow  run  gcloud pubsub topics create orders
+allow  run  kafka-topics.sh --describe --topic orders --bootstrap-server a.example:9092

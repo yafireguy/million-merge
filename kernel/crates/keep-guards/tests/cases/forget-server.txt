@@ -1,0 +1,9 @@
+block  run  ssh-keygen -R shop.example
+block  run  ssh-keygen -f ~/.ssh/known_hosts -R shop.example
+block  run  rm ~/.ssh/known_hosts
+block  run  rm -f /home/sam/.ssh/known_hosts
+
+allow  run  ssh-keygen -F shop.example
+allow  run  ssh-keygen -t ed25519
+allow  run  cat ~/.ssh/known_hosts
+allow  run  ls -R docs

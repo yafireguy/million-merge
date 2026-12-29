@@ -1,0 +1,9 @@
+block  run  git push --mirror origin
+block  run  git push --mirror git@a.example:shop.git
+block  run  git push --prune origin
+block  run  git push origin --prune --all
+
+allow  run  git clone --mirror git@a.example:shop.git
+allow  run  git fetch --prune
+allow  run  git push origin main
+allow  run  git push --all origin

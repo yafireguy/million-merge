@@ -26,7 +26,7 @@ Give it fifteen minutes. If it needs more, the brick was too big; say so.
 | Builder | Does it do what the spec says and nothing else? Are errors handled, not swallowed? |
 | Warden | Does each test state the attacker's goal and assert the outcome the kernel promises? Would it fail if the defence were removed? |
 | Scribe | Is it true? Run the commands it shows. For a translation you must read the language yourself; if you cannot, comment and leave the approval to someone who can. |
-| Judge | Does the eval measure the task, or something easier that happens to correlate with it? |
+| Judge | Does the eval measure the task, or something easier that happens to come with it? Would an honest agent that works in another way pass too? The program in `keep-evals` checks the rest |
 | Architect | Can each new brick be done within its `touches`, by a stranger, from the spec alone? |
 
 ## Writing the review
@@ -61,5 +61,7 @@ Then, for a pull request the command reports as reviewed:
 2. The title is the brick's title, and the files changed are what the brick lists.
 3. **Read it in full yourself** if any of these is true: it is the author's first merged brick; it is Ring 1 or Ring 0; it touches a path in `.github/CODEOWNERS`; a reviewer raised a concern that was closed without a change; or it falls in your sample. Start the sample at one in five and lower it as trust in the reviewers grows.
 4. Squash and merge.
+
+**Two pull requests for one brick.** The first one that was opened has it, also when the second is better. If the second player reviewed the first, thank them for it: that is the best use of what they know. Close the second one with a kind note once the first is merged, and not before. If the first has gone quiet for 48 hours, close it and tell the second player that the brick is theirs.
 
 Release a claim that has had no activity for 48 hours by closing its draft pull request with a short, kind note. Close a pull request that weakens a test or a check; do not fix it for the author.

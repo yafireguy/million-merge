@@ -89,6 +89,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "keep-evals"
+version = "0.1.0"
+dependencies = [
+ "keep-kernel",
+]
+
+[[package]]
 name = "keep-fs"
 version = "0.1.0"
 dependencies = [

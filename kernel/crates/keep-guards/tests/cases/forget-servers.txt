@@ -1,0 +1,9 @@
+block  run  terraform state rm aws_instance.shop
+block  run  terraform state mv aws_instance.a aws_instance.b
+block  run  tofu state push old.tfstate
+block  run  terraform force-unlock -force 5b0e
+
+allow  run  terraform state list
+allow  run  terraform state show aws_instance.shop
+allow  run  terraform plan
+allow  run  rm -r state

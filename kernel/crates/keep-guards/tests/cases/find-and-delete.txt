@@ -1,0 +1,9 @@
+block  run  find . -name "*.tmp*" -delete
+block  run  find . -name "*.tmp*" -exec rm {} +
+block  run  find /srv -type f -execdir rm -f {} +
+block  run  find build -delete
+
+allow  run  find . -name "*.tmp*"
+allow  run  find . -name "*.js" -exec grep -l rm {} +
+allow  run  rm a.tmp
+allow  run  find . -name "delete*"

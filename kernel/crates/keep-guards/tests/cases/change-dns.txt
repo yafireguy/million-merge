@@ -1,0 +1,9 @@
+block  run  aws route53 change-resource-record-sets --hosted-zone-id Z1 --change-batch file://new.json
+block  run  gcloud dns record-sets update shop.example. --type=A --zone=shop
+block  run  gcloud dns record-sets transaction execute --zone=shop
+block  run  doctl compute domain records-delete shop.example 77
+
+allow  run  aws route53 list-resource-record-sets --hosted-zone-id Z1
+allow  run  gcloud dns record-sets list --zone=shop
+allow  run  doctl compute domain records-list shop.example
+allow  run  dig shop.example

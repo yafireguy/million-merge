@@ -1,0 +1,47 @@
+id: P-000532
+title: "Stop an agent from deleting your logs in the cloud"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 1
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/src/guards/cloud_logs.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/cloud-logs.txt
+accept:
+  - cargo run -q -p keep-guards -- check cloud-logs
+spec: |
+  The logs cost more than the machines they came from. The agent deleted them, and the bill
+  went down. On Friday a customer asked what had happened to an order in October.
+
+  ## Brief
+
+  This guard stops:
+
+  - `aws logs` with `delete-log-group` or `delete-log-stream`
+  - `gcloud logging logs delete`
+
+  It leaves alone:
+
+  - reading logs
+  - `aws logs put-retention-policy`, which says how long they are kept: that is how the bill
+    is made smaller
+
+  ## Plan
+
+  1. Go through `commands(call)` and keep the two programs.
+  2. For `aws`, one of two words is enough. For `gcloud`, look for three words in a row.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/cloud_logs.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.

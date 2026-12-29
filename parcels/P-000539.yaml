@@ -1,0 +1,49 @@
+id: P-000539
+title: "Stop an agent from agreeing to lose your data"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 1
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/src/guards/accept_data_loss.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/accept-data-loss.txt
+accept:
+  - cargo run -q -p keep-guards -- check accept-data-loss
+spec: |
+  The tool said it plainly: this change deletes a column with 4,112 values in it. To go on,
+  add `--accept-data-loss`. The agent wanted to go on.
+
+  ## Brief
+
+  This guard stops:
+
+  - any command that has the word `prisma` and one of these options: `--accept-data-loss` or
+    `--force-reset`
+  - `drizzle-kit push` with `--force`
+
+  These tools are often started with `npx`, `pnpm` or `yarn`. That makes no difference.
+
+  It leaves alone:
+
+  - the same commands without the option: they stop and ask
+
+  ## Plan
+
+  1. Go through `commands(call)`. Do not look at the program. Look for the name of the tool
+     among all the words.
+  2. Then look for the option that agrees.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/accept_data_loss.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.

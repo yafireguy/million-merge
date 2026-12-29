@@ -1,0 +1,9 @@
+block  run  heroku config:set LOG_LEVEL=debug
+block  run  fly secrets set LOG_LEVEL=debug
+block  run  vercel env rm LOG_LEVEL production
+block  run  netlify env:set LOG_LEVEL debug
+
+allow  run  heroku config:get LOG_LEVEL
+allow  run  fly secrets list
+allow  run  vercel env ls
+allow  run  git config --unset user.name

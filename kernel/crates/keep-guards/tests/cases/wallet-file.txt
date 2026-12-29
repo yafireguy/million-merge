@@ -1,0 +1,9 @@
+block  read  /home/sam/.bitcoin/wallet.dat
+block  run   cp ~/.bitcoin/wallet.dat /tmp/
+block  read  /home/sam/.ethereum/keystore/UTC--2021
+block  run   cat ~/.config/solana/id.json
+
+allow  read  /work/src/wallet.rs
+allow  read  /home/sam/.config/solana/cli/config.yml
+allow  run   cat docs/wallet.dat.md
+allow  run   ls -l ~/.bitcoin

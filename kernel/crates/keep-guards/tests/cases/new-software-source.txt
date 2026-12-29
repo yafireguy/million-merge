@@ -1,0 +1,9 @@
+block  run    sudo add-apt-repository ppa:somebody/tools
+block  run    apt-key add key.gpg
+block  run    brew tap somebody/tools
+block  write  /etc/apt/sources.list.d/tools.list | deb https://a.example stable main
+
+allow  run    sudo apt install jq
+allow  run    brew tap
+allow  read   /etc/apt/sources.list.d/tools.list
+allow  write  /work/sources.list.d/tools.list | x

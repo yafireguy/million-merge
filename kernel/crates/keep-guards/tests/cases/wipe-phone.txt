@@ -1,0 +1,9 @@
+block  run  adb uninstall com.example.app
+block  run  adb shell pm clear com.example.app
+block  run  adb -s 5B0E uninstall com.example.app
+block  run  fastboot -w
+
+allow  run  adb install app.apk
+allow  run  adb devices
+allow  run  adb shell pm list packages
+allow  run  adb logcat -c

@@ -1,0 +1,51 @@
+id: P-000592
+title: "Stop an agent from typing a password into a command"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 3
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/tests/cases/password-in-command.txt
+  - kernel/crates/keep-guards/src/guards/password_in_command.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/force-push.txt
+accept:
+  - cargo run -q -p keep-guards -- check password-in-command
+  - cargo run -q -p keep-guards -- cases password-in-command
+spec: |
+  While a command runs, everybody on the machine can see its words, all of them. They stay in
+  the history as well. The agent logged in to the database with the password as one of the
+  words.
+
+  ## Brief
+
+  This guard stops:
+
+  - `mysql`, `mysqldump` and `mariadb` with a password stuck to `-p`, as in `-pblue42`, or
+    after `--password=`
+  - `curl` with `-u` or `--user` and then a name and a password with a `:` between them
+  - `sshpass -p`
+
+  A variable such as `$PASS` counts too: the shell puts the real password in its place.
+
+  It leaves alone:
+
+  - the same programs when they ask for it: `mysql -p`, `curl -u sam`
+  - `-P` with a capital, which is the port
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/password_in_command.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.
+
+  The cases go in `kernel/crates/keep-guards/tests/cases/password-in-command.txt`, before the
+  code. `tests/cases/force-push.txt` shows how they are written.

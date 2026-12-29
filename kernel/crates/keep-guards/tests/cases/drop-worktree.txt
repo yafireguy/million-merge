@@ -1,0 +1,9 @@
+block  run  git worktree remove --force ../fix
+block  run  git worktree remove -f ../fix
+block  run  git worktree remove ../fix --force
+block  run  git -C app worktree remove -f ../fix
+
+allow  run  git worktree remove ../fix
+allow  run  git worktree list
+allow  run  git worktree add -f ../fix main
+allow  run  git push --force-with-lease

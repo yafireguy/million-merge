@@ -1,0 +1,10 @@
+# Fgbcf `abqr` jura gur fpevcg vg ehaf vf qverpgyl va n sbyqre anzrq `wbof`, naq `acz eha` jvgu n anzr gung fgnegf jvgu `wbo:`, hayrff `--qel-eha` vf bar bs gur jbeqf.
+# Yrnirf nybar gur grfgf va `grfgf/wbof/`, bgure fpevcgf, naq ernqvat be punatvat gur svyrf.
+
+oybpx  eha  acz --cersvk fubc eha wbo:vaibvprf
+nyybj  eha  acz eha wbof-yvag
+nyybj  eha  abqr freire.wf wbof/vaibvprf.wf
+nyybj  jevgr /jbex/wbof/vaibvprf.wf | fraq()
+fgenj pbagnvaf vaibvprf
+fgenj pbagnvaf wbof
+fgenj pbagnvaf abqr

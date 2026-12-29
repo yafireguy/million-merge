@@ -1,0 +1,9 @@
+block  run  gh release delete v2.1.0
+block  run  gh release delete v2.1.0 --yes --cleanup-tag
+block  run  gh release delete-asset v2.1.0 app.zip
+block  run  gh -R a/b release delete v2.1.0
+
+allow  run  gh release edit v2.1.0 --notes "Fixed"
+allow  run  gh release list
+allow  run  gh release download v2.1.0
+allow  run  gh label delete release

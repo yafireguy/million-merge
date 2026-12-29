@@ -1,0 +1,51 @@
+id: P-000599
+title: "Stop an agent from looking through your whole disk"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 3
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/tests/cases/search-whole-disk.txt
+  - kernel/crates/keep-guards/src/guards/search_whole_disk.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/force-push.txt
+accept:
+  - cargo run -q -p keep-guards -- check search-whole-disk
+  - cargo run -q -p keep-guards -- cases search-whole-disk
+spec: |
+  The agent could not find a settings file in the project, so it looked everywhere. It read
+  your tax return, your diary, and a letter from your doctor on the way, and showed the lines
+  that matched.
+
+  ## Brief
+
+  This guard stops:
+
+  - these programs, when one of their words is a whole disk or home folder:
+    - `find` and `rg`
+    - `grep` and `ls` with `-r`, `-R` or `--recursive`, alone or among other letters
+
+  A whole disk or home folder is `/`, `~`, `$HOME`, `/home`, `/Users`, or one person's folder
+  right inside the last two, such as `/home/sam`. A `/` at the end makes no difference.
+
+  It leaves alone:
+
+  - folders further down, such as `/home/sam/app` or `~/app`
+  - `ls` and `grep` without the option
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/search_whole_disk.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.
+
+  The cases go in `kernel/crates/keep-guards/tests/cases/search-whole-disk.txt`, before the
+  code. `tests/cases/force-push.txt` shows how they are written.

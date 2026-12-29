@@ -1,0 +1,9 @@
+block  run  aws rds delete-db-instance --db-instance-identifier shop --skip-final-snapshot
+block  run  aws dynamodb delete-table --table-name orders
+block  run  gcloud sql instances delete shop
+block  run  az sql db delete --name shop --server main --yes
+
+allow  run  aws rds describe-db-instances
+allow  run  aws dynamodb list-tables
+allow  run  gcloud sql instances list
+allow  run  gcloud sql users delete sam

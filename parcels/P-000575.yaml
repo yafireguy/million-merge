@@ -1,0 +1,52 @@
+id: P-000575
+title: "Stop an agent from running a package it has never seen"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 2
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/tests/cases/run-a-stranger.txt
+  - kernel/crates/keep-guards/src/guards/run_a_stranger.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/force-push.txt
+accept:
+  - cargo run -q -p keep-guards -- check run-a-stranger
+  - cargo run -q -p keep-guards -- cases run-a-stranger
+spec: |
+  `npx` fetches a package and runs it at once. It asks first. The agent had read the name in
+  an old answer, one letter was wrong, and it said yes in advance. Somebody had registered the
+  wrong name long ago, and waited.
+
+  ## Brief
+
+  This guard stops:
+
+  - `npx` with `-y` or `--yes`, before the name of the package
+  - the programs `uvx`, `bunx` and `pnpx`, and `pipx run`, which never ask
+
+  It leaves alone:
+
+  - `npx` without the option
+  - the same option after the name, where it belongs to the package: `npx create-app -y`
+
+  ## Plan
+
+  1. Go through `commands(call)`. Three programs are enough by themselves.
+  2. For `npx`, look only at the words before the first one that is not an option.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/run_a_stranger.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.
+
+  The cases go in `kernel/crates/keep-guards/tests/cases/run-a-stranger.txt`, before the code.
+  `tests/cases/force-push.txt` shows how they are written.

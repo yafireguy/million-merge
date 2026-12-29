@@ -3,6 +3,8 @@
 //   node play                       where am I, and what is my move?
 //   node play start [P-id]          pick up a brick (add --level 3 to start higher)
 //                                   (--core for a piece of the core, after 3 bricks)
+//                                   (--attack to try to break what is there, --eval to test
+//                                   whether agents still get their work done)
 //   node play next                  I made my move: check it, save it, go on
 //   node play try block "<call>"    try to get past the guard you are building
 //   node play note caught "<text>"  write down what you learned
@@ -31,7 +33,7 @@ import { DRAFTS, addBrick, nameTaken, nextId, prove, readDraft, template } from 
 import { IN_SHORT, LESSON, guide } from "./guide.mjs";
 import { newLog, writeUnder } from "./log.mjs";
 import { caughtList, csv, people, record, teamTable, workIn } from "./record.mjs";
-import { BRANCH, TRIES, changes, quiet, readState } from "./state.mjs";
+import { BRANCH, TRIES, baseOf, changes, parcelAt, quiet, readState } from "./state.mjs";
 import { TEAM_FILE, homeOf, takeHome } from "./team.mjs";
 
 export const REPO = "yafireguy/million-merge";
@@ -39,7 +41,9 @@ const HANDLE = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/;
 const Stop = WorkshopError; // Something for the player to fix. Its message is shown as it is.
 
 const HELP = `node play                       where am I, and what is my move?
-node play start [P-id]          pick up a brick (--level 3 starts you higher, --core after 3 bricks)
+node play start [P-id]          pick up a brick (--level 3 starts you higher, --core after 3 bricks,
+                                --attack to try to break what is there, --eval to test
+                                whether agents still get their work done)
 node play next                  I made my move: check it, save it, go on
 node play try block "<call>"    try to get past the guard you are building (or: try allow)
 node play note caught "<text>"  write down what you learned (also: agent, kept, decision, handoff, handle)
@@ -78,14 +82,19 @@ export const programs = {
   allocate: (root) => run("node", ["tools/build-map.mjs", "--allocate"], root),
   gate: (root, id, log) => runTests({ id, root, log }),
   need: (commands) => requirePrograms(commands),
-  /** Bricks somebody has an open pull request for. An empty answer when GitHub cannot be reached. */
+  /** Bricks with an open pull request, and whose it is. The oldest one has the brick. Empty when GitHub cannot be reached. */
   taken: async () => {
     try {
       const res = await fetch(`https://api.github.com/repos/${REPO}/pulls?state=open&per_page=100`, { signal: AbortSignal.timeout(4000) });
       const pulls = res.ok ? await res.json() : [];
-      return new Set(pulls.map((p) => /^(P-\d{6}):/.exec(p.title)?.[1]).filter(Boolean));
+      const taken = new Map();
+      for (const p of pulls) { // The newest comes first, so the oldest is what stays.
+        const id = /^(P-\d{6}):/.exec(p.title)?.[1];
+        if (id) taken.set(id, { by: p.user?.login ?? "somebody", url: p.html_url });
+      }
+      return taken;
     } catch {
-      return new Set();
+      return new Map();
     }
   },
   refresh: (root, what = ["main"]) => spawnSync("git", ["fetch", "-q", "origin", ...what], { cwd: root, timeout: 15_000, env: { ...process.env, GIT_TERMINAL_PROMPT: "0" } }),
@@ -107,7 +116,7 @@ const wrap = (text, indent = "", hang = indent, width = 88) => {
 function showWhere(state, log) {
   const { parcel, moves, move } = state;
   const level = LEVELS.find((l) => l.level === parcel.level);
-  log(level ? `Level ${level.level} of ${LEVELS.length}: ${level.name}` : isCore(parcel) ? `The core of Keep OS: ${wardName(parcel.ring)}` : "A brick outside the levels");
+  log(level ? `Level ${level.level} of ${LEVELS.length}: ${level.name}` : isCore(parcel) ? `The core of Keep OS: ${wardName(parcel.ring)}` : sideOf(parcel)?.one ?? "A brick outside the levels");
   log(`Your brick: ${parcel.title} (${parcel.id})\n`);
   for (const [i, m] of moves.entries()) {
     const given = m.name === "Test" && !state.guard ? "no separate tests on this brick" : "done, came with the brick";
@@ -148,10 +157,44 @@ function showLobby(state, log) {
     log(wrap(LESSON[level.level]));
     if (coreRings(state).length) log(`\n${wrap(`The core of Keep OS is open to you as well, starting with ${wardName(2)}:`)}\n    node play start --core`);
   }
+  if (done >= RING_THRESHOLDS[2]) {
+    for (const side of SIDES) if (available(state, null).some(side.is)) log(`\n${wrap(side.offer)}\n    node play start ${side.flag}`);
+  }
   const open = (quiet(["for-each-ref", "--format=%(refname:short)", "refs/heads/brick/"], state.root) ?? "").split("\n")
     .map((b) => BRANCH.exec(b)?.[1]).filter((id) => id && !state.done.has(id));
   if (open.length) log(`\nYou put ${open.length === 1 ? "a brick" : "some bricks"} down half way. To go on:\n${open.map((id) => `    node play start ${id}`).join("\n")}`);
   log(`\n${open.length ? "Or pick up a new one" : "Pick up a brick"}:\n    node play start`);
+}
+
+/** Has somebody else sent this brick? Null when not, and when there is no way to tell. */
+async function rivalOf({ root, id }, use) {
+  if (!id || homeOf(root).team) return null;
+  const me = (quiet(["config", "play.handle"], root) ?? "").toLowerCase();
+  use.refresh(root);
+  const base = baseOf(root);
+  const now = base && parcelAt(base, id, root);
+  if (now?.state === "merged") return String(now.builder).toLowerCase() === me ? null : { by: now.builder, merged: true };
+  const pull = (await use.taken()).get(id);
+  return pull && pull.by.toLowerCase() !== me ? { ...pull, merged: false } : null;
+}
+
+/** Two people, one brick. The second one has done the work, so this says what it is still good for. */
+function showRival({ parcel, guard, logPath }, rival, log) {
+  log(wrap(`Your move: Ship. Your brick is finished, and @${rival.by} was quicker with the same one.`));
+  log("");
+  log(wrap(`${rival.merged ? "Theirs was merged while you were building, so yours cannot be." : "Theirs is waiting for review, and only one can be merged."} Yours still counts here: for your level, and in "node play me".`));
+  log(`\n${wrap("Few people have thought about this brick as hard as you have. Use that:")}\n`);
+  log(wrap(`Read theirs next to yours. What did they see that you did not?`, "  1. ", "     "));
+  log(rival.merged ? parcel.touches.map((t) => `     https://github.com/${REPO}/blob/main/${t}`).join("\n") : `     ${rival.url}`);
+  log(wrap(guard ? `Take the calls you tried. They are in ${logPath}, under "Tried". Follow each one through their code by hand.` : "Find one thing your tests ask for and theirs do not. Follow it through their code by hand.", "  2. ", "     "));
+  if (rival.merged) {
+    log(wrap("Does something get past theirs? Tell it as a bad day, and it becomes a brick for somebody:", "  3. ", "     "));
+    log(`     https://github.com/${REPO}/issues/new?template=bad-day.yml`);
+  } else {
+    log(wrap("Write what you find in their pull request, and ask one question. That is a review: docs/reviewing.md", "  3. ", "     "));
+    log(`\n${wrap('If their pull request is closed, "node play" shows you how to send yours.')}`);
+  }
+  log("\nNext brick:\n    node play start");
 }
 
 const remote = (root, name) => quiet(["remote", "get-url", name], root) ?? "";
@@ -375,13 +418,30 @@ function available(state, level) {
     .filter((p) => RING_THRESHOLDS[p.ring] <= state.done.size && checkAfter({ parcel: p, read }).length === 0);
 }
 
+/** Work beside the levels, handed out when somebody asks for it. */
+const SIDES = [
+  {
+    flag: "--attack", is: (p) => p.class === "warden", many: "Attacks on Keep OS", one: "An attack on Keep OS",
+    offer: "Or change sides for a brick, and try to break what is there:",
+    lesson: "You change sides for this one. Somebody says this cannot be done, and you find out. Every attack stays in the project as a test, so nobody can open that door again.",
+    none: "Every attack somebody thought of is taken. Have you got a new one? Tell it in an issue, and it becomes a brick.",
+  },
+  {
+    flag: "--eval", is: (p) => p.class === "judge", many: "Evals", one: "An eval: does an agent still get its work done?",
+    offer: "Or test whether an agent under Keep OS still gets its work done:",
+    lesson: "An agent that may do nothing is safe and useless. You write a small job, and the checks that tell a good agent from one that only looks good.",
+    none: "No eval is open right now. They wait until the way they are written is accepted: docs/adr/0008-eval-task-format.md",
+  },
+];
+const sideOf = (p) => SIDES.find((side) => side.is(p));
+const sideFlag = (args) => SIDES.filter((side) => has(args, side.flag));
 /** The core: code for the rings inside the Yard. It belongs to no level. */
 const isCore = (p) => !p.level && p.ring < 3 && p.class === "builder";
 const wardName = (ring) => `the ${RINGS[ring].name}`;
 /** The rings of the core this player may work in, the outer one first. */
 const coreRings = (state) => [2, 1].filter((ring) => RING_THRESHOLDS[ring] <= state.done.size);
-const coreFlag = (args) => {
-  const at = args.indexOf("--core");
+const has = (args, name) => {
+  const at = args.indexOf(name);
   if (at >= 0) args.splice(at, 1);
   return at >= 0;
 };
@@ -404,20 +464,26 @@ function notMergedYet(state, parcel) {
 async function start(state, args, log, use) {
   const { root } = state;
   const wanted = levelFlag(args);
-  const core = coreFlag(args);
-  if (core && wanted) throw new Stop("Take --core or --level, not both. The core has no levels.");
+  const core = has(args, "--core");
+  const sides = sideFlag(args);
+  const [side] = sides;
+  const asked = [wanted && "--level", core && "--core", ...sides.map((s) => s.flag)].filter(Boolean);
+  if (asked.length > 1) throw new Stop(`Take ${asked.slice(0, 2).join(" or ")}, not both.`);
   if (core) needCore(state);
   const id = args[0]?.toUpperCase();
   if (id && !/^P-\d{6}$/.test(id)) throw new Stop(`"${args[0]}" is not a brick. They look like P-000328. "node play list" shows the ones you can pick.`);
   if (state.id && !state.done.has(state.id) && id !== state.id) throw new Stop(`You are building ${state.id}: ${state.parcel.title}.\nTo go on with it: node play\nTo put it down for now: node play stop`);
-  if (state.id && id === state.id) return play(state, log);
+  if (state.id && id === state.id) return play(state, log, use);
   if (state.dirty.length) throw new Stop(`This folder has changes that are not saved:\n${state.dirty.slice(0, 8).map((f) => `    ${f}`).join("\n")}\nSave or undo them first, so that they do not end up in your brick.`);
   if (id && quiet(["rev-parse", "--verify", "--quiet", `refs/heads/brick/${id}`], root)) {
     must(["switch", "-q", `brick/${id}`], root);
     const { parcel, commits, log: kept } = readState(root);
     if (kept === null && !commits.length) writeLog(root, parcel);
     log("Picking up where you left off.\n");
-    return play(readState(root), log);
+    const again = readState(root);
+    const rival = again.move && again.move !== "Ship" ? await rivalOf(again, use) : null;
+    if (rival) log(`${wrap(`Note: @${rival.by} has ${rival.merged ? "built this brick, and it is merged" : `sent this brick as well: ${rival.url}`}. Only one can be merged. You can still finish yours for the practice, and it counts here.`)}\n`);
+    return play(again, log, use);
   }
   const name = quiet(["config", "user.name"], root);
   const email = quiet(["config", "user.email"], root);
@@ -431,7 +497,7 @@ async function start(state, args, log, use) {
   let parcel;
   try {
     // A team may well give everybody the same brick. That is a good exercise, not a clash.
-    const taken = homeOf(root).team ? new Set() : await use.taken();
+    const taken = homeOf(root).team ? new Map() : await use.taken();
     if (id) {
       parcel = loadParcels(root).map((p) => p.data).find((p) => p.id === id);
       if (!parcel) throw new Stop(`There is no brick ${id}.`);
@@ -439,17 +505,18 @@ async function start(state, args, log, use) {
       if (RING_THRESHOLDS[parcel.ring] > state.done.size) throw new Stop(Number.isFinite(RING_THRESHOLDS[parcel.ring]) ? `${id} opens after ${RING_THRESHOLDS[parcel.ring]} finished bricks. You have ${state.done.size}.` : `${id} is for the maintainers.`);
       const waits = checkAfter({ parcel, read: readBase(root) });
       if (waits.length) throw new Stop(waits.join("\n"));
-      if (taken.has(id)) log(`Note: somebody has an open pull request for ${id}. The first one to pass is merged.\n`);
+      if (taken.has(id)) log(`${wrap(`Note: @${taken.get(id).by} has an open pull request for ${id}: ${taken.get(id).url} Only one can be merged. For one that nobody has yet: node play stop, then node play start`)}\n`);
     } else {
       const level = wanted ?? state.level;
-      const inward = core || (state.through && !wanted);
-      const open = inward ? available(state, null).filter(isCore) : available(state, level);
+      const inward = core || (state.through && !wanted && !side);
+      const open = side ? available(state, null).filter(side.is) : inward ? available(state, null).filter(isCore) : available(state, level);
       const free = open.filter((p) => !taken.has(p.id) && !quiet(["rev-parse", "--verify", "--quiet", `refs/heads/brick/${p.id}`], root));
       const own = free.filter((p) => isTeamBrick(p.id)); // A team's own bad days come first.
       const rest = free.length ? free : open;
       const deepest = Math.min(...rest.map((p) => p.ring));
       const pool = own.length ? own : inward ? rest.filter((p) => p.ring === deepest) : rest;
       if (!pool.length && inward) throw new Stop('No brick of the core is open to you right now. A decision may be: "node play start --level 6".');
+      if (!pool.length && side) throw new Stop(side.none);
       if (!pool.length) throw new Stop(`No brick is open at level ${level} right now. "node play list" shows the others, and "node play start --level ${Math.min(LEVELS.length, level + 1)}" moves you up.`);
       parcel = pool[Math.floor(Math.random() * pool.length)];
     }
@@ -469,9 +536,10 @@ async function start(state, args, log, use) {
   if (early) log(`${wrap(early)}\n`);
   const fresh = readState(root);
   if (!fresh.yours.includes("Plan")) commit(root, [path], `${parcel.id}: plan`);
-  if (isCore(parcel)) log(`${wrap(`This is a piece of the core: ${wardName(parcel.ring)}. The brief is in the brick. Every other move is yours.`)}\n`);
+  if (isCore(parcel)) log(wrap(`This is a piece of the core: ${wardName(parcel.ring)}. The brief is in the brick. Every other move is yours.`));
+  else if (sideOf(parcel)) log(wrap(sideOf(parcel).lesson));
   else log(`${LESSON[parcel.level] ? `${wrap(LESSON[parcel.level])}\n` : ""}`);
-  return play(readState(root), log, { spec: true });
+  return play(readState(root), log, use, { spec: true });
 }
 
 function writeLog(root, parcel) {
@@ -481,8 +549,10 @@ function writeLog(root, parcel) {
   return path;
 }
 
-function play(state, log, { spec = false } = {}) {
-  if (!state.id) showLobby(state, log);
+async function play(state, log, use, { spec = false } = {}) {
+  const rival = state.move === "Ship" ? await rivalOf(state, use) : null;
+  if (rival) showRival(state, rival, log);
+  else if (!state.id) showLobby(state, log);
   else {
     if (spec) log(`${state.parcel.spec.split(/^## Where it goes/m)[0].trim().split("\n").map((l) => `  | ${l}`.trimEnd()).join("\n")}\n`);
     showWhere(state, log);
@@ -503,8 +573,9 @@ async function next(state, log, use) {
   if (move === "Test") nextTest(state, log, use);
   if (move === "Build") nextBuild(state, log, use);
   if (move === "Check") nextCheck(state, log, use);
+  if (move === "Ship" && await rivalOf(state, use)) return play(state, log, use);
   if (move === "Ship") throw new Stop(`${state.branch} has not been sent yet, or has newer work that was not. Send it with the "git push" line from: node play`);
-  return play(readState(state.root), log);
+  return play(readState(state.root), log, use);
 }
 
 function tryCall(state, args, log, use) {
@@ -568,7 +639,16 @@ function note(state, args, log) {
 
 function showList(state, args, log) {
   const only = levelFlag(args);
-  if (coreFlag(args)) return listCore(state, log);
+  if (has(args, "--core")) return listCore(state, log);
+  const [asked] = sideFlag(args);
+  if (asked) {
+    const open = available(state, null).filter(asked.is);
+    if (!open.length) throw new Stop(asked.none);
+    log(asked.many);
+    for (const p of open) log(`  ${p.id}  ${p.title}`);
+    log(`\nPick one:\n    node play start P-000000\nOr take what comes:\n    node play start ${asked.flag}`);
+    return 0;
+  }
   for (const l of LEVELS) {
     if (only ? l.level !== only : l.level > state.level + 1) continue;
     const open = available(state, l.level);
@@ -580,8 +660,12 @@ function showList(state, args, log) {
   const pieces = available(state, null).filter(isCore).length;
   log(`The core of Keep OS${state.through ? "  <- you are here" : ""}`);
   log(pieces ? `  ${pieces} bricks are open to you: node play list --core\n` : `  opens after ${RING_THRESHOLDS[2]} finished bricks\n`);
-  const side = available(state, null).filter((p) => !p.level && !isCore(p)).length;
-  log(wrap(`${side} more bricks belong to no level: attacks, tutorial levels, guides and translations. They are on the map: https://themillionmerge.com/map/`));
+  for (const side of SIDES) {
+    const open = available(state, null).filter(side.is).length;
+    if (open) log(`${side.many}\n  ${open} ${open === 1 ? "brick is" : "bricks are"} open to you: node play list ${side.flag}\n`);
+  }
+  const others = available(state, null).filter((p) => !p.level && !isCore(p) && !sideOf(p)).length;
+  log(wrap(`${others} more bricks belong to no level: tutorial levels, guides and translations. They are on the map: https://themillionmerge.com/map/`));
   log("\nPick one:\n    node play start P-000000");
   return 0;
 }
@@ -718,6 +802,7 @@ function brick(state, args, log, use) {
   const slug = basename(given ?? "", ".md");
   if (!/^[a-z]+(-[a-z]+)*$/.test(slug)) throw new Stop("Give it a short name in small letters, with - between the words:\n    node play brick new empty-trash");
   if (what === "add" && state.id && !state.done.has(state.id)) throw new Stop(`You are building ${state.id}, and a new brick would end up in it. Put yours down first:\n    node play stop`);
+  if (/(^|-)test$/.test(slug)) throw new Stop("A name cannot end in test: the file of the guard would look like a test, and the Test move would be left out. Turn it around, such as test-left-out.");
   if (nameTaken(root, slug)) throw new Stop(`There is a guard or a brick named ${slug} already. Pick another name.`);
   const path = `${DRAFTS}/${slug}.md`;
   const file = join(root, path);
@@ -820,7 +905,7 @@ export async function main(argv, root, { log = console.log, use = programs } = {
     if (["help", "--help", "-h"].includes(command)) { log(HELP); return 0; }
     const state = readState(root);
     switch (command) {
-      case "": return play(state, log);
+      case "": return await play(state, log, use);
       case "start": return await start(state, args, log, use);
       case "next": return await next(state, log, use);
       case "try": return tryCall(state, args, log, use);

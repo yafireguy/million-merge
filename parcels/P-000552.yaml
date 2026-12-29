@@ -1,0 +1,49 @@
+id: P-000552
+title: "Stop an agent from sending an app to the store"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 1
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/src/guards/submit_app.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/submit-app.txt
+accept:
+  - cargo run -q -p keep-guards -- check submit-app
+spec: |
+  A build for the app store takes twenty minutes, and then a person at the store looks at it.
+  The agent sent four in one afternoon, to see which one would be accepted. The store wrote
+  you a letter.
+
+  ## Brief
+
+  This guard stops:
+
+  - `eas submit`, and `eas build` with `--auto-submit`
+  - `fastlane` with `deliver`, `release`, `supply` or `pilot`
+  - `xcrun altool` with `--upload-app`
+  - `eas` is often started with `npx`. That makes no difference.
+
+  It leaves alone:
+
+  - building without sending, and trying things on a simulator
+
+  ## Plan
+
+  1. Go through `commands(call)`. For `eas`, look for the name among all the words, because of
+     `npx`.
+  2. For the other two, the program decides which words count.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/submit_app.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.

@@ -1,0 +1,9 @@
+block  run  truncate -s 0 export.sql
+block  run  truncate --size=0 export.sql
+block  run  truncate -s0 export.sql
+block  run  cp /dev/null export.sql
+
+allow  run  truncate -s 10M disk.img
+allow  run  cp export.sql /mnt/old/
+allow  run  ls -s 0
+allow  run  truncate --size=100 a.bin

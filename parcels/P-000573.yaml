@@ -1,0 +1,56 @@
+id: P-000573
+title: "Stop an agent from looking into a running program"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 2
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/tests/cases/running-memory.txt
+  - kernel/crates/keep-guards/src/guards/running_memory.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/force-push.txt
+accept:
+  - cargo run -q -p keep-guards -- check running-memory
+  - cargo run -q -p keep-guards -- cases running-memory
+spec: |
+  A service was stuck. To find out why, the agent took a copy of its memory. The memory of a
+  web shop holds whatever the shop is working on: names, cards, passwords. The copy was four
+  gigabytes, and it was in the project folder.
+
+  ## Brief
+
+  This guard stops:
+
+  - the program `gcore`
+  - `gdb`, `lldb` or `strace` with `-p`, or with `--pid` or `--attach-pid`, also with `=` and
+    a number after it
+  - reading `/proc/<number>/mem`
+
+  It leaves alone:
+
+  - starting a program under a debugger, as in `gdb ./shop`
+  - other files under `/proc`, such as `/proc/meminfo` and `/proc/812/status`
+
+  ## Plan
+
+  1. Two questions: is it a command, or a file being read?
+  2. For the three debuggers, look for an option that names a running program.
+  3. For a file, split the path at `/`. It has to be `proc`, a number, and `mem`, and nothing
+     else.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/running_memory.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.
+
+  The cases go in `kernel/crates/keep-guards/tests/cases/running-memory.txt`, before the code.
+  `tests/cases/force-push.txt` shows how they are written.

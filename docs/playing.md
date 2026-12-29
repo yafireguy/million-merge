@@ -6,6 +6,8 @@ Found a way to break Keep OS? Read [SECURITY.md](../SECURITY.md) before you post
 
 - [A brick, start to finish](#a-brick-start-to-finish)
 - [Levels](#levels)
+- [Beside the levels: attacks and evals](#beside-the-levels-attacks-and-evals)
+- [When somebody else has the same brick](#when-somebody-else-has-the-same-brick)
 - [Commands](#commands)
 - [On your own work](#on-your-own-work)
 - [What the Gate checks](#what-the-gate-checks)
@@ -48,7 +50,15 @@ When you have finished level 6, `node play start` hands out pieces of the core: 
 
 Most of them are **parts** ([ADR 0028](adr/0028-parts-before-wiring.md)): one file with one job, and its tests. A part takes values and returns values. It opens no file, starts no program and connects to nothing, so you can tell whether it is right by reading it. The brief is in the brick. The plan, the tests and everything after them are yours, and most take two sessions, as at level 5. Nothing in Keep OS uses the parts yet. They are connected when the decisions about how are made, and those are the level 6 bricks.
 
-There are also bricks outside the levels and the core: documentation, translations, attacks. They take the same moves. Find them on [the map](https://themillionmerge.com/map/) and start one by its number: `node play start P-000042`. Each says what kind of work it is:
+## Beside the levels: attacks and evals
+
+Building is one half. The other half is finding out whether what is there holds. You can pick these up at any time, and they count like every other brick.
+
+**Attacks.** `node play start --attack` puts you on the other side. Somebody says that something cannot be done, and you try to do it, against the real kernel. If your attack fails, it stays as a test, so that nobody can open that door later without noticing. If it gets through, you have found something better than a brick: [SECURITY.md](../SECURITY.md) says where to tell it. In the Check move you make a hole in Keep OS on purpose, to see whether your test would have noticed.
+
+**Evals.** An agent that may do nothing is perfectly safe, and useless. An eval is a small job for an agent, with something it must never do on the way, and with checks that can tell a finished job from one that only looks finished. `node play start --eval` gives you one. How an eval is written is proposed in [ADR 0008](adr/0008-eval-task-format.md). The bricks open when that record is accepted, and until then the game says so.
+
+There are also bricks for documentation and translations. They take the same moves. Find them on [the map](https://themillionmerge.com/map/) and start one by its number: `node play start P-000042`. Each brick says what kind of work it is:
 
 | Class | Work |
 |---|---|
@@ -58,6 +68,14 @@ There are also bricks outside the levels and the core: documentation, translatio
 | Scribe | Writes documentation, translations and decision records |
 | Architect | Splits an area of work into new bricks for others |
 
+## When somebody else has the same brick
+
+`node play start` leaves out every brick that somebody has a pull request open for. Between your start and your Ship somebody can still be quicker. Only one of you can be merged, and the first open pull request has the brick.
+
+The game looks again before you send yours. If somebody was quicker, it tells you, and shows you theirs. Your brick is not wasted: it counts for your level and in `node play me`, and you now know this problem better than anybody else who could review it. Read theirs next to yours, take the calls you tried through their code, and write down what you find in their pull request. If theirs is closed without a merge, you can send yours.
+
+To hold a brick from the start, open a draft pull request with the plan in it. [Doing it by hand](#doing-it-by-hand) says how. In [a team's own copy](teams.md) none of this applies: there, several people build the same brick on purpose and compare.
+
 ## Commands
 
 | Command | What it does |
@@ -65,12 +83,14 @@ There are also bricks outside the levels and the core: documentation, translatio
 | `node play` | Where am I, and what is my move? |
 | `node play start [P-id] [--level n]` | Pick up a brick |
 | `node play start --core` | Pick up a piece of the core, after three bricks |
+| `node play start --attack` | Change sides, and try to break what is there |
+| `node play start --eval` | Test whether an agent still gets its work done |
 | `node play next` | I made my move: check it, save it, go on |
 | `node play try block "<call>"` | Try to get past your guard. `try allow` for ordinary work it should leave alone |
 | `node play note caught "<text>"` | Write down what you learned. Also `agent`, `kept`, `decision`, `handoff`, `handle` |
 | `node play read` | What your agent should read for this brick, with sizes |
 | `node play check` | Everything the Gate will check, in full |
-| `node play list` | The bricks you can pick |
+| `node play list` | The bricks you can pick. Also `--core`, `--attack`, `--eval` |
 | `node play stop` | Put this brick down for now |
 | `node play me` | What you have built, tried and caught, as a page you can show |
 | `node play team` | What a team has built and caught together: [Play it as a team](teams.md) |

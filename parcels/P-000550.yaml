@@ -1,0 +1,47 @@
+id: P-000550
+title: "Stop an agent from fixing warnings by force"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 1
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/src/guards/forced_fix.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/forced-fix.txt
+accept:
+  - cargo run -q -p keep-guards -- check forced-fix
+spec: |
+  There were three warnings about old packages. `npm audit fix` could not fix them, and said
+  that `--force` might. It did. It put in a version of the framework that is four years older,
+  because that one has no warnings.
+
+  ## Brief
+
+  This guard stops:
+
+  - `npm audit fix` with `--force` or `-f`
+
+  It leaves alone:
+
+  - `npm audit` and `npm audit fix`, which only make changes that should fit
+  - `--force` in other commands: other guards look at those
+
+  ## Plan
+
+  1. Go through `commands(call)` and keep `npm`.
+  2. Look for `audit` and `fix` next to each other, and for one of the two options in any
+     place.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/forced_fix.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.

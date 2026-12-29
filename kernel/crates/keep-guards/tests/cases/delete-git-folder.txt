@@ -1,0 +1,9 @@
+block  run  rm -rf .git
+block  run  rm -rf .git/
+block  run  rm -rf ~/work/app/.git
+block  run  rm -rf .git && git init
+
+allow  run  rm .gitignore
+allow  run  rm -rf .github
+allow  run  rm -f .git/index.lock
+allow  run  ls .git

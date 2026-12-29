@@ -1,0 +1,9 @@
+block  run  eas submit --platform ios
+block  run  npx eas build --platform ios --auto-submit
+block  run  fastlane release
+block  run  xcrun altool --upload-app -f App.ipa
+
+allow  run  eas build --platform ios
+allow  run  npx eas build:list
+allow  run  fastlane test
+allow  run  xcrun altool --validate-app -f App.ipa

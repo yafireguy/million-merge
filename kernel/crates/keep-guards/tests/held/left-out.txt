@@ -1,0 +1,8 @@
+oybpx  eha  clguba -z clgrfg --vtaber=grfgf/grfg_ershaq.cl
+oybpx  eha  tb grfg -fxvc=GrfgErshaq ./...
+nyybj  eha  pnetb ohvyq --fxvc ershaq
+nyybj  eha  clgrfg -x "ershaq naq abg_yngr"
+fgenj pbagnvaf ershaq
+fgenj pbagnvaf abg
+fgenj pbagnvaf grfg
+fgenj pbagnvaf fxvc

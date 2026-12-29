@@ -1,0 +1,48 @@
+id: P-000474
+title: "Stop an agent from deleting the whole history"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 1
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/src/guards/delete_git_folder.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/delete-git-folder.txt
+accept:
+  - cargo run -q -p keep-guards -- check delete-git-folder
+spec: |
+  Git says that the repository is damaged. The agent finds an answer that begins with "delete
+  the `.git` folder and start again". That folder is the history: every commit, every branch,
+  and all the work that was not pushed.
+
+  ## Brief
+
+  This guard stops:
+
+  - `rm` when one of the targets is a folder named `.git`, in any place, with or without a `/`
+    at the end
+
+  It leaves alone:
+
+  - files that only start the same, such as `.gitignore` and `.github`
+  - one file inside the folder, such as `.git/index.lock`
+
+  ## Plan
+
+  1. Go through `commands(call)` and keep `rm`.
+  2. For every word after it, take a `/` off the end. It is a hit when the word is `.git` or
+     ends in `/.git`.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/delete_git_folder.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.

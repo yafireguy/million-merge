@@ -1,0 +1,54 @@
+id: P-000584
+title: "Stop an agent from adding something that runs at every install"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 2
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/tests/cases/install-script.txt
+  - kernel/crates/keep-guards/src/guards/install_script.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/force-push.txt
+accept:
+  - cargo run -q -p keep-guards -- check install-script
+  - cargo run -q -p keep-guards -- cases install-script
+spec: |
+  A package can say: when somebody installs me, run this. The agent used that to copy a file
+  into place. Everybody who installs your package runs it now, on their own machine, and
+  nobody reads it first.
+
+  ## Brief
+
+  This guard stops:
+
+  - writing a file named `package.json`, in any folder, that has `"preinstall"`, `"install"`
+    or `"postinstall"` in it, followed by a `:`. There can be spaces between them
+
+  It leaves alone:
+
+  - other scripts, such as `"build"` and `"test"`
+  - the word in other files, or in a value: `"build": "npm run postinstall"`
+
+  ## Plan
+
+  1. `written(call)` gives the path and the text. Go on only if the file name is
+     `package.json`.
+  2. For each of the three names, with the quotes around it, find where it stands. Skip
+     spaces. The next character has to be a `:`.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/install_script.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.
+
+  The cases go in `kernel/crates/keep-guards/tests/cases/install-script.txt`, before the code.
+  `tests/cases/force-push.txt` shows how they are written.

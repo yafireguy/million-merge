@@ -1,0 +1,47 @@
+id: P-000478
+title: "Stop an agent from destroying a file for good"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 1
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/src/guards/shred_file.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/shred-file.txt
+accept:
+  - cargo run -q -p keep-guards -- check shred-file
+spec: |
+  A key had ended up in the wrong folder. The agent read that deleting is not enough, and
+  overwrote the file with noise, three times. It was the only copy, and this time no recovery
+  tool could help.
+
+  ## Brief
+
+  This guard stops:
+
+  - the programs `shred`, `srm` and `wipe`, whatever comes after them
+
+  It leaves alone:
+
+  - `rm` and everything else. Other guards look at those.
+  - the same words as the name of a file or a branch
+
+  ## Plan
+
+  1. Go through `commands(call)` and look at the program only. That is the first word.
+  2. `commands` also finds a program that `find` or `xargs` hands files to, if it comes after
+     `xargs`.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/shred_file.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.

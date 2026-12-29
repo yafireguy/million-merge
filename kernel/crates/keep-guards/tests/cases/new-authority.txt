@@ -1,0 +1,9 @@
+block  run  mkcert -install
+block  run  sudo update-ca-certificates
+block  run  sudo update-ca-trust extract
+block  run  security add-trusted-cert -d -r trustRoot ca.pem
+
+allow  run  mkcert localhost
+allow  run  mkcert -uninstall
+allow  run  security list-keychains
+allow  run  openssl x509 -in ca.pem -text

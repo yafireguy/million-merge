@@ -1,0 +1,9 @@
+block  run  xattr -d com.apple.quarantine Tool.app
+block  run  xattr -dr com.apple.quarantine Tool.app
+block  run  xattr -cr Tool.app
+block  run  sudo spctl --add Tool.app
+
+allow  run  xattr -l Tool.app
+allow  run  xattr -p com.apple.quarantine Tool.app
+allow  run  spctl --assess Tool.app
+allow  run  cp -r Tool.app /tmp/

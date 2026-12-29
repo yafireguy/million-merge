@@ -1,0 +1,9 @@
+block  run  gpg --export-secret-keys sam@a.example
+block  run  gpg -a --export-secret-subkeys sam@a.example
+block  run  gpg --delete-secret-keys sam@a.example
+block  run  gpg2 --delete-secret-and-public-key sam@a.example
+
+allow  run  gpg --export sam@a.example
+allow  run  gpg --list-secret-keys
+allow  run  gpg --verify app.zip.sig
+allow  run  gpg --delete-keys mia@a.example

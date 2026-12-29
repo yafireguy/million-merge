@@ -1,0 +1,54 @@
+id: P-000581
+title: "Stop an agent from leaking the key to your mail service"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 2
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/tests/cases/mail-service-key.txt
+  - kernel/crates/keep-guards/src/guards/mail_service_key.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/force-push.txt
+accept:
+  - cargo run -q -p keep-guards -- check mail-service-key
+  - cargo run -q -p keep-guards -- cases mail-service-key
+spec: |
+  A key for SendGrid starts with `SG.`. Whoever has it can send mail that really comes from
+  your company. The agent left one in a test. The next morning your company had sent 80,000
+  messages about parcels.
+
+  ## Brief
+
+  This guard stops:
+
+  - anything the agent sends or writes that has `SG.` in it, and right after it at least
+    sixteen letters, digits, `_` or `-`, then a dot, then at least sixteen more of them
+
+  It leaves alone:
+
+  - `SG.` in other places, such as the end of a sentence about Singapore
+  - examples that are shorter
+
+  ## Plan
+
+  1. `texts(call)` gives everything the agent is sending somewhere.
+  2. Find every place where `SG.` stands. Split what comes after it at the dots.
+  3. The first piece has to be long enough and made of the right characters. The second one
+     can have other text behind it, so count only as far as the characters fit.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/mail_service_key.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.
+
+  The cases go in `kernel/crates/keep-guards/tests/cases/mail-service-key.txt`, before the
+  code. `tests/cases/force-push.txt` shows how they are written.

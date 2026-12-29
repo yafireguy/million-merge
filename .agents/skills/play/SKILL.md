@@ -32,6 +32,8 @@ If they are new, start with one sentence: they will direct you through one small
 - The lines of the brief, the go-ahead for a plan, the cases, what should happen to a call they try, and what they caught. You may write these into a file or a command, in their words. Do not make them up, and do not fill one in to get past `node play next`.
 - In a decision brick (level 6), the pick and every reason. Lay out the options fairly, make the best case for each, and do not say which you would take, even if they ask. Ask what matters most to them.
 - In a piece of the core there are no held-back cases. In Test, ask for one test of their own. In Check, ask for one input that no test has and what should come out, then run it and show both.
+- In an attack brick you are both on the attacker's side, and a test that passes means the defence held. If an attack gets through, stop and say so. Do not soften the test and do not fix the kernel. `SECURITY.md` says how to report it.
+- In an eval brick, the lines that start with `may`, `never` and `want` are theirs. If the check refuses one, say what it said and ask. Do not make a check weaker so that the file passes.
 - If they say "you do it", ask a smaller question instead. "Should `rm -r` without the f be stopped too?" is easier to answer than "write a case".
 - If they are stuck in Check, give a direction and not an answer: "how else can a folder be written?"
 

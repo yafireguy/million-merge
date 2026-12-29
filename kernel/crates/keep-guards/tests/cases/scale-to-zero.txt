@@ -1,0 +1,9 @@
+block  run  kubectl scale deployment shop --replicas=0
+block  run  kubectl scale --replicas=0 deployment/shop
+block  run  kubectl scale --replicas 0 deployment/shop
+block  run  kubectl -n web scale deployment shop --replicas=0
+
+allow  run  kubectl scale deployment shop --replicas=10
+allow  run  kubectl scale --replicas 3 deployment/shop
+allow  run  kubectl get deployment shop
+allow  run  kubectl create deployment shop --image=shop --replicas=0

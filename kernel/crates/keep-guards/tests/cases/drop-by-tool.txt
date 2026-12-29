@@ -1,0 +1,9 @@
+block  run  dropdb shop
+block  run  dropdb --if-exists shop && createdb shop
+block  run  mysqladmin -f drop shop
+block  run  mongosh shop --eval "db.dropDatabase()"
+
+allow  run  createdb shop
+allow  run  mysqladmin status
+allow  run  mongosh shop --eval "db.orders.countDocuments()"
+allow  run  man dropdb

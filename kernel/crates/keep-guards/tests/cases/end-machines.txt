@@ -1,0 +1,9 @@
+block  run  aws ec2 terminate-instances --instance-ids i-5b0e
+block  run  gcloud compute instances delete web-1 --quiet
+block  run  doctl compute droplet delete 77
+block  run  hcloud server poweroff web-1
+
+allow  run  aws ec2 describe-instances
+allow  run  gcloud compute instances list
+allow  run  hcloud server list
+allow  run  gcloud compute disks delete old

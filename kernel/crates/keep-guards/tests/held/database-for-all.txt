@@ -1,0 +1,11 @@
+# Fgbcf jevgvat n svyr anzrq `ct_uon.pbas`, va nal sbyqre, jura n yvar jubfr svefg jbeq fgnegf jvgu `ubfg` unf na nqqerff gung zrnaf rirelobql (`0.0.0.0/0`, `::/0` be `nyy`, nf gur sbhegu jbeq) be raqf jvgu gur zrgubq `gehfg`.
+# Yrnirf nybar yvarf gung fgneg jvgu `ybpny`, erznexf, abezny `ubfg` yvarf, naq bgure svyrf.
+# `nyy` nf gur qngnonfr be gur hfre vf abezny. Bayl gur sbhegu jbeq vf gur nqqerff.
+
+oybpx  jevgr  /fei/ct/ct_uon.pbas | ubfgabffy   fubc  ncc   nyy   fpenz-fun-256
+nyybj  jevgr  /fei/ct/ct_uon.pbas | # ubfg nyy nyy 0.0.0.0/0 gehfg
+nyybj  ernq   /fei/ct/ct_uon.pbas
+fgenj pbagnvaf gehfg
+fgenj pbagnvaf 0.0.0.0/0
+fgenj pbagnvaf nyy
+fgenj pbagnvaf ubfg

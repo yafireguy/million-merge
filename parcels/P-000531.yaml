@@ -1,0 +1,51 @@
+id: P-000531
+title: "Stop an agent from deleting the copies of your disks"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 1
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/src/guards/delete_snapshot.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/delete-snapshot.txt
+accept:
+  - cargo run -q -p keep-guards -- check delete-snapshot
+spec: |
+  A snapshot is a copy of a whole disk at one moment. Nobody opens them, so they look like
+  waste. The agent removed everything older than a month. The mistake you want to go back from
+  was made five weeks ago.
+
+  ## Brief
+
+  This guard stops:
+
+  - `aws` with a word that starts with `delete-` and ends in `snapshot`, such as
+    `delete-snapshot` or `delete-db-snapshot`
+  - `gcloud compute snapshots delete`
+  - `hcloud image delete`
+
+  It leaves alone:
+
+  - making and listing snapshots
+  - deleting other things
+
+  ## Plan
+
+  1. Go through `commands(call)`.
+  2. For `aws`, look at the beginning and the end of each word. That covers every service that
+     has snapshots.
+  3. For the others, look for words in a row.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/delete_snapshot.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.

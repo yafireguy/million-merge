@@ -1,0 +1,9 @@
+block  run    curl -LO https://a.example/tool.dmg
+block  run    wget https://a.example/dl/tool.deb
+block  fetch  https://a.example/Tool-Setup.EXE
+block  run    curl -L https://a.example/tool.pkg?from=search -o t.pkg
+
+allow  fetch  https://a.example/docs/exe.html
+allow  run    curl https://a.example/install?file=tool.exe
+allow  run    rm tool.dmg
+allow  fetch  https://a.example/tool.tar.gz

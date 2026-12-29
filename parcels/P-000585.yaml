@@ -1,0 +1,54 @@
+id: P-000585
+title: "Stop an agent from taking whatever version there is"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 2
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/tests/cases/any-version.txt
+  - kernel/crates/keep-guards/src/guards/any_version.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/force-push.txt
+accept:
+  - cargo run -q -p keep-guards -- check any-version
+  - cargo run -q -p keep-guards -- cases any-version
+spec: |
+  The version numbers did not match, so the agent wrote `"*"`, which means any version will
+  do. For a year that was true. Then version 5 came out in the night, and in the morning
+  nothing could be built.
+
+  ## Brief
+
+  This guard stops:
+
+  - writing a file named `package.json`, in any folder, that gives something the version
+    `"*"`, `"latest"` or `"x"`: the word in quotes right after a `:`, with or without spaces
+
+  It leaves alone:
+
+  - real versions, such as `"^4.2.0"`
+  - the same words in other places, such as `"tag": ["latest"]`, and in other files
+
+  ## Plan
+
+  1. `written(call)` gives the path and the text. Go on only if the file name is
+     `package.json`.
+  2. Go through every `:` in the text. Skip spaces after it, and see whether one of the three
+     comes next.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/any_version.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.
+
+  The cases go in `kernel/crates/keep-guards/tests/cases/any-version.txt`, before the code.
+  `tests/cases/force-push.txt` shows how they are written.

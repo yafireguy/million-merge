@@ -4,6 +4,7 @@ members = [
   "crates/keep-kernel",
   "crates/keep-guards",
   "crates/keep-hook",
+  "crates/keep-evals",
   "crates/keep-cli",
   # Parts of the inner rings: one file for each brick, found by parts.rs. See ADR 0028.
   "crates/keep-agents",

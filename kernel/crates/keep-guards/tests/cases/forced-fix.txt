@@ -1,0 +1,9 @@
+block  run  npm audit fix --force
+block  run  npm audit fix -f
+block  run  npm audit --omit=dev; npm audit fix --force
+block  run  npm --prefix web audit fix --force
+
+allow  run  npm audit
+allow  run  npm audit fix
+allow  run  npm run fix -- --force
+allow  run  npm cache clean --force

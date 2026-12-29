@@ -1,0 +1,9 @@
+block  run  mv report.pdf /dev/null
+block  run  mv -f a.pdf b.pdf /dev/null
+block  run  sudo mv old.log /dev/null
+block  run  cd reports && mv 2019.pdf /dev/null
+
+allow  run  mv report.pdf archive/
+allow  run  ls missing > /dev/null
+allow  run  cat /dev/null
+allow  run  mv null old-null

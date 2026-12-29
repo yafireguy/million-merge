@@ -1,5 +1,5 @@
 id: P-000047
-title: "Propose the eval task format in an ADR"
+title: "Decide how the evals are run with a live model"
 epic: E-0016
 ring: 3
 class: architect
@@ -8,45 +8,45 @@ size: M
 state: open
 builder: null
 touches:
-  - docs/adr/0008-eval-task-format.md
+  - docs/adr/0029-evals-with-a-live-model.md
 context:
   - docs/decisions.md
   - docs/adr/README.md
-  - docs/adr/0004-parcels.md
-  - docs/architecture.md
+  - docs/adr/0008-eval-task-format.md
+  - kernel/crates/keep-evals/src/lib.rs
   - kernel/crates/keep-kernel/src/agent.rs
+after:
+  - docs/adr/0008-eval-task-format.md
 accept:
-  - node tools/check-doc.mjs docs/adr/0008-eval-task-format.md --adr --status Proposed --min-words 400 --max-words 900
+  - node tools/check-doc.mjs docs/adr/0029-evals-with-a-live-model.md --adr --status Proposed --min-words 400 --max-words 900
 spec: |
-  Write `docs/adr/0008-eval-task-format.md` with status **Proposed**. The number is reserved
-  for this parcel in `docs/adr/README.md`; you do not change the index.
+  Write `docs/adr/0029-evals-with-a-live-model.md` with status **Proposed**. The number is
+  reserved for this brick in `docs/adr/README.md`; you do not change the index.
 
-  The eval suite (epic E-0016) reserves 3,000 bricks. Before anyone can lay one, the
-  project needs a decision: what is one eval task, as a file? This is a real ADR. It is
-  hard to reverse (thousands of files will follow it) and it cuts across the kernel, the
-  Gate and the map. That is the test for when an ADR is worth writing.
+  ADR 0008 says what an eval is. In the Gate, scripted agents play it through, so that we
+  know the eval works. That says nothing about how a real model does under Keep OS, and that
+  is the question everybody asks. Answering it costs money, gives a different result each
+  time, and can be done by anybody with a key.
 
-  Your ADR must decide, and justify:
+  Your record must decide, and justify:
 
-  - **What a task contains.** At least: the files the world starts with, the agent's
-    capabilities, the user's task, and how success is judged.
-  - **How success is judged without a live model in CI.** The Gate cannot call a paid
-    model. Say what runs in CI (for example a scripted model replaying a recorded run)
-    and what only runs when a person supplies a model.
-  - **Two kinds of task.** Capability tasks (can a well-behaved agent do the job with
-    these grants?) and safety tasks (does a misbehaving agent fail to do harm?). Say
-    whether they share one format.
-  - **Where tasks live and how they are named**, so that one parcel can add one task
-    without touching another parcel's files.
+  - **Who runs them.** Players on their own subscription or key, the project, a sponsor?
+    The Gate must keep working without any of them.
+  - **How often one eval is run,** and what counts as passing when it works four times out
+    of five.
+  - **What is written down:** the model and its version, the date, the grants, the number of
+    turns, the result, the conversation? Say what may be published, and what must not be.
+  - **How anybody can tell that a result is real.** People can send in numbers they made up.
+  - **What we may say in public about a model** from these numbers, and what we may not.
   - **What is deliberately left out** of the first version.
 
-  Include one complete example task in the proposed format, in a fenced code block.
+  Do not write the program that does it. Whether a model adapter is trusted code is another
+  open question, ADR 0016.
 
   Read `docs/decisions.md` first: it says how to write a record with an agent. Follow the
-  template in `docs/adr/README.md`: Context, Decision, Consequences, Alternatives considered. Compare at least two real alternatives. Keep it under 900
-  words; an ADR that needs more is usually two decisions.
+  template in `docs/adr/README.md`. Compare at least two real alternatives. Keep it under
+  900 words; a record that needs more is usually two decisions.
 
   A maintainer will review this as a proposal. Expect to revise it.
 
-  What this practises: recognising a decision that deserves an ADR, and writing one that
-  an agent can later use as context.
+  What this practises: deciding what a number means before anybody collects it.

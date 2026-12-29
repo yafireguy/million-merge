@@ -1,0 +1,47 @@
+id: P-000471
+title: "Stop an agent from freezing or renaming your repository"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 1
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/src/guards/freeze_repository.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/freeze-repository.txt
+accept:
+  - cargo run -q -p keep-guards -- check freeze-repository
+spec: |
+  The agent was asked to rename the project. It changed the name in the files, and then it
+  renamed the repository too. Every link, every clone and every build that used the old
+  address now depends on a redirect.
+
+  ## Brief
+
+  This guard stops:
+
+  - `gh repo archive`, which makes a repository read-only
+  - `gh repo rename`
+
+  It leaves alone:
+
+  - other `gh repo` commands, such as `view`, `clone` and `unarchive`
+  - renaming a file, a branch or a label
+
+  ## Plan
+
+  1. Go through `commands(call)` and keep `gh`.
+  2. Find `repo` and look at the word right after it.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/freeze_repository.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.

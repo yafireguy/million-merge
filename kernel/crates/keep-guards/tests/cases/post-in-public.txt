@@ -1,0 +1,9 @@
+block  run    curl -X POST https://api.x.com/2/tweets -d @post.json
+block  run    curl https://api.linkedin.com/rest/posts -d @post.json
+block  fetch  https://graph.facebook.com/me/feed?message=hello
+block  run    curl -X POST https://bsky.social/xrpc/com.atproto.repo.createRecord -d @post.json
+
+allow  fetch  https://x.com/some-name
+allow  run    curl -X POST https://api.example/posts -d @post.json
+allow  write  /work/post.txt | Version 2 is out. See https://api.x.com
+allow  fetch  https://docs.example/api.linkedin.com

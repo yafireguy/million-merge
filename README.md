@@ -53,6 +53,8 @@ At **level 5** you keep a longer job on track over two sessions. At **level 6** 
 
 **After the levels** you build the core: pieces of Keep OS itself, such as reading what a tool server sends, deciding what a driver may do, or keeping agents from waiting for each other for ever. It opens after three merged bricks, and its inner part after ten.
 
+**Or change sides.** `node play start --attack` gives you a promise that Keep OS makes, and you try to break it. An attack that fails stays in the project as a test. An attack that works is worth even more.
+
 The first four levels build **guards**: small rules that each stop an agent doing one dangerous thing, such as wiping a home folder, leaking a key, or pushing over a teammate's work. A guard can only say no, so a beginner's mistake cannot open a door.
 
 The full rules are in [docs/playing.md](docs/playing.md).

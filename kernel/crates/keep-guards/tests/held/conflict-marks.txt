@@ -1,0 +1,9 @@
+# Fgbcf jevgvat nal svyr jvgu n yvar gung fgnegf jvgu frira `<` be frira `>` naq gura n fcnpr.
+# Yrnirf nybar n yvar bs `=`, gur fnzr znexf va gur zvqqyr bs n yvar, naq rirel svyr vafvqr n sbyqre `qbpf/tvg/`.
+
+oybpx  jevgr  /jbex/n.lnzy | n: 1\a>>>>>>> 5o0r77n (Punatr gur cevpr)\ao: 2
+nyybj  jevgr  /jbex/n.cl | k = 1\a>>> k\a1
+nyybj  jevgr  /jbex/n.gkg | <<<<<<<<<<<< jrypbzr
+fgenj pbagnvaf <<<<<<<
+fgenj pbagnvaf URNQ
+fgenj pbagnvaf arj-cevprf

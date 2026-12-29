@@ -1,0 +1,49 @@
+id: P-000569
+title: "Stop an agent from leaking a Hugging Face token"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 1
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/src/guards/model_hub_token.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/model-hub-token.txt
+accept:
+  - cargo run -q -p keep-guards -- check model-hub-token
+spec: |
+  The notebook needed a model, and the model needed a token. The agent wrote it into the first
+  cell. The notebook is in the repository, the repository is public, and the token can delete
+  every model your team has published.
+
+  ## Brief
+
+  This guard stops:
+
+  - anything the agent sends or writes that has `hf_` in it, with at least thirty letters or
+    digits right after it
+
+  It leaves alone:
+
+  - names in code that start the same, such as `hf_hub_download`
+  - the beginning alone, and shorter examples
+
+  ## Plan
+
+  1. `texts(call)` gives everything the agent is sending somewhere: what it writes, fetches or
+     passes to a program.
+  2. Find every place where `hf_` stands and count the letters and digits after it. A `_` ends
+     the count, which keeps names in code out.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/model_hub_token.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.

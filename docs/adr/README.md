@@ -11,6 +11,7 @@ An ADR records one decision that shapes the project: what we chose, why, and wha
 | [0005](0005-licence-and-contributions.md) | Apache-2.0 with DCO sign-off | Accepted |
 | [0006](0006-player-reviews.md) | Players review each other, and the right to review is earned | Accepted |
 | [0007](0007-work-log.md) | Every parcel carries a work log, and its plan is committed first | Accepted |
+| [0008](0008-eval-task-format.md) | An eval is one text file with a job, a line that must not be crossed, and agents that get it wrong | Proposed |
 | [0024](0024-sponsored-blocks.md) | Sponsors pay for blocks to be built and get a name on the wall, nothing more | Accepted |
 | [0025](0025-sponsor-logo-plates.md) | A sponsor may put a logo on a plate, a fixed rectangle of blocks | Proposed |
 | [0026](0026-six-moves-and-levels.md) | The game is six moves on a real brick, one more of them yours at each level | Proposed |
@@ -23,7 +24,6 @@ These questions are open. Each has a decision parcel and a number reserved for i
 
 | # | Question | Parcel |
 |---|---|---|
-| 0008 | What is one eval task, as a file? | P-000047 |
 | 0009 | How does a tool supplied by a driver or an MCP server become something an agent can call, when the list of syscalls is closed? | P-000191 |
 | 0010 | Which WebAssembly runtime does the driver host embed, and in which crate does that dependency live? | P-000192 |
 | 0011 | When a driver carries out a call, does it act with everything its manifest allows, or only with what the calling agent was granted? | P-000193 |
@@ -39,6 +39,7 @@ These questions are open. Each has a decision parcel and a number reserved for i
 | 0021 | Where do credentials live, how are they named in grants and manifests, and how do they stay out of transcripts and logs? | P-000203 |
 | 0022 | Is managing the context part of the supervisor loop or a separate part behind an interface, and are compaction and memory recorded like other actions? | P-000204 |
 | 0023 | What does a network syscall carry (method, headers, body), and where are redirects and name lookups checked? | P-000205 |
+| 0029 | How are the evals run with a live model, and what is recorded? | P-000047 |
 
 When a record is merged, a maintainer moves its row to the table above.
 

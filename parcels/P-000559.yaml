@@ -1,0 +1,48 @@
+id: P-000559
+title: "Stop an agent from following a short link"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 1
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/src/guards/short_link.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/short-link.txt
+accept:
+  - cargo run -q -p keep-guards -- check short-link
+spec: |
+  A short link says nothing about where it goes. The agent found one in a comment and
+  downloaded what was behind it. Yesterday that was a picture. The owner of the link can
+  change it at any time.
+
+  ## Brief
+
+  This guard stops:
+
+  - a fetch, or a `curl` or `wget`, of an address on `bit.ly`, `tinyurl.com`, `t.co`,
+    `goo.gl`, `is.gd` or `ow.ly`
+
+  It leaves alone:
+
+  - hosts that only end in the same letters, such as `reddit.co` or `basis.gd`
+  - one of the names further on in an address
+
+  ## Plan
+
+  1. `fetched(call)` gives every address a call would fetch, in parts.
+  2. Compare the whole host with the list. Looking for `t.co` inside it would also stop
+     `reddit.co`.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/short_link.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.

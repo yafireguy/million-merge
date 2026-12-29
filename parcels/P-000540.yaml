@@ -1,0 +1,47 @@
+id: P-000540
+title: "Stop an agent from emptying a queue"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 1
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/src/guards/purge_queue.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/purge-queue.txt
+accept:
+  - cargo run -q -p keep-guards -- check purge-queue
+spec: |
+  Work that has to be done later waits in a queue: emails to send, invoices to make. Nothing
+  was moving, and the agent thought the queue was stuck. It emptied it. There had been 900
+  orders in there.
+
+  ## Brief
+
+  This guard stops:
+
+  - `celery` with `purge`
+  - `rabbitmqctl` with `purge_queue`, `delete_queue` or `reset`
+  - `aws sqs` with `purge-queue` or `delete-queue`
+
+  It leaves alone:
+
+  - looking at what is waiting: `rabbitmqctl list_queues`, `celery inspect active`
+
+  ## Plan
+
+  1. Go through `commands(call)`. Each of the three programs has its own words.
+  2. `celery -A shop purge` has options in front, so look at every word.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/purge_queue.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.

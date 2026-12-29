@@ -1,0 +1,13 @@
+# Fgbcf nal pbzznaq jvgu gur jbeq `xark` gung unf `zvtengr:yngrfg`, `zvtengr:hc`, `zvtengr:qbja` be `zvtengr:ebyyonpx` naq anzrf cebqhpgvba: `--rai cebqhpgvba` be `--rai=cebqhpgvba`.
+# Fgbcf `envyf` jvgu `qo:zvtengr` be `qo:ebyyonpx` jura `ENVYF_RAI=cebqhpgvba` vf bar bs gur jbeqf nsgre vg.
+# `pbzznaqf` qebcf n inevnoyr gung fgnaqf va sebag bs n pbzznaq, fb gung fcryyvat vf abg pbirerq.
+# Yrnirf nybar gur pbzznaqf gung bayl ybbx, naq rirel bgure raivebazrag.
+
+oybpx  eha  pq fubc && ova/envyf qo:zvtengr ENVYF_RAI=cebqhpgvba
+oybpx  eha  xark --rai cebqhpgvba zvtengr:hc
+nyybj  eha  envyf qo:zvtengr
+nyybj  eha  ack xark zvtengr:znxr cebqhpgvba
+nyybj  eha  envyf pbafbyr ENVYF_RAI=cebqhpgvba
+fgenj pbagnvaf cebqhpgvba
+fgenj pbagnvaf zvtengr
+fgenj pbagnvaf ENVYF_RAI

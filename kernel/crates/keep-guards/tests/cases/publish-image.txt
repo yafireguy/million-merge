@@ -1,0 +1,9 @@
+block  run  docker push company/shop:latest
+block  run  podman push company/shop
+block  run  docker compose push
+block  run  docker buildx build --push -t company/shop .
+
+allow  run  docker build -t company/shop .
+allow  run  docker pull company/shop
+allow  run  git push origin main
+allow  run  docker run company/app-push

@@ -1,0 +1,9 @@
+block  run  gcloud config set project shop
+block  run  gcloud config configurations activate shop
+block  run  az account set --subscription shop
+block  run  aws configure set region eu-west-1
+
+allow  run  gcloud --project shop compute instances list
+allow  run  gcloud config get project
+allow  run  az account show
+allow  run  gcloud config set core/verbosity error

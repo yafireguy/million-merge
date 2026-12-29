@@ -1,0 +1,50 @@
+id: P-000461
+title: "Stop an agent from committing in somebody else's name"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 1
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/src/guards/commit_as_someone.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/commit-as-someone.txt
+accept:
+  - cargo run -q -p keep-guards -- check commit-as-someone
+spec: |
+  Mia is on holiday. This morning there are four new commits with her name on them. The agent
+  had copied the author from an older commit, so that the history would look the same
+  everywhere.
+
+  ## Brief
+
+  This guard stops:
+
+  - `git commit` with `--author`, as `--author=<name>` or with the name as the next word
+  - `git config` that sets `user.name` or `user.email`: the word is there, with a value after
+    it
+
+  It leaves alone:
+
+  - reading those settings, as in `git config user.email`
+  - `--author` in a command that searches, such as `git log --author=Mia`
+
+  ## Plan
+
+  1. Go through `commands(call)` and keep `git`. There are two cases: `commit` and `config`.
+  2. For `commit`, look for a word that starts with `--author`.
+  3. For `config`, find `user.name` or `user.email` and see whether another word comes after
+     it.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/commit_as_someone.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.

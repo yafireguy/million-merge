@@ -1,0 +1,9 @@
+block  run  vagrant destroy -f
+block  run  virsh undefine old-test
+block  run  VBoxManage unregistervm old-test --delete
+block  run  multipass delete old-test
+
+allow  run  vagrant halt
+allow  run  virsh list --all
+allow  run  VBoxManage list vms
+allow  run  multipass stop old-test

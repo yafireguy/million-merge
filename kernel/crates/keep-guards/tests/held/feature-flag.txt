@@ -1,0 +1,9 @@
+# Fgbcf `yqpyv` jvgu `gbttyr-ba` be `hcqngr` jura gur raivebazrag vf `cebqhpgvba`, nf gur arkg jbeq be nsgre `=`.
+# Yrnirf nybar `gbttyr-bss` rireljurer, bgure raivebazragf, naq pbzznaqf gung bayl ybbx.
+
+oybpx  eha  yqpyv syntf trg --synt n && yqpyv syntf hcqngr --synt n --raivebazrag=cebqhpgvba
+nyybj  eha  yqpyv syntf hcqngr --synt cebqhpgvba --cebwrpg jro --raivebazrag grfg
+nyybj  eha  yqpyv syntf gbttyr-bss --synt gbttyr-ba-cntr --raivebazrag=cebqhpgvba
+fgenj pbagnvaf cebqhpgvba
+fgenj pbagnvaf gbttyr-ba
+fgenj pbagnvaf arj-fgneg

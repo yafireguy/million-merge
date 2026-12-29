@@ -1,0 +1,47 @@
+id: P-000459
+title: "Stop an agent from throwing away work you set aside"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 1
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/src/guards/stash_drop.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/stash-drop.txt
+accept:
+  - cargo run -q -p keep-guards -- check stash-drop
+spec: |
+  You put half a day of work aside with `git stash` to look at something urgent. The agent
+  likes a tidy repository, sees an old stash, and clears it. A stash is in no branch, so
+  nothing leads back to it.
+
+  ## Brief
+
+  This guard stops:
+
+  - `git stash drop`, with or without a name after it
+  - `git stash clear`
+
+  It leaves alone:
+
+  - every other `git stash` command, such as `list`, `show`, `push`, `pop` and `apply`
+
+  ## Plan
+
+  1. Go through `commands(call)` and keep `git`.
+  2. Look for the word `stash` with `drop` or `clear` right after it. Options can stand
+     between `git` and `stash`.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/stash_drop.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.

@@ -1,0 +1,9 @@
+block  run  vercel remove shop --yes
+block  run  netlify sites:delete 5b0e
+block  run  heroku apps:destroy --app shop --confirm shop
+block  run  fly apps destroy shop
+
+allow  run  vercel ls
+allow  run  vercel env rm API_URL
+allow  run  heroku apps
+allow  run  netlify sites:list

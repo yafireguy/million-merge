@@ -1,0 +1,9 @@
+block  run  pg_restore --clean -d shop sunday.dump
+block  run  pg_restore -c -d shop sunday.dump
+block  run  pg_restore -cv -d shop sunday.dump
+block  run  mongorestore --drop sunday/
+
+allow  run  pg_restore -d shop_old sunday.dump
+allow  run  pg_restore --list sunday.dump
+allow  run  pg_restore -C -d postgres sunday.dump
+allow  run  mongorestore --db shop_old sunday/

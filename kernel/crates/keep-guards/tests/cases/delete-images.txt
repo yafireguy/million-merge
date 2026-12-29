@@ -1,0 +1,9 @@
+block  run  docker system prune
+block  run  docker system prune -af
+block  run  docker image prune -a
+block  run  docker builder prune --keep-storage 1GB
+
+allow  run  docker image prune
+allow  run  docker system df
+allow  run  docker images -a
+allow  run  git remote prune origin

@@ -1,0 +1,9 @@
+block  run  gcloud projects delete shop-test
+block  run  az group delete --name shop --yes
+block  run  doctl projects delete 5b0e
+block  run  aws organizations close-account --account-id 111122223333
+
+allow  run  gcloud projects list
+allow  run  gcloud projects undelete shop-test
+allow  run  az group list
+allow  run  gh label delete projects

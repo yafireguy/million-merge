@@ -1,0 +1,9 @@
+block  run  useradd -m builder
+block  run  sudo adduser builder
+block  run  usermod -aG docker sam
+block  run  sudo sysadminctl -addUser builder -password x
+
+allow  run  id builder
+allow  run  getent passwd builder
+allow  run  sysadminctl -screenLock status
+allow  run  grep adduser Dockerfile

@@ -1,0 +1,9 @@
+block  run  esptool.py erase_flash
+block  run  esptool --port /dev/ttyUSB0 erase-flash
+block  run  avrdude -p m328p -c arduino -e
+block  run  st-flash erase
+
+allow  run  esptool.py chip_id
+allow  run  avrdude -p m328p -c arduino -v
+allow  run  st-info --probe
+allow  run  grep -e erase notes.md

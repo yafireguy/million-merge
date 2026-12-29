@@ -1,0 +1,9 @@
+block  run  sudo wg-quick down wg0
+block  run  tailscale down
+block  run  warp-cli disconnect
+block  run  nordvpn d
+
+allow  run  wg-quick up wg0
+allow  run  tailscale status
+allow  run  warp-cli status
+allow  run  docker compose down

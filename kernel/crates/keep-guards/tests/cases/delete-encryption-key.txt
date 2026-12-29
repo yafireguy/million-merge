@@ -1,0 +1,9 @@
+block  run  aws kms schedule-key-deletion --key-id 5b0e
+block  run  aws kms disable-key --key-id 5b0e
+block  run  gcloud kms keys versions destroy 1 --key=data --keyring=main
+block  run  az keyvault key delete --vault-name main --name data
+
+allow  run  aws kms list-keys
+allow  run  aws kms cancel-key-deletion --key-id 5b0e
+allow  run  gcloud kms keys list --keyring=main
+allow  run  gcloud services disable maps

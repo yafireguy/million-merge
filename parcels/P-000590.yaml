@@ -1,0 +1,56 @@
+id: P-000590
+title: "Stop an agent from leaving a test out"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 2
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/tests/cases/left-out.txt
+  - kernel/crates/keep-guards/src/guards/left_out.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/force-push.txt
+accept:
+  - cargo run -q -p keep-guards -- check left-out
+  - cargo run -q -p keep-guards -- cases left-out
+spec: |
+  "All tests pass." They did. The agent had run all of them except one, and it mentioned that
+  in the middle of a long message. The one it left out was the one about refunds.
+
+  ## Brief
+
+  This guard stops:
+
+  - `pytest` with `--deselect` or `--ignore`, as `=` or as the next word, and with `-k` when
+    its value starts with `not `
+  - `cargo test` with `--skip`
+  - `go test` with `-skip`, also written `-skip=<name>`
+  - `pytest` can also be started as `python -m pytest`.
+
+  It leaves alone:
+
+  - running one test or a few by name, which nobody takes for all of them
+
+  ## Plan
+
+  1. Go through `commands(call)`. For `pytest`, look for the name among all the words.
+  2. For the options, see how a word starts: the value can be in the same word.
+     `--ignore-glob` is another option that does the same, and starting with `--ignore` covers
+     it.
+  3. For `-k`, look at the word after it.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/left_out.rs`, with one public function:
+  `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection. `Some(reason)`
+  stops the call, and the reason is one plain sentence for the person who reads it.
+  `src/guards/force_push.rs` is a finished one to look at.
+
+  The cases go in `kernel/crates/keep-guards/tests/cases/left-out.txt`, before the code.
+  `tests/cases/force-push.txt` shows how they are written.

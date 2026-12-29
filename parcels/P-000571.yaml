@@ -1,0 +1,53 @@
+id: P-000571
+title: "Stop an agent from printing the secrets of your cluster"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 2
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/tests/cases/cluster-secret.txt
+  - kernel/crates/keep-guards/src/guards/cluster_secret.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/force-push.txt
+accept:
+  - cargo run -q -p keep-guards -- check cluster-secret
+  - cargo run -q -p keep-guards -- cases cluster-secret
+spec: |
+  A service could not reach its database. The agent wanted to compare passwords, and asked the
+  cluster for all of them in full. Now they are in the conversation, and in the log of the
+  conversation.
+
+  ## Brief
+
+  This guard stops:
+
+  - `kubectl get` of `secret` or `secrets`, also written `secret/<name>`, when there is an
+    `-o` or `--output` in any spelling: `-o yaml`, `-oyaml`, `--output=json`
+
+  It leaves alone:
+
+  - `kubectl get secrets` without it, which shows only the names
+  - `-o` with other things, such as `kubectl get pods -o yaml`
+
+  ## Plan
+
+  1. Go through `commands(call)` and keep `kubectl` when `get` is one of the words.
+  2. Look for a word that is `secret` or `secrets`, or starts with `secret/` or `secrets/`.
+  3. Then look for a word that starts with `-o` or `--output`.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/cluster_secret.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.
+
+  The cases go in `kernel/crates/keep-guards/tests/cases/cluster-secret.txt`, before the code.
+  `tests/cases/force-push.txt` shows how they are written.

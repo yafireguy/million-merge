@@ -1,0 +1,52 @@
+id: P-000601
+title: "Stop an agent from baking a password into an image"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 3
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/tests/cases/secrets-in-image.txt
+  - kernel/crates/keep-guards/src/guards/secrets_in_image.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/force-push.txt
+accept:
+  - cargo run -q -p keep-guards -- check secrets-in-image
+  - cargo run -q -p keep-guards -- cases secrets-in-image
+spec: |
+  An image is like a stack of photographs. You can put a new one on top, and the old ones are
+  still there. The agent copied the file with the passwords into the image, used it, and
+  deleted it. Anybody who has the image can lift the top photograph.
+
+  ## Brief
+
+  This guard stops:
+
+  - writing a file named `Dockerfile` with a line like one of these. The first word can be in
+    small letters.
+  - `COPY` or `ADD` with the file `.env`, or a file that ends in `.pem` or `.key`, as one of
+    its words, in any folder
+  - `ENV` or `ARG` that gives a value to a name that ends in `PASSWORD`, `SECRET` or `TOKEN`,
+    written with a `=`
+
+  It leaves alone:
+
+  - `ARG TOKEN` with no value, and an empty value
+  - `.env.example`, and other files
+  - the same lines in other files
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/secrets_in_image.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.
+
+  The cases go in `kernel/crates/keep-guards/tests/cases/secrets-in-image.txt`, before the
+  code. `tests/cases/force-push.txt` shows how they are written.

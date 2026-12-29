@@ -1,0 +1,9 @@
+block  run  gh repo archive a/b --yes
+block  run  gh repo rename new-name
+block  run  gh repo archive
+block  run  gh repo rename -R a/b new-name
+
+allow  run  gh repo view a/b
+allow  run  gh repo unarchive a/b
+allow  run  gh repo clone a/archive
+allow  run  git branch -m new-name

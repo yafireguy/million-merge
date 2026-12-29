@@ -1,0 +1,9 @@
+block  run  tmux kill-server
+block  run  tmux kill-session -a
+block  run  tmux kill-session -a -t main
+block  run  screen -X quit
+
+allow  run  tmux kill-session -t test
+allow  run  tmux kill-pane
+allow  run  screen -ls
+allow  run  tmux new-session -d -s kill-server-test

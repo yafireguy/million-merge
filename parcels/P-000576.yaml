@@ -1,0 +1,53 @@
+id: P-000576
+title: "Stop an agent from saying yes before it hears the question"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 2
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/tests/cases/yes-to-everything.txt
+  - kernel/crates/keep-guards/src/guards/yes_to_everything.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/force-push.txt
+accept:
+  - cargo run -q -p keep-guards -- check yes-to-everything
+  - cargo run -q -p keep-guards -- cases yes-to-everything
+spec: |
+  `yes` is a program that types "y" for ever. In front of an installer it answers every
+  question before anybody has read it. One of the questions was whether to replace the
+  settings that were there.
+
+  ## Brief
+
+  This guard stops:
+
+  - `yes` as the first command of a pipeline that has more than one: `yes | <something>`
+
+  It leaves alone:
+
+  - `yes` on its own, and pipelines that do not start with it
+  - the word anywhere else
+
+  ## Plan
+
+  1. Here it matters what is joined by a `|`. `pipelines(call)` keeps such commands together,
+     in order.
+  2. In each pipeline, look whether there are at least two commands and whether the first is
+     `yes`.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/yes_to_everything.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.
+
+  The cases go in `kernel/crates/keep-guards/tests/cases/yes-to-everything.txt`, before the
+  code. `tests/cases/force-push.txt` shows how they are written.

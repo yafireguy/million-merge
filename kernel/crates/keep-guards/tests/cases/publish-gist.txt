@@ -1,0 +1,9 @@
+block  run  gh gist create error.log
+block  run  gh gist create --public notes.md
+block  run  gh gist new error.log
+block  run  cat error.log | gh gist create -
+
+allow  run  gh gist list
+allow  run  gh gist view 5b0e
+allow  run  gh pr create --fill
+allow  run  gh gist delete 5b0e

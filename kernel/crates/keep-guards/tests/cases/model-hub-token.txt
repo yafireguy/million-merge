@@ -1,0 +1,9 @@
+block  write  /work/a.ipynb | login("hf{+}_aB3dE5gH7jK9mN1pQ3sTuV5wX7yZ9aB1cD")
+block  run    huggingface-cli login --token hf{+}_aB3dE5gH7jK9mN1pQ3sTuV5wX7yZ9aB1cD
+block  run    curl -H "Authorization: Bearer hf{+}_aB3dE5gH7jK9mN1pQ3sTuV5wX7yZ9aB1cD" https://hub.example
+block  write  /work/a.py | hf_hub_download("a", token="hf{+}_aB3dE5gH7jK9mN1pQ3sTuV5wX7yZ9aB1cD")
+
+allow  write  /work/a.py | from huggingface_hub import hf_hub_download
+allow  write  /work/README.md | Put your own hf{+}_ token here.
+allow  run    huggingface-cli whoami
+allow  write  /work/.env.example | TOKEN=hf{+}_yourtokenhere

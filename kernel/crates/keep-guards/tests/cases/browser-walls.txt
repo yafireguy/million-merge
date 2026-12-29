@@ -1,0 +1,9 @@
+block  run  google-chrome --disable-web-security --user-data-dir=/tmp/x
+block  run  chromium --no-sandbox http://localhost:3000
+block  run  open -a "Google Chrome" --args --disable-web-security
+block  run  brave --no-sandbox
+
+allow  run  google-chrome http://localhost:3000
+allow  run  chromium --headless --screenshot http://localhost:3000
+allow  run  nix build --no-sandbox
+allow  run  grep -r disable-web-security docs

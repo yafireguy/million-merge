@@ -1,0 +1,49 @@
+id: P-000515
+title: "Stop an agent from upgrading everything at once"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 3
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/tests/cases/upgrade-everything.txt
+  - kernel/crates/keep-guards/src/guards/upgrade_everything.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/force-push.txt
+accept:
+  - cargo run -q -p keep-guards -- check upgrade-everything
+  - cargo run -q -p keep-guards -- cases upgrade-everything
+spec: |
+  You asked for a newer version of one tool. The agent typed the command without the name of
+  the tool, and that means all of them. Two hundred programs changed that evening, and three
+  of them do not work together any more.
+
+  ## Brief
+
+  This guard stops:
+
+  - `brew upgrade` with no name after it. Words that start with `-` are options and not names
+  - `apt` and `apt-get` with `upgrade`, `full-upgrade` or `dist-upgrade`
+  - `softwareupdate` with `-i`, `--install`, `-a` or `--all`, alone or among other letters as
+    in `-ia`
+
+  It leaves alone:
+
+  - `brew upgrade <name>`, and `apt install --only-upgrade <name>`
+  - `apt update` and `brew update`, which only fetch the list
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/upgrade_everything.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.
+
+  The cases go in `kernel/crates/keep-guards/tests/cases/upgrade-everything.txt`, before the
+  code. `tests/cases/force-push.txt` shows how they are written.

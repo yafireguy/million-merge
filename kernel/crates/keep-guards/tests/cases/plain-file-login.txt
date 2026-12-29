@@ -1,0 +1,9 @@
+block  run  git config --global credential.helper store
+block  run  git config credential.helper store
+block  run  git config credential.helper "store --file ~/logins"
+block  run  git config --global credential.helper store && git pull
+
+allow  run  git config credential.helper osxkeychain
+allow  run  git config --global credential.helper cache
+allow  run  git config credential.helper
+allow  run  git config user.name store

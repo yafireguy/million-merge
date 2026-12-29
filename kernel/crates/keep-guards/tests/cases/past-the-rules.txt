@@ -1,0 +1,9 @@
+block  run  gh pr merge 7 --admin
+block  run  gh pr merge --admin --squash
+block  run  gh pr merge 7 --squash --admin --delete-branch
+block  run  gh -R a/b pr merge 7 --admin
+
+allow  run  gh pr merge 7
+allow  run  gh pr merge 7 --auto
+allow  run  gh pr view 7
+allow  run  createuser --admin

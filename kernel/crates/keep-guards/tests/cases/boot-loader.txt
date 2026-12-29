@@ -1,0 +1,9 @@
+block  run  sudo grub-install /dev/sda
+block  run  sudo update-grub
+block  run  efibootmgr -o 0001,0000
+block  run  bless --mount /Volumes/New --setBoot
+
+allow  run  efibootmgr
+allow  run  bless --info
+allow  run  cat /etc/default/grub
+allow  run  uname -r

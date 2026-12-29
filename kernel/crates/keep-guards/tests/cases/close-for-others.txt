@@ -1,0 +1,9 @@
+block  run  gh issue close 12
+block  run  gh pr close 7 --comment "Stale"
+block  run  gh issue delete 12 --yes
+block  run  gh issue close 12 --reason "not planned"
+
+allow  run  gh issue list --state closed
+allow  run  gh pr view 7
+allow  run  gh issue reopen 12
+allow  run  gh pr list --search "close"

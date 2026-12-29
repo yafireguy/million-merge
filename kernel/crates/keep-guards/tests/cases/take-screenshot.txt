@@ -1,0 +1,9 @@
+block  run  screencapture screen.png
+block  run  scrot screen.png
+block  run  gnome-screenshot -f screen.png
+block  run  sleep 2 && screencapture -x screen.png
+
+allow  run  npx playwright screenshot http://localhost:3000 page.png
+allow  run  open screenshot.png
+allow  run  rm scrot.png
+allow  run  sleep 2 && ls

@@ -1,0 +1,9 @@
+[package]
+name = "keep-evals"
+description = "Evals: can an agent under Keep OS still get its work done? Every file in tasks/ is one brick."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+keep-kernel = { path = "../keep-kernel" }

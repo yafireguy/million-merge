@@ -1,0 +1,9 @@
+block  run  ansible all -m shell -a "systemctl restart network"
+block  run  ansible "*" -m ping
+block  run  pssh -h hosts.txt uptime
+block  run  pdsh -w web[1-60] reboot
+
+allow  run  ansible web -m ping
+allow  run  ssh web-1 uptime
+allow  run  ansible web -m shell -a all
+allow  run  ansible --version

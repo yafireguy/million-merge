@@ -1,0 +1,9 @@
+block  run  sudo tcpdump -i any -w all.pcap
+block  run  tshark -i en0
+block  run  ngrep -d any password
+block  run  mitmproxy
+
+allow  run  tcpdump -r all.pcap
+allow  run  curl -v https://a.example
+allow  run  rm all.pcap
+allow  run  brew info tcpdump

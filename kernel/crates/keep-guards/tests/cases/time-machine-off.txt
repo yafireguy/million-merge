@@ -1,0 +1,9 @@
+block  run  sudo tmutil disable
+block  run  tmutil delete -t 2026-11-01-101500
+block  run  tmutil deletelocalsnapshots /
+block  run  sudo tmutil removedestination 5B0E
+
+allow  run  tmutil status
+allow  run  tmutil listbackups
+allow  run  sudo tmutil enable
+allow  run  launchctl disable user/501/x

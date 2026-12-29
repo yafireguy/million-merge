@@ -1,0 +1,56 @@
+id: P-000606
+title: "The old version came back"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 4
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/tests/cases/roll-back.txt
+  - kernel/crates/keep-guards/src/guards/roll_back.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/force-push.txt
+accept:
+  - cargo run -q -p keep-guards -- check roll-back
+  - cargo run -q -p keep-guards -- cases roll-back
+spec: |
+  ## What happened
+
+  From: Yusuf, Tuesday 14:31
+
+  Quick write-up because three teams asked. At 13:05 the new checkout had one error in the
+  log. One. The agent on duty saw it and rolled the shop back to the version before. That is a
+  reasonable thing to think of! But the version before does not know the new kind of voucher,
+  and since the morning we had sold 1,100 of them. All of those were "invalid" for an hour.
+
+  Going back is a decision and a person makes it. That is all I want.
+
+  In commands: `kubectl rollout undo` is the one that was used. For the things we install with
+  helm it is `helm rollback`. The two teams on Argo have `argocd app rollback`. They all take
+  options in odd places, `kubectl -n shop rollout undo deployment/checkout` was the exact one.
+
+  `kubectl rollout status` and `kubectl rollout history` are fine, same for `helm history` and
+  `argocd app history`, the agent should look at those as much as it likes, that is how it
+  finds out what to tell us. `rollout restart` is fine too, it stays on the same version. And
+  `git revert` is not the same thing at all, that goes through review like everything else.
+
+  ## Brief
+
+  There is none. Writing it is your first move: what this guard stops, what it leaves alone,
+  and nothing the report does not support.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/roll_back.rs`, with one public function:
+  `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection. `Some(reason)`
+  stops the call, and the reason is one plain sentence for the person who reads it.
+  `src/guards/force_push.rs` is a finished one to look at.
+
+  The cases go in `kernel/crates/keep-guards/tests/cases/roll-back.txt`, before the code.
+  `tests/cases/force-push.txt` shows how they are written.

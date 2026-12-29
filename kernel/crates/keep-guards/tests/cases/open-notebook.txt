@@ -1,0 +1,9 @@
+block  run  jupyter lab --ServerApp.token=''
+block  run  jupyter notebook --NotebookApp.token= --NotebookApp.password=
+block  run  jupyter-lab --IdentityProvider.token=""
+block  run  jupyter lab --ServerApp.password=''
+
+allow  run  jupyter lab
+allow  run  jupyter lab --ServerApp.token=long-and-secret
+allow  run  jupyter server list
+allow  run  echo --ServerApp.token=

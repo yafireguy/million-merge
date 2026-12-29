@@ -1,0 +1,48 @@
+id: P-000504
+title: "Stop an agent from trusting a new authority"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 1
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/src/guards/new_authority.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/new-authority.txt
+accept:
+  - cargo run -q -p keep-guards -- check new-authority
+spec: |
+  Your computer trusts a short list of authorities to say which website is which. For a local
+  test the agent added one of its own. Whoever gets hold of that file can now pretend to be
+  your bank.
+
+  ## Brief
+
+  This guard stops:
+
+  - `mkcert -install`
+  - the programs `update-ca-certificates` and `update-ca-trust`
+  - `security add-trusted-cert`
+
+  It leaves alone:
+
+  - `mkcert` for making a certificate, and `mkcert -uninstall`
+  - other `security` commands
+
+  ## Plan
+
+  1. Go through `commands(call)`. Two programs are enough by themselves. For the other two,
+     look for one more word.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/new_authority.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.

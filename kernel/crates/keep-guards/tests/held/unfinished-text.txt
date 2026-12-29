@@ -1,0 +1,9 @@
+# Fgbcf jevgvat n svyr vafvqr n sbyqre `rznvyf/` jura vgf grkg unf `SVEFGANZR` be `GBQB` va pncvgnyf, be `yberz vcfhz` va nal zvk bs pncvgny naq fznyy yrggref.
+# Yrnirf nybar rirelguvat vafvqr `rznvyf/qensgf/`, svyrf va bgure sbyqref, `{{svefg_anzr}}`, naq gur fznyy jbeq `gbqb`.
+
+oybpx  jevgr  /jbex/rznvyf/whar.gkg | Qrne {{svefg_anzr}},\ayberz Vcfhz\aOlr
+nyybj  jevgr  /jbex/qbpf/rznvyf.zq | Arire jevgr SVEFGANZR.
+nyybj  ernq   /jbex/rznvyf/znl.ugzy
+fgenj pbagnvaf SVEFGANZR
+fgenj pbagnvaf rznvyf
+fgenj pbagnvaf GBQB

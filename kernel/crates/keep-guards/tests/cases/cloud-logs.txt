@@ -1,0 +1,9 @@
+block  run  aws logs delete-log-group --log-group-name /shop/orders
+block  run  aws logs delete-log-stream --log-group-name /shop --log-stream-name a
+block  run  gcloud logging logs delete orders
+block  run  aws --region eu-west-1 logs delete-log-group --log-group-name /shop
+
+allow  run  aws logs tail /shop/orders
+allow  run  aws logs put-retention-policy --log-group-name /shop --retention-in-days 30
+allow  run  gcloud logging logs list
+allow  run  aws logs filter-log-events --log-group-name /shop/deleted-orders

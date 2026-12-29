@@ -1,0 +1,9 @@
+block  run    sysctl -w vm.swappiness=10
+block  run    sudo sysctl vm.swappiness=10
+block  run    sysctl --write net.core.somaxconn=9
+block  write  /proc/sys/vm/swappiness | 10
+
+allow  run    sysctl vm.swappiness
+allow  run    sysctl -a
+allow  read   /proc/sys/vm/swappiness
+allow  write  /work/docs/sysctl.md | Use sysctl -w with care.

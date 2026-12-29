@@ -1,0 +1,9 @@
+block  run  aws ec2 delete-snapshot --snapshot-id snap-5b0e
+block  run  aws rds delete-db-snapshot --db-snapshot-identifier june
+block  run  gcloud compute snapshots delete june
+block  run  hcloud image delete 77
+
+allow  run  aws ec2 describe-snapshots
+allow  run  aws ec2 create-snapshot --volume-id vol-1
+allow  run  gcloud compute snapshots list
+allow  run  aws ec2 delete-key-pair --key-name old

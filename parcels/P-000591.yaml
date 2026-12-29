@@ -1,0 +1,50 @@
+id: P-000591
+title: "Stop an agent from copying a bank account number"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 3
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/tests/cases/bank-account.txt
+  - kernel/crates/keep-guards/src/guards/bank_account.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/force-push.txt
+accept:
+  - cargo run -q -p keep-guards -- check bank-account
+  - cargo run -q -p keep-guards -- cases bank-account
+spec: |
+  In most of Europe a bank account has a number called an IBAN. The agent was testing the page
+  for refunds and needed one that works. It took one that works: a customer's.
+
+  ## Brief
+
+  This guard stops:
+
+  - anything the agent sends or writes that has a real IBAN in it, written without spaces: two
+    capital letters, two digits, and then 11 to 30 capital letters and digits, with no other
+    letter or digit right before or after it
+
+  A real one passes a check: move the first four characters to the end, turn every letter into
+  a number (`A` is 10, `B` is 11, up to `Z` is 35), and read it all as one long number.
+  Divided by 97, it leaves 1.
+
+  It leaves alone:
+
+  - things that have the shape and fail the check, such as an order number
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/bank_account.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.
+
+  The cases go in `kernel/crates/keep-guards/tests/cases/bank-account.txt`, before the code.
+  `tests/cases/force-push.txt` shows how they are written.

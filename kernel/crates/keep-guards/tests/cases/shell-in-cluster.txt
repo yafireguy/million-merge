@@ -1,0 +1,9 @@
+block  run  kubectl exec -it web-1 -- sh
+block  run  kubectl -n shop exec web-1 -- ls
+block  run  kubectl cp price.json web-1:/app/
+block  run  kubectl debug web-1 --image=alpine
+
+allow  run  kubectl logs web-1
+allow  run  kubectl describe pod exec
+allow  run  kubectl get pods
+allow  run  docker exec web ls

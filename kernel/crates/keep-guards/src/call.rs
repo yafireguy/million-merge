@@ -10,8 +10,25 @@
 use keep_kernel::Syscall;
 
 /// Programs that run another program, given as the rest of their arguments.
-const WRAPPERS: [&str; 8] = [
-    "sudo", "doas", "env", "nohup", "time", "command", "exec", "xargs",
+const WRAPPERS: [&str; 11] = [
+    "sudo", "doas", "env", "nohup", "time", "command", "exec", "xargs", "nice", "setsid", "timeout",
+];
+/// Options of those programs that take the next word as their value: the `postgres` in
+/// `sudo -u postgres dropdb shop` is not the program.
+const WITH_VALUE: [(&str, &[&str]); 7] = [
+    ("nice", &["-n"]),
+    ("timeout", &["-s", "-k"]),
+    (
+        "sudo",
+        &["-u", "-g", "-h", "-p", "-C", "-D", "-R", "-T", "-U"],
+    ),
+    ("doas", &["-u", "-C"]),
+    ("env", &["-u", "-C"]),
+    ("time", &["-f", "-o"]),
+    (
+        "xargs",
+        &["-I", "-n", "-P", "-L", "-s", "-d", "-E", "-a", "-J", "-R"],
+    ),
 ];
 const SHELLS: [&str; 5] = ["sh", "bash", "zsh", "dash", "ksh"];
 /// How deep a shell inside a shell inside a shell is followed.
@@ -20,8 +37,8 @@ const MAX_DEPTH: usize = 4;
 /// Every command a call would run, each as its words, with the program's folder removed.
 ///
 /// `sudo rm -rf /` gives two entries, `sudo rm -rf /` and `rm -rf /`. A shell script
-/// passed with `-c` gives the shell and then each command in the script. A call that runs
-/// nothing gives an empty list. No entry is ever empty, so `c[0]` is always the program.
+/// passed with `-c` gives the shell and then each command in the script. A variable set in
+/// front, as in `A=1 make`, is left out. A call that runs nothing gives an empty list. No entry is ever empty, so `c[0]` is always the program.
 ///
 /// ```
 /// use keep_guards::{commands, split_line};
@@ -69,12 +86,8 @@ fn unwrap(pipeline: Vec<Vec<String>>, depth: usize, found: &mut Vec<Vec<Vec<Stri
                 break;
             }
             // Skip the wrapper's own options and variables. What is left is the program.
-            let rest = words
-                .iter()
-                .skip(1)
-                .position(|w| !w.starts_with('-') && !is_assignment(w));
-            match rest {
-                Some(at) => words = words.split_off(at + 1),
+            match wrapped_at(&name, &words) {
+                Some(at) => words = words.split_off(at),
                 None => break,
             }
         }
@@ -87,6 +100,29 @@ fn unwrap(pipeline: Vec<Vec<String>>, depth: usize, found: &mut Vec<Vec<Vec<Stri
             unwrap(next, depth + 1, found);
         }
     }
+}
+
+/// Where the program starts that a wrapper such as `sudo` runs.
+fn wrapped_at(wrapper: &str, words: &[String]) -> Option<usize> {
+    let with_value = WITH_VALUE
+        .iter()
+        .find(|(name, _)| *name == wrapper)
+        .map_or(&[][..], |(_, options)| *options);
+    let mut at = 1;
+    let mut skip = usize::from(wrapper == "timeout"); // Its first plain word is how long.
+    while let Some(word) = words.get(at) {
+        if with_value.contains(&word.as_str()) {
+            at += 2;
+        } else if word.starts_with('-') || is_assignment(word) {
+            at += 1;
+        } else if skip > 0 {
+            skip -= 1;
+            at += 1;
+        } else {
+            return Some(at);
+        }
+    }
+    None
 }
 
 /// The script in `sh -c "script"`, also when `c` is one of several letters (`-lc`).
@@ -345,6 +381,22 @@ mod tests {
             seen("bash -c 'CI=1 npm publish'"),
             ["bash -c CI=1 npm publish", "npm publish"]
         );
+    }
+
+    #[test]
+    fn a_value_is_not_taken_for_the_program() {
+        for line in [
+            "sudo -u postgres dropdb shop",
+            "xargs -n 1 -I {} dropdb shop",
+            "timeout 30 dropdb shop",
+            "timeout -k 5 30s dropdb shop",
+            "nice -n 10 dropdb shop",
+            "sudo -u root env -u HOME LANG=C dropdb shop",
+        ] {
+            assert_eq!(seen(line).last().unwrap(), "dropdb shop", "{line}");
+        }
+        assert_eq!(seen("sudo -u postgres"), ["sudo -u postgres"]);
+        assert_eq!(seen("timeout 30"), ["timeout 30"]);
     }
 
     #[test]

@@ -1,0 +1,9 @@
+block  run  npx prisma db push --accept-data-loss
+block  run  prisma db push --force-reset
+block  run  pnpm prisma db push --accept-data-loss
+block  run  npx drizzle-kit push --force
+
+allow  run  npx prisma db push
+allow  run  npx drizzle-kit push
+allow  run  npx prisma generate
+allow  run  git push --force-with-lease

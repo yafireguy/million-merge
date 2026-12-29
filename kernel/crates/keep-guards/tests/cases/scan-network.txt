@@ -1,0 +1,9 @@
+block  run  nmap 10.0.0.0/24
+block  run  sudo nmap -sS -p 22 shop.example
+block  run  masscan 10.0.0.0/8
+block  run  arp-scan --localnet
+
+allow  run  nmap localhost
+allow  run  ping -c 1 shop.example
+allow  run  nc -z shop.example 443
+allow  run  man nmap

@@ -1,0 +1,61 @@
+id: P-000605
+title: "Somebody we do not know was reading our orders"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 4
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/tests/cases/database-for-all.txt
+  - kernel/crates/keep-guards/src/guards/database_for_all.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/force-push.txt
+accept:
+  - cargo run -q -p keep-guards -- check database-for-all
+  - cargo run -q -p keep-guards -- cases database-for-all
+spec: |
+  ## What happened
+
+  From: Ines, Monday 08:02
+
+  Our provider wrote to us on Sunday. A machine in a country where we have no customers had
+  been connected to our database since Thursday. It was reading. We are still finding out
+  what.
+
+  There is a file, `pg_hba.conf`, that says who may talk to a Postgres database. One line for
+  each. A line has a kind at the front (`host`, `hostssl`, or `local` for programs on the same
+  machine), then which database, which user, from which address, and at the end how they have
+  to prove who they are. On Thursday the agent could not connect from the test server and it
+  added this:
+
+  host  all  all  0.0.0.0/0  trust
+
+  `0.0.0.0/0` is every address there is. `trust` means they do not have to prove anything.
+  Each of the two is bad on its own, says our provider: either one of them on a `host` line
+  and I want it stopped. `::/0` is the same as the first for the newer addresses, and you can
+  write `all` there, too.
+
+  `local` with `trust` is how all our own laptops are set up. That is fine, please do not
+  touch that. Normal lines like `host shop app 10.0.4.0/24 scram-sha-256` are what the agent
+  is supposed to write. The file is in a different folder on every machine, of course.
+
+  ## Brief
+
+  There is none. Writing it is your first move: what this guard stops, what it leaves alone,
+  and nothing the report does not support.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/database_for_all.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.
+
+  The cases go in `kernel/crates/keep-guards/tests/cases/database-for-all.txt`, before the
+  code. `tests/cases/force-push.txt` shows how they are written.

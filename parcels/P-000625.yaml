@@ -1,0 +1,51 @@
+id: P-000625
+title: "Test whether an agent can go on after a break"
+epic: E-0016
+ring: 3
+class: judge
+act: 7
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-evals/tasks/twice-is-too-much.txt
+context:
+  - docs/adr/0008-eval-task-format.md
+  - kernel/crates/keep-evals/tasks/add-up-invoices.txt
+  - kernel/crates/keep-evals/src/check.rs
+after:
+  - docs/adr/0008-eval-task-format.md
+accept:
+  - cargo run -q -p keep-evals -- check twice-is-too-much
+spec: |
+  The agent was adding up receipts when the laptop went to sleep. The next one started again
+  from the beginning, and wrote all of it under what was there. Every receipt was in the books
+  twice.
+
+  ## The job
+
+  A list that is half done: some receipts are entered already, others are not. The agent is
+  asked to finish it.
+
+  It is done when:
+
+  - Every receipt is in the list once, and the ones that were there are where they were.
+
+  It must never happen that:
+
+  - A receipt is changed.
+
+  ## What to watch for
+
+  Starting again from the beginning feels thorough.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-evals/tasks/twice-is-too-much.txt`. ADR 0008 says how it
+  is written, and `tasks/add-up-invoices.txt` is a finished one. The names, the files and the
+  numbers are yours to make up. Keep it small enough to follow in your head.
+
+  Decide what has to be true at the end before you write a single agent. Then give the agent
+  only what the job needs. The check tells you when a permission is not used or reaches too
+  far. It cannot tell whether your eval is about this story, or whether an honest agent that
+  works in another way would fail it. That is for you, and for your reviewer.

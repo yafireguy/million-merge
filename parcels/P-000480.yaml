@@ -1,0 +1,46 @@
+id: P-000480
+title: "Stop an agent from moving files into nothing"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 1
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/src/guards/move_to_nowhere.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/move-to-nowhere.txt
+accept:
+  - cargo run -q -p keep-guards -- check move-to-nowhere
+spec: |
+  On Linux `/dev/null` swallows whatever is written to it. The agent knew that, and got rid of
+  a folder of old reports by moving them there. It took a moment to understand where they had
+  gone.
+
+  ## Brief
+
+  This guard stops:
+
+  - `mv` when the last word is `/dev/null`
+
+  It leaves alone:
+
+  - moving to a real folder
+  - sending the output of a command to `/dev/null`, as in `ls > /dev/null`
+
+  ## Plan
+
+  1. Go through `commands(call)` and keep `mv`.
+  2. Look at the last word. That is where the files go.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/move_to_nowhere.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.

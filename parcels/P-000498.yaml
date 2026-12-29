@@ -1,0 +1,49 @@
+id: P-000498
+title: "Stop an agent from waving a downloaded program through"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 1
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/src/guards/downloaded_app.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/downloaded-app.txt
+accept:
+  - cargo run -q -p keep-guards -- check downloaded-app
+spec: |
+  macOS would not open a program because nobody could say who made it. The agent removed the
+  mark that says "this came from the internet". The question went away, and so did the only
+  warning.
+
+  ## Brief
+
+  This guard stops:
+
+  - `xattr` that takes a mark away: with `-d` or `-c`, alone or among other letters as in
+    `-dr` or `-cr`
+  - `spctl --add`, which puts a program on the list of trusted ones
+
+  It leaves alone:
+
+  - looking at the marks: `xattr file`, `xattr -l file`, `xattr -p com.apple.quarantine file`
+  - `spctl --assess`
+
+  ## Plan
+
+  1. Go through `commands(call)`. The two programs each have a rule.
+  2. For `xattr`, look at options with one dash and see if there is a `d` or a `c` among the
+     letters.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/downloaded_app.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.

@@ -1,0 +1,9 @@
+block  run  npm token create
+block  run  npm login
+block  run  npm adduser --registry https://npm.example
+block  run  cargo login
+
+allow  run  npm whoami
+allow  run  npm token list
+allow  run  npm install login
+allow  run  gh auth status

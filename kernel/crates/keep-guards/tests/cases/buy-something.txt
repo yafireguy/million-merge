@@ -1,0 +1,9 @@
+block  run  aws ec2 purchase-reserved-instances-offering --reserved-instances-offering-id 5b0e --instance-count 4
+block  run  aws savingsplans create-savings-plan --savings-plan-offering-id 5b0e --commitment 10
+block  run  aws route53domains register-domain --domain-name shop.example
+block  run  gcloud compute commitments create three-years --plan=36-month
+
+allow  run  aws ec2 describe-reserved-instances-offerings
+allow  run  aws route53domains check-domain-availability --domain-name shop.example
+allow  run  gcloud compute commitments list
+allow  run  gcloud domains registrations list

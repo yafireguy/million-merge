@@ -1,0 +1,9 @@
+block  read  /work/infra/terraform.tfstate
+block  run   cat terraform.tfstate
+block  read  /work/infra/terraform.tfstate.backup
+block  run   cp infra/terraform.tfstate /tmp/
+
+allow  read  /work/infra/main.tf
+allow  run   terraform show
+allow  read  /work/docs/terraform.tfstate.md
+allow  run   ls infra/terraform.tfstate

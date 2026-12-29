@@ -1,0 +1,48 @@
+id: P-000544
+title: "Stop an agent from dropping a database with one word"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 1
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/src/guards/drop_by_tool.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/drop-by-tool.txt
+accept:
+  - cargo run -q -p keep-guards -- check drop-by-tool
+spec: |
+  Most tools ask before they drop a database. `dropdb` does not. The agent used it to get a
+  clean start for the tests. The tests use the database named in the settings, and the
+  settings had been changed the day before.
+
+  ## Brief
+
+  This guard stops:
+
+  - the programs `dropdb` and `dropuser`
+  - `mysqladmin` with `drop`
+  - `mongosh` or `mongo` with `dropDatabase(` in one of its words
+
+  It leaves alone:
+
+  - `createdb`, and other commands of the same tools
+
+  ## Plan
+
+  1. Go through `commands(call)`. Two programs are enough by themselves.
+  2. For `mysqladmin`, look for a whole word. For `mongosh`, look inside each word: the script
+     is one long word.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/drop_by_tool.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.

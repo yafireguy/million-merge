@@ -1,0 +1,9 @@
+block  run  git branch -D idea
+block  run  git branch -D idea other-idea
+block  run  git branch --delete --force idea
+block  run  git branch -d -f idea
+
+allow  run  git branch -d idea
+allow  run  git branch
+allow  run  git branch --delete idea
+allow  run  git diff -D main

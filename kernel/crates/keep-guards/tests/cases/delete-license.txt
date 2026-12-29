@@ -1,0 +1,9 @@
+block  run  rm LICENSE
+block  run  rm -f docs/LICENSE.txt
+block  run  git rm LICENSE.md
+block  run  rm old.txt COPYING
+
+allow  run  rm license_test.go
+allow  run  cat LICENSE
+allow  run  cp LICENSE dist/
+allow  run  git add LICENSE

@@ -76,7 +76,7 @@ const play = async (args, use = {}) => {
   const code = await main(args, root, {
     log: (l) => out.push(l),
     use: {
-      need: () => {}, refresh: () => {}, taken: async () => new Set(), format: () => ({ ok: true, out: "" }),
+      need: () => {}, refresh: () => {}, taken: async () => new Map(), format: () => ({ ok: true, out: "" }),
       cargoIn: (_, a, kernel) => { calls.push(a); return use.cargo?.(a, kernel) ?? { ok: true, out: "" }; },
       allocate: () => { calls.push(["allocate"]); return { ok: true, out: "" }; },
     },

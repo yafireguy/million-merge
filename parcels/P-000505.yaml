@@ -1,0 +1,47 @@
+id: P-000505
+title: "Stop an agent from closing your other terminals"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 1
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/src/guards/close_terminals.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/close-terminals.txt
+accept:
+  - cargo run -q -p keep-guards -- check close-terminals
+spec: |
+  You keep six things running in `tmux`: a server, two logs, an editor. The agent started one
+  more and it hung. To get rid of it, the agent closed `tmux`. All of it.
+
+  ## Brief
+
+  This guard stops:
+
+  - `tmux kill-server`
+  - `tmux kill-session` with `-a`, which closes every session except one
+  - `screen` with `-X` and `quit`
+
+  It leaves alone:
+
+  - closing one session, window or pane by name: `tmux kill-session -t test`
+  - everything else `tmux` and `screen` do
+
+  ## Plan
+
+  1. Go through `commands(call)`. The two programs each have a rule.
+  2. For `kill-session`, only `-a` makes it a hit.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/close_terminals.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.

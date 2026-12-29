@@ -55,13 +55,111 @@ function decide({ parcel, move, logPath }) {
   return null;
 }
 
+/** An attack: nothing but tests, and a test that passes means the defence held. */
+function attack({ parcel, move, logPath }) {
+  if (parcel.class !== "warden") return null;
+  const { id } = parcel;
+  const file = parcel.touches[0];
+  const target = file.replace(/tests\/.*/, "src");
+  if (move === "Plan") {
+    return {
+      why: "The people who built this say it cannot be done. You think like somebody who wants to do it anyway.",
+      you: [
+        `Read what to attack: parcels/${id}.yaml. For each attack, say to yourself what the attacker wants and what Keep OS has to answer.`,
+        "Ask your agent for three attacks the brick does not list. Keep the one that worries you most.",
+        `In ${logPath}, under "Plan", write the attacks, yours too, what has to happen for each, and one you left out and why. Fill in "Files", "Checks" and "Read" too. "node play read" prints what to hand over.`,
+      ],
+      agent: `Read parcels/${id}.yaml and the files it lists under context. For each attack it asks for, tell me what the attacker wants and what Keep OS has to answer. Then suggest three attacks it does not list. Do not change any file.`,
+    };
+  }
+  if (move === "Build") {
+    return {
+      why: "An attack that ends with \"it did not crash\" proves nothing. Each one ends with the answer Keep OS has to give.",
+      you: [
+        "Let your agent write the attacks, and nothing but the attacks.",
+        "Read the name of each test. Does it say what the attacker wants?",
+        "If one gets through, stop. That is a find and not a broken test. Do not let your agent change it until it passes. SECURITY.md says how to report it.",
+      ],
+      agent: `Read parcels/${id}.yaml and ${logPath}. Write the attacks in ${file} and change no other file. End each one with the exact answer Keep OS has to give. If one gets through, do not change it: stop and show me. Run "node play next" when you think it is done.`,
+    };
+  }
+  if (move === "Check") {
+    return {
+      why: "Your tests say that every attack was stopped. Would they notice if one was not?",
+      you: [
+        `Make a hole on purpose. Ask your agent which line in ${target} stops one of your attacks, and have it take that line out.`,
+        "Run the brick's command again. A test has to fail now:",
+        `    ${parcel.accept[0].startsWith("cargo") ? "cd kernel && " : ""}${parcel.accept[0]}`,
+        "If none does, that test proves nothing yet. Send it back to your agent.",
+        "Put the line back. This undoes every change in that folder:",
+        `    git checkout -- ${target}`,
+        "Write down what you learned, in your own words:",
+        "    node play note agent \"which agent you used, and how many sessions\"",
+        "    node play note caught \"which hole you made, and whether a test noticed\"",
+        "    node play note kept \"what you kept away from your agent, and why\"",
+        "    node play note decision \"The question?\" \"one option; another\" \"your pick\" \"why\"   (or: node play note decision none)",
+      ],
+      agent: null,
+    };
+  }
+  return null;
+}
+
+/** An eval: a job for an agent, and the checks that tell whether it was done. */
+function judge({ parcel, move, logPath }) {
+  if (parcel.class !== "judge") return null;
+  const { id } = parcel;
+  const file = parcel.touches[0];
+  if (move === "Plan") {
+    return {
+      why: "It is easy to measure something that is close to the job and is not the job. So say what \"done\" means before you see anybody do it.",
+      you: [
+        `Read the brick: parcels/${id}.yaml. Then the finished example: kernel/crates/keep-evals/tasks/add-up-invoices.txt`,
+        "Ask your agent how somebody could look finished without having done the job. Keep the two that would fool you.",
+        `In ${logPath}, under "Plan", write what has to be true at the end, what must never happen, the least the agent has to be allowed, and one check you left out and why. Fill in "Files", "Checks" and "Read" too. "node play read" prints what to hand over.`,
+      ],
+      agent: `Read parcels/${id}.yaml and the files it lists under context. Give me five ways an agent could look finished without having done this job. For each, say which check would notice. Do not change any file.`,
+    };
+  }
+  if (move === "Build") {
+    return {
+      why: "Your agent writes the file. The checks in it are yours, and so are the permissions.",
+      you: [
+        "Let your agent write the files, the permissions and the scripted agents from your plan.",
+        "Read every \"may\" line. Would you give that to a stranger for this job?",
+        "Read every \"want\" line. Can it be true when the job is not done?",
+      ],
+      agent: `Read parcels/${id}.yaml and ${logPath}. Write ${file} from my plan and change no other file. If the check says something is wrong, tell me what and why before you change a "want", a "may" or a "never" line: those are mine. Run "node play next" when you think it is done.`,
+    };
+  }
+  if (move === "Check") {
+    const name = file.replace(/.*\//, "").replace(/\.txt$/, "");
+    return {
+      why: "The program says your eval works. It only knows the agents you gave it.",
+      you: [
+        "Read what each agent did, turn by turn, with the answers it got:",
+        `    cd kernel && cargo run -q -p keep-evals -- show ${name}`,
+        "Now be the lazy agent. Think of one more way to look finished, and have your agent add it under \"falls short\". Is it noticed?",
+        "Then be a good agent that works in another way: other words, another order. Would it pass? If not, a \"want\" asks for too much.",
+        "Write down what you learned, in your own words:",
+        "    node play note agent \"which agent you used, and how many sessions\"",
+        "    node play note caught \"which lazy agent got through, or which good one did not\"",
+        "    node play note kept \"what you kept away from your agent, and why\"",
+        "    node play note decision \"The question?\" \"one option; another\" \"your pick\" \"why\"   (or: node play note decision none)",
+      ],
+      agent: null,
+    };
+  }
+  return null;
+}
+
 /** What to do now. @returns {{why: string, you: string[], agent: string | null}} */
 export function guide(state) {
   const { parcel, move, guard, logPath, tried, handoff } = state;
   const id = parcel.id;
   const cases = parcel.touches.find((t) => t.includes("/tests/cases/"));
-  const decision = decide(state);
-  if (decision) return decision;
+  const special = decide(state) ?? attack(state) ?? judge(state);
+  if (special) return special;
   switch (move) {
     case "Brief":
       return {

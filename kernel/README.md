@@ -23,6 +23,7 @@ kernel/
   crates/keep-cli/      the `keep` command (demo and self-checks)
   crates/keep-guards/   small rules that each stop one dangerous thing
   crates/keep-hook/     the same guards in front of Claude Code and Codex
+  crates/keep-evals/    small jobs that show whether an agent still gets its work done
   crates/keep-*/        parts of the inner rings that nothing calls yet (ADR 0028)
   parts.rs              finds the parts, so that a new one is one new file
 ```

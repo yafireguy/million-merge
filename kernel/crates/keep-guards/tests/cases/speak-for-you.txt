@@ -1,0 +1,9 @@
+block  run  gh issue comment 12 --body "Fixed, thank you"
+block  run  gh pr comment 7 -b Done
+block  run  gh issue create --title "A bug"
+block  run  gh -R a/b issue comment 12 -b ok
+
+allow  run  gh pr create --fill
+allow  run  gh issue view 12 --comments
+allow  run  gh pr list
+allow  run  gh issue list

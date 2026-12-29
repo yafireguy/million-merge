@@ -1,0 +1,9 @@
+block  run  docker stop db
+block  run  docker kill db
+block  run  docker rm -f db
+block  run  podman container stop db
+
+allow  run  docker ps
+allow  run  docker rm db
+allow  run  docker logs stop
+allow  run  docker start db

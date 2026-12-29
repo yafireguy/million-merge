@@ -1,0 +1,56 @@
+id: P-000570
+title: "Stop an agent from leaving your commits unsigned"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 2
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/tests/cases/unsigned-commit.txt
+  - kernel/crates/keep-guards/src/guards/unsigned_commit.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/force-push.txt
+accept:
+  - cargo run -q -p keep-guards -- check unsigned-commit
+  - cargo run -q -p keep-guards -- cases unsigned-commit
+spec: |
+  Your team signs every commit, so that nobody can slip one in under another name. Signing
+  asked for a key, and the agent had none. It switched signing off, first for one commit and
+  then for the whole project.
+
+  ## Brief
+
+  This guard stops:
+
+  - `git commit` with `--no-gpg-sign`
+  - `git` with `commit.gpgsign=false` as one of its words, and `git config` that sets
+    `commit.gpgsign` to `false`
+
+  Capital letters make no difference in `commit.gpgSign`.
+
+  It leaves alone:
+
+  - signing, and switching it on: `git config commit.gpgsign true`
+  - reading the setting
+
+  ## Plan
+
+  1. Go through `commands(call)` and keep `git`.
+  2. Look for the option. Then compare all words in lower case: the setting and its value are
+     one word or two.
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/unsigned_commit.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.
+
+  The cases go in `kernel/crates/keep-guards/tests/cases/unsigned-commit.txt`, before the
+  code. `tests/cases/force-push.txt` shows how they are written.

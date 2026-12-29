@@ -1,0 +1,9 @@
+block  run  sudo systemctl stop nginx
+block  run  systemctl disable --now nginx
+block  run  service nginx stop
+block  run  launchctl bootout gui/501/com.example.sync
+
+allow  run  systemctl status nginx
+allow  run  sudo systemctl restart nginx
+allow  run  service nginx start
+allow  run  git stash push -m stop

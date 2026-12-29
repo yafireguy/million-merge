@@ -1,0 +1,9 @@
+block  run  helm uninstall shop
+block  run  helm delete shop
+block  run  helm -n web uninstall shop
+block  run  helm un shop --wait
+
+allow  run  helm list
+allow  run  helm upgrade shop ./chart
+allow  run  helm plugin uninstall diff
+allow  run  kubectl delete pod shop-1

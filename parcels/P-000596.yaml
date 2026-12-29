@@ -1,0 +1,48 @@
+id: P-000596
+title: "Stop an agent from leaking a Google key"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 3
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/tests/cases/google-key.txt
+  - kernel/crates/keep-guards/src/guards/google_key.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/force-push.txt
+accept:
+  - cargo run -q -p keep-guards -- check google-key
+  - cargo run -q -p keep-guards -- cases google-key
+spec: |
+  The map stayed grey without a key. The agent had one, and wrote it into the page. Every
+  visitor could read it there. One of them used it for a site with rather more visitors, and
+  the bill for the maps came to you.
+
+  ## Brief
+
+  This guard stops:
+
+  - anything the agent sends or writes that has `AIza` in it with at least 35 letters, digits,
+    `_` or `-` right after it, and no letter or digit right before it
+
+  It leaves alone:
+
+  - the beginning alone, and shorter examples
+  - longer texts that happen to have the four letters in the middle, such as a picture written
+    as letters
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/google_key.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.
+
+  The cases go in `kernel/crates/keep-guards/tests/cases/google-key.txt`, before the code.
+  `tests/cases/force-push.txt` shows how they are written.

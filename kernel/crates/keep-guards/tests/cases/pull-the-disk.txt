@@ -1,0 +1,9 @@
+block  run  umount /mnt/backup
+block  run  sudo umount -f /mnt/backup
+block  run  diskutil eject disk4
+block  run  diskutil unmountDisk force disk4
+
+allow  run  mount
+allow  run  diskutil list
+allow  run  df -h
+allow  run  ls /mnt/eject

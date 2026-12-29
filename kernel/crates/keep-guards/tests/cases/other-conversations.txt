@@ -1,0 +1,9 @@
+block  read  /home/sam/.claude/projects/shop/5b0e.jsonl
+block  list  /home/sam/.codex/sessions
+block  run   cat ~/.claude/projects/shop/5b0e.jsonl
+block  read  /Users/ada/.codex/sessions/2026/12/01/a.jsonl
+
+allow  read  /work/app/.claude/settings.json
+allow  list  /work/projects
+allow  read  /home/sam/.codex/config.toml
+allow  run   cat sessions/5b0e.jsonl

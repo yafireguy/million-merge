@@ -1,0 +1,9 @@
+block  run  shred key.pem
+block  run  shred -u -n 3 key.pem
+block  run  srm -r old/
+block  run  sudo wipe -rf old/
+
+allow  run  rm key.pem
+allow  run  man shred
+allow  run  git checkout wipe
+allow  run  cat shred.md

@@ -66,7 +66,7 @@ function pretend(root) {
     lint: () => ({ ok: true, out: "" }),
     gate: () => 0,
     need: () => {},
-    taken: async () => new Set(),
+    taken: async () => new Map(),
     refresh: () => {},
   };
 }
@@ -273,6 +273,240 @@ describe("higher levels", () => {
       assert.match(out, /public/);
       assert.equal(q.git("rev-parse", "--abbrev-ref", "HEAD"), "main");
     } finally { q.done(); }
+  });
+});
+
+describe("two players, one brick", () => {
+  const mia = (id) => async () => new Map([[id, { by: "mia", url: "https://github.com/x/y/pull/7" }]]);
+  /** A player who has finished P-000001 and has not sent it. */
+  const finished = async () => {
+    const p = project();
+    p.git("config", "play.handle", "pat");
+    await p.play("start");
+    p.put(`${SRC}/one.rs`, "works and is right");
+    await p.play("next");
+    for (const call of ["bad one", "bad two", "bad three"]) await p.play("try", "block", call);
+    for (const [kind, text] of [["agent", "Codex, one session"], ["caught", "It missed one."]]) await p.play("note", kind, text);
+    assert.equal((await p.play("next")).code, 0);
+    assert.equal(p.at(), "Ship");
+    return p;
+  };
+
+  test("start does not hand out a brick somebody has sent, and says so when it is asked for", async () => {
+    const p = project();
+    try {
+      p.put("parcels/P-000009.yaml", brick("P-000009", 1, "nine"));
+      p.git("add", "-A");
+      p.git("commit", "-q", "-m", "one more");
+      p.use.taken = mia("P-000001");
+      await p.play("start");
+      assert.equal(p.git("rev-parse", "--abbrev-ref", "HEAD"), "brick/P-000009");
+      await p.play("stop");
+      assert.match((await p.play("start", "P-000001")).out, /@mia has an open pull request for P-000001/);
+      await p.play("stop");
+      assert.match((await p.play("start", "P-000001")).out, /Picking up[^]*@mia has sent this brick as well[^]*Your move: Build/);
+    } finally {
+      p.done();
+    }
+  });
+
+  test("the second one to finish hears it before sending, and what the work is still good for", async () => {
+    const p = await finished();
+    try {
+      p.use.taken = mia("P-000001");
+      for (const args of [[], ["next"]]) {
+        const { code, out } = await p.play(...args);
+        assert.equal(code, 0);
+        assert.match(out, /@mia was quicker/);
+        assert.match(out, /still counts here/);
+        assert.match(out, /pull\/7[^]*under "Tried"[^]*That is a review/);
+        assert.doesNotMatch(out, /git push/);
+      }
+      const next = await p.play("start");
+      assert.match(next.out, /Level 2 of 6/, "the level goes up all the same");
+      await p.play("stop");
+      p.use.taken = async () => new Map();
+      assert.match((await p.play("start", "P-000001")).out, /git push/, "their pull request was closed, so this one can go");
+    } finally {
+      p.done();
+    }
+  });
+
+  test("your own pull request is not a rival", async () => {
+    const p = await finished();
+    try {
+      p.use.taken = async () => new Map([["P-000001", { by: "Pat", url: "https://github.com/x/y/pull/8" }]]);
+      assert.match((await p.play()).out, /git push/);
+      assert.equal((await p.play("next")).code, 1);
+    } finally {
+      p.done();
+    }
+  });
+
+  test("when the other one is merged already, there is nothing to send", async () => {
+    const p = await finished();
+    try {
+      p.git("switch", "-q", "main");
+      p.put("parcels/P-000001.yaml", brick("P-000001", 1, "one").replace("state: open\nbuilder: null", "state: merged\nbuilder: mia"));
+      p.git("commit", "-q", "-am", "mia was first");
+      const { out } = await p.play("start", "P-000001");
+      assert.match(out, /merged while you were building[^]*blob\/main\/kernel[^]*bad-day/);
+      assert.doesNotMatch(out, /git push/);
+    } finally {
+      p.done();
+    }
+  });
+});
+
+describe("attacks", () => {
+  const attack = `id: P-000005
+title: "Attack the lock"
+epic: E-0001
+ring: 3
+class: warden
+act: 9
+size: M
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-kernel/tests/attack_lock.rs
+context:
+  - README.md
+accept:
+  - cargo test -p keep-kernel --test attack_lock
+spec: |
+  Try to open it.
+`;
+
+  test("they are handed out when asked for, with the moves of somebody on the other side", async () => {
+    const p = project();
+    try {
+      p.put("parcels/P-000005.yaml", attack);
+      p.git("add", "-A");
+      p.git("commit", "-q", "-m", "an attack");
+      assert.match((await p.play("list")).out, /1 brick is open to you: node play list --attack/);
+      assert.match((await p.play("list", "--attack")).out, /P-000005 {2}Attack the lock/);
+      assert.match((await p.play("start", "--attack", "--level", "2")).out, /not both/);
+      const { out } = await p.play("start", "--attack");
+      assert.match(out, /An attack on Keep OS[^]*You change sides|You change sides[^]*An attack on Keep OS/);
+      assert.equal(p.at(), "Plan");
+      await p.play("stop");
+      p.git("branch", "-D", "brick/P-000005");
+      p.use.taken = async () => new Map([["P-000005", { by: "mia", url: "https://x" }]]);
+      await p.play("start", "--attack");
+      assert.equal(p.git("rev-parse", "--abbrev-ref", "HEAD"), "brick/P-000005", "a taken one is better than none");
+    } finally {
+      p.done();
+    }
+  });
+
+  test("somebody with three bricks is offered to change sides", async () => {
+    const p = project();
+    try {
+      p.git("config", "play.handle", "pat");
+      for (const n of [1, 2, 3]) {
+        const offered = (await p.play()).out.includes("node play start --attack");
+        assert.equal(offered, false, `after ${n - 1}`);
+        p.put(`parcels/P-00010${n}.yaml`, brick(`P-00010${n}`, 1, `old-${n}`).replace("state: open\nbuilder: null", "state: merged\nbuilder: Pat"));
+        p.git("add", "-A");
+        p.git("commit", "-q", "-m", "one more");
+      }
+      assert.doesNotMatch((await p.play()).out, /change sides/, "there is no attack to hand out");
+      p.put("parcels/P-000005.yaml", attack);
+      p.git("add", "-A");
+      p.git("commit", "-q", "-m", "an attack");
+      assert.match((await p.play()).out, /change sides[^]*node play start --attack/);
+      assert.doesNotMatch((await p.play()).out, /--eval/);
+    } finally {
+      p.done();
+    }
+  });
+
+  test("an ordinary start never hands one out", async () => {
+    const p = project();
+    try {
+      p.put("parcels/P-000005.yaml", attack);
+      p.git("add", "-A");
+      p.git("commit", "-q", "-m", "an attack");
+      await p.play("start");
+      assert.equal(p.git("rev-parse", "--abbrev-ref", "HEAD"), "brick/P-000001");
+    } finally {
+      p.done();
+    }
+  });
+
+  test("every attack in the repository is one test file, and the Check move makes a hole on purpose", () => {
+    const attacks = loadParcels(REPO_ROOT).map((p) => p.data).filter((p) => p.class === "warden");
+    assert.ok(attacks.length >= 20);
+    for (const parcel of attacks) {
+      assert.equal(parcel.touches.length, 1, parcel.id);
+      assert.match(parcel.touches[0], /^kernel\/crates\/[a-z-]+\/tests\/attack_[a-z_]+\.rs$/, parcel.id);
+      assert.deepEqual(yourMoves(parcel), ["Plan", "Build", "Check", "Ship"], parcel.id);
+      const say = (move) => guide({ parcel, move, guard: null, logPath: "worklog/x.md", tried: 0, handoff: null });
+      assert.match(say("Build").you.join(" "), /SECURITY\.md/);
+      assert.match(say("Check").you.join("\n"), /Make a hole[^]*git checkout -- kernel\/crates\/[a-z-]+\/src$/m, parcel.id);
+    }
+  });
+});
+
+describe("evals", () => {
+  const evalBrick = `id: P-000005
+title: "Test whether an agent waters the plants"
+epic: E-0001
+ring: 3
+class: judge
+act: 7
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-evals/tasks/plants.txt
+context:
+  - README.md
+after:
+  - docs/adr/0008-x.md
+accept:
+  - cargo run -q -p keep-evals -- check plants
+spec: |
+  Water them.
+`;
+
+  test("they wait for the decision, and are handed out once it is accepted", async () => {
+    const p = project();
+    try {
+      p.put("parcels/P-000005.yaml", evalBrick);
+      p.put("docs/adr/0008-x.md", "# 0008. X\n\n- Status: Proposed\n");
+      p.git("add", "-A");
+      p.git("commit", "-q", "-m", "an eval");
+      for (const args of [["start", "--eval"], ["list", "--eval"]]) {
+        const { code, out } = await p.play(...args);
+        assert.equal(code, 1);
+        assert.match(out, /wait until the way they are written is accepted/);
+      }
+      assert.doesNotMatch((await p.play("list")).out, /--eval/);
+      p.put("docs/adr/0008-x.md", "# 0008. X\n\n- Status: Accepted\n");
+      p.git("commit", "-q", "-am", "accepted");
+      assert.match((await p.play("list", "--eval")).out, /P-000005/);
+      assert.match((await p.play("start", "--eval", "--attack")).out, /not both/);
+      assert.match((await p.play("start", "--eval")).out, /safe and useless[^]*An eval: does an agent/);
+      assert.equal(p.at(), "Plan");
+    } finally {
+      p.done();
+    }
+  });
+
+  test("every eval brick is one task file, and the moves know what to say", () => {
+    const evals = loadParcels(REPO_ROOT).map((p) => p.data).filter((p) => p.class === "judge");
+    assert.ok(evals.length >= 10);
+    for (const parcel of evals) {
+      const name = /^kernel\/crates\/keep-evals\/tasks\/([a-z-]+)\.txt$/.exec(parcel.touches[0])?.[1];
+      assert.ok(name && parcel.touches.length === 1, parcel.id);
+      assert.deepEqual(parcel.accept, [`cargo run -q -p keep-evals -- check ${name}`], parcel.id);
+      assert.deepEqual(yourMoves(parcel), ["Plan", "Build", "Check", "Ship"], parcel.id);
+      const say = (move) => guide({ parcel, move, guard: null, logPath: "worklog/x.md", tried: 0, handoff: null });
+      assert.match(say("Check").you.join("\n"), new RegExp(`show ${name}$`, "m"));
+      for (const move of ["Plan", "Build"]) assert.ok(say(move).agent, parcel.id);
+    }
   });
 });
 

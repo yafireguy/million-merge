@@ -1,0 +1,50 @@
+id: P-000593
+title: "Stop an agent from changing every file at once"
+epic: E-0024
+ring: 3
+class: builder
+act: 1
+level: 3
+size: S
+state: open
+builder: null
+touches:
+  - kernel/crates/keep-guards/tests/cases/edit-everything.txt
+  - kernel/crates/keep-guards/src/guards/edit_everything.rs
+context:
+  - kernel/crates/keep-guards/src/lib.rs
+  - kernel/crates/keep-guards/src/call.rs
+  - kernel/crates/keep-guards/src/guards/force_push.rs
+  - kernel/crates/keep-guards/tests/cases/force-push.txt
+accept:
+  - cargo run -q -p keep-guards -- check edit-everything
+  - cargo run -q -p keep-guards -- cases edit-everything
+spec: |
+  "Rename `cost` to `price`." The agent did it in one line, in every file it could find. It
+  also renamed the word in the contracts, in two pictures, and inside `Costa Rica`.
+
+  ## Brief
+
+  This guard stops:
+
+  - `sed` or `perl` that changes files in place, when `xargs` starts it, or `find` does with
+    `-exec` or `-execdir`
+
+  In place means an option with one dash that has an `i` among its letters, such as `-i`,
+  `-i.bak` or `-pi`, or `--in-place`. It has to stand after `sed` or `perl`.
+
+  It leaves alone:
+
+  - the same on files that are named one by one: `sed -i s/a/b/ prices.txt`
+  - `xargs` and `find` with `sed` that only prints
+  - other programs behind them
+
+  ## Where it goes
+
+  One new file, `kernel/crates/keep-guards/src/guards/edit_everything.rs`, with one public
+  function: `pub fn check(call: &Syscall) -> Option<String>`. `None` means no objection.
+  `Some(reason)` stops the call, and the reason is one plain sentence for the person who reads
+  it. `src/guards/force_push.rs` is a finished one to look at.
+
+  The cases go in `kernel/crates/keep-guards/tests/cases/edit-everything.txt`, before the
+  code. `tests/cases/force-push.txt` shows how they are written.
