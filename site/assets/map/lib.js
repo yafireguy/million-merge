@@ -221,7 +221,8 @@ export function playerView(map, handle) {
   const byNewest = (a, b) => (b.mergedAt ?? "").localeCompare(a.mergedAt ?? "") || (a.id < b.id ? 1 : -1);
   const merged = map.bricks.filter((b) => b.state === "merged" && sameHandle(b.builder, handle)).sort(byNewest);
   const active = map.bricks.filter((b) => (b.state === "claimed" || b.state === "review") && sameHandle(b.claimant, handle));
-  return { handle: player?.handle ?? handle, player, merged, active, total: (map.players ?? []).length };
+  const reviewed = map.bricks.filter((b) => (b.reviewers ?? []).some((u) => sameHandle(u, handle))).sort(byNewest);
+  return { handle: player?.handle ?? handle, player, merged, active, reviewed, total: (map.players ?? []).length };
 }
 
 /** Case-insensitive filter for the leaderboard's search box. */

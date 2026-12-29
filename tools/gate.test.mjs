@@ -1,11 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { stringify } from "yaml";
 import {
-  parcelIdFromTitle, inScope, checkScope, checkParcelEdit, checkSize, checkRing, checkAfter, acceptCwd,
+  parcelIdFromTitle, inScope, checkScope, checkParcelEdit, checkSize, checkRing, checkAfter, acceptCwd, runPr,
 } from "./gate.mjs";
 import {
   validateEpic, validateParcel, validateRepo, isSafePath, isSafeAcceptCommand,
@@ -214,4 +215,53 @@ test("the real repository is valid", () => {
   const { errors, epics } = validateRepo();
   assert.deepEqual(errors, []);
   assert.ok(epics >= 20);
+});
+
+test("a guard that does more than compute is refused, whoever sends it", (t) => {
+  const root = mkdtempSync(join(tmpdir(), "gate-guard-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const git = (...args) => execFileSync("git", args, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+  const dir = "kernel/crates/keep-guards/src/guards";
+  git("init", "-q", "-b", "main");
+  for (const [k, v] of [["user.name", "Pat"], ["user.email", "pat@example.com"], ["gc.auto", "0"]]) git("config", k, v);
+  mkdirSync(join(root, dir), { recursive: true });
+  mkdirSync(join(root, "parcels"));
+  writeFileSync(join(root, "MAINTAINERS"), "maintainer\n");
+  writeFileSync(join(root, "parcels/P-000001.yaml"), stringify(parcel({ ring: 3, touches: [`${dir}/a.rs`] })));
+  git("add", "-A");
+  git("commit", "-q", "-s", "-m", "start");
+  const base = git("rev-parse", "HEAD");
+  const save = () => { git("add", "-A"); git("commit", "-q", "-s", "-m", "a guard"); };
+  const gate = (PR_TITLE, PR_AUTHOR) => {
+    const lines = [];
+    t.mock.method(console, "log", (l) => lines.push(l));
+    t.mock.method(console, "error", (l) => lines.push(l));
+    const code = runPr(root, { PR_TITLE, PR_AUTHOR, BASE_SHA: base, HEAD_SHA: git("rev-parse", "HEAD") });
+    t.mock.restoreAll();
+    return { code, text: lines.join("\n") };
+  };
+
+  writeFileSync(join(root, dir, "a.rs"), "pub fn check() { std::fs::read(\"x\").ok(); }\n");
+  save();
+  assert.match(gate("P-000001: Persist the audit log", "alice").text, /a\.rs does more than a guard may do:\n {2}line 1: std::fs::read is outside/);
+  const maintainer = gate("A new guard", "maintainer");
+  assert.equal(maintainer.code, 1);
+  assert.match(maintainer.text, /std::fs::read is outside/);
+
+  // The file in the working folder does not count. The commit does.
+  writeFileSync(join(root, dir, "a.rs"), "pub fn check() {}\n");
+  assert.equal(gate("A new guard", "maintainer").code, 1);
+  save();
+  const fine = gate("A new guard", "maintainer");
+  assert.equal(fine.code, 0, fine.text);
+  assert.doesNotMatch(gate("P-000001: Persist the audit log", "alice").text, /does more/);
+
+  // A link would point at code that nobody reads here.
+  rmSync(join(root, dir, "a.rs"));
+  symlinkSync("../../../../../parcels/P-000001.yaml", join(root, dir, "a.rs"));
+  save();
+  assert.match(gate("A new guard", "maintainer").text, /a\.rs has to be an ordinary file, not a link/);
+  rmSync(join(root, dir, "a.rs"));
+  save();
+  assert.equal(gate("A new guard", "maintainer").code, 0, "taking a guard out is not refused");
 });

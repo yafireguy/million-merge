@@ -23,7 +23,7 @@ Pull requests that are not tied to a brick need a maintainer and do not light a 
 
 ## Reviewing
 
-Anyone may review. Read the brick before the diff. Approve only what you would be willing to maintain.
+Anyone may review, from the first day: `node play review` hands you a brick and takes you through it. Read the brick before the diff. Approve only what you would be willing to maintain.
 
 Your approval counts toward the merge once you have merged bricks of your own: 1 for Ring 3, 3 for Ring 2. Two counting reviews make a brick in those rings ready to merge; Ring 1 and Ring 0 also need a maintainer. The rules and the reasons are in [ADR 0006](docs/adr/0006-player-reviews.md).
 

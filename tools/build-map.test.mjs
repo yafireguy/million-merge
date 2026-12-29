@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import {
   ringOfCell, ringCellCount, sweepOrder, blockIndexOfCell, ringOfBlock, run, main, MapError, stateFromPrs,
-  buildPlayers, ringProgress, LADDER, buildSponsors,
+  buildPlayers, gitMerge, ringProgress, LADDER, buildSponsors,
 } from "./build-map.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -692,4 +692,63 @@ test("page helpers: sponsored blocks, name plates, links and prices", async () =
   assert.equal(lib.sponsorRows({ sponsors: { list: [{ id: "S-0003", name: "No link", url: "http://example.org", blocks: [] }] } })[0].url, null);
   assert.equal(lib.sponsorInterestUrl(map.repo), "https://github.com/yafireguy/million-merge/issues/new?template=sponsor.yml");
   rmSync(dir, { recursive: true });
+});
+
+test("credit for reviews: on the brick, on the player, and never for the wrong work", () => {
+  const dir = scratch("demo");
+  const build = () => run({ root: dir, allocate: true, git: noGit }).map;
+  const map = build();
+  const rows = JSON.parse(readFileSync(join(dir, "map", "reviews.json"), "utf8")).reviews;
+  const named = rows.filter((r) => r.by.length);
+  assert.ok(named.length > 10);
+  for (const r of named) assert.deepEqual(map.bricks.find((b) => b.id === r.id).reviewers, r.by);
+  assert.ok(map.bricks.filter((b) => b.state !== "merged").every((b) => b.reviewers === undefined));
+  for (const p of map.players) assert.equal(p.reviewed, rows.filter((r) => r.by.includes(p.handle)).length, p.handle);
+  assert.ok(map.players.some((p) => p.reviewed > 0) && map.players.some((p) => p.reviewed === 0));
+  // The rank is about building. Reviews stand next to it.
+  assert.deepEqual(map.players.map((p) => p.merged), map.players.map((p) => p.merged).sort((a, b) => b - a));
+
+  const write = (reviews) => writeFileSync(join(dir, "map", "reviews.json"), JSON.stringify({ version: 1, reviews }));
+  const open = map.bricks.find((b) => b.state === "open");
+  write([{ id: open.id, pr: 1, by: ["ada-l"] }]);
+  assert.throws(build, (e) => e instanceof MapError && /not a merged parcel/.test(e.message));
+  const own = map.bricks.find((b) => b.state === "merged");
+  write([{ id: own.id, pr: 1, by: [own.builder.toUpperCase()] }]);
+  assert.throws(build, /credit for reviewing their own/);
+  writeFileSync(join(dir, "map", "reviews.json"), "[]");
+  assert.throws(build, (e) => e instanceof MapError && /map\/reviews\.json needs/.test(e.message));
+  rmSync(join(dir, "map", "reviews.json"));
+  assert.ok(build().players.every((p) => p.reviewed === 0), "a copy without the file still builds");
+  rmSync(dir, { recursive: true });
+});
+
+test("a merged brick keeps its date and its pull request when its file is edited later", () => {
+  const dir = mkdtempSync(join(tmpdir(), "map-git-"));
+  const git = (...args) => { const r = spawnSync("git", ["-c", "user.name=T", "-c", "user.email=t@example.com", ...args], { cwd: dir, encoding: "utf8" }); assert.equal(r.status, 0, r.stderr); };
+  const save = (text, subject) => { writeFileSync(join(dir, "p.yaml"), text); git("add", "-A"); git("commit", "-q", "-m", subject); };
+  git("init", "-q", "-b", "main");
+  save("state: open\nspec: |\n  state: merged is what comes later\n", "Add a brick (#3)");
+  assert.deepEqual(gitMerge(dir, "p.yaml"), { mergedAt: null, pr: null });
+  save("state: merged\nspec: |\n  state: merged is what comes later\n", "P-000001: Fixture (#45)");
+  save("state: merged\nspec: |\n  Better words\n", "Reword the bricks (#99)");
+  const found = gitMerge(dir, "p.yaml");
+  assert.equal(found.pr, 45);
+  assert.match(found.mergedAt, /^\d{4}-/);
+  rmSync(dir, { recursive: true });
+});
+
+test("page helpers: the bricks somebody reviewed", async () => {
+  const src = readFileSync(join(HERE, "..", "site", "assets", "map", "lib.js"), "utf8");
+  const lib = await import("data:text/javascript;base64," + Buffer.from(src).toString("base64"));
+  const map = {
+    players: [{ handle: "Ann", merged: 1 }],
+    bricks: [
+      { id: "P-000001", state: "merged", builder: "bo", reviewers: ["ann", "cy"], mergedAt: "2026-01-01" },
+      { id: "P-000002", state: "merged", builder: "bo", reviewers: ["Ann"], mergedAt: "2026-01-03" },
+      { id: "P-000003", state: "merged", builder: "ann", mergedAt: "2026-01-02" },
+    ],
+  };
+  assert.deepEqual(lib.playerView(map, "ANN").reviewed.map((b) => b.id), ["P-000002", "P-000001"]);
+  assert.deepEqual(lib.playerView(map, "cy").reviewed.map((b) => b.id), ["P-000001"], "also for somebody who has built nothing");
+  assert.deepEqual(lib.playerView(map, "bo").reviewed, []);
 });

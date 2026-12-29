@@ -62,8 +62,8 @@ export function standingReviews(reviews) {
  *   merged       Map of lower-case handle -> merged parcels on main
  *   maintainers  handles from MAINTAINERS
  *
- * Returns { ready, have, need, maintainerRequired, maintainerApproved, counting, notCounting,
- * blocking }. `counting` and `blocking` are lists of handles; `notCounting` gives a reason
+ * Returns { ready, have, need, maintainerRequired, maintainerApproved, staffApproved, counting,
+ * notCounting, blocking }. `counting` holds the players and `staffApproved` the maintainers; `notCounting` gives a reason
  * for every approval that was set aside, so nobody has to guess why theirs did not count.
  */
 export function reviewVerdict({ ring, author, head, reviews, merged = new Map(), maintainers = [] }) {
@@ -73,7 +73,7 @@ export function reviewVerdict({ ring, author, head, reviews, merged = new Map(),
   const counting = [];
   const notCounting = [];
   const blocking = [];
-  let maintainerApproved = false;
+  const staffApproved = [];
 
   for (const r of standingReviews(reviews)) {
     const key = lower(r.user);
@@ -98,10 +98,11 @@ export function reviewVerdict({ ring, author, head, reviews, merged = new Map(),
           ? `has ${has} merged ${has === 1 ? "parcel" : "parcels"}; a counting review in ring ${ring} needs ${needMerged}`
           : `ring ${ring} is reviewed by maintainers only`,
       });
-    } else if (isStaff) maintainerApproved = true;
+    } else if (isStaff) staffApproved.push(r.user);
     else counting.push(r.user);
   }
 
+  const maintainerApproved = staffApproved.length > 0;
   const have = Math.min(REVIEWS_NEEDED, counting.length);
   const enough = maintainerApproved || (!maintainerRequired && counting.length >= REVIEWS_NEEDED);
   return {
@@ -110,6 +111,7 @@ export function reviewVerdict({ ring, author, head, reviews, merged = new Map(),
     need: REVIEWS_NEEDED,
     maintainerRequired,
     maintainerApproved,
+    staffApproved,
     counting,
     notCounting,
     blocking,
@@ -123,4 +125,43 @@ export function verdictText(v) {
   if (v.maintainerRequired) return v.counting.length ? `${v.counting.length} player ${v.counting.length === 1 ? "review" : "reviews"}; waiting for a maintainer` : "waiting for a maintainer";
   if (v.ready) return `${v.need} of ${v.need} reviews`;
   return `${v.have} of ${v.need} reviews`;
+}
+
+// ---------------------------------------------------------------- credit
+
+/** Who gets credit for which merged brick, on `main`. `node tools/reviews.mjs --record` adds to it. */
+export const CREDIT_FILE = "map/reviews.json";
+
+/**
+ * Who gets credit for reviewing a merged pull request: everybody whose approval counted for the
+ * commit that was merged, a maintainer's too. An approval that did not count, or that came after
+ * the merge, gets none. Otherwise approving everything would be a way up the page.
+ */
+export function creditFor({ mergedAt, reviews, ...pull }) {
+  const inTime = (reviews ?? []).filter((r) => String(r.at ?? "") <= String(mergedAt));
+  const v = reviewVerdict({ ...pull, reviews: inTime });
+  return [...v.counting, ...v.staffApproved].sort((a, b) => lower(a).localeCompare(lower(b)));
+}
+
+/** The credit file as text: one line for each brick, so that a change to it reads well. */
+export function creditText(rows) {
+  const lines = [...rows].sort((a, b) => a.pr - b.pr).map((r) => `    ${JSON.stringify({ id: r.id, pr: r.pr, by: r.by })}`);
+  return `{\n  "version": 1,\n  "reviews": [${lines.length ? `\n${lines.join(",\n")}\n  ` : ""}]\n}\n`;
+}
+
+/** Read the credit file's text. Throws an Error that says what is wrong with it. */
+export function readCredit(text) {
+  if (text == null) return [];
+  let data;
+  try { data = JSON.parse(text); } catch (err) { throw new Error(`${CREDIT_FILE} is not JSON: ${err.message}`); }
+  if (data?.version !== 1 || !Array.isArray(data.reviews)) throw new Error(`${CREDIT_FILE} needs "version": 1 and a list "reviews"`);
+  const seen = new Set();
+  for (const r of data.reviews) {
+    const fine = r && /^P-\d{6}$/.test(r.id) && Number.isInteger(r.pr) && r.pr > 0 && Array.isArray(r.by)
+      && r.by.every((u) => typeof u === "string" && /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/.test(u));
+    if (!fine) throw new Error(`${CREDIT_FILE}: ${JSON.stringify(r)} is not { "id": "P-000000", "pr": 1, "by": ["name"] }`);
+    if (seen.has(r.id)) throw new Error(`${CREDIT_FILE} has ${r.id} twice`);
+    seen.add(r.id);
+  }
+  return data.reviews;
 }

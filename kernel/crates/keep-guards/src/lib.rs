@@ -23,6 +23,13 @@
 //! has no way to allow a call the policy would deny. So a guard with a mistake in it can
 //! miss something, or be too strict. It can never open a door.
 //!
+//! A guard can only compute. It runs on other people's machines, before every step their
+//! agent takes, so the Gate reads its text and refuses anything that could open a file, use
+//! the network, start a program or print. It may use what is exported here,
+//! [`Syscall`], the parts of `std` for text, numbers, lists, maps and sets, and
+//! `matches!`, `format!`, `vec!`, `concat!`, `write!` and `writeln!`. It is one file, without
+//! modules, macros or `///` examples of its own: its cases are its tests.
+//!
 //! What a guard sees comes through a few helpers, so that every guard reads a call the
 //! same way: [`commands`] and [`pipelines`] for programs, [`read_path`] and [`written`]
 //! for files, [`fetched`] for the network, and [`texts`] for "anything the agent is

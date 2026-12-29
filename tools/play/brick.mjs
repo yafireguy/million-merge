@@ -8,6 +8,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } fr
 import { join } from "node:path";
 import { parse as parseYaml } from "yaml";
 import { TEAM_FIRST, loadEpics, loadParcels } from "../lib/repo.mjs";
+import { guardVerdict } from "../lib/guard-code.mjs";
 import { validateParcel } from "../validate-parcels.mjs";
 import { TEAM_FILE } from "./team.mjs";
 
@@ -201,6 +202,8 @@ const bare = (line) => line.trim().replace(/^[-*]\s+/, "");
  */
 export function prove(root, brick, { run, format, also = null }) {
   const problems = [];
+  const more = guardVerdict("Your solution", brick.ref);
+  if (more) return [more];
   // Always the same folder, and the files keep their dates: cargo then builds only what is new.
   const work = join(root, DRAFTS, ".copy");
   const kernel = join(work, "kernel");

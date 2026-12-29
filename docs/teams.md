@@ -51,7 +51,7 @@ Ninety minutes, up to about twelve people. Before it starts, everybody has the f
 | 0 to 10 | Everybody plays the first brick on the home page, in the browser. It shows the point without a word from you: the tests pass, and it is wrong. |
 | 10 to 50 | Everybody takes the same level 1 brick, for example `node play start P-000329`, up to the Check move. Nobody sees the held-back cases before they have tried three calls of their own. |
 | 50 to 70 | Compare. Which calls did people try? Whose got past the guard? What did the held-back cases find that nobody thought of? `node play team caught` puts what people wrote on one screen, once they have pushed. |
-| 70 to 85 | In pairs: explain your brick to each other as if it were a review, without the agent. Where somebody cannot explain it, that is the part they did not check. |
+| 70 to 85 | In pairs: `node play review P-000329` hands you a teammate's guard, once they have pushed it. Try three calls on it, then ask your question out loud, and answer theirs without the agent. Where somebody cannot explain it, that is the part they did not check. |
 | 85 to 90 | Everybody names one thing they will do differently on their own work tomorrow. Write them down and ask about them next time. |
 
 These times are a plan and not a measurement. Leave room.
@@ -68,6 +68,10 @@ If somebody cannot install the tools, or you have half an hour and a room full o
 | 4 | None. `node play take ../your-project`, then `/six-moves` on a real ticket | `11`, old code | What was different without the checks |
 
 Week 4 is the one that matters. The command adds one skill file to a project of yours, for Claude Code and Codex. It walks people through the same six moves on their own work.
+
+## Reviewing each other
+
+In your copy, `node play review` hands out the bricks your teammates have pushed, never your own. People read what was asked and what changed, try to get past the guard, ask one question and write a review they can stand behind. It is the part of the job that agents make bigger: more code arrives, and somebody still has to decide whether it is right.
 
 ## Bricks from your own bad days
 

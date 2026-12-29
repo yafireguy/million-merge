@@ -14,7 +14,7 @@ node play brick add empty-trash
 
 `new` writes a draft to `drafts/empty-trash.md`. Fill in every part, also the ones the player will not get, and also the solution. Your agent may type it.
 
-`check` builds your solution in a copy of Keep OS and holds it to everything the player will be held to. It fails when a case is wrong, when the cases would let a lazy guard through, or when the work does not fit into 100 lines.
+`check` builds your solution in a copy of Keep OS and holds it to everything the player will be held to. It fails when the solution uses something that [a guard may not use](playing.md#what-a-guard-may-use), when a case is wrong, when the cases would let a lazy guard through, or when the work does not fit into 100 lines.
 
 `check --lookback` also runs the new guard over your own Claude Code sessions of the last 30 days and says how often it would have stopped you. Nothing leaves your machine. This is the most honest test there is: the first guards we wrote looked fine on paper, and a run like this showed that two of them were in the way of ordinary work.
 

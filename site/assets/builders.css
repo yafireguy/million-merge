@@ -37,6 +37,7 @@
 .who { display: inline-flex; align-items: center; gap: var(--space-3); color: var(--text); font-weight: 500; min-width: 0; }
 .who-name { overflow-wrap: anywhere; }
 .col-class, .col-last { color: var(--text-muted); white-space: nowrap; }
+.col-reviewed { text-align: right !important; color: var(--text-muted); font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 .col-merged { text-align: right !important; font-family: var(--font-mono); font-weight: 500; font-variant-numeric: tabular-nums; }
 .board td.col-merged { font-size: var(--text-md); }
 @media (max-width: 820px) { .col-class { display: none; } }

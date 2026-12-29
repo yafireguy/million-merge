@@ -110,7 +110,10 @@ Privilege in the code and trust in the game use the same four rings.
 | `worklog/` | One file per parcel: how the brick was made (ADR 0007) |
 | `tools/gate.mjs` | Checks one pull request against its parcel and its work log, and holds a parcel until what it lists under `after` is merged or accepted |
 | `tools/workshop.mjs` | The same steps by hand: size a brick's reading list, start a work log, run the Gate's branch checks and the red-before-green check locally. Also the drills in `workshop/`, which players start with `node play drill` |
-| `tools/reviews.mjs` | Reads open pull requests and their reviews, and says which reviews count (ADR 0006) |
+| `tools/lib/guard-code.mjs` | Reads the text of a guard and refuses everything that is not on the list of what a guard may use (ADR 0027) |
+| `tools/play/review.mjs` | `node play review`: takes a player through reviewing somebody else's brick, without checking out their branch |
+| `tools/reviews.mjs` | Reads open pull requests and their reviews, and says which reviews count (ADR 0006). `--record` writes who reviewed what was merged |
+| `map/reviews.json` | Who has credit for reviewing which merged brick |
 | `tools/build-map.mjs` | Builds `site/data/map.json` from the files above and the open pull requests |
 | `tools/build-workshop.mjs` | Builds `site/data/workshop.json`, the drills on the Workshop page, from `workshop/drills/` and the levels in `tools/workshop/course.mjs` |
 | `site/` | The website: the playable first brick, the Play page, the map, builders, the Workshop and Inside an agent |

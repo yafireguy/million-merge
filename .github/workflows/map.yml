@@ -55,6 +55,11 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: node tools/reviews.mjs --out "$RUNNER_TEMP/prs.json"
+      # Only in this checkout, for the page: a maintainer commits map/reviews.json now and then.
+      - name: Credit the reviews of merged bricks
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node tools/reviews.mjs --record
       - name: Build the map
         run: node tools/build-map.mjs --prs "$RUNNER_TEMP/prs.json"
       - name: Build the Workshop page from the drills

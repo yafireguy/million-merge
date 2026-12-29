@@ -55,6 +55,8 @@ At **level 5** you keep a longer job on track over two sessions. At **level 6** 
 
 **Or change sides.** `node play start --attack` gives you a promise that Keep OS makes, and you try to break it. An attack that fails stays in the project as a test. An attack that works is worth even more.
 
+**Or check somebody else's brick.** `node play review` hands you one that waits. You try to get past it, ask one question and decide. You can do this from your first day, and whoever helped to get a brick right is named on it.
+
 The first four levels build **guards**: small rules that each stop an agent doing one dangerous thing, such as wiping a home folder, leaking a key, or pushing over a teammate's work. A guard can only say no, so a beginner's mistake cannot open a door.
 
 The full rules are in [docs/playing.md](docs/playing.md).
@@ -94,7 +96,7 @@ Agents read our files, run our commands and use our accounts. **Keep OS** is the
 
 - [The map](https://themillionmerge.com/map/): every brick, open or merged, on the way to a million
 - [Builders](https://themillionmerge.com/builders/): who has built what
-- [Review queue](https://themillionmerge.com/review/): bricks waiting for a second pair of eyes. How to review: [docs/reviewing.md](docs/reviewing.md)
+- [Review queue](https://themillionmerge.com/review/): bricks waiting for a second pair of eyes. `node play review` hands you one and takes you through it. How to review: [docs/reviewing.md](docs/reviewing.md)
 - [The Workshop](https://themillionmerge.com/workshop/): twelve drills, five of them for skills that no level teaches. The game offers those after a level: `node play drill`
 - [Inside an agent](https://themillionmerge.com/yard/): build a small agent in the browser and see how one works. Also optional
 

@@ -109,6 +109,7 @@ To hold a brick from the start, open a draft pull request with the plan in it. [
 | `node play check` | Everything the Gate will check, in full |
 | `node play list` | The bricks you can pick. Also `--core`, `--attack`, `--eval` |
 | `node play stop` | Put this brick down for now |
+| `node play review` | Check a brick that somebody else has built, and say what you found. Also `review list` and `review P-id` |
 | `node play drill [number]` | The Workshop: skills that no level teaches. Also `drill check` and `drill brief` |
 | `node play me` | What you have built, tried and caught, as a page you can show |
 | `node play team` | What a team has built and caught together: [Play it as a team](teams.md) |
@@ -139,6 +140,7 @@ The Gate is the set of automatic checks on your pull request. `node play next` a
 | Red before green | The brick's commands failed before the work and pass after it |
 | Work log | Every part is filled in. A level 4 brick has a brief. A bigger brick has a handoff. Decisions have options, a pick and a reason |
 | Reading | What you handed your agent exists and fits a budget: about 15,000 tokens for a small brick, 20,000 for a bigger one |
+| Guard | A guard only computes an answer: [what a guard may use](#what-a-guard-may-use) |
 | Size | At most 100 added lines for size S, 300 for size M |
 | Ring and order | You have enough merged bricks for this ring, and what this brick waits for is merged |
 | Suite | Formatting, lints and every test in the project pass |
@@ -147,13 +149,37 @@ If it fails, read what it says, fix it and push again. Do not change a test to m
 
 A script can see commits. It cannot see whether you did the thinking. That is what the reviewer is for.
 
+## What a guard may use
+
+Merged guards run on other players' machines, before every step their agent takes. So a guard is handed the call and answers, and can do nothing else. The Gate reads its text and refuses the rest.
+
+- **To read the call:** `keep_kernel::Syscall`, and the helpers `commands`, `pipelines`, `read_path`, `split_line`, `written`, `fetched`, `texts`, `Url` and `Written`.
+- **To think about it:** the everyday parts of Rust for text, numbers, lists, maps and sets, and `std::net::Ipv4Addr` and its relatives for reading addresses.
+- **Macros:** `matches!`, `format!`, `vec!`, `concat!`, `write!` and `writeln!`.
+
+Not files, the network, other programs, the environment, the clock, printing, `unsafe`, macros or modules of its own, or an example in a `///` comment, because `cargo test` runs those. If a guard cannot be written without one of them, stop and say so: the brick is wrong, not you.
+
+The check shows that a guard can only compute. It does not show that the guard is right, or that it is quick. That is what the reviewers are for.
+
 ## Reviews
 
 Two other players review your pull request. They read your work log and your code, and they ask questions. Answer them yourself. Until there are enough players for that, a maintainer does it.
 
 A review counts when the reviewer has merged bricks of their own (1 for Ring 3, 3 for Ring 2) and approved your latest commit. Ring 1 and Ring 0 also need a maintainer, and a maintainer reads every player's first brick. When a maintainer merges it, the brick lights up on the map with your name on it.
 
-**Reviewing is playing.** It is the Check move on somebody else's work, and the fastest way to get better at your own. Pick one from the [review queue](https://themillionmerge.com/review/). What to look for is in [reviewing.md](reviewing.md), and [ADR 0006](adr/0006-player-reviews.md) decides whose reviews count.
+**Reviewing is playing.** It is the Check move on somebody else's work, and the fastest way to get better at your own. While yours waits:
+
+```
+node play review
+```
+
+It picks a brick that waits for a review, never your own. You read what was asked, what the author planned and what changed. You make up three calls and try them on their guard. You ask one question, and you decide. Then it prints your review and where to send it: you send it yourself, under your name. You can do this from your first day, also when your approval does not count yet.
+
+**It is safe to try somebody's guard.** Their branch is never checked out. One file is taken from it, after the check above has shown that it can only compute. It goes into a copy of the project and gets ten seconds for an answer. Of any other kind of brick, nothing runs: you read it.
+
+**Reviews get credit.** When a brick is merged, everybody whose approval counted for it is named on the map, on the [Builders page](https://themillionmerge.com/builders/) and in `node play me`.
+
+What to look for is in [reviewing.md](reviewing.md), the queue is [on the site](https://themillionmerge.com/review/), and [ADR 0006](adr/0006-player-reviews.md) decides whose reviews count.
 
 ## Rings
 

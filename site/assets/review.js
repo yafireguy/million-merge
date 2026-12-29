@@ -7,6 +7,8 @@ import {
   reviewText, reviewQueue, reviewerStanding, reviewerFit, reviewerSummary,
 } from "./map/lib.js";
 
+import { copyable } from "./setup.js";
+
 const DATA_URL = "../data/map.json";
 const REPO = "https://github.com/yafireguy/million-merge";
 const STORE_KEY = "million-merge.reviewer";
@@ -128,6 +130,13 @@ function whoCard(map, standing) {
     form, error);
 }
 
+/** The game hands out a review and takes the player through it. */
+const withTheGame = () => h("section", { class: "card rv-play", "aria-labelledby": "play-title" },
+  h("div", {},
+    h("h2", { id: "play-title", text: "Let the game take you through it" }),
+    h("p", { class: "card-note", text: "In your million-merge folder. It hands you a brick, you try to get past it, ask one question and decide. Nothing is sent for you." })),
+  copyable(h("pre", { class: "ws-code", tabindex: "0" }, h("code", { text: "node play review" }))));
+
 /* ------------------------------------------------------------------ page */
 
 function renderPage(map) {
@@ -139,21 +148,21 @@ function renderPage(map) {
   const head = h("div", { class: "section-head" },
     h("p", { class: "eyebrow", text: "Review" }),
     h("h1", { text: "Bricks waiting for a reviewer" }),
-    h("p", { class: "lede", text: "Most of this code was typed by an agent. Review is where a person decides whether it is right. Two counting reviews make a brick in the Yard or the Outer Ward ready to merge; the inner rings also need a maintainer." }),
+    h("p", { class: "lede", text: "Most of this code was typed by an agent. Review is where a person decides whether it is right. Two counting reviews make a brick in the Yard or the Outer Ward ready to merge; the inner rings also need a maintainer. When it is merged, everybody whose review counted gets the credit." }),
     h("p", { class: "rv-actions" },
       h("a", { class: "btn", href: `${REPO}/blob/main/docs/reviewing.md`, target: "_blank", rel: "noopener" }, icon("book"), "How to review"),
       h("a", { class: "btn", href: `${REPO}/blob/main/docs/adr/0006-player-reviews.md`, target: "_blank", rel: "noopener" }, "Whose reviews count", icon("external", 14)),
       updated ? h("span", { class: "rv-updated", text: `Updated ${updated.toLowerCase()}` }) : null));
 
   if (!total) {
-    return [head, whoCard(map, standing), h("div", { class: "card empty-state" },
+    return [head, withTheGame(), whoCard(map, standing), h("div", { class: "card empty-state" },
       h("p", { text: "Nothing is waiting for review. A pull request appears here within half an hour of being marked ready." }),
       h("div", { class: "empty-actions" },
         h("a", { class: "btn btn-primary", href: "../play/", text: "Build a brick" }),
         h("a", { class: "btn", href: `${REPO}/blob/main/docs/reviewing.md`, text: "How to review" })))];
   }
 
-  return [head, whoCard(map, standing),
+  return [head, withTheGame(), whoCard(map, standing),
     section(map, "needs", "Needs review", "Oldest first. Read the brick before the diff.", q.needs, standing, "Every brick in review has the reviews it needs."),
     section(map, "changes", "Changes requested", "A reviewer asked for changes. The author pushes, and the same reviewer looks again.", q.changes, standing),
     section(map, "ready", "Reviewed, waiting to merge", "These have the reviews they need. A maintainer checks the Gate and merges.", q.ready, standing)];

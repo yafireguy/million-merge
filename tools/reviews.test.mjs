@@ -1,8 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { cpSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { REPO_ROOT } from "./lib/repo.mjs";
-import { fetchOpenPulls, fetchChecks, queue, repoSlug, main } from "./reviews.mjs";
+import { REPO_ROOT, loadParcels } from "./lib/repo.mjs";
+import { CREDIT_FILE, readCredit } from "./lib/reviews.mjs";
+import { fetchOpenPulls, fetchChecks, queue, repoSlug, main, withoutCredit } from "./reviews.mjs";
 
 const DEMO = join(REPO_ROOT, "tools", "fixtures", "demo");
 const HEAD = "c".repeat(40);
@@ -89,4 +92,64 @@ test("the command prints a queue and fails cleanly when GitHub does not answer",
     console.log = log;
     console.error = error;
   }
+});
+
+/** The demo project in a folder of its own, without its credit file. Merged parcels get pull request numbers from their own. */
+function demo(t) {
+  const root = mkdtempSync(join(tmpdir(), "reviews-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  cpSync(DEMO, root, { recursive: true });
+  rmSync(join(root, CREDIT_FILE));
+  const merged = loadParcels(root).map((p) => p.data).filter((p) => p.state === "merged");
+  const merge = (_, file) => ({ mergedAt: "2026-01-02T00:00:00Z", pr: Number(/P-(\d+)/.exec(file)[1]) });
+  return { root, merged, merge, credit: () => readCredit(readFileSync(join(root, CREDIT_FILE), "utf8")) };
+}
+
+test("--record writes who reviewed what was merged, once", async (t) => {
+  const { root, merged, merge, credit } = demo(t);
+  const [first, second] = merged.filter((p) => p.ring >= 2); // Closer in, these reviewers would need ten merged bricks.
+  const routes = {};
+  for (const p of merged) {
+    const n = Number(p.id.slice(2));
+    routes[`/repos/o/r/pulls/${n}/reviews`] = p === first ? [review("ada-l", "APPROVED"), review("grace-h", "APPROVED"), review("stranger", "APPROVED")].filter((r) => r.user.login !== p.builder) : [];
+    routes[`/repos/o/r/pulls/${n}`] = { ...pull(n, `${p.id}: Fixture`, false, p.builder), merged_at: "2026-01-02T00:00:00Z" };
+  }
+  // A number that belongs to another change must not hand out credit.
+  routes[`/repos/o/r/pulls/${Number(second.id.slice(2))}`].title = "Tidy up";
+  const said = [];
+  t.mock.method(console, "log", (l) => said.push(l));
+  const exact = () => {
+    const calls = [];
+    return { calls, fetchFn: async (url) => { const path = url.replace("https://api.github.com", "").replace(/\?.*/, ""); calls.push(path); return { ok: path in routes, status: 404, json: async () => routes[path] }; } };
+  };
+  const api = exact();
+  assert.equal(await main(["--record", "--root", root], { fetchFn: api.fetchFn, env: { GITHUB_REPOSITORY: "o/r" }, merge }), 0);
+  const rows = credit();
+  assert.equal(rows.length, merged.length - 1);
+  assert.deepEqual(rows.find((r) => r.id === first.id).by, ["ada-l", "grace-h"].filter((u) => u !== first.builder));
+  assert.ok(!rows.some((r) => r.id === second.id));
+  assert.match(said[0], new RegExp(`${merged.length - 1} merged parcel\\(s\\) added to map/reviews\\.json, 1 left`));
+
+  const text = readFileSync(join(root, CREDIT_FILE), "utf8");
+  const again = exact();
+  await main(["--record", "--root", root], { fetchFn: again.fetchFn, env: { GITHUB_REPOSITORY: "o/r" }, merge });
+  assert.equal(readFileSync(join(root, CREDIT_FILE), "utf8"), text);
+  assert.equal(again.calls.length, 1, "only the one that is still missing is asked for");
+  assert.deepEqual(withoutCredit({ root, merge }).map((r) => r.parcel.id), [second.id]);
+});
+
+test("--record keeps what it has when GitHub stops answering, and the site build goes on", async (t) => {
+  const { root, merged, merge, credit } = demo(t);
+  let asked = 0;
+  const byNumber = new Map(merged.map((p) => [Number(p.id.slice(2)), p]));
+  const fetchFn = async (url) => {
+    if (++asked > 4) return { ok: false, status: 403, json: async () => ({}) };
+    const p = byNumber.get(Number(/pulls\/(\d+)/.exec(url)[1]));
+    return { ok: true, status: 200, json: async () => (url.includes("/reviews") ? [] : { ...pull(1, `${p.id}: Fixture`, false, p.builder), merged_at: "2026-01-02T00:00:00Z" }) };
+  };
+  const said = [];
+  t.mock.method(console, "log", (l) => said.push(l));
+  assert.equal(await main(["--record", "--root", root], { fetchFn, env: { GITHUB_REPOSITORY: "o/r" }, merge }), 0);
+  assert.equal(credit().length, 2);
+  assert.match(said.join("\n"), /GitHub answered 403[^]*What was found is kept/);
 });

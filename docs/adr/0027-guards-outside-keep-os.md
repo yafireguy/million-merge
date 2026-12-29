@@ -15,6 +15,8 @@ Two things make more possible. A guard is a function from one call to an optiona
 
 **A call it cannot read is refused.** So is one on which a guard crashes. A shell line that a guard cannot take apart is still shown to it as text.
 
+**A guard can only compute.** Guards are written by strangers and run on players' machines, before every call. So a guard is handed the call and answers, and has no way to do anything else. The Gate reads the text of every guard in a pull request and refuses what is not on a short list: the call and its helpers, everyday parts of the standard library, and six macros. No files, network, programs, environment, `unsafe`, macros of its own, or examples in comments, which `cargo test` would run. It is a list of what is allowed and not of what is forbidden, because nobody can list every way out. The text is read and never run, by code from the main branch (`tools/lib/guard-code.mjs`).
+
 **It is switched on by hand.** `node play protect` builds the program and prints the settings. It writes no settings file, because those files decide what an agent may do.
 
 **One guard can be left out.** `--without <name>` is part of the command in the settings file, so it is a person's choice and can be seen. In a trial over one person's past sessions, about half of everything the drafted guards objected to was a push to main, which is normal for somebody who works alone. A person who cannot leave out one guard leaves out all of them.
@@ -32,6 +34,8 @@ Two things make more possible. A guard is a function from one call to an optiona
 ## Consequences
 
 - A guard is of use on the day it is merged. That gives a player a reason to finish it, and a reviewer a reason to look twice.
+- A guard that needs something outside the list needs a change to the list, which a maintainer reads. None of the guards written so far does.
+- The check says nothing about whether a guard is right, or whether it ends. A guard that never answers holds up the agent. Reviewers try guards with a time limit for that reason.
 - A guard that is too strict now gets in the way of real work. Briefs need cases for what must be let through, and a new guard should be tried on real sessions before it is merged. A first trial over this project's own sessions found three briefs or readings that were too broad.
 - `keep-hook` depends on the settings and the JSON of two products that change. When a field changes, the program may see less than it should. The tests use recorded calls, so somebody has to try it in both agents from time to time.
 - Reading a shell line is guesswork at the edges. Here-documents, redirections and `tee` are handled. Variables, aliases and scripts are not.

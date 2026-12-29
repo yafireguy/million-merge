@@ -139,6 +139,8 @@ describe("a first brick", () => {
 
   test("Build needs a file, inside the plan, that passes", async () => {
     assert.match((await p.play("next")).out, /Nothing is built yet/);
+    p.put(`${SRC}/one.rs`, "works, std::fs::read(path)");
+    assert.match((await p.play("next")).out, /one\.rs does more than a guard may do:\n {2}line 1: std::fs::read is outside[^]*Give this to your agent/);
     p.put(`${SRC}/one.rs`, "broken");
     assert.match((await p.play("next")).out, /Not there yet.*open cases said/s);
     p.put(`${SRC}/one.rs`, "works");
@@ -320,7 +322,7 @@ describe("two players, one brick", () => {
         assert.equal(code, 0);
         assert.match(out, /@mia was quicker/);
         assert.match(out, /still counts here/);
-        assert.match(out, /pull\/7[^]*under "Tried"[^]*That is a review/);
+        assert.match(out, /pull\/7[^]*under "Tried"[^]*as a review[^]*node play review P-000001/);
         assert.doesNotMatch(out, /git push/);
       }
       const next = await p.play("start");

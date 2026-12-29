@@ -652,6 +652,7 @@ function setupOverlays(stage, map) {
       ["Cell", `${b.x}, ${b.y}`, true],
       [b.state === "merged" ? "Builder" : "Claimed by", (b.state === "merged" ? b.builder : b.claimant) && playerLink(b.state === "merged" ? b.builder : b.claimant)],
       ["Merged", b.state === "merged" ? formatDate(b.mergedAt) : null],
+      ["Reviewed by", b.reviewers?.length ? b.reviewers.flatMap((u, i) => [i ? ", " : null, playerLink(u)]) : null],
       ["Reviews", b.state === "review" ? reviewText(b.review) : null],
       ["Approved by", b.state === "review" && b.review?.by.length ? b.review.by.flatMap((u, i) => [i ? ", " : null, playerLink(u)]) : null],
     ].filter(([, v]) => v);

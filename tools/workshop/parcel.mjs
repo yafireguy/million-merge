@@ -5,7 +5,8 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { parse } from "yaml";
-import { CannotRunError, checkAfter, checkParcelEdit, checkRed, checkScope, checkSignoff, checkSize, failingAcceptAt, git, readBranch, requirePrograms, sizeAt } from "../gate.mjs";
+import { CannotRunError, checkAfter, checkParcelEdit, checkRed, checkScope, checkSignoff, checkSize, failingAcceptAt, git, guardErrors, readBranch, requirePrograms, sizeAt } from "../gate.mjs";
+import { GUARDS_DIR } from "../lib/guard-code.mjs";
 import { checkWorklog, readingList, testsFirst, worklogPath, worklogTemplate } from "../lib/worklog.mjs";
 import { WorkshopError, fail, pass } from "./lib.mjs";
 
@@ -92,6 +93,11 @@ export function checkParcel({ id, root, base: wanted = null }) {
 
   const scope = checkScope({ parcel, changedFiles });
   results.push(scope.length ? fail("Every change is inside the parcel", scope.join("\n")) : pass("Every change is inside the parcel"));
+
+  if (changedFiles.some((f) => f.startsWith(GUARDS_DIR))) {
+    const guards = guardErrors({ commit: "HEAD", changedFiles, root });
+    results.push(guards.length ? fail("The guard only computes an answer", guards.join("\n")) : pass("The guard only computes an answer"));
+  }
 
   const size = checkSize({ parcel, numstat });
   results.push(size.length ? fail(`The change fits the parcel's size (${parcel.size})`, size.join("\n")) : pass(`The change fits the parcel's size (${parcel.size})`));

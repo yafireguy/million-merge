@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // The Gate, part 2: checks on one pull request.
 //
-//   node tools/gate.mjs pr       sign-off, scope, parcel edit, size, ring and work log checks
+//   node tools/gate.mjs pr       sign-off, scope, guard, parcel edit, size, ring and work log checks
 //   node tools/gate.mjs accept   run the parcel's accept commands
 //   node tools/gate.mjs red      show that the accept commands failed before the work was done
 //
@@ -22,6 +22,7 @@ import { isDeepStrictEqual } from "node:util";
 import { parse } from "yaml";
 import { REPO_ROOT, SIZES, RING_THRESHOLDS } from "./lib/repo.mjs";
 import { isSafeAcceptCommand } from "./validate-parcels.mjs";
+import { checkGuards } from "./lib/guard-code.mjs";
 import { checkWorklog, firstWorkCommit, testsFirst, worklogPath } from "./lib/worklog.mjs";
 
 /** Files whose added lines do not count towards a parcel's size. */
@@ -188,11 +189,24 @@ export function showAtBase(commit, path, root) {
   }
 }
 
-function readMaintainers(base, root) {
+/** What the changed guards do that a guard may not do, read at one commit (lib/guard-code.mjs). */
+export function guardErrors({ commit, changedFiles, root }) {
+  return checkGuards({
+    changedFiles,
+    read(path) {
+      // "100644 blob <hash>\t<path>". A link would point at code that is not read here.
+      const mode = git(["ls-tree", commit, "--", path], root).split(" ")[0];
+      if (mode && mode !== "100644") return { odd: true };
+      return showAtBase(commit, path, root);
+    },
+  });
+}
+
+export function readMaintainers(base, root) {
   return (showAtBase(base, "MAINTAINERS", root) ?? "").split("\n").map((l) => l.trim()).filter((l) => l && !l.startsWith("#"));
 }
 
-function countMergedBy(author, base, root) {
+export function countMergedBy(author, base, root) {
   let files;
   try {
     files = git(["grep", "-l", "-i", "-E", `^builder: +["']?${author}["']?\\s*$`, base, "--", "parcels/"], root);
@@ -275,6 +289,8 @@ export function runPr(root = REPO_ROOT, env = process.env) {
   const isMaintainer = maintainers.some((m) => sameHandle(m, author));
   // The sign-off is asked of every pull request, a parcel or not, a maintainer's or not.
   const unsigned = checkSignoff({ commits: branchCommits(base, headSha, root) });
+  // So is this: merged guards run on players' own machines. The code is read here, never run.
+  const guards = guardErrors({ commit: headSha, changedFiles, root });
 
   if (!id) {
     const touchedParcels = changedFiles.filter((f) => f.startsWith("parcels/") && showAtBase(base, f, root) !== null);
@@ -284,7 +300,7 @@ export function runPr(root = REPO_ROOT, env = process.env) {
         "Title it like: P-000042: Persist the audit log to a file",
       ]);
     }
-    if (unsigned.length > 0) return fail(unsigned);
+    if (unsigned.length + guards.length > 0) return fail([...unsigned, ...guards]);
     console.log("Not a parcel pull request. It needs a maintainer and will not light a brick.");
     return 0;
   }
@@ -296,6 +312,7 @@ export function runPr(root = REPO_ROOT, env = process.env) {
   const errors = [
     ...unsigned,
     ...checkScope({ parcel, changedFiles }),
+    ...guards,
     ...checkParcelEdit({ base: parcel, head: headParcel, author }),
     ...checkSize({ parcel, numstat }),
     ...checkRing({ parcel, author, mergedByAuthor: countMergedBy(author, base, root), maintainers }),
@@ -303,7 +320,7 @@ export function runPr(root = REPO_ROOT, env = process.env) {
     ...checkWorklog({ parcel, commits, logAt, changedFiles, readingSize }).filter((r) => !r.ok).map((r) => `Work log. ${r.title}:\n${r.detail}`),
   ];
   if (errors.length > 0) return fail(errors);
-  console.log(`${id}: sign-off, scope, parcel edit, size, ring and work log checks passed.`);
+  console.log(`${id}: sign-off, scope, guard, parcel edit, size, ring and work log checks passed.`);
   return 0;
 }
 

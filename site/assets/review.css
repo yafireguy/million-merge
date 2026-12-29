@@ -3,6 +3,12 @@
 .rv-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin: var(--space-5) 0 0; }
 .rv-updated { color: var(--text-faint); font-family: var(--font-mono); font-size: var(--text-xs); }
 
+/* node play review */
+.rv-play { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-6); margin-bottom: var(--space-4); }
+.rv-play > div:first-child { flex: 1 1 320px; min-width: 0; }
+.rv-play .card-note { margin-bottom: 0; }
+.rv-play .ws-copyable { flex: 0 1 320px; min-width: 0; margin: 0; }
+
 /* "Does your review count?" */
 .rv-who { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-6); margin-bottom: var(--space-4); }
 .rv-who-text { flex: 1 1 320px; min-width: 0; }

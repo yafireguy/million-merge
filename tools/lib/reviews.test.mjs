@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { reviewVerdict, reviewerNeed, standingReviews, mergedCounts, verdictText, REVIEWS_NEEDED } from "./reviews.mjs";
+import { reviewVerdict, reviewerNeed, standingReviews, mergedCounts, verdictText, REVIEWS_NEEDED, creditFor, creditText, readCredit } from "./reviews.mjs";
 
 const HEAD = "a".repeat(40);
 const OLD = "b".repeat(40);
@@ -94,4 +94,49 @@ test("merged counts ignore case and open parcels", () => {
     { state: "open", builder: null }, { state: "merged", builder: null },
   ]);
   assert.deepEqual([...counts], [["ada", 2]]);
+});
+
+test("credit: approvals that counted for the merged commit, a maintainer's too, and nobody else's", () => {
+  const at = (user, state, when, commit = "tip") => ({ user, state, commit, at: when });
+  const by = creditFor({
+    ring: 3, author: "pat", head: "tip", mergedAt: "2026-01-10T00:00:00Z", maintainers: ["boss"],
+    merged: new Map([["ann", 1], ["bo", 2], ["cy", 4], ["dee", 1], ["pat", 9]]),
+    reviews: [
+      at("Bo", "APPROVED", "2026-01-02T00:00:00Z"), at("ann", "APPROVED", "2026-01-03T00:00:00Z"), at("boss", "APPROVED", "2026-01-04T00:00:00Z"),
+      at("newcomer", "APPROVED", "2026-01-03T00:00:00Z"), // no merged brick yet
+      at("cy", "APPROVED", "2026-01-03T00:00:00Z", "older"), // the author pushed after it
+      at("dee", "APPROVED", "2026-01-11T00:00:00Z"), // after the merge
+      at("pat", "APPROVED", "2026-01-03T00:00:00Z"),
+    ],
+  });
+  assert.deepEqual(by, ["ann", "Bo", "boss"]);
+});
+
+test("credit: somebody who asked for changes and then approved them gets it", () => {
+  const pull = { ring: 3, author: "pat", head: "tip", mergedAt: "9", merged: new Map([["ann", 1]]) };
+  const asked = { user: "ann", state: "CHANGES_REQUESTED", commit: "older", at: "1" };
+  assert.deepEqual(creditFor({ ...pull, reviews: [asked] }), []);
+  assert.deepEqual(creditFor({ ...pull, reviews: [asked, { user: "ann", state: "APPROVED", commit: "tip", at: "2" }] }), ["ann"]);
+});
+
+test("the credit file: one line for each brick, in order, and checked when it is read", () => {
+  const rows = [{ id: "P-000002", pr: 9, by: ["ann", "bo"] }, { id: "P-000001", pr: 4, by: [] }];
+  const text = creditText(rows);
+  assert.equal(text, `{
+  "version": 1,
+  "reviews": [
+    {"id":"P-000001","pr":4,"by":[]},
+    {"id":"P-000002","pr":9,"by":["ann","bo"]}
+  ]
+}
+`);
+  assert.deepEqual(readCredit(text), [rows[1], rows[0]]);
+  assert.deepEqual(readCredit(creditText([])), []);
+  assert.deepEqual(readCredit(null), []);
+  const refuse = (value, why) => assert.throws(() => readCredit(typeof value === "string" ? value : JSON.stringify(value)), why);
+  refuse("{", /not JSON/);
+  refuse({ version: 2, reviews: [] }, /"version": 1/);
+  refuse({ version: 1, reviews: [{ id: "P-1", pr: 1, by: [] }] }, /is not \{ "id"/);
+  refuse({ version: 1, reviews: [{ id: "P-000001", pr: 1, by: ["<img>"] }] }, /is not \{ "id"/);
+  refuse({ version: 1, reviews: [rows[0], rows[0]] }, /P-000002 twice/);
 });

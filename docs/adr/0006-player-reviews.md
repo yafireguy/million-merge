@@ -40,7 +40,7 @@ How to review is in [docs/reviewing.md](../reviewing.md).
 - A sock-puppet account must first land a real parcel that a maintainer reads. That is a cost, not a wall: two patient colluders can still approve each other, which is why maintainers sample merged work and why the inner rings keep a maintainer in the path.
 - On day one nobody but maintainers qualifies. The maintainer reviews everything until the first players have a merge each. This is expected.
 - Counting reviews is not yet a required status check. Until it is, a maintainer runs the command before merging.
-- **Review credit is not recorded yet.** ADR 0004 promises that review is credited. The plan is an append-only ledger, `map/reviews.json`, written from the reviews of merged pull requests, so that reviews show on a player's page. It is not built.
+- **Review credit.** ADR 0004 promises that review is credited. Everybody whose approval counted for the merged commit is written down in `map/reviews.json`, and shown on the map and on their page. The site's build looks up what is new and shows it without anybody's help. A maintainer commits the file now and then, so that the record does not depend on GitHub. An approval that did not count gets no credit: otherwise approving everything would be a way up the page.
 
 ## Alternatives considered
 

@@ -10,6 +10,7 @@
 //   node play note caught "<text>"  write down what you learned
 //   node play list                  the bricks you can pick
 //   node play stop                  put this brick down for now
+//   node play review                check a brick somebody else has built (review.mjs)
 //   node play drill [06]            the Workshop: skills that no level teaches, in a small project
 //   node play me                    what you have built, as a page to show
 //   node play protect               run the guards in front of your own agent
@@ -22,10 +23,13 @@
 // player is comes from git and the work log (state.mjs), so any agent can take over.
 
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, unlinkSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { CannotRunError, checkAfter, requirePrograms, sizeAt } from "../gate.mjs";
+import { checkGuards } from "../lib/guard-code.mjs";
+import { CREDIT_FILE, readCredit } from "../lib/reviews.mjs";
+import { fetchOpenPulls, fetchReviews } from "../reviews.mjs";
 import { LEVELS, MOVES, RINGS, RING_THRESHOLDS, isTeamBrick, loadParcels } from "../lib/repo.mjs";
 import { briefProblems, checkWorklog, isTestPath, subsections } from "../lib/worklog.mjs";
 import { checkParcel, reportParcel, runTests, showContext } from "../workshop/parcel.mjs";
@@ -37,6 +41,8 @@ import { IN_SHORT, LESSON, guide } from "./guide.mjs";
 import { newLog, writeUnder } from "./log.mjs";
 import { caughtList, csv, people, record, teamTable, workIn } from "./record.mjs";
 import { BRANCH, TRIES, baseOf, changes, parcelAt, quiet, readState } from "./state.mjs";
+import { review, underReview } from "./review.mjs";
+import { wrap } from "./screen.mjs";
 import { TEAM_FILE, homeOf, takeHome } from "./team.mjs";
 
 export const REPO = "yafireguy/million-merge";
@@ -54,6 +60,7 @@ node play list                  the bricks you can pick
 node play read                  what your agent should read for this brick, with sizes
 node play check                 everything the Gate will check, in full
 node play stop                  put this brick down for now
+node play review                check a brick that somebody else has built, and say what you found
 node play drill [number]        the Workshop: skills that no level teaches, in a small project of their own
 node play me                    what you have built and caught, as a page you can show
 node play protect               let the guards watch your own agent, in any project
@@ -69,6 +76,12 @@ function run(program, args, cwd, { input, env } = {}) {
   if (r.error) throw new Stop(`${program} could not be started: ${r.error.message}`);
   return { ok: r.status === 0, status: r.status, out: `${r.stdout ?? ""}${r.stderr ?? ""}`.replace(/^\n+|\s+$/g, "") };
 }
+
+const bring = (root, from, to) => {
+  const r = spawnSync("git", ["fetch", "-q", "--no-tags", `https://github.com/${REPO}.git`, `+${from}:${to}`], { cwd: root, timeout: 60_000, env: { ...process.env, GIT_TERMINAL_PROMPT: "0" } });
+  return r.status === 0 ? to : null;
+};
+const soon = (url, options) => fetch(url, { ...options, signal: AbortSignal.timeout(8000) });
 
 /** Everything that runs outside this process, so that tests can stand in for it. */
 export const programs = {
@@ -101,23 +114,40 @@ export const programs = {
       return new Map();
     }
   },
+  /** Open pull requests, oldest first, or null when GitHub cannot be reached. */
+  pulls: () => fetchOpenPulls({ slug: REPO, fetchFn: soon, reviews: false }).catch(() => null),
+  reviewsOf: (number) => fetchReviews({ slug: REPO, fetchFn: soon, number }).catch(() => null),
+  /** Fetch from the public project, as data: its main branch, or one pull request. Answers with a name for the newest commit. */
+  main: (root) => bring(root, "refs/heads/main", "refs/play/main"),
+  pull: (root, number) => bring(root, `refs/pull/${Number(number)}/head`, "refs/play/review"),
+  /** The kernel as it is on main, as new files, so that cargo builds what is there and not what was. */
+  copyKernel: (root, commit, to) => {
+    const tar = join(to, "kernel.tar");
+    const made = run("git", ["archive", "--format=tar", "-o", tar, commit, "kernel"], root);
+    const out = made.ok ? run("tar", ["-xmf", "kernel.tar"], to) : made;
+    rmSync(tar, { force: true });
+    if (!out.ok) throw new Stop(`The project could not be copied:\n${out.out}`);
+  },
+  buildGuards: (root, kernel, to) => {
+    const target = join(root, "kernel/target/drafts");
+    const r = run("cargo", ["build", "-q", "-p", "keep-guards"], kernel, { env: { CARGO_TARGET_DIR: target } });
+    if (r.ok) copyFileSync(join(target, "debug", process.platform === "win32" ? "keep-guards.exe" : "keep-guards"), to);
+    return r;
+  },
+  /** Somebody else's guard, on one call. It gets ten seconds and nothing from this terminal. */
+  askGuard: (root, program, guard, call, wait = 10_000) => {
+    const r = spawnSync(program, ["ask", guard, call], { cwd: root, encoding: "utf8", timeout: wait, killSignal: "SIGKILL", maxBuffer: 1024 * 1024 });
+    const out = r.stdout ?? "";
+    if (r.error?.code === "ETIMEDOUT") return { result: "silent" };
+    if (r.status !== 0) return { result: "crash" };
+    return out.startsWith("stopped") ? { result: "stopped", reason: out.replace(/^stopped:?\s*/, "") } : { result: "through" };
+  },
   /** The drills passed on this machine, by number. */
   drills: () => readProgress(),
   refresh: (root, what = ["main"]) => spawnSync("git", ["fetch", "-q", "origin", ...what], { cwd: root, timeout: 15_000, env: { ...process.env, GIT_TERMINAL_PROMPT: "0" } }),
 };
 
 /* --------------------------------------------------------------- the screen */
-
-const wrap = (text, indent = "", hang = indent, width = 88) => {
-  if (/^\s{4}/.test(text)) return indent.replace(/\S/g, " ") + text.trimEnd();
-  const lines = [];
-  let line = indent;
-  for (const word of text.split(" ")) {
-    if ((line + word).length > width && line.trim()) { lines.push(line.trimEnd()); line = hang; }
-    line += `${word} `;
-  }
-  return [...lines, line.trimEnd()].join("\n");
-};
 
 function showWhere(state, log) {
   const { parcel, moves, move } = state;
@@ -135,6 +165,8 @@ function showWhere(state, log) {
     log(homeOf(state.root).team
       ? "Shipped. Your team can see it now: node play team\n"
       : "Shipped. When your pull request is open, the brick turns yellow on the map. When it is merged, it lights up with your name on it.\n");
+    offerReview(state, log, "While yours waits, check a brick somebody else has built:");
+    log("");
     log("Next brick:\n    node play start");
     return;
   }
@@ -170,7 +202,16 @@ function showLobby(state, log, use) {
     .map((b) => BRANCH.exec(b)?.[1]).filter((id) => id && !state.done.has(id));
   if (open.length) log(`\nYou put ${open.length === 1 ? "a brick" : "some bricks"} down half way. To go on:\n${open.map((id) => `    node play start ${id}`).join("\n")}`);
   log(`\n${open.length ? "Or pick up a new one" : "Pick up a brick"}:\n    node play start`);
+  if (done || underReview(state.root)) {
+    log("");
+    offerReview(state, log, "Or check a brick somebody else has built. It is the fastest way to get better at your own:");
+  }
   offerDrill(state, log, use);
+}
+
+function offerReview({ root }, log, text) {
+  const half = underReview(root);
+  log(`${wrap(half ? `You are half way through reviewing ${half.id}: ${half.title}. To go on:` : text)}\n    node play review`);
 }
 
 /** After a level, the skill that belongs to it and that no brick teaches. One at a time, and never before a first brick. */
@@ -205,7 +246,8 @@ function showRival({ parcel, guard, logPath }, rival, log) {
     log(wrap("Does something get past theirs? Tell it as a bad day, and it becomes a brick for somebody:", "  3. ", "     "));
     log(`     https://github.com/${REPO}/issues/new?template=bad-day.yml`);
   } else {
-    log(wrap("Write what you find in their pull request, and ask one question. That is a review: docs/reviewing.md", "  3. ", "     "));
+    log(wrap("Tell them what you find, as a review. This takes you through it:", "  3. ", "     "));
+    log(`     node play review ${parcel.id}`);
     log(`\n${wrap('If their pull request is closed, "node play" shows you how to send yours.')}`);
   }
   log("\nNext brick:\n    node play start");
@@ -340,6 +382,8 @@ function nextBuild(state, log, use) {
     return;
   }
   if (!files.length) throw new Stop(`Nothing is built yet. This move changes: ${parcel.touches.filter((t) => !isTestPath(t) || parcel.touches.every(isTestPath)).join(", ")}`);
+  const more = checkGuards({ changedFiles: files, read: (f) => (existsSync(join(root, f)) ? readFileSync(join(root, f), "utf8") : null) });
+  if (more.length) throw new Stop(`${more.join("\n")}\n\nGive this to your agent.`);
   if (guard) {
     log("Running the cases. The first time takes a minute.");
     const r = use.guards(root, ["check", guard, "--open"]);
@@ -711,6 +755,15 @@ function stop(state, log) {
   return 0;
 }
 
+/** The merged bricks somebody has credit for reviewing, as main has it. */
+function creditedTo(root, base, who) {
+  let rows = [];
+  try { rows = readCredit(quiet(["show", `${base}:${CREDIT_FILE}`], root)); } catch { /* The Gate checks that file. A record is not the place to complain. */ }
+  const home = homeOf(root);
+  return rows.filter((r) => r.by.some((u) => u.toLowerCase() === who.toLowerCase()))
+    .map((r) => ({ id: r.id, title: parcelAt(base, r.id, root)?.title ?? r.id, url: home.github && `https://github.com/${home.github}/pull/${r.pr}` }));
+}
+
 /** What this player has done, on this machine and in the project. */
 function me(state, log, use) {
   const { root, base } = state;
@@ -718,11 +771,12 @@ function me(state, log, use) {
   const who = handle || quiet(["config", "user.name"], root) || "you";
   const mine = base ? workIn(root, base, { mine: who }).filter((w) => w.person.toLowerCase() === who.toLowerCase()) : [];
   const passed = use.drills();
-  if (!mine.length && !Object.keys(passed).length) throw new Stop("There is nothing to show yet. Pick up a brick:\n    node play start");
+  const reviewed = base ? creditedTo(root, base, who) : [];
+  if (!mine.length && !reviewed.length && !Object.keys(passed).length) throw new Stop("There is nothing to show yet. Pick up a brick:\n    node play start");
   const home = homeOf(root);
   const skills = Object.keys(SKILLS).filter((id) => passed[id]).sort((a, b) => levelOfDrill(a) - levelOfDrill(b)).map((id) => SKILLS[id]);
   const harder = Object.keys(passed).filter((id) => !SKILLS[id] && levelOfDrill(id)).length;
-  log(record(who, mine, { skills, harder, link: (w) => home.github && `https://github.com/${home.github}/blob/main/worklog/${w.id}.md` }));
+  log(record(who, mine, { skills, harder, reviewed, link: (w) => home.github && `https://github.com/${home.github}/blob/main/worklog/${w.id}.md` }));
   return 0;
 }
 
@@ -935,6 +989,7 @@ export async function main(argv, root, { log = console.log, use = programs } = {
       case "list": return showList(state, args, log);
       case "stop": return stop(state, log);
       case "me": return me(state, log, use);
+      case "review": return await review(state, args, log, use);
       case "team": return team(state, args, log, use);
       case "take": return take(state, args, log);
       case "lookback": return lookback(state, args, log, use);

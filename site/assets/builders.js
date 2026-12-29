@@ -67,6 +67,7 @@ function leaderboardRows(map, players, now) {
       h("td", { class: "col-ring" }, ringChip(map, p.unlocked)),
       h("td", { class: "col-class", text: n > 0 ? `${CLASS_LABELS[cls] ?? cls} · ${n}` : "" }),
       h("td", { class: "col-last", text: relativeTime(p.lastAt, now) }),
+      h("td", { class: "col-reviewed", text: p.reviewed ? formatNumber(p.reviewed) : "" }),
       h("td", { class: "col-merged", text: formatNumber(p.merged) }));
   });
 }
@@ -77,7 +78,7 @@ function renderLeaderboard(map) {
   const head = h("div", { class: "section-head" },
     h("p", { class: "eyebrow", text: "Builders" }),
     h("h1", { text: "Everyone who has laid a brick" }),
-    h("p", { class: "lede", text: "Every merged brick counts. Merge 3 to unlock the Outer Ward and 10 to unlock the Inner Ward. Select a name to see the work behind it." }));
+    h("p", { class: "lede", text: "Every merged brick counts. Merge 3 to unlock the Outer Ward and 10 to unlock the Inner Ward. Reviews are the bricks of other people that somebody helped to get right. Select a name to see the work behind it." }));
 
   if (!players.length) {
     return [head, h("div", { class: "card empty-state" },
@@ -107,6 +108,7 @@ function renderLeaderboard(map) {
       h("th", { class: "col-ring", scope: "col", text: "Ring unlocked" }),
       h("th", { class: "col-class", scope: "col", text: "Most played class" }),
       h("th", { class: "col-last", scope: "col", text: "Last merge" }),
+      h("th", { class: "col-reviewed", scope: "col", text: "Reviews" }),
       h("th", { class: "col-merged", scope: "col", text: "Merged" }))),
     body);
 
@@ -175,16 +177,25 @@ function brickList(map, bricks, kind) {
   const now = Date.now();
   return h("ul", { class: "recent-list brick-list" }, bricks.map((b) => {
     const epic = map.epics.find((e) => e.id === b.epic);
-    const meta = kind === "merged"
+    const meta = kind === "reviewed"
+      ? [b.builder ? `Built by @${b.builder}` : null, b.mergedAt ? formatDate(b.mergedAt) : null]
+      : kind === "merged"
       ? [epic?.title, b.mergedAt ? formatDate(b.mergedAt) : null]
       : [STATE_LABELS[b.state], epic?.title];
     return h("li", {},
       h("a", { class: "recent-id", href: brickUrl(b.id, "../"), title: "Show this brick on the map", text: b.id }),
       h("span", { class: "recent-title" },
         h("a", { href: b.prUrl ?? parcelUrl(map.repo, b.id), text: b.title })),
-      h("span", { class: "recent-meta", text: meta.filter(Boolean).join(" · "), title: kind === "merged" ? relativeTime(b.mergedAt, now) : null }));
+      h("span", { class: "recent-meta", text: meta.filter(Boolean).join(" · "), title: kind !== "active" ? relativeTime(b.mergedAt, now) : null }));
   }));
 }
+
+const reviewedCard = (map, view) => (view.reviewed.length
+  ? h("section", { class: "card list-card", "aria-labelledby": "reviewed-title" },
+    h("h2", { id: "reviewed-title", text: "Reviewed bricks" }),
+    h("p", { class: "card-note", text: "Built by somebody else, read and approved here before the merge." }),
+    brickList(map, view.reviewed, "reviewed"))
+  : null);
 
 function renderPlayer(map, handle) {
   const view = playerView(map, handle);
@@ -210,14 +221,15 @@ function renderPlayer(map, handle) {
           h("a", { class: "btn btn-primary", href: "../play/", text: "Build your first brick" }),
           h("a", { class: "btn", href: GUIDE_URL, text: "How to claim a brick" })))];
     if (view.active.length) parts.push(h("section", { class: "card list-card", "aria-labelledby": "active-title" }, h("h2", { id: "active-title", text: "In progress" }), brickList(map, view.active, "active")));
-    return parts;
+    parts.push(reviewedCard(map, view));
+    return parts.filter(Boolean);
   }
 
   const stats = h("dl", { class: "stat-row player-stats" },
     statTile("Bricks merged", formatNumber(p.merged)),
     statTile("Rank", `#${p.rank}`, `of ${formatNumber(view.total)}`),
     statTile("Ring unlocked", ringName(map, p.unlocked).replace(/^The /, "")),
-    statTile("Acts practised", `${p.acts.length} / ${Object.keys(ACT_LABELS).length}`));
+    statTile("Bricks reviewed", formatNumber(p.reviewed ?? 0)));
 
   const parts = [back, header, stats,
     h("div", { class: "player-grid" }, ladder(map, p), classes(p), curriculum(p))];
@@ -229,7 +241,8 @@ function renderPlayer(map, handle) {
     h("h2", { id: "merged-title", text: "Merged bricks" }),
     h("p", { class: "card-note" }, icon("pin", 14), " Select a brick id to find the brick on the map."),
     brickList(map, view.merged, "merged")));
-  return parts;
+  parts.push(reviewedCard(map, view));
+  return parts.filter(Boolean);
 }
 
 /* ------------------------------------------------------------------ boot */

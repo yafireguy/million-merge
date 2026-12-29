@@ -10,7 +10,7 @@ import { join, dirname, relative, resolve } from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { loadEpics, loadParcels, RINGS, RING_THRESHOLDS, CLASSES, REPO_ROOT, isTeamBrick } from "./lib/repo.mjs";
-import { mergedCounts, reviewVerdict, reviewerNeed } from "./lib/reviews.mjs";
+import { CREDIT_FILE, readCredit, mergedCounts, reviewVerdict, reviewerNeed } from "./lib/reviews.mjs";
 import { readSponsorLedger } from "./lib/sponsors.mjs";
 
 export const GRID = 1000;
@@ -297,9 +297,10 @@ export function reviewSummary(ring, pr, mergedBy, maintainers) {
   };
 }
 
+/** When a parcel was merged, and by which pull request: the last commit that changed its state, whatever was edited since. */
 export function gitMerge(root, file) {
   try {
-    const out = execFileSync("git", ["log", "-1", "--format=%cI%x1f%s", "--", file], {
+    const out = execFileSync("git", ["log", "-1", "-G^state: *merged", "--format=%cI%x1f%s", "--", file], {
       cwd: root,
       stdio: ["ignore", "pipe", "ignore"],
       encoding: "utf8",
@@ -360,9 +361,12 @@ export function buildPlayers(bricks, maintainers = []) {
       if (!p.lastAt || b.mergedAt > p.lastAt) p.lastAt = b.mergedAt;
     }
   }
+  const reviewed = new Map();
+  for (const u of bricks.flatMap((b) => b.reviewers ?? [])) reviewed.set(u.toLowerCase(), (reviewed.get(u.toLowerCase()) ?? 0) + 1);
   const players = [...byKey.entries()].map(([key, p]) => ({
     handle: p.handle,
     merged: p.merged,
+    reviewed: reviewed.get(key) ?? 0,
     rank: 0,
     maintainer: staff.has(key),
     ...ringProgress(p.merged),
@@ -381,6 +385,24 @@ export function buildPlayers(bricks, maintainers = []) {
     p.rank = i > 0 && players[i - 1].merged === p.merged ? players[i - 1].rank : i + 1;
   });
   return players;
+}
+
+/** The credit file, checked against the parcels: credit is for reviewing somebody else's merged work. */
+function readReviewCredit(root, parcels) {
+  const file = join(root, CREDIT_FILE);
+  let rows;
+  try {
+    rows = readCredit(existsSync(file) ? readFileSync(file, "utf8") : null);
+  } catch (err) {
+    throw new MapError(err.message);
+  }
+  const byId = new Map(parcels.map((p) => [p.id, p]));
+  for (const { id, by } of rows) {
+    const p = byId.get(id);
+    if (p?.state !== "merged") throw new MapError(`${CREDIT_FILE} gives credit for ${id}, which is not a merged parcel`);
+    if (by.some((u) => u.toLowerCase() === String(p.builder).toLowerCase())) throw new MapError(`${CREDIT_FILE} gives @${p.builder} credit for reviewing their own ${id}`);
+  }
+  return rows;
 }
 
 export function readMaintainers(root) {
@@ -454,10 +476,11 @@ export function buildSponsors({ epics, bricks, ledger, prices = null, sponsors =
 
 // ---------------------------------------------------------------- map.json
 
-export function buildMapData({ epics, parcels, ledger, prs = [], boot = [], maintainers = [], sponsors = null, repo = REPO_URL, root = REPO_ROOT, git = gitMerge }) {
+export function buildMapData({ epics, parcels, ledger, prs = [], boot = [], maintainers = [], credit = [], sponsors = null, repo = REPO_URL, root = REPO_ROOT, git = gitMerge }) {
   const prState = stateFromPrs(prs);
   const mergedBy = mergedCounts(parcels);
   const epicById = new Map(epics.map((e) => [e.id, e]));
+  const reviewers = new Map(credit.map((r) => [r.id, r.by]));
   const bricks = parcels.map((p) => {
     const e = epicById.get(p.epic);
     const [x, y] = ledger.parcels[p.id];
@@ -475,6 +498,7 @@ export function buildMapData({ epics, parcels, ledger, prs = [], boot = [], main
       b.prUrl = g.pr ? `${repo}/pull/${g.pr}` : null;
       // A brick laid with a work log (ADR 0007) links to it, so anyone can read how it was made.
       if (existsSync(join(root, "worklog", `${p.id}.md`))) b.log = true;
+      if (reviewers.get(p.id)?.length) b.reviewers = reviewers.get(p.id);
     } else {
       const hit = prState.get(p.id);
       if (hit) {
@@ -554,7 +578,8 @@ export function run({ root = REPO_ROOT, allocate: doAllocate = false, prs = null
   if (sponsors.errors.length) {
     throw new MapError(`the sponsor ledger has ${sponsors.errors.length} problem(s); run \`node tools/validate-sponsors.mjs\`:\n  ` + sponsors.errors.slice(0, 10).join("\n  "));
   }
-  const map = buildMapData({ epics, parcels, ledger, prs: prList, boot: bootList, maintainers: readMaintainers(root), sponsors, root, ...(git ? { git } : {}) });
+  const credit = readReviewCredit(root, parcels);
+  const map = buildMapData({ epics, parcels, ledger, credit, prs: prList, boot: bootList, maintainers: readMaintainers(root), sponsors, root, ...(git ? { git } : {}) });
   return { map, ledgerText: text, changed: text !== oldText };
 }
 
